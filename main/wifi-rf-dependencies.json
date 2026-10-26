@@ -1,7 +1,7 @@
 {
   "files": {
     "usr/lib/lua/luci/model/hg633rf.lua": "ead184b0f7a6a29f1c9ba8fe891a9698ab57e977f377ea44734e83ffd69fdca2",
-    "usr/lib/lua/luci/model/hg633wifi.lua": "5d06b900c068a5c601f67751c49500fa139687e0dadc9e84168eecd1ddc972c2",
+    "usr/lib/lua/luci/model/hg633wifi.lua": "4242a3cdc4eb1cf06fd3c3cf46b65460d5e375c6169bdd5e5cf05c8b4eb7b3a6",
     "usr/share/hg633-routing/wifi-rf.json": "18282c79bbcc23477a0526c2fdc66f89e0bee0e691cd2e1fd8268b41a680caa8"
   },
   "factory_profile_radios": [

@@ -1,0 +1,35 @@
+{
+  "PA_channel48_80_committed": true,
+  "hardware_CAC_completed_with_protection_enabled_before_override": true,
+  "radar_protection_enabled": false,
+  "driver_disable_DFS": 1,
+  "driver_CAC_enable": 0,
+  "active_width_MHz": 80,
+  "credentials_width_power_preserved": true,
+  "model_tests": 16,
+  "weather_channel_hardware_tested": false,
+  "label_auto_extraction_verified": false,
+  "ui_checks": {
+    "layoutCases": 6,
+    "actionGroupsChecked": 6,
+    "widths": [
+      1920,
+      1366,
+      390
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "all_buttons_same_row_gap_8px_right_aligned": true,
+    "save_form_and_save_only_selection_preserved": true,
+    "applying_wifi_text": "Applying Wi-Fi...",
+    "mocked_apply_only": true,
+    "actual_settings_POST_requests": 0,
+    "browser_exceptions": 0
+  },
+  "synthetic_private_seed_checks": 8,
+  "default_dfs_protection": "off",
+  "extra_DFS_protection_UI_switch": false,
+  "NAND_boot_flash_or_reboot_performed": false
+}

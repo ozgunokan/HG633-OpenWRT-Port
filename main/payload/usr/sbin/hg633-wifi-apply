@@ -40,14 +40,24 @@ local id=fs.readfile(m.workdir.."/id")
 if not cfg or not old or not id or not fs.access(m.workdir.."/lock") then
  print("INVALID_WIFI_TRANSACTION");os.exit(1)
 end
+-- Keep only fixed failure categories and non-secret radio metadata.
+local function failure(code)
+ local messages={program_failed="The Wi-Fi driver rejected the radio settings.",dfs_disabled="DFS protection could not be verified.",channel_changed="Radar was detected or the driver changed channel. Try another permitted DFS block.",cac_ended_early="The driver ended radar listening before the required interval.",unknown_cac_state="The driver did not report a valid radar listening state.",cac_timeout="Radar listening did not finish in time.",confirmation_lost="The DFS channel became unavailable before confirmation.",save_failed="The confirmed Wi-Fi configuration could not be saved.",confirmation_timeout="The browser did not confirm the connection in time.",cancelled="The Wi-Fi update was cancelled."}
+ code=messages[code] and code or "program_failed"
+ m.atomic(m.workdir.."/failure_code",code)
+ m.atomic(m.workdir.."/error",messages[code])
+ local live=m.runtime("wl1")
+ m.atomic(m.workdir.."/diagnostic",string.format("reason=%s channel=%s width=%s country=%s runtime_channel=%s radar=%s txpaused=%s\n",code,cfg.wl1.channel,cfg.wl1.width,cfg.wl1.country,tostring(live.channel),tostring(live.radar),tostring(live.txpaused)))
+end
 m.state("APPLYING")
 local ok=pcall(m.program,cfg)
+if not ok then failure("program_failed") end
 local ready=true
 if ok and m.cac_seconds(cfg.wl1)>0 then
  m.state("DFS_CAC")
  local reason
  ready,reason=m.wait_cac(cfg,id,function(remaining) m.atomic(m.workdir.."/cac_remaining",tostring(remaining)) end)
- if not ready and reason~="cancelled" then ok=false end
+ if not ready then failure(reason);if reason~="cancelled" then ok=false end end
 end
 if ok and ready then
  m.atomic(m.workdir.."/deadline",tostring(os.time()+90))
@@ -55,9 +65,9 @@ if ok and ready then
  for second=1,90 do
   if m.cac_seconds(cfg.wl1)>0 then
    local live=m.runtime("wl1")
-   if live.channel~=tonumber(cfg.wl1.channel) or live.txpaused~=0 or live.radar~=0 then ok=false;break end
+   if live.channel~=tonumber(cfg.wl1.channel) or live.txpaused~=0 or live.radar~=0 then failure("confirmation_lost");ok=false;break end
   end
-  if fs.readfile(m.workdir.."/revert")==id then break end
+  if fs.readfile(m.workdir.."/revert")==id then failure("cancelled");break end
   if fs.readfile(m.workdir.."/confirm")==id then
    -- Only the confirmed candidate becomes the configuration used on the next boot.
    local saved=pcall(function()
@@ -66,11 +76,13 @@ if ok and ready then
     sys.call("sync")
    end)
    if saved then m.state("COMMITTED");fs.unlink(m.workdir.."/wifi");fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock");os.exit(0) end
-   break
+   failure("save_failed");ok=false;break
   end
   sys.call("sleep 1")
  end
 end
+if not fs.access(m.workdir.."/error") then failure("confirmation_timeout") end
+m.atomic(m.workdir.."/cac_remaining","0")
 m.state("RESTORING")
 local restored=pcall(m.program,old)
 if restored and m.cac_seconds(old.wl1)>0 then

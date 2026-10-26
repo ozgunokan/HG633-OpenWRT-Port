@@ -34,7 +34,7 @@ function apply()
   local key=http.formvalue(dev.."_key") or ""
   cfg[dev]={enabled=http.formvalue(dev.."_enabled"),ssid=http.formvalue(dev.."_ssid"),channel=http.formvalue(dev.."_channel"),key=key~="" and key or current[dev].key}
   cfg[dev].country=http.formvalue("country") or current[dev].country
-  for _,field in ipairs({"power","encryption","cipher","wep_auth","width","dfs"}) do cfg[dev][field]=http.formvalue(dev.."_"..field) or current[dev][field] end
+  for _,field in ipairs({"power","encryption","cipher","wep_auth","width","dfs","dfs_protection"}) do cfg[dev][field]=http.formvalue(dev.."_"..field) or current[dev][field] end
  end
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
  if require('luci.model.hg633changes').capture('wifi',cfg,m.read()) then return end
@@ -44,6 +44,7 @@ function apply()
  local id=require("luci.sys").uniqueid(16)
  local ok=pcall(function()
   fs.unlink(m.workdir.."/confirm");fs.unlink(m.workdir.."/revert")
+  for _,name in ipairs({"error","failure_code","diagnostic","deadline","cac_remaining"}) do fs.unlink(m.workdir.."/"..name) end
   m.write(m.workdir.."/wifi",cfg)
   m.atomic(m.workdir.."/id",id)
   m.atomic(m.workdir.."/owner",require("luci.dispatcher").context.authsession)
@@ -57,7 +58,7 @@ function status()
  local stage=m.state()
  local remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-os.time())
  local cfg=require('luci.model.hg633changes').config('wifi',m.read())
- json({state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,settings=cfg and m.public(cfg) or nil,runtime={wl0=m.runtime("wl0"),wl1=m.runtime("wl1")}})
+ json({error=fs.readfile(m.workdir.."/error"),failure_code=fs.readfile(m.workdir.."/failure_code"),state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,settings=cfg and m.public(cfg) or nil,runtime={wl0=m.runtime("wl0"),wl1=m.runtime("wl1")}})
 end
 function confirm()
  if not post() then json({error="A valid authenticated POST is required."},403);return end

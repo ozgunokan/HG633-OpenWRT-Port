@@ -4,7 +4,7 @@ This is a two-part release, not a generic sysupgrade image. Does not flash,
 format DATA, or overwrite an existing installation.
 """
 from pathlib import Path, PurePosixPath
-import tarfile, hashlib, json, io, struct, zlib
+import tarfile, hashlib, json, io, struct, zlib, re
 kit=Path(__file__).resolve().parent
 private=kit/'private'
 pins=json.loads((kit/'input-sha256.json').read_text())
@@ -39,6 +39,23 @@ for filename in ('base-root-seed.tar.gz','running-source.tar.gz'):
    member.name=name;member.uid=member.gid=0;member.uname=member.gname='';member.mtime=0
    if name in ('etc/hg633/host_rsa','etc/passwd','etc/shadow','etc/hg633/wifi-config/wifi'): member.mode=0o600
    entries[name]=(member,data)
+
+# Fresh personal release seeds use PA, without copying a per-board label key
+# into public source. Application-only updates never replace saved Wi-Fi config.
+_wifi_name='etc/hg633/wifi-config/wifi'
+_wifi_member,_wifi_data=entries[_wifi_name]
+_wifi_data,_countries=re.subn(rb"(?m)^([ \t]*option[ \t]+country[ \t]+)'[^'\r\n]*'",rb"\g<1>'PA'",_wifi_data)
+assert _countries==2, 'Expected two private Wi-Fi country fields'
+# Optional per-device label provisioning. Never ship one board's key as a
+# universal default, and never include this file in the application package.
+_label_file=private/'factory-wifi-key.txt'
+if _label_file.exists():
+ _label=_label_file.read_bytes().rstrip(b'\r\n')
+ assert 8<=len(_label)<=63 and all(32<=b<=126 for b in _label), 'Invalid private label key'
+ _quoted=b"'"+_label.replace(b"'",b"'\\''")+b"'"
+ _wifi_data,_keys=re.subn(rb"(?m)^([ \t]*option[ \t]+key[ \t]+)[^\r\n]*",lambda m:m[1]+_quoted,_wifi_data)
+ assert _keys==2, 'Expected two private Wi-Fi key fields'
+_wifi_member.size=len(_wifi_data);entries[_wifi_name]=(_wifi_member,_wifi_data)
 
 # Text application sources are editable build inputs, independently of the
 # private base snapshot. Later UI changes belong here instead of reinstalling
@@ -114,7 +131,7 @@ if sqm_deps.exists():
  assert b'hg633-sqm-start' in entries['usr/sbin/hg633-routing-start'][1]
  assert b'/proc/sys/net/core/hg633_wan_rx_cpu0' in entries['usr/lib/lua/luci/model/hg633sqm.lua'][1]
 zapret_deps=kit/'zapret-dependencies.json'
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json'):
+for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path

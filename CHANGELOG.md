@@ -35,3 +35,7 @@
 - Ayar düğmeleri sağda tek grup; Save/Save & Apply arasında sabit 8 px boşluk.
 - Bozuk uygulama durum metni düzeltildi; açık Wi-Fi/bölüm adları kullanılıyor.
 - Dış JS/CSS için kodlama koruması; 72 görünüm / 78 grup kontrolü.
+
+
+## Wi-Fi profile and DFS diagnostics - 2026-10-27
+Owner-requested DFS-off default, non-DFS channel list, PA default and private per-board label seed input. Detailed behavior, migration limits, failure diagnostics and test evidence: [Wi-Fi notes](docs/WIFI.md). Automatic SLAVE label extraction remains unverified/unimplemented; no private key value/hash or generated firmware is published.

@@ -34,3 +34,7 @@ LAN4 PPPoE: SQM kapalı 92.47/55.08 Mbps; SQM 90/45 açık 84.43/42.31 Mbps. SQM
 6. LED fiziksel geçişleri, soğuk açılış, yedek/restore, tema ve servis matrisini sürüm adayıyla yeniden doğrulamak.
 
 Saha ve kullanıcı testleri ile statik kaynak testleri ayrı tutulur. Bir UI seçeneğinin görünmesi donanım desteğinin kanıtı değildir.
+
+
+## Wi-Fi profile and DFS diagnostics - 2026-10-27
+Owner-requested DFS-off default, non-DFS channel list, PA default and private per-board label seed input. Detailed behavior, migration limits, failure diagnostics and test evidence: [Wi-Fi notes](docs/WIFI.md). Automatic SLAVE label extraction remains unverified/unimplemented; no private key value/hash or generated firmware is published.
