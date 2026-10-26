@@ -44,5 +44,15 @@
     "pending_changes": 0,
     "apply_lock_held": false,
     "no_device_reboot": true
+  },
+  "security": {
+    "passed": [
+      "csrf",
+      "get_mutation",
+      "post_status",
+      "raw_draft_without_owned_apply",
+      "stage_csrf"
+    ],
+    "no_pending_changes": true
   }
 }
