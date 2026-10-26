@@ -1,10 +1,3 @@
-* text=auto
-*.sh text eol=lf
-*.py text eol=lf
-*.lua text eol=lf
-*.htm text eol=lf
-*.css text eol=lf
-*.js text eol=lf
-*.patch text eol=lf
-*.c text eol=lf
-*.h text eol=lf
+# Production and overlay manifests pin exact bytes, including existing CRLF.
+# New shell sources must be written with LF before hashing, not on checkout.
+* -text
