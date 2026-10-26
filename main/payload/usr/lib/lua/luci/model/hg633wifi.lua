@@ -13,7 +13,7 @@ function country(code)
 end
 function allowed(dev,code,dfs,dfs_protection)
  local c=country(code or "PA");if not c then return {} end
- return (dev=="wl0" and caps.channels2g[c.g] or (dfs=="1" and dfs_protection=="1" and caps.channels5gFull or caps.channels5g)[c.a]) or {}
+ return (dev=="wl0" and caps.channels2g[c.g] or caps.channels5gFull[c.a]) or {}
 end
 function channel_catalog()
  local catalog={}
@@ -26,7 +26,7 @@ function defaults(cfg)
  for _,dev in ipairs({"wl0","wl1"}) do
   local r=cfg[dev]
   if type(r)=="table" then
-   r.country=r.country or "PA";r.power=r.power or "100";r.encryption=r.encryption or "wpa2";r.cipher=r.cipher or "ccmp";r.wep_auth=r.wep_auth or "open";r.key=r.key or "";r.width=r.width or "20";r.dfs=r.dfs or "0";r.dfs_protection=r.dfs_protection or (is_dfs(r.channel) and "1" or "0")
+   r.country=r.country or "PA";r.power=r.power or "100";r.encryption=r.encryption or "wpa2";r.cipher=r.cipher or "ccmp";r.wep_auth=r.wep_auth or "open";r.key=r.key or "";r.width=r.width or "20";r.dfs="1";r.dfs_protection="1"
   end
  end
  return cfg
@@ -68,7 +68,7 @@ function widths(dev,r)
 end
 function is_dfs(channel) local n=tonumber(channel) or 0;return n>=52 and n<=64 or n>=100 and n<=140 end
 function cac_seconds(r)
- if r.enabled~="1" or r.dfs_protection=="0" or not is_dfs(r.channel) then return 0 end
+ if r.enabled~="1" or not is_dfs(r.channel) then return 0 end
  return country(r.country).g==3 and tonumber(r.channel)>=120 and tonumber(r.channel)<=132 and 602 or 62
 end
 function security_label(r)
@@ -201,7 +201,7 @@ function configure(dev,r)
  assert(tonumber(get(dev,"ampdu"):match("%d+"))==ampdu,"Aggregation readback failed")
  for _,setting in ipairs({"opmode=16","countrystr="..r.country,"countrycode=1","regdomain="..profile.g,"disable_txpwrlmt=0","powerpercent="..r.power,"authtype="..auth,"encmode="..enc,"psk_enable="..psk,"wpa_cipher="..wpa,"wpa2_cipher="..wpa2,"802_1x=0","wsc_enable=0","hiddenAP=0","use40M="..width,"2ndchoffset="..offset,dev=="wl0" and "band=11" or "band=76","ssid="..r.ssid,"channel="..r.channel}) do exec(iw(dev,"set_mib",setting)) end
  if dev=="wl1" then
-  local disabled=r.dfs_protection=="0" and 1 or 0
+  local disabled=0
   for _,setting in ipairs({"disable_DFS="..disabled,"CAC_enable="..(1-disabled),"dfsdbgmode=0"}) do exec(iw(dev,"set_mib",setting)) end
   for key,value in pairs({disable_DFS=disabled,CAC_enable=1-disabled,dfsdbgmode=0}) do assert(tonumber(get(dev,key):match("%d+"))==value,"DFS safety readback failed") end
  end

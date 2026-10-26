@@ -38,3 +38,7 @@ Saha ve kullanıcı testleri ile statik kaynak testleri ayrı tutulur. Bir UI se
 
 ## Wi-Fi profile and DFS diagnostics - 2026-10-27
 Owner-requested DFS-off default, non-DFS channel list, PA default and private per-board label seed input. Detailed behavior, migration limits, failure diagnostics and test evidence: [Wi-Fi notes](docs/WIFI.md). Automatic SLAVE label extraction remains unverified/unimplemented; no private key value/hash or generated firmware is published.
+
+
+## Current Wi-Fi profile: DFS enabled - 2026-10-27
+The owner reversed the earlier off request. Radar/CAC and all country-supported channels are enabled; there is no separate DFS toggle. Existing saved off fields and reset defaults normalize to enabled. Current device: PA/channel 48/80 MHz, driver disable_DFS=0 / CAC_enable=1. Browser checks cover the restored DFS list and 52/80 MHz. Earlier off notes are historical. See [Wi-Fi notes](WIFI.md).

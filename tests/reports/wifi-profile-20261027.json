@@ -1,15 +1,19 @@
 {
   "PA_channel48_80_committed": true,
   "hardware_CAC_completed_with_protection_enabled_before_override": true,
-  "radar_protection_enabled": false,
-  "driver_disable_DFS": 1,
-  "driver_CAC_enable": 0,
+  "radar_protection_enabled": true,
+  "driver_disable_DFS": 0,
+  "driver_CAC_enable": 1,
   "active_width_MHz": 80,
   "credentials_width_power_preserved": true,
   "model_tests": 16,
   "weather_channel_hardware_tested": false,
   "label_auto_extraction_verified": false,
   "ui_checks": {
+    "DFS_channels_restored": true,
+    "no_DFS_toggle": true,
+    "channel52_offers80MHz": true,
+    "unsupported140_80_not_offered": true,
     "layoutCases": 6,
     "actionGroupsChecked": 6,
     "widths": [
@@ -29,7 +33,7 @@
     "browser_exceptions": 0
   },
   "synthetic_private_seed_checks": 8,
-  "default_dfs_protection": "off",
+  "default_dfs_protection": "on",
   "extra_DFS_protection_UI_switch": false,
   "NAND_boot_flash_or_reboot_performed": false
 }

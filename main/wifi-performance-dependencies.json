@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/lib/lua/luci/model/hg633wifi.lua": "4242a3cdc4eb1cf06fd3c3cf46b65460d5e375c6169bdd5e5cf05c8b4eb7b3a6"
+    "usr/lib/lua/luci/model/hg633wifi.lua": "fdc3bdebeee111e9bb63e9e4b0209f16f1b21b78ac7dbb07a576f14f0b5def78"
   },
   "aggregation": "enabled for open/CCMP; disabled WEP/TKIP",
   "coverage_5GHz_resolved": false

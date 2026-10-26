@@ -31,6 +31,6 @@ local defaults=m.defaults({wl0={},wl1={country='TR'}});assert(defaults.wl0.count
 local r={enabled='1',country='PA',channel='140',width='80',dfs='1',encryption='wpa2',cipher='ccmp',dfs_protection='1'};assert(not m.occupied('wl1',r));count=count+1
 r.channel='52';assert(m.occupied('wl1',r));count=count+1
 local a,b=m.allowed('wl1','PA','1','1'),m.allowed('wl1','TR','1','1');assert(#a==#b);for i,v in ipairs(a) do assert(v==b[i]) end;count=count+1
-cfg.wl1.dfs_protection='0';assert(m.cac_seconds(cfg.wl1)==0);check('explicit protection off','normal',true);cfg.wl1.dfs_protection='1'
-assert(m.defaults({wl0={},wl1={}}).wl1.dfs_protection=='0');assert(#m.allowed('wl1','PA','1')==#m.allowed('wl1','PA','0'));count=count+1
+local d=m.defaults({wl0={},wl1={dfs='0',dfs_protection='0'}});assert(d.wl1.dfs=='1' and d.wl1.dfs_protection=='1');count=count+1
+local all=m.allowed('wl1','PA');local found=false;for _,ch in ipairs(all) do if ch==140 then found=true end end;assert(found);count=count+1
 print('WIFI_MODEL_TESTS_PASSED '..count..'; no hardware access')

@@ -61,7 +61,7 @@ function defaults()
  s.settings.zapret.strategy=snapshot().settings.zapret.strategy
  -- Preserve wireless access credentials; reset radio parameters to the default PA profile.
  for _,dev in ipairs({'wl0','wl1'}) do
-  local r=s.settings.wifi[dev];r.country='PA';r.channel=dev=='wl0' and '6' or '36';r.width='20';r.dfs='0';r.dfs_protection='0';r.power='100'
+  local r=s.settings.wifi[dev];r.country='PA';r.channel=dev=='wl0' and '6' or '36';r.width='20';r.dfs='1';r.dfs_protection='1';r.power='100'
  end
  s.system={hostname='HG633',description='',notes=''};s.autohosts=''
  assert(validate(s));return s
