@@ -1,0 +1,110 @@
+#!/usr/bin/lua
+-- HG633 front panel, recovered from this board's stock ATP_LED_InitLeds.
+-- Active-low GPIOs only; no reset/button/DSL power or generic register writes.
+local fs=require 'nixio.fs'
+local nx=require 'nixio'
+local sys=require 'luci.sys'
+local policy=require 'luci.model.hg633ledpolicy'
+local wanmodel=require 'luci.model.hg633wan'
+local wanlink=require 'luci.model.hg633wanlink'
+local wifimodel=require 'luci.model.hg633wifi'
+local root='/tmp/hg633-leds'
+local pins={power=90,dsl=89,internet=79,wlan=88,lan=84,usb=86}
+local order={'power','dsl','internet','wlan','lan','usb'}
+local levels={};local lastlinks=false;local tick=0
+local function read(path) return fs.readfile(path) or '' end
+local function atomic(path,text)
+ local f=assert(nx.open(path..'.new','w',600));assert(f:writeall(text));f:close();assert(fs.rename(path..'.new',path))
+end
+local function field(out,name) local hex=out:match('alias%('..name..'%s*%)%s*=%s*(%x+)');return hex and tonumber(hex,16) or nil end
+local function led(name,on,reconcile)
+ local level=on and 0 or 1
+ if levels[name]==level and not reconcile then return end
+ local pin=assert(pins[name])
+ local attr=sys.exec('/v/hc /v/cli/hg633/leds/attr -v gpio '..pin..' 2>/dev/null')
+ assert(field(attr,'mode')==1,'LED GPIO is not an output: '..name)
+ local out=sys.exec('/v/hc /v/cli/hg633/leds/write -v gpio '..pin..' level '..level..' 2>/dev/null')
+ assert(not out:find('ERROR CODE',1,true),'LED write failed: '..name)
+ local got=sys.exec('/v/hc /v/cli/hg633/leds/read -v gpio '..pin..' 2>/dev/null')
+ assert(field(got,'level')==level,'LED readback failed: '..name)
+ levels[name]=level
+end
+local function up(dev)
+ local flags=tonumber((read('/sys/class/net/'..dev..'/flags'):gsub('%s','')))
+ return flags and flags%2==1 or false
+end
+local function lanlinks()
+ for _,phy in ipairs({2,3,4}) do
+  local cmd='/v/hc /v/cli/api/ecs/mdio/read_inner -v phy_addr '..phy..' reg_addr 1 2>/dev/null'
+  sys.exec(cmd);local value=field(sys.exec(cmd),'data')
+  if value and value~=65535 and math.floor(value/4)%2==1 then return true end
+ end
+ return false
+end
+local function usb()
+ for name in fs.dir('/sys/bus/usb/devices') do
+  if name:match('^%d+%-%d+[%d%.]*$') and fs.access('/sys/bus/usb/devices/'..name..'/idVendor') then return true end
+ end
+ return false
+end
+local function wan_live()
+ local ok,c=pcall(wanmodel.read)
+ if not ok then return false,'WAN configuration unavailable' end
+ local dev=wanlink.logical(c)
+ if not wanlink.valid(dev) then return false,'Invalid WAN device' end
+ local state=read('/tmp/hg633-routing/wan.state'):gsub('%s','')
+ local lease_ip=read('/tmp/hg633-routing/wan.lease'):match('^ip=([%d%.]+)')
+ local address
+ local good,addresses=pcall(nx.getifaddrs)
+ if good then for _,v in ipairs(addresses)do if v.name==dev and v.family=='inet' and v.flags and v.flags.up then address=v.addr;break end end end
+ local route=false
+ for line in read('/proc/net/route'):gmatch('[^\n]+')do
+  local name,destination,gateway,flags=line:match('^(%S+)%s+(%x+)%s+(%x+)%s+(%x+)')
+  if name==dev and destination=='00000000' and tonumber(flags,16)%2==1 then route=true end
+ end
+ -- The vendor carrier sysfs bit can remain high after cable removal. BMSR
+ -- link status is latch-low, so sample twice before using the current value.
+ local command='/v/hc /v/cli/api/ecs/mdio/read_inner -v phy_addr 1 reg_addr 1 2>/dev/null'
+ local physical=false
+ if c.enabled=='1' then
+  sys.exec(command);local value=field(sys.exec(command),'data')
+  physical=value~=nil and value~=65535 and math.floor(value/4)%2==1
+ end
+ local on=policy.internet({enabled=c.enabled=='1',state=state,link=physical,up=up(dev),ip=address,lease_ip=lease_ip,default_route=route})
+ return on,'device='..dev..' state='..state..' link='..tostring(physical)..' ip='..tostring(address or '')..' lease_match='..tostring(address~=nil and address==lease_ip)..' default_route='..tostring(route)
+end
+local function wlan_live()
+ local ok,c=pcall(wifimodel.read)
+ if not ok then return false,'Wi-Fi configuration unavailable' end
+ local radios,description={},{}
+ for _,dev in ipairs({'wl0','wl1'})do
+  local enabled=c[dev] and c[dev].enabled=='1' or false
+  local active=up(dev)
+  radios[#radios+1]={enabled=enabled,up=active}
+  description[#description+1]=dev..' enabled='..tostring(enabled)..' up='..tostring(active)
+ end
+ return policy.wlan(radios),table.concat(description,'; ')
+end
+local function refresh()
+ if tick%5==0 then lastlinks=lanlinks() end
+ local reconcile=tick%5==0
+ tick=tick+1
+ local internet,wan_reason=wan_live()
+ local radio,wlan_reason=wlan_live()
+ local states={power=true,dsl=false,internet=internet,wlan=radio,lan=lastlinks,usb=usb()}
+ local rows={'HG633_FRONT_PANEL_LED_STATE','DSL remains off until a DSL line driver supplies real synchronization state.'}
+ for _,name in ipairs(order) do led(name,states[name],reconcile and (name=='internet' or name=='wlan'));rows[#rows+1]=name..' gpio='..pins[name]..' state='..(states[name] and 'on' or 'off')..' readback='..levels[name] end
+ rows[#rows+1]='internet_reason='..wan_reason;rows[#rows+1]='wlan_reason='..wlan_reason
+ atomic(root..'/state',table.concat(rows,'\n')..'\n')
+ atomic(root..'/heartbeat',tostring(os.time()))
+end
+if arg[1]=='--status' then io.write(read(root..'/state'));os.exit(0) end
+assert(arg[1]=='--watch','Usage: hg633-leds --watch | --status')
+fs.mkdir(root,700)
+local previous
+while true do
+ local ok,err=pcall(refresh)
+ if not ok and tostring(err)~=previous then io.stderr:write(tostring(err)..'\n');io.stderr:flush() end
+ previous=not ok and tostring(err) or nil
+ nx.nanosleep(1,0)
+end

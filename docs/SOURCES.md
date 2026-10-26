@@ -1,0 +1,12 @@
+# Kaynak kökeni ve dış girdiler
+
+- `main/payload`: HG633 portu için bakımı yapılan uygulama kaynakları; mevcut LuCI/OpenWrt bildirimleri korunur.
+- `kernel/overlay`: Ubuntu'daki gerçek `hg633-maintenance-kernel` #49 ağacından, yerel HG633 vendor 2.6.30 tabanıyla dosya hashleri karşılaştırılarak çıkarıldı. Eski `.before-*`/`.orig` dosyaları, üretilen assembly, host executable'ları ve özel initramfs dahil değil. `kernel/COPYING` vendor kernel kaynağındaki GPL metnidir.
+- `components/fq-codel`: Backfire FQ-CoDel/CoDel kaynakları, ABI/quantum düzeltmeleri ve referans yamalar. Başlıklardaki upstream telif/lisanslar korunur.
+- `components/zapret-backfire`: sağlanan kaynak paketindeki zapret `ef637c48` kaynakları, kütüphaneler, Linux 2.6.30 uyumluluk yaması ve statik derleme betikleri. Bunun eski `files/` dizini üretim LuCI'sinin yerine kullanılmaz; güncel entegrasyon `main/payload` içindedir.
+- `components/doh-stage`: motor/entropy derleme betikleri ve DNS kontrol kaynağı; upstream commit/kaynak manifesti beraberindedir.
+- `components/storage-integration`, `firmware`: özel DATA/bootstrap ve sınırlandırılmış MAIN yazma kaynakları. İlk kurulum için otomatik onay anlamına gelmez.
+
+Vendor `.ko` dosyaları, kişisel cihaz firmware/root seed arşivleri ve karta ait RF profili bu depoya alınmadı. Native çıktı listesi `main/required-local-files.json`, vendor modül hashleri `main/vendor-module-sha256.json` içindedir. Önceden derlenmiş uyumluluk nesneleri/vendor kaynak sınırları ayrıca tamamlanmadan kernelin tam yeniden üretilebilir olduğu iddia edilmez.
+
+Bu deponun tamamı için yeni bir ortak lisans seçilmedi. Mevcut dosya başlıkları ve bileşen lisansları geçerlidir; kaynak kökeni belirsiz dosya/binary eklemeden önce kökenini kaydedin.

@@ -1,0 +1,11 @@
+--- a/tc/q_fq_codel.c
++++ b/tc/q_fq_codel.c
+@@ -87,7 +87,7 @@
+ 			}
+ 		} else if (strcmp(*argv, "quantum") == 0) {
+ 			NEXT_ARG();
+-			if (get_unsigned(&quantum, *argv, 0)) {
++			if (get_unsigned(&quantum, *argv, 0) || quantum > (1U << 20)) {
+ 				fprintf(stderr, "Illegal \"quantum\"\n");
+ 				return -1;
+ 			}

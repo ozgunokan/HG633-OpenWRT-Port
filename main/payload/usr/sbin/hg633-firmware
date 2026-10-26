@@ -1,0 +1,45 @@
+#!/usr/bin/lua
+local m=require 'luci.model.hg633firmware'
+local app=require 'luci.model.hg633upgrade'
+local fs=require 'nixio.fs'
+local nx=require 'nixio'
+local sys=require 'luci.sys'
+local function reboot()
+ -- Close the owned PPPoE session before force reboot, retaining saved settings.
+ local p=(fs.readfile('/tmp/hg633-routing/wan.started.pid') or ''):match('^%s*(%d+)')
+ local cmd=p and (fs.readfile('/proc/'..p..'/cmdline') or ''):gsub('%z',' ') or ''
+ if cmd:find('/usr/sbin/pppd file /tmp/hg633-routing/ppp.options',1,true)==1 then nx.kill(tonumber(p),15);nx.nanosleep(2,0) end
+ assert(sys.call('sync')==0);assert(sys.call('/sbin/reboot -f')==0)
+end
+local owns=false;local mode=arg[1]
+local ok,err=pcall(function()
+ if mode=='--check' then local j=m.validate(assert(arg[2]),arg[3]);print('HG633_FIRMWARE_PACKAGE_VALID '..j.release..' files='..#j.files)
+ elseif mode=='--status' then print(require('luci.model.hg633upgradejson').encode(m.status()))
+ elseif mode=='--prune-confirmed' then m.prune_previous();print('CONFIRMED_STAGING_COPIES_REMOVED_OLD_RECOVERY_COPY_RETAINED')
+ elseif mode=='--boot-recover' then
+  if m.bootrecover()=='RESTORED_REBOOT_REQUIRED' then reboot() end
+ elseif mode=='--install' then
+  assert(fs.mkdir('/tmp/hg633-network-change.lock',700),'Another update is pending');owns=true
+  m.prepare(assert(arg[2]),arg[3]);m.install();reboot()
+ elseif mode=='--apply-staged' then
+  nx.nanosleep(3,0);assert(m.state()=='QUEUED');owns=true;m.install();reboot()
+ elseif mode=='--watch' then
+  owns=true
+  while m.state()=='AWAITING_CONFIRMATION' do
+   local j=m.journal();local dir=m.pending()
+   if fs.readfile(dir..'/confirm')==j.id then m.finishcommit();fs.rmdir('/tmp/hg633-network-change.lock');return end
+   if fs.readfile(dir..'/revert')==j.id or app.now()>=tonumber(assert(fs.readfile(dir..'/deadline'))) then m.restore();fs.rmdir('/tmp/hg633-network-change.lock');reboot();return end
+   nx.nanosleep(1,0)
+  end
+ elseif mode=='--confirm' then m.commit(assert(arg[2]));print('FIRMWARE_CONFIRMATION_REQUESTED')
+ elseif mode=='--rollback' then assert(m.state()=='AWAITING_CONFIRMATION');app.atomic(m.pending()..'/revert',m.journal().id)
+ else error('Usage: hg633-firmware --check FILE SHA256 | --install FILE SHA256 | --status | --confirm ID | --rollback') end
+end)
+if not ok then
+ app.mkdir(m.base());app.atomic(m.base()..'/last-error',tostring(err));io.stderr:write(tostring(err)..'\n')
+ if owns and fs.access(m.pending()..'/journal') and m.state()~='PREPARED' then
+  local restored,why=pcall(m.restore)
+  if restored then fs.rmdir('/tmp/hg633-network-change.lock');reboot() else app.atomic(m.base()..'/last-error',tostring(why));m.state('RECOVERY_FAILED') end
+ elseif owns then fs.rmdir('/tmp/hg633-network-change.lock') end
+ os.exit(1)
+end

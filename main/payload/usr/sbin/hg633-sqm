@@ -1,0 +1,15 @@
+#!/usr/bin/lua
+local m=require "luci.model.hg633sqm"
+if arg[1]=="--refresh" then
+ local state,err=m.refresh();print(state or "ERROR");if err then io.stderr:write(err.."\n") end
+ os.exit((state=="ACTIVE" or state=="DISABLED" or state=="WAITING_FOR_WAN") and 0 or 1)
+elseif arg[1]=="--watch" then
+ local nx=require "nixio"
+ while true do
+  local ok,err=pcall(m.refresh)
+  if not ok then io.stderr:write(tostring(err).."\n") end
+  nx.nanosleep(5,0)
+ end
+elseif arg[1]=="--status" then
+ print(require("luci.hg633json").encode(m.snapshot()))
+else io.stderr:write("Usage: hg633-sqm --refresh | --status | --watch\n");os.exit(2) end

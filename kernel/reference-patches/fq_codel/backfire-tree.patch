@@ -1,0 +1,24 @@
+diff --git a/package/kernel/modules/netsupport.mk b/package/kernel/modules/netsupport.mk
+index 53e218d26..a8fd2ca8b 100644
+--- a/package/kernel/modules/netsupport.mk
++++ b/package/kernel/modules/netsupport.mk
+@@ -546,6 +546,7 @@ define KernelPackage/sched
+ 	CONFIG_NET_SCH_ESFQ \
+ 	CONFIG_NET_SCH_ESFQ_NFCT=y \
+ 	CONFIG_NET_SCH_FIFO \
++	CONFIG_NET_SCH_FQ_CODEL \
+ 	CONFIG_NET_SCH_GRED \
+ 	CONFIG_NET_SCH_HFSC \
+ 	CONFIG_NET_SCH_HTB \
+diff --git a/target/linux/generic-2.6/config-2.6.30 b/target/linux/generic-2.6/config-2.6.30
+index 0ae82935c..adec73d42 100644
+--- a/target/linux/generic-2.6/config-2.6.30
++++ b/target/linux/generic-2.6/config-2.6.30
+@@ -1399,6 +1399,7 @@ CONFIG_NET_SCHED=y
+ # CONFIG_NET_SCH_ESFQ is not set
+ CONFIG_NET_SCH_ESFQ_NFCT=y
+ CONFIG_NET_SCH_FIFO=y
++# CONFIG_NET_SCH_FQ_CODEL is not set
+ # CONFIG_NET_SCH_GRED is not set
+ # CONFIG_NET_SCH_HFSC is not set
+ # CONFIG_NET_SCH_HTB is not set

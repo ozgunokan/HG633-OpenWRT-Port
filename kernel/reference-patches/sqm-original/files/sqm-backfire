@@ -1,0 +1,229 @@
+#!/bin/sh
+# sqm-backfire.sh - SQM-style traffic shaping for OpenWrt 10.03.1 (Backfire), kernel 2.6.30
+#
+# Kernel 2.6.30 has no fq_codel/codel/cake, so this uses:
+#   egress : HTB shaper (slightly below uplink) + SFQ leaves, 4 classes
+#   ingress: WAN ingress -> IFB redirect -> HTB shaper (below downlink) + SFQ, 3 classes
+#   classify: tc u32 only (no iptables needed)
+#
+# Usage:  sqm-backfire.sh start | stop | restart | status | check
+# Settings can be edited below or overridden from the environment, e.g.
+#   WAN_IF=ppp0 UPLINK_KBIT=9500 DOWNLINK_KBIT=48000 sh sqm-backfire.sh start
+#
+# Required kernel options (built-in or module):
+#   CONFIG_NET_SCHED, CONFIG_NET_SCH_HTB, CONFIG_NET_SCH_SFQ, CONFIG_NET_SCH_INGRESS,
+#   CONFIG_NET_CLS_U32, CONFIG_NET_CLS_ACT, CONFIG_NET_ACT_MIRRED, CONFIG_IFB
+#   (optional) size tables / "stab" for link-layer overhead: kernel >= 2.6.29
+
+# ---------------------------------------------------------------- settings
+WAN_IF="${WAN_IF:-ppp0}"          # shape on the IP-level WAN device (ppp0 for PPPoE)
+IFB_IF="${IFB_IF:-ifb0}"
+
+UPLINK_KBIT="${UPLINK_KBIT:-0}"     # measured line upload,   kbit/s (REQUIRED)
+DOWNLINK_KBIT="${DOWNLINK_KBIT:-0}" # measured line download, kbit/s (0 = no ingress shaping)
+UP_PCT="${UP_PCT:-90}"              # shape to this % of the line rate
+DOWN_PCT="${DOWN_PCT:-85}"          # ingress needs more headroom than egress
+
+# Link-layer compensation (needs tc/kernel "stab" support; skipped if unsupported)
+#   VDSL2 (PTM) + PPPoE : LINKLAYER=ethernet OVERHEAD=30
+#   ADSL (ATM)  + PPPoE : LINKLAYER=atm      OVERHEAD=40
+#   Plain Ethernet WAN  : LINKLAYER=none
+LINKLAYER="${LINKLAYER:-none}"
+OVERHEAD="${OVERHEAD:-0}"
+
+SFQ_LIMIT="${SFQ_LIMIT:-64}"        # packets per SFQ leaf; smaller = less bufferbloat
+
+INTERACTIVE_PORTS="${INTERACTIVE_PORTS:-22}"  # TCP/UDP ports treated as interactive
+BULK_PORTS="${BULK_PORTS:-}"                  # local ports treated as bulk (e.g. "6881 51413")
+
+TC="${TC:-tc}"
+# ---------------------------------------------------------------- helpers
+
+log()  { echo "sqm: $*"; }
+die()  { echo "sqm: ERROR: $*" >&2; exit 1; }
+
+# run a tc command, show it on failure
+t() {
+    if ! $TC "$@" 2>/tmp/sqm.err; then
+        echo "sqm: tc $* -> $(cat /tmp/sqm.err)" >&2
+        return 1
+    fi
+}
+
+pct() {          # pct <value> <percent>, minimum 8 kbit
+    v=$(( $1 * $2 / 100 ))
+    [ "$v" -lt 8 ] && v=8
+    echo "$v"
+}
+
+stab_args() {
+    case "$LINKLAYER" in
+        atm|ethernet) echo "stab overhead $OVERHEAD linklayer $LINKLAYER" ;;
+        *) echo "" ;;
+    esac
+}
+
+# root HTB, trying with stab first and falling back without it
+add_root_htb() {  # dev default_class
+    s="$(stab_args)"
+    if [ -n "$s" ]; then
+        if $TC qdisc add dev "$1" root handle 1: $s htb default "$2" r2q 10 2>/dev/null; then
+            log "$1: link-layer compensation on ($s)"
+            return 0
+        fi
+        log "$1: stab not supported by tc/kernel, continuing without overhead compensation"
+    fi
+    t qdisc add dev "$1" root handle 1: htb default "$2" r2q 10
+}
+
+add_class() {     # dev classid rate ceil prio
+    t class add dev "$1" parent 1:1 classid "$2" htb \
+        rate "${3}kbit" ceil "${4}kbit" prio "$5" quantum 1514
+}
+
+add_sfq() {       # dev parent_classid handle
+    $TC qdisc add dev "$1" parent "$2" handle "$3" sfq perturb 10 limit "$SFQ_LIMIT" 2>/dev/null \
+        || t qdisc add dev "$1" parent "$2" handle "$3" sfq perturb 10
+}
+
+f() {             # dev prio flowid <u32 match args...>
+    dev=$1; pr=$2; fl=$3; shift 3
+    t filter add dev "$dev" parent 1: protocol ip prio "$pr" u32 "$@" flowid "$fl"
+}
+
+# ---------------------------------------------------------------- egress
+
+setup_egress() {
+    R=$(pct "$UPLINK_KBIT" "$UP_PCT")
+    log "egress on $WAN_IF: shaping to ${R} kbit (line ${UPLINK_KBIT} kbit)"
+
+    add_root_htb "$WAN_IF" 30 || return 1
+    t class add dev "$WAN_IF" parent 1: classid 1:1 htb rate "${R}kbit" ceil "${R}kbit" quantum 1514 || return 1
+
+    #            dev       class  guaranteed          ceil  prio
+    add_class "$WAN_IF" 1:10 "$(pct "$R" 30)" "$R" 0 || return 1   # priority
+    add_class "$WAN_IF" 1:20 "$(pct "$R" 20)" "$R" 1 || return 1   # interactive
+    add_class "$WAN_IF" 1:30 "$(pct "$R" 40)" "$R" 2 || return 1   # best effort (default)
+    add_class "$WAN_IF" 1:40 "$(pct "$R" 10)" "$R" 3 || return 1   # bulk
+
+    for c in 10 20 30 40; do add_sfq "$WAN_IF" "1:$c" "$c:" || return 1; done
+
+    # priority: DSCP EF, CS6/CS7, ICMP, DNS, NTP, bare TCP ACKs
+    # (first filter is checked: if it fails, cls_u32 is missing and nothing would be classified)
+    f "$WAN_IF" 1 1:10 match ip tos 0xb8 0xfc || return 1
+    f "$WAN_IF" 1 1:10 match ip tos 0xc0 0xc0
+    f "$WAN_IF" 2 1:10 match ip protocol 1 0xff
+    f "$WAN_IF" 3 1:10 match ip protocol 17 0xff match ip dport 53 0xffff
+    f "$WAN_IF" 3 1:10 match ip protocol 6 0xff  match ip dport 53 0xffff
+    f "$WAN_IF" 4 1:10 match ip protocol 17 0xff match ip dport 123 0xffff
+    # TCP, 20-byte IP header, total length < 64, flags == ACK only
+    f "$WAN_IF" 5 1:10 match ip protocol 6 0xff \
+        match u8 0x05 0x0f at 0 match u16 0x0000 0xffc0 at 2 match u8 0x10 0xff at 33
+
+    # interactive: DSCP class 4 (CS4/AF4x), configured ports
+    f "$WAN_IF" 6 1:20 match ip tos 0x80 0xe0
+    for p in $INTERACTIVE_PORTS; do
+        f "$WAN_IF" 7 1:20 match ip protocol 6 0xff  match ip dport "$p" 0xffff
+        f "$WAN_IF" 7 1:20 match ip protocol 17 0xff match ip dport "$p" 0xffff
+    done
+
+    # bulk: DSCP CS1, configured local ports
+    f "$WAN_IF" 8 1:40 match ip tos 0x20 0xfc
+    for p in $BULK_PORTS; do
+        f "$WAN_IF" 9 1:40 match ip sport "$p" 0xffff
+    done
+    return 0
+}
+
+# ---------------------------------------------------------------- ingress
+
+setup_ingress() {
+    [ "$DOWNLINK_KBIT" -gt 0 ] || { log "DOWNLINK_KBIT=0, ingress shaping skipped"; return 0; }
+    R=$(pct "$DOWNLINK_KBIT" "$DOWN_PCT")
+    log "ingress on $WAN_IF via $IFB_IF: shaping to ${R} kbit (line ${DOWNLINK_KBIT} kbit)"
+
+    if ! ifconfig "$IFB_IF" >/dev/null 2>&1; then
+        insmod ifb numifbs=1 2>/dev/null || modprobe ifb 2>/dev/null
+        ifconfig "$IFB_IF" >/dev/null 2>&1 || { log "no $IFB_IF device (CONFIG_IFB missing?)"; return 1; }
+    fi
+    ifconfig "$IFB_IF" up
+
+    add_root_htb "$IFB_IF" 30 || return 1
+    t class add dev "$IFB_IF" parent 1: classid 1:1 htb rate "${R}kbit" ceil "${R}kbit" quantum 1514 || return 1
+    add_class "$IFB_IF" 1:10 "$(pct "$R" 30)" "$R" 0 || return 1   # priority
+    add_class "$IFB_IF" 1:30 "$(pct "$R" 60)" "$R" 2 || return 1   # best effort (default)
+    add_class "$IFB_IF" 1:40 "$(pct "$R" 10)" "$R" 3 || return 1   # bulk
+    for c in 10 30 40; do add_sfq "$IFB_IF" "1:$c" "$c:" || return 1; done
+
+    f "$IFB_IF" 1 1:10 match ip tos 0xb8 0xfc || return 1
+    f "$IFB_IF" 2 1:10 match ip protocol 1 0xff
+    f "$IFB_IF" 3 1:10 match ip protocol 17 0xff match ip sport 53 0xffff
+    f "$IFB_IF" 4 1:10 match ip protocol 17 0xff match ip sport 123 0xffff
+    for p in $INTERACTIVE_PORTS; do
+        f "$IFB_IF" 5 1:10 match ip protocol 6 0xff match ip sport "$p" 0xffff
+    done
+    f "$IFB_IF" 6 1:40 match ip tos 0x20 0xfc
+    for p in $BULK_PORTS; do
+        f "$IFB_IF" 7 1:40 match ip dport "$p" 0xffff
+    done
+
+    # redirect everything arriving on the WAN to the IFB device
+    t qdisc add dev "$WAN_IF" handle ffff: ingress || return 1
+    t filter add dev "$WAN_IF" parent ffff: protocol all prio 1 u32 match u32 0 0 \
+        action mirred egress redirect dev "$IFB_IF" || return 1
+    return 0
+}
+
+# ---------------------------------------------------------------- commands
+
+do_stop() {
+    $TC qdisc del dev "$WAN_IF" root    2>/dev/null
+    $TC qdisc del dev "$WAN_IF" ingress 2>/dev/null
+    $TC qdisc del dev "$IFB_IF" root    2>/dev/null
+    ifconfig "$IFB_IF" down 2>/dev/null
+    log "stopped (qdiscs removed from $WAN_IF and $IFB_IF)"
+}
+
+do_start() {
+    command -v "$TC" >/dev/null 2>&1 || die "'$TC' not found (install the tc package)"
+    ifconfig "$WAN_IF" >/dev/null 2>&1 || die "WAN interface '$WAN_IF' does not exist"
+    [ "$UPLINK_KBIT" -gt 0 ] 2>/dev/null || die "set UPLINK_KBIT (and DOWNLINK_KBIT) to your measured line rates"
+
+    do_stop >/dev/null
+    if setup_egress && setup_ingress; then
+        log "started"
+    else
+        log "setup failed, rolling back"
+        do_stop
+        exit 1
+    fi
+}
+
+do_status() {
+    for d in "$WAN_IF" "$IFB_IF"; do
+        ifconfig "$d" >/dev/null 2>&1 || continue
+        echo "===== $d qdiscs ====="; $TC -s qdisc show dev "$d"
+        echo "===== $d classes ====="; $TC -s class show dev "$d"
+    done
+}
+
+do_check() {
+    command -v "$TC" >/dev/null 2>&1 && log "tc: found" || log "tc: MISSING"
+    ifconfig "$WAN_IF" >/dev/null 2>&1 && log "WAN $WAN_IF: present" || log "WAN $WAN_IF: MISSING"
+    [ -e /proc/net/psched ] && log "packet scheduler: present" || log "packet scheduler: MISSING (CONFIG_NET_SCHED)"
+    if ifconfig "$IFB_IF" >/dev/null 2>&1; then log "$IFB_IF: present"
+    else log "$IFB_IF: not present yet (start will try 'insmod ifb')"; fi
+    for m in sch_htb sch_sfq sch_ingress cls_u32 act_mirred ifb; do
+        grep -q "^$m " /proc/modules 2>/dev/null && log "module $m: loaded"
+    done
+    log "built-in options do not show in /proc/modules; 'start' reports any missing qdisc"
+}
+
+case "$1" in
+    start)   do_start ;;
+    stop)    do_stop ;;
+    restart) do_stop; do_start ;;
+    status)  do_status ;;
+    check)   do_check ;;
+    *) echo "usage: $0 start|stop|restart|status|check"; exit 1 ;;
+esac

@@ -1,0 +1,10 @@
+#!/bin/sh
+printf '%s\n' '--- Persistent storage ---'
+cat /etc/hg633/storage-release 2>/dev/null
+cat /tmp/hg633-storage/status 2>/dev/null
+cat /proc/mtd
+cat /proc/mounts
+printf '%s\n' '--- Capacity ---'
+df -h /
+printf '%s\n' '--- UBI bad eraseblocks ---'
+cat /sys/class/ubi/ubi0/bad_peb_count 2>/dev/null

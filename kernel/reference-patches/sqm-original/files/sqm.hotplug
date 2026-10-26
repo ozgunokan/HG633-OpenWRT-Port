@@ -1,0 +1,10 @@
+#!/bin/sh
+# restart SQM when the configured WAN network comes up (e.g. PPPoE reconnect)
+
+[ "$(uci -q get sqm.main.enabled)" = "1" ] || exit 0
+[ "$INTERFACE" = "$(uci -q get sqm.main.network)" ] || exit 0
+
+case "$ACTION" in
+	ifup)   /etc/init.d/sqm restart ;;
+	ifdown) /etc/init.d/sqm stop ;;
+esac

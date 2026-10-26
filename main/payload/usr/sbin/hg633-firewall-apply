@@ -1,0 +1,38 @@
+#!/usr/bin/lua
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local m=require "luci.model.hg633firewall"
+local lan=require "luci.model.hg633lan"
+local mode=arg and arg[1]
+fs.mkdir(m.active,700)
+if not (fs.readfile("/proc/modules") or ""):match("xt_conntrack ") then assert(sys.call("insmod /lib/modules/hg633_xt_conntrack.ko")==0,"Conntrack match load failed") end
+if mode=="--refresh" then
+ for i=1,20 do local ok,err=pcall(m.refresh);if ok then os.exit(0) end;print(tostring(err));require("nixio").nanosleep(1,0) end
+ os.exit(1)
+end
+if mode=="--boot" then m.program(m.read());print("HG633_FIREWALL_READY");os.exit(0) end
+local id=fs.readfile(m.workdir.."/id");assert(id and fs.access(m.workdir.."/lock"),"Invalid firewall transaction")
+local old=m.read();local candidate=m.read(m.workdir)
+m.state("APPLYING");require("nixio").nanosleep(1,0)
+local ok,err=pcall(m.program,candidate);if not ok then print(tostring(err)) end
+local committed=false
+if ok then
+ local deadline=tonumber(sys.exec("cut -d. -f1 /proc/uptime"))+120
+ lan.atomic(m.workdir.."/deadline",tostring(deadline));m.state("AWAITING_CONFIRMATION")
+ while tonumber(sys.exec("cut -d. -f1 /proc/uptime"))<deadline do
+  if fs.readfile(m.workdir.."/revert")==id then break end
+  if fs.readfile(m.workdir.."/confirm")==id then
+   local saved=pcall(function() fs.mkdir(m.configdir,700);m.write(m.configdir.."/firewall.previous",old);m.write(m.configdir.."/firewall",candidate);assert(sys.call("sync")==0) end)
+   if saved then committed=true;m.state("COMMITTED") end
+   break
+  end
+  require("nixio").nanosleep(1,0)
+ end
+end
+if not committed then
+ m.state("RESTORING")
+ local restored,reason=pcall(m.program,old)
+ if restored then fs.mkdir(m.configdir,700);m.write(m.configdir.."/firewall",old);sys.call("sync") else print(tostring(reason)) end
+ m.state(restored and (ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") or "RECOVERY_FAILED")
+end
+fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock")

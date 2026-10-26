@@ -1,0 +1,12 @@
+#!/bin/sh
+# HG633 uses a vendor boot layout and a separate persistent DATA root.
+# Only this port's hash-verified package formats are accepted.
+mode=--install
+if [ "${1:-}" = "-T" ]; then mode=--check;shift;fi
+[ "$#" -eq 2 ] || { echo 'Usage: sysupgrade [-T] update.bin|applications.hgu SHA256' >&2;exit 2; }
+case "$1" in
+ *.bin) exec lua /usr/sbin/hg633-firmware "$mode" "$1" "$2" ;;
+ *.hgu) exec lua /usr/sbin/hg633-upgrade "$mode" "$1" "$2" ;;
+ *) echo 'Use an HG633 firmware .bin or application .hgu package with its SHA256.' >&2
+    echo 'Raw NAND, uImage and generic OpenWrt images are not accepted.' >&2;exit 2 ;;
+esac

@@ -1,0 +1,49 @@
+<%+header%>
+<a class="network-back" href="<%=luci.dispatcher.build_url('admin','network','network')%>">← Interfaces</a>
+<div class="dashboard-head"><div><h2>LAN</h2><p class="page-subtitle">LAN2, LAN4 and both Wi-Fi networks.</p></div><span class="badge">br-lan</span></div>
+<div id="lan-notice" class="dashboard-error" role="status" hidden></div>
+<div class="lan-tabs" role="tablist"><button type="button" data-panel="lan-general" role="tab" aria-selected="true" class="active">General Settings</button><button type="button" data-panel="lan-dhcp-panel" role="tab" aria-selected="false">DHCP Server</button><button type="button" data-panel="lan-static-panel" role="tab" aria-selected="false">Static Leases</button></div>
+<form id="lan-form" autocomplete="off">
+<div class="lan-panel" id="lan-general">
+<section class="dashboard-card"><div class="card-head"><h3>LAN address</h3></div>
+<% for _,f in ipairs({{"ip","IPv4 address"},{"netmask","IPv4 netmask"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="15" /></div><% end %>
+<p class="lan-help">Address changes disconnect LAN clients. Use the dedicated LAN3 management connection at <a href="http://192.168.0.100/cgi-bin/luci/">192.168.0.100</a> before applying an address change.</p>
+<p class="lan-help">WAN remains on LAN1. LAN3 management stays separate at 192.168.0.100/24.</p>
+</section></div>
+<div class="lan-panel" id="lan-dhcp-panel" hidden><section class="dashboard-card"><div class="card-head"><h3>DHCP server</h3><label class="lan-toggle"><input type="checkbox" id="lan-dhcp"<% if settings.dhcp=="1" then %> checked<% end %> /> Enabled</label></div>
+<% for _,f in ipairs({{"start","First client address"},{"stop","Last client address"},{"lease","Lease time (seconds)"},{"dns","DNS servers"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="64" /></div><% end %>
+<p class="lan-help">120-604800 seconds. Separate DNS addresses with spaces. The router's LAN address is advertised as the gateway.</p>
+</section></div>
+<div class="lan-panel" id="lan-static-panel" hidden><section class="dashboard-card lan-hosts"><div class="card-head"><h3>Static DHCP leases</h3><span class="card-kicker">Up to 64 devices</span></div>
+<div class="lan-field"><label for="lan-hosts">MAC address / IPv4 address / optional hostname</label><textarea id="lan-hosts" name="hosts" rows="6" spellcheck="false" placeholder="02:11:22:33:44:55 192.168.50.20 printer"><%=pcdata(settings.hosts)%></textarea><small>One device per line. Addresses may be outside the dynamic pool but must belong to this LAN.</small></div>
+</section></div>
+<div class="lan-actions"><p>Changes are tested for 120 seconds. Confirm to save them permanently, or the previous settings return automatically.</p><button id="lan-apply" type="submit">Save &amp; apply</button></div>
+</form>
+<section id="lan-confirm-panel" class="dashboard-card" hidden><h3>Check your LAN connection</h3><p id="lan-countdown"></p><button id="lan-confirm" type="button">Keep these settings</button> <button id="lan-revert" type="button">Revert now</button></section>
+<style>
+.network-back{display:inline-block;font-size:12px;margin-bottom:20px}.lan-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid #dce4eb}.modern .lan-tabs button{background:transparent;color:#74869a;border:0;border-radius:0;border-bottom:2px solid transparent;padding:10px 16px}.modern .lan-tabs button.active{color:#008f87;border-bottom-color:#008f87;background:white}.lan-panel[hidden]{display:none}.lan-panel{max-width:800px}.lan-panel .lan-hosts{margin-top:0}
+
+.lan-field{margin:16px 0}.lan-field label{display:block;font-size:12px;font-weight:600;margin-bottom:7px}.lan-field input,.lan-field textarea{display:block;width:100%;max-width:none;box-sizing:border-box;padding:9px 10px!important;min-height:38px}.lan-field textarea{font-family:monospace;resize:vertical}.lan-field small,.lan-help{font-size:11px;color:#8090a2;line-height:1.7}.lan-toggle{font-size:11px;display:flex;gap:6px;align-items:center}.lan-hosts{margin-top:20px}.lan-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:22px 0}.lan-actions p{font-size:12px;color:#8090a2;max-width:650px}#lan-confirm-panel{margin-top:20px;background:#f5fffb}#lan-confirm-panel p{font-size:12px}#lan-notice[hidden],#lan-confirm-panel[hidden]{display:none}.modern button:disabled{opacity:.5;cursor:wait}@media(max-width:760px){.lan-actions{flex-direction:column;align-items:stretch}}
+</style>
+<script>
+(function(){
+ Array.prototype.forEach.call(document.querySelectorAll('.lan-tabs button'),function(button){button.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('.lan-tabs button'),function(b){var active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');document.getElementById(b.getAttribute('data-panel')).hidden=!active;});};});
+ document.getElementById('lan-form').addEventListener('invalid',function(e){var panel=e.target.closest('.lan-panel');if(panel){var tab=document.querySelector('.lan-tabs button[data-panel="'+panel.id+'"]');if(tab)tab.click();}},true);
+
+ var urls={apply:<% luci.http.write_json(luci.dispatcher.build_url("admin","hg633_lan_apply")) %>,status:<% luci.http.write_json(luci.dispatcher.build_url("admin","hg633_lan_status")) %>,confirm:<% luci.http.write_json(luci.dispatcher.build_url("admin","hg633_lan_confirm")) %>};
+ var token=<% luci.http.write_json(luci.dispatcher.context.urltoken.stok) %>,id=null,busy=false,last=null,form=document.getElementById('lan-form'),notice=document.getElementById('lan-notice'),panel=document.getElementById('lan-confirm-panel');
+ function message(t){notice.hidden=false;notice.textContent=t;}
+ function request(url,data,cb){var x=new XMLHttpRequest();x.open(data?'POST':'GET',url,true);if(data)x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');x.timeout=8000;x.onreadystatechange=function(){if(x.readyState!==4)return;try{cb(JSON.parse(x.responseText),x.status);}catch(e){cb(null,x.status);}};x.onerror=x.ontimeout=function(){cb(null,0);};x.send(data||null);}
+ function values(s){['ip','netmask','start','stop','lease','dns','hosts'].forEach(function(k){document.getElementById('lan-'+k).value=s[k];});document.getElementById('lan-dhcp').checked=s.dhcp==='1';}
+ function poll(){request(urls.status,null,function(s){if(!s){if(busy)message('Reconnecting to the router. The previous settings return if you do not confirm.');return;}id=s.id;busy=['QUEUED','APPLYING','AWAITING_CONFIRMATION','RESTORING'].indexOf(s.state)!==-1;
+  Array.prototype.forEach.call(form.elements,function(e){e.disabled=busy;});
+  panel.hidden=s.state!=='AWAITING_CONFIRMATION';document.getElementById('lan-confirm').disabled=!s.can_confirm;document.getElementById('lan-revert').disabled=!s.can_confirm;
+  document.getElementById('lan-countdown').textContent='Active LAN: '+(s.active_ip||'')+'. '+s.remaining+' seconds left to confirm.';
+  if(s.state!==last){last=s.state;if(s.state==='COMMITTED'){values(s.settings);message('LAN settings saved.');}else if(s.state==='ROLLED_BACK'||s.state==='FAILED_ROLLED_BACK'){values(s.settings);message('Previous LAN settings restored.');}else if(s.state==='RECOVERY_FAILED')message('LAN recovery needs attention. Keep using LAN3 management.');else if(busy)message(s.state==='AWAITING_CONFIRMATION'?'Test your connection, then keep these settings.':'Applying LAN settings...');}
+ });}
+ form.onsubmit=function(e){e.preventDefault();if(busy)return;var parts=['token='+encodeURIComponent(token)];['ip','netmask','start','stop','lease','dns','hosts'].forEach(function(k){parts.push(k+'='+encodeURIComponent(document.getElementById('lan-'+k).value));});parts.push('dhcp='+(document.getElementById('lan-dhcp').checked?'1':'0'));request(urls.apply,parts.join('&'),function(s,status){if(status!==200||!s){message(s&&s.error||'Could not start LAN update.');return;}busy=true;poll();});};
+ function confirm(revert){request(urls.confirm,'token='+encodeURIComponent(token)+'&id='+encodeURIComponent(id||'')+(revert?'&revert=1':''),function(s,status){if(status!==200)message(s&&s.error||'Could not confirm LAN update.');else poll();});}
+ document.getElementById('lan-confirm').onclick=function(){confirm(false);};document.getElementById('lan-revert').onclick=function(){confirm(true);};poll();setInterval(poll,2000);
+})();
+</script>
+<%+footer%>

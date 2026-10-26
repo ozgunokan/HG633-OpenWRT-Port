@@ -1,0 +1,10 @@
+{
+  "source": "https://www.netfilter.org/projects/iptables/files/iptables-1.4.6.tar.bz2",
+  "source_sha256": "6e732798cad62163d6e033aa52e22b771246556a230c0f66cd33fe69e96d72a4",
+  "kernel_source": "hg633-wifi-kernel/net/netfilter/xt_conntrack.c",
+  "kernel_config_unchanged": true,
+  "files": {
+    "libxt_conntrack.so": "f557d7a4bf23dbd930d22a99d0cfe10e5c87ac4d8834e2362c0914c0c0f56392",
+    "xt_conntrack.ko": "657a12fc1b9913eedb93200f9b50d85f797c92d0337904b3ae2e48c87f124bbe"
+  }
+}

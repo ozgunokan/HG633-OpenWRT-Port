@@ -1,0 +1,35 @@
+# Durum — 2026-10-26
+
+| Özellik | Durum / sınır |
+| --- | --- |
+| Kalıcı DATA | UBI/gluebi üzerinde JFFS2; MAIN bootstrap ayrı |
+| Ethernet WAN | DHCP/static/PPPoE, VLAN 35 gerçek ONT üzerinde doğrulandı |
+| LAN/DHCP | LAN2/LAN4/Wi-Fi; LAN3 ayrı kurtarma bağlantısı |
+| Wi-Fi | 2.4/5 GHz, orijinal karta ait RF profili, ülke/güç/güvenlik/kanal genişliği UI |
+| RPS | #49 üzerinde mevcut; mod 3 kontrollü testlerde kullanıldı |
+| SQM | FQ-CoDel backport, HTB/IFB; günlük profil 90/45 Mbps |
+| Donanım NAT | Kısıtlı LAN4 IPv4 TCP / Ethernet PPPoE VLAN 35 yolunda kontrollü testler; tüm arayüz/protokoller için genel offload iddiası yok |
+| Software flow offload | Bu eski kernelde desteklenmiyor; RPS ile aynı özellik değil |
+| Offload politikası | Automatic/Hardware/Disabled; Software desteklenmiyorsa seçilemez. SQM/Zapret ile uyumluluk korumaları var |
+| Zapret | NAT sonrası eşleşen çift yönlü akışlarla autohostlist, öğrenme ve strateji UI; her site/operatör için garanti yok |
+| DoH | TLS doğrulamalı motor, LAN cache ve DNS yönlendirmesi |
+| LuCI | Interfaces/Wi-Fi/firewall/SQM/DSL, light/dark/auto tema, loglar, administration/NTP ve güncelleme/ayar yönetimi |
+| LED | Internet gerçek WAN IP+rota+fiziksel linke; WLAN açık ve UP radyo durumuna bağlı. DSL/USB/Power korunuyor |
+| Loglar | RAM'de 128 KiB syslog ring; kernel/system görünümü, arama/yenileme/indirme |
+| Sıcaklık | Ham değerin Fahrenheit kabul edilmesiyle °C gösterimi; sensör birimi kalibre/doğrulanmış değil |
+| DSL | Gerçek VDSL hatta ShowTime, PPP/PAP ve IPCP adres alımı başarılı; IP internet erişimi henüz kanıtlanmadı |
+
+## Ölçümler
+
+LAN4 PPPoE: SQM kapalı 92.47/55.08 Mbps; SQM 90/45 açık 84.43/42.31 Mbps. SQM+Zapret+DoH birlikte üç ölçüm: 80.47/42.30, 83.93/42.51, 84.19/42.51 Mbps. Uzak Wi-Fi testinde orijinal 5 GHz RF profiliyle 93.1/54.3 Mbps görüldü. Farklı ortamda tekrarlanmalıdır; hız/ısı garantisi değildir.
+
+## Kalan işler
+
+1. DSL: gerçek hatta TCP/HTTP testi ve çift yönlü capture ile IP veri yolunu tamamlamak.
+2. DSL saha betiğinde XTM netdev kaldırmanın boş arayüz adıyla hata vermesini düzeltmek; gerçek hatta yeniden sınamak.
+3. Genel ilk kurulum ve temiz makineden yeniden derleme akışını tamamlamak; kişisel base snapshot bağımlılığını kaldırmak.
+4. Donanım NAT kapsamını/yeniden bağlantı ve uzun süreli kararlılığı genişletmek; SQM/Zapret güvenlik geçişlerini korumak.
+5. Geliştirme bitince LAN3'ü normal LAN'a katma ve kurtarma erişimini yeniden tasarlama.
+6. LED fiziksel geçişleri, soğuk açılış, yedek/restore, tema ve servis matrisini sürüm adayıyla yeniden doğrulamak.
+
+Saha ve kullanıcı testleri ile statik kaynak testleri ayrı tutulur. Bir UI seçeneğinin görünmesi donanım desteğinin kanıtı değildir.

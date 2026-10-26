@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+cli=/v/cli/hg633/temperature
+value() { sed -n 's/.*alias([^)]*) *= *\([0-9a-fA-F][0-9a-fA-F]*\).*/\1/p' | head -n 1; }
+case "${1:-}" in
+ --start)
+  mkdir -p "$cli"
+  for name in get_tsenser_status get_tsenser_temp set_tsenser_status; do
+   cp "/usr/share/hg633-routing/temperature-$name" "$cli/$name"
+  done
+  if ! grep -q '^hi_kpower ' /proc/modules; then insmod /vendor/modules/hi_kpower.ko; fi
+  /v/hc "$cli/set_tsenser_status" -v mode 1 >/dev/null
+  mode=$(/v/hc "$cli/get_tsenser_status" | value)
+  [ "$mode" = 00000001 ]
+  echo HG633_TEMPERATURE_ENABLED_FAHRENHEIT_ASSUMPTION_UNVERIFIED
+  ;;
+ --read)
+  grep -q '^hi_kpower ' /proc/modules || exit 1
+  mode=$(/v/hc "$cli/get_tsenser_status" | value)
+  [ "$mode" = 00000001 ] || exit 1
+  raw=$(/v/hc "$cli/get_tsenser_temp" | value)
+  case "$raw" in ''|*[!0-9a-fA-F]*) exit 1;; esac
+  [ "${#raw}" -le 8 ] || exit 1
+  number=$((0x$raw))
+  [ "$number" -gt 0 ] && [ "$number" -lt 255 ] || exit 1
+  echo "$number"
+  ;;
+ *) echo 'Usage: hg633-temperature --start | --read' >&2; exit 2;;
+esac

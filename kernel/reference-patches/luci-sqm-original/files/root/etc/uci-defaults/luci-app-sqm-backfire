@@ -1,0 +1,10 @@
+#!/bin/sh
+# let LuCI restart SQM when /etc/config/sqm is applied
+uci -q batch <<-EOF >/dev/null
+	delete ucitrack.@sqm[-1]
+	add ucitrack sqm
+	set ucitrack.@sqm[-1].init=sqm
+	commit ucitrack
+EOF
+rm -rf /tmp/luci-indexcache /tmp/luci-modulecache
+exit 0

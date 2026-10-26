@@ -1,0 +1,21 @@
+#!/bin/sh
+# Start only the managed watcher; no acceleration or network reconfiguration here.
+set -eu
+state=/tmp/hg633-sqm
+mkdir -p "$state"
+mkdir "$state/watcher-start.lock" || { echo SQM_WATCHER_START_BUSY; exit 1; }
+trap 'rmdir "$state/watcher-start.lock"' 0
+if [ -f "$state/watcher.pid" ]; then
+    pid=$(cat "$state/watcher.pid")
+    case "$pid" in ''|*[!0-9]*) echo INVALID_SQM_WATCHER_PID; exit 1 ;; esac
+    if [ -r "/proc/$pid/cmdline" ] && tr '\000' ' ' < "/proc/$pid/cmdline" | grep -q '/usr/sbin/hg633-sqm --watch'; then
+        echo HG633_SQM_WATCHER_ALREADY_RUNNING
+        exit 0
+    fi
+fi
+lua /usr/sbin/hg633-sqm --watch > "$state/watcher.log" 2>&1 &
+pid=$!
+echo "$pid" > "$state/watcher.pid"
+sleep 1
+kill -0 "$pid"
+echo HG633_SQM_WATCHER_RUNNING

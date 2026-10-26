@@ -1,0 +1,20 @@
+#!/usr/bin/lua
+-- Managed defaults for the independently tested #47 extension. Old kernels
+-- and the self-contained recovery image retain their original mode 0.
+local fs=require "nixio.fs"
+local diagnostic=fs.readfile("/proc/net/hg633_rps") or ""
+if not diagnostic:find("ifb_moved",1,true) then print("HG633_RPS_EXTENSION_UNAVAILABLE");os.exit(0) end
+local u=require("luci.model.uci").cursor("/etc/hg633/rps-config")
+local c=u:get_all("rps","main") or {}
+local enabled=c.enabled or "1";local mapping=c.map or "0 0 1"
+assert(enabled=="0" or enabled=="1","Invalid RPS enable setting")
+local n=0;for cpu in mapping:gmatch("%S+") do assert(cpu=="0" or cpu=="1","Invalid RPS CPU");n=n+1 end
+assert(n>=1 and n<=8 and mapping:match("^[01 ]+$"),"Invalid RPS map")
+mapping=mapping:gsub(" +"," "):gsub("^ ",""):gsub(" $","")
+local base="/proc/sys/net/core/"
+local function set(name,value) assert(fs.writefile(base..name,value.."\n"));local actual=(fs.readfile(base..name) or ""):gsub("%s+"," "):gsub("^ ",""):gsub(" $","");if name=="hg633_rps_map" then actual=actual:gsub(" %-1","") end;assert(actual==value,"RPS readback failed: "..name) end
+set("hg633_wan_rx_cpu0","0")
+if enabled=="1" then
+ set("hg633_rps_map",mapping);set("hg633_rps_scope","19");set("hg633_wan_rx_cpu0","3")
+ print("HG633_RPS_RUNNING mode=3 scope=19 map="..mapping)
+else print("HG633_RPS_DISABLED") end

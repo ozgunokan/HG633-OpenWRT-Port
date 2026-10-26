@@ -1,0 +1,22 @@
+{
+  "status": "MAIN_NAND_INSTALLED_VERIFIED_DEFAULT_DISABLED",
+  "maintained_source": "../hg633-sqm-stage/payload",
+  "review_and_tests": "../hg633-sqm-stage/README.md",
+  "candidate_builder": "../hg633-sqm-stage/assemble-candidate.py",
+  "ram_kernel_builder": "../hg633-sqm-stage/build-ram-candidate.py",
+  "production_kernel_has_scheduler_core": true,
+  "runtime_boot_and_shaping_verified": true,
+  "enable_by_default": false,
+  "next_gate": "Sustained bidirectional and physical-port performance checks; kernel-inclusive network upgrades remain separate work.",
+  "native_evidence": "../hg633-sqm-stage/integration-status.json",
+  "kernel_fixes": [
+    "../hg633-sqm-stage/source/arm-memset-return-contract.patch",
+    "../hg633-sqm-stage/source/hsan-skb-action-padding.patch"
+  ],
+  "receive_steering_source": "../hg633-sqm-stage/source/wan-rx-flow-hash.patch",
+  "receive_steering_evidence": "../hg633-sqm-stage/receive-steering-status.json",
+  "ui_choices_source": "../hg633-sqm-stage/payload",
+  "production_kernel": "#45",
+  "NAND_readback_verified": true,
+  "maintained_main_kernel_sources": "kernel-sqm"
+}

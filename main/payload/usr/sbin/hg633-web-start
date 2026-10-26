@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+if [ -x /usr/sbin/hg633-logging-start ]; then
+ /bin/sh /usr/sbin/hg633-logging-start > /tmp/hg633-logging-start.log 2>&1 || echo HG633_LOGGING_START_FAILED
+fi
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+# Reconcile LAN-bound SSH after the bridge exists or its address changed.
+if [ -x /usr/sbin/hg633-temperature ]; then
+ /usr/sbin/hg633-temperature --start > /tmp/hg633-temperature-start.log 2>&1 || echo HG633_TEMPERATURE_START_FAILED
+fi
+if [ -x /usr/sbin/hg633-admin ]; then
+ lua /usr/sbin/hg633-admin --start > /tmp/hg633-ssh-reconcile.log 2>&1 || echo HG633_SSH_RECONCILE_FAILED
+fi
+if [ -x /usr/sbin/hg633-leds-start ]; then
+ /bin/sh /usr/sbin/hg633-leds-start > /tmp/hg633-leds-start.log 2>&1 || echo HG633_LEDS_START_FAILED
+fi
+# Application updates also retain the clock watcher on older boot seeds.
+if [ -x /usr/sbin/hg633-doh-start ]; then
+ /bin/sh /usr/sbin/hg633-doh-start > /tmp/hg633-doh-start.log 2>&1 || echo HG633_DOH_START_FAILED
+fi
+if [ -x /usr/sbin/hg633-time-start ]; then
+ /bin/sh /usr/sbin/hg633-time-start > /tmp/hg633-time-start.log 2>&1 || echo HG633_TIME_START_FAILED
+fi
+lan_ip=${HG633_LAN_IP:-$(lua /usr/sbin/hg633-lan-apply --address)}
+mkdir -p /tmp/hg633-web
+if [ -f /tmp/hg633-web/server.pid ]; then
+ web_pid=$(cat /tmp/hg633-web/server.pid)
+ case "$web_pid" in ''|*[!0-9]*) ;; *)
+  if [ -r "/proc/$web_pid/cmdline" ] && tr '\000' ' ' < "/proc/$web_pid/cmdline" | grep -q '^/usr/sbin/uhttpd '; then
+   echo HG633_WEB_ALREADY_RUNNING; exit 0
+  fi ;;
+ esac
+fi
+/usr/sbin/uhttpd -f -p 192.168.0.100:80 -p "$lan_ip:80" -h /www -x /cgi-bin -D -S -t 60 -T 30 > /tmp/hg633-web/server.log 2>&1 < /dev/null &
+web_pid=$!
+sleep 1
+kill -0 "$web_pid"
+echo "$web_pid" > /tmp/hg633-web/server.pid
+echo HG633_WEB_READY

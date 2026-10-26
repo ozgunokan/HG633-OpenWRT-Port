@@ -1,0 +1,9 @@
+<%+header%>
+<h2>Interfaces</h2><table class="cbi-section-table"><tr><th>Role</th><th>Port / device</th><th>Address</th></tr>
+<tr><td>WAN / DHCP client</td><td>LAN1 / eth0.2</td><td>Automatic</td></tr>
+<tr><td>LAN / DHCP server</td><td>LAN2, LAN4, Wi-Fi / br-lan</td><td><%=pcdata(require("luci.model.hg633lan").read().ip)%></td></tr>
+<tr><td>Management</td><td>LAN3 / eth0.4</td><td>192.168.0.100/24</td></tr></table>
+<p>LAN addressing and DHCP are available under Network → LAN &amp; DHCP. WAN settings currently use the dedicated DHCP uplink profile.</p>
+<details><summary>Live interfaces</summary><pre><%=pcdata(require("luci.sys").exec("ifconfig"))%></pre></details>
+<details><summary>Routes</summary><pre><%=pcdata(require("luci.sys").exec("route -n"))%></pre></details>
+<%+footer%>

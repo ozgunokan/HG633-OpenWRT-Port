@@ -1,0 +1,49 @@
+#!/usr/bin/lua
+local m=require "luci.model.hg633upgrade"
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local n=require "nixio"
+local mode=arg and arg[1]
+local function reboot() assert(m.root=="");assert(sys.call("/bin/busybox sync")==0);assert(sys.call("/sbin/reboot -f")==0,"Reboot failed") end
+local function fail(err)
+ m.mkdir(m.base());m.atomic(m.base().."/last-error",tostring(err));print(tostring(err))
+end
+local function lock() assert(fs.mkdir("/tmp/hg633-network-change.lock",700),"Another network/update operation is pending") end
+local owns=false
+local recovering=false
+local ok,err=pcall(function()
+ if mode=="--check" then local j=m.validate(assert(arg[2]),arg[3]);print("HG633_APPLICATION_PACKAGE_VALID "..j.release.." files="..#j.files)
+ elseif mode=="--install" then
+  lock();owns=true;local prepared,reason=pcall(m.prepare,assert(arg[2]),arg[3]);if not prepared then m.release_lock();owns=false;error(reason) end
+  m.install();print("HG633_UPDATE_INSTALLED_REBOOTING; reconnect and confirm within 180 seconds",true);reboot()
+ elseif mode=="--apply-staged" then
+  n.nanosleep(3,0);assert(m.state()=="QUEUED");owns=true;m.install();reboot()
+ elseif mode=="--boot-recover" then recovering=true;m.bootrecover()
+ elseif mode=="--watch" then
+  owns=true
+  while m.state()=="AWAITING_CONFIRMATION" do
+   local j=m.journal()
+   if fs.readfile(m.pending().."/confirm")==j.id then m.finishcommit();m.release_lock();return end
+   if fs.readfile(m.pending().."/revert")==j.id or m.now()>=tonumber(assert(fs.readfile(m.pending().."/deadline"))) then
+    m.restore();m.release_lock();reboot();return
+   end
+   n.nanosleep(1,0)
+  end
+ elseif mode=="--confirm" then m.commit(assert(arg[2]));print("HG633_UPDATE_CONFIRMATION_REQUESTED")
+ elseif mode=="--status" then print(require("luci.model.hg633upgradejson").encode(m.status()))
+ elseif mode=="--rollback" then
+  assert(m.state()=="AWAITING_CONFIRMATION");m.atomic(m.pending().."/revert",m.journal().id);print("HG633_ROLLBACK_REQUESTED")
+ elseif mode=="--previous" then
+  lock();owns=true;m.clearrolled();assert(not fs.access(m.pending()),"Pending update exists")
+  assert(m.state(m.base().."/previous")=="COMMITTED","No previous application backup")
+  assert(fs.rename(m.base().."/previous",m.pending()));m.restore();reboot()
+ else error("Usage: hg633-upgrade --check FILE SHA256 | --install FILE SHA256 | --status | --confirm ID | --rollback | --previous") end
+end)
+if not ok then
+ if owns or recovering then fail(err) else print(tostring(err)) end
+ if (owns or recovering) and fs.access(m.pending().."/journal") and m.state()~="PREPARED" then
+  local restored,reason=pcall(m.restore)
+  if restored then m.release_lock();reboot() else fail(reason) end
+ elseif owns then m.release_lock() end
+ os.exit(1)
+end

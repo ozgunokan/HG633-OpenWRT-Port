@@ -1,0 +1,49 @@
+module("luci.controller.hg633interfaces",package.seeall)
+function index()
+ entry({"admin","hg633_interfaces_status"},call("snapshot")).leaf=true
+ entry({"admin","network","network","devices"},template("hg633/devices"),nil).leaf=true
+ entry({"admin","network","network","globals"},template("hg633/network-globals"),nil).leaf=true
+end
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local link=require "luci.model.hg633wanlink"
+local function read(p) return fs.readfile(p) or "" end
+local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+function snapshot()
+ local devices={}
+ local links={}
+ for i=1,4 do
+  local cmd="/v/hc /v/cli/api/ecs/mdio/read_inner -v phy_addr "..i.." reg_addr 1 2>/dev/null"
+  sys.exec(cmd);local out=sys.exec(cmd);local hex=out:match("alias%(data%s*%)%s*=%s*(%x+)")
+  local n=hex and tonumber(hex,16)
+  if n and n~=65535 then links["eth0."..(i+1)]=math.floor(n/4)%2==1 end
+ end
+ local names={"br-lan","eth0.2","eth0.3","eth0.4","eth0.5","wl0","wl1"};local seen={};for _,d in ipairs(names) do seen[d]=true end;for _,d in ipairs(link.devices()) do if not seen[d] then names[#names+1]=d;seen[d]=true end end
+ for _,name in ipairs(names) do
+  if fs.access("/sys/class/net/"..name) then
+   local text=sys.exec("ifconfig "..name.." 2>/dev/null")
+   local flags=tonumber(trim(read("/sys/class/net/"..name.."/flags"))) or 0
+   local d={name=name,mac=trim(read("/sys/class/net/"..name.."/address")),mtu=tonumber(trim(read("/sys/class/net/"..name.."/mtu"))),up=flags%2==1,link=links[name],ip=text:match("inet addr:([%d%.]+)"),netmask=text:match("Mask:([%d%.]+)"),counters={},ports={}}
+   if name=="br-lan" and fs.access("/sys/class/net/br-lan/brif") then for port in fs.dir("/sys/class/net/br-lan/brif") do if port~="." and port~=".." then d.ports[#d.ports+1]=port end end;table.sort(d.ports) end
+   devices[name]=d
+   -- Vendor /proc/net/dev has extra multicast/broadcast columns. Named
+   -- sysfs attributes avoid shifting TX fields and work for PPP/bridge too.
+   for _,key in ipairs({"rx_bytes","rx_packets","rx_errors","tx_bytes","tx_packets","tx_errors"}) do
+    d.counters[key]=tonumber(trim(read("/sys/class/net/"..name.."/statistics/"..key)))
+   end
+  end
+ end
+ local wan=require("luci.model.hg633wan")
+ local wcfg=wan.read(fs.access(wan.active.."/network") and wan.active or nil)
+ local interfaces={{name="lan",device="br-lan",protocol="Static address",state=devices["br-lan"] and devices["br-lan"].up and "UP" or "DOWN",role="LAN2, LAN4, Wi-Fi",editable=true},
+  {name="wan",device=link.logical(),carrier=links["eth0.2"],protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role="LAN1",editable=true},
+  {name="management",device="eth0.4",protocol="Static address",state=devices["eth0.4"] and devices["eth0.4"].up and "UP" or "DOWN",role="LAN3",editable=false}}
+ local lease=read("/tmp/hg633-routing/wan.lease");local gateway=lease:match("gateway=([%d%.]+)")
+ local uptime=tonumber(read("/proc/uptime"):match("^[%d%.]+")) or 0
+ local since=tonumber((fs.readfile("/tmp/hg633-routing/wan-up-since")))
+ interfaces[2].uptime=since and math.max(0,uptime-since) or nil;interfaces[2].gateway=gateway
+ local lower=link.lower(wcfg)
+ interfaces[2].mac_device=lower
+ interfaces[2].mac=devices[lower] and devices[lower].mac or devices["eth0.2"] and devices["eth0.2"].mac
+ luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.write(require("luci.hg633json").encode({interfaces=interfaces,devices=devices,forwarding=trim(read("/proc/sys/net/ipv4/ip_forward")),dns=read("/etc/resolv.conf")}))
+end

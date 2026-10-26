@@ -1,0 +1,29 @@
+#!/bin/sh
+# PPPoE/MTU-safe TCP negotiation for routed LAN traffic. No filter/NAT policy changes.
+set -e
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+wan=$1
+network=$2
+case "$wan" in pppoe-wan|eth0.2) ;; eth0.2.*) vlan=${wan#eth0.2.};case "$vlan" in ''|*[!0-9]*) exit 2;; esac;[ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ];; *) exit 2;; esac
+case "$network" in ''|*[!0-9./]*|*/*/*) exit 2;; */*) ;; *) exit 2;; esac
+# Application-only updates cannot install kernel modules. An older seed keeps
+# its working forwarding policy until these matching dependencies are installed.
+for module in iptable_mangle xt_TCPMSS; do
+    if ! grep -q "^$module " /proc/modules && [ ! -f "/lib/modules/$module.ko" ]; then
+        echo "HG633_MSS_UNAVAILABLE missing=$module; forwarding policy preserved"
+        exit 0
+    fi
+done
+grep -q '^iptable_mangle ' /proc/modules || insmod /lib/modules/iptable_mangle.ko
+grep -q '^xt_TCPMSS ' /proc/modules || insmod /lib/modules/xt_TCPMSS.ko
+if iptables -t mangle -L HG633_MSS -n >/dev/null 2>&1; then
+    iptables -t mangle -F HG633_MSS
+else
+    iptables -t mangle -N HG633_MSS
+fi
+iptables -t mangle -A HG633_MSS -i br-lan -o "$wan" -s "$network" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+iptables -t mangle -A HG633_MSS -i "$wan" -o br-lan -d "$network" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+while iptables -t mangle -D FORWARD -j HG633_MSS 2>/dev/null; do :; done
+iptables -t mangle -I FORWARD 1 -j HG633_MSS
+echo "HG633_MSS_READY wan=$wan lan=$network"

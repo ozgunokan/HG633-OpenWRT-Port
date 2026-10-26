@@ -1,0 +1,12 @@
+#!/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+mkdir -p /tmp/hg633-time
+if [ -f /tmp/hg633-time/watch.pid ]; then
+ pid=$(cat /tmp/hg633-time/watch.pid)
+ case "$pid" in ''|*[!0-9]*) ;; *)
+  if [ -r "/proc/$pid/cmdline" ] && tr '\000' ' ' <"/proc/$pid/cmdline" | grep -F -q '/usr/sbin/hg633-time --watch'; then exit 0; fi
+ ;; esac
+fi
+lua /usr/sbin/hg633-time --watch >/tmp/hg633-time/watch.log 2>&1 </dev/null &
+echo $! >/tmp/hg633-time/watch.pid

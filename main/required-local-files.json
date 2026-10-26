@@ -1,0 +1,401 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "path": "main/payload/lib/modules/act_mirred.ko",
+      "bytes": 5628,
+      "sha256": "987578ac0298a3a05614c8d0e68f2e0635a0e650417d3cc562136823e707d0b5",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/cls_u32.ko",
+      "bytes": 8688,
+      "sha256": "d74f53b68bd08c92e01036a7ff0c2fd6fcfa768ae7a9a62115374433888db36b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/hg633_zapret_mark.ko",
+      "bytes": 3208,
+      "sha256": "f251f0a6251f071af7b28c9757b8b0f536673e1a9cff7dbb72d6c997617bbfb5",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/nfnetlink.ko",
+      "bytes": 6160,
+      "sha256": "e55b6d465e9d703f24b5bddb3020d232636ba19bf188008de4dc05a130025bea",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/nfnetlink_queue.ko",
+      "bytes": 11252,
+      "sha256": "a603b8db7cac592eaea2315e18bffb7e6ca8738bc3deebea7a50f640f689e42b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/xt_connbytes.ko",
+      "bytes": 3652,
+      "sha256": "7a99ee53e2aa8965a0bbe404cff464634439a1a55469edc81a5ee54b857af4c7",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/xt_mark.ko",
+      "bytes": 2912,
+      "sha256": "0f9fd9d2ac8fbf9ac09fda96881e43a5d2d77c13734f121af4b4fef75a18f85f",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/xt_multiport.ko",
+      "bytes": 4632,
+      "sha256": "cbb32137b3912fdfe5fd4ed40332b805c41c75dfcdd1cc41967eb3a268a0b3e8",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633-zapret/xt_NFQUEUE.ko",
+      "bytes": 2936,
+      "sha256": "ef5d0c4e49f3421997a004817213645ab7204919b773a50be24558075b72b2b6",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_8021q.ko",
+      "bytes": 25576,
+      "sha256": "5aad2d678d6b3dc6ef505ca2be143e4b2f7607658eb07706e2a9277f92b5e40e",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_offload_lifecycle.ko",
+      "bytes": 14472,
+      "sha256": "5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_pppoe.ko",
+      "bytes": 16308,
+      "sha256": "b46cd5388e71b5048831ff9796a70d2f6057f5f00d4a49d1552ecdc5cedd0187",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_pppox.ko",
+      "bytes": 4732,
+      "sha256": "a27cc39324d4ceddfa02e72c21a7ca342a63aea15920a6bf4d9e8a2fd016d4eb",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_xt_conntrack.ko",
+      "bytes": 5260,
+      "sha256": "657a12fc1b9913eedb93200f9b50d85f797c92d0337904b3ae2e48c87f124bbe",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/ifb.ko",
+      "bytes": 6180,
+      "sha256": "557d635fa7541d9cadf6781d8ea9fa50ae44a2038ed8819906da686ed86e35ee",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/iptable_mangle.ko",
+      "bytes": 5256,
+      "sha256": "fb3eb5e5f9ec1149522c733a99a16809040a8a0915c8be9f811e694e2e99f3b4",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/sch_fq_codel.ko",
+      "bytes": 10948,
+      "sha256": "228add94630053226414e6958d75f98f8f20407b0a4d5d7c01c19c2cc7e54f18",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/sch_htb.ko",
+      "bytes": 18636,
+      "sha256": "f77f9e6d83870c9851144d5d82b2534c31beb3f0415c1c1b0d45dc919bf0c169",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/sch_ingress.ko",
+      "bytes": 3540,
+      "sha256": "40230821984a1f19a3b9b9d29e809f8d13ceb1c5d54b8b09058cf87331ff0e8c",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/sch_sfq.ko",
+      "bytes": 7628,
+      "sha256": "d6e6c54665482c55d7d3ee0fb6eadb06db39de4bfaef99f6d641e048f2681378",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/xt_TCPMSS.ko",
+      "bytes": 4812,
+      "sha256": "ca838fe59b5bad7d2b82232174a298807c7241c4efbe536560625cf9c74c0e2b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/dht_find_node.bin",
+      "bytes": 98,
+      "sha256": "1f892e567bdd3dfc23e8dc86933b258a67262cb66cbf16bcc3cfa704db604ba0",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/discord-ip-discovery-with-port.bin",
+      "bytes": 74,
+      "sha256": "073e84935196ec6a9701e6ad0df21de2b5fbfb7e3fd3ce6c5d9bba8e8654eb14",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/discord-ip-discovery-without-port.bin",
+      "bytes": 74,
+      "sha256": "3f63c3a0cc63b90a6a8c50ffc61a32cc7d1f1b60457a96b90719256744df0e96",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/dtls_clienthello_w3_org.bin",
+      "bytes": 226,
+      "sha256": "5bacd8cb6bd451f2374e55bc066b632e3c88fb852e3a44f19e6246c04d127be5",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/isakmp_initiator_request.bin",
+      "bytes": 584,
+      "sha256": "45a73a6a414c9cbe032a44cabf20e98f67a652924072add0f105109f17f9b2ec",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_facebook_com.bin",
+      "bytes": 1200,
+      "sha256": "d6504305e15e6f63930d24ced9045001e345d3c1aeb56b1b4c329d51c7dea274",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_facebook_com_quiche.bin",
+      "bytes": 1200,
+      "sha256": "2c874e6b4adbfd9206c0b5a34a6a3e93af4c4f8552285408d61c56ed26c6f1f1",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rr1---sn-xguxaxjvh-n8me_googlevideo_com_kyber_1.bin",
+      "bytes": 1230,
+      "sha256": "b8aaf20e3750f79a1f0b8cc15207e4a434c684ac72b6c1c12703bfd4a5728317",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rr1---sn-xguxaxjvh-n8me_googlevideo_com_kyber_2.bin",
+      "bytes": 1230,
+      "sha256": "38c3a82140215151f7a34d14c01e494fea5242ac514c8b820648446ad33bb5b2",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rr2---sn-gvnuxaxjvh-o8ge_googlevideo_com.bin",
+      "bytes": 1200,
+      "sha256": "71143c03968bd7b8b6959d05910b2937d5ed1681ab50e2fe84cfacaa17384bf7",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rutracker_org.bin",
+      "bytes": 1200,
+      "sha256": "d5d77f90ff45489d246bd447c3e9f28e98891e206dc17c79d4de1da6bd0f18e8",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rutracker_org_kyber_1.bin",
+      "bytes": 1230,
+      "sha256": "e0ae5ed5e3018512c8ab8ba8d7097607a65f17fa258bbd0b50596abe85f71264",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_rutracker_org_kyber_2.bin",
+      "bytes": 1230,
+      "sha256": "b32f891a670afcda91276b2dfc712c6c67ab1c02c0c3e9dbd8ac1f7cb9790c73",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_vk_com.bin",
+      "bytes": 1357,
+      "sha256": "f86d488593a65132c10e7e5b5e02f32ff8e0862988b30bebc6a671c5380f3976",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_initial_www_google_com.bin",
+      "bytes": 1200,
+      "sha256": "f4589c57749f956bb30538197a521d7005f8b0a8723b4707e72405e51ddac50a",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/quic_short_header.bin",
+      "bytes": 620,
+      "sha256": "ec07b86d54395a3620569d786846c2062f5d30fe8847ecb862703a623c4176ab",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/stun.bin",
+      "bytes": 100,
+      "sha256": "9cd5469309780ca56c0bd97266524a48c7ee529d02c3179cfecb20b260a59641",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_gosuslugi_ru.bin",
+      "bytes": 517,
+      "sha256": "ec581c9877ebc4b69e6cdab48f46e0f7b0eeb67c5fefe849f21525faa1ff4f74",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_iana_org.bin",
+      "bytes": 517,
+      "sha256": "9db8772636bb332f1970e8767bc7d628bfa640714bd0b7e699fbe92d559e666e",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_rutracker_org_kyber.bin",
+      "bytes": 1787,
+      "sha256": "0fe5b4118d698536bb845450e3314e22969c59f69f72d90dcb4ef477327ce81d",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_sberbank_ru.bin",
+      "bytes": 517,
+      "sha256": "d10110e695ec16cdbed292cfbba3e779b8f08acb92bfa1023ad56a8cccd3aae6",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_vk_com.bin",
+      "bytes": 517,
+      "sha256": "d6d63c53bc0e1d97e913a43fc4db34f6558bb807228bf6100e3b6863f0720404",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_vk_com_kyber.bin",
+      "bytes": 1812,
+      "sha256": "b930e34be4a0f7fe388d4cb9886838f9a7b68fd62d3461629885e4cefcfe3805",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/tls_clienthello_www_google_com.bin",
+      "bytes": 681,
+      "sha256": "936c2bee4cfb80aa3c426b2dcbcc834b3fbcd1adb17172959dc569c73a14275c",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/wireguard_initiation.bin",
+      "bytes": 148,
+      "sha256": "0af3b37b9912fbee78663711e93e090a33665759b684199ac4d0c9d9dbc468df",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/wireguard_response.bin",
+      "bytes": 92,
+      "sha256": "8cfa32a791b31f89270f0ad2bed8db04c1ec1f97a66044f120037530610f807b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/zero_1024.bin",
+      "bytes": 1024,
+      "sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/zero_256.bin",
+      "bytes": 256,
+      "sha256": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/files/fake/zero_512.bin",
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/opt/zapret/nfq/nfqws",
+      "bytes": 273884,
+      "sha256": "424270218a846852504c513a880f969e11700e6348935c3f9c939ab251c538de",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_connbytes.so",
+      "bytes": 6656,
+      "sha256": "6c530c073ae77a08ab497e4addd0e97b1d08f30be5a32616af31261b94ee6f54",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_conntrack.so",
+      "bytes": 21380,
+      "sha256": "f557d7a4bf23dbd930d22a99d0cfe10e5c87ac4d8834e2362c0914c0c0f56392",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_mark.so",
+      "bytes": 6824,
+      "sha256": "f6b60669a7174dac17f0ed6ef533fcb3ce045cba6691e016a57fd6ad6f6bdc19",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_NFQUEUE.so",
+      "bytes": 6764,
+      "sha256": "61b2ebd0cd78d61d755390dd2e451207c3fb0b48ea3197f797cc0b25e97ccf4b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_TCPMSS.so",
+      "bytes": 3242,
+      "sha256": "05121bb547cffc12ffc53cee03b4448bf8d8ae0b648ab1a32615093835c930c4",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/libexec/hg633-doh-engine",
+      "bytes": 1231324,
+      "sha256": "7830ef490655d6950ce739e9b33ba8993c441b13223ee43d7704fd2bcd396132",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/libexec/hg633-haveged",
+      "bytes": 181908,
+      "sha256": "5a09d7def21a1d354b03bdd8d0988fda47c6008661728b38e74b19e7def8552a",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-dns-check",
+      "bytes": 29856,
+      "sha256": "bb6b44018b99997e51c2fe2c57bd7b1556fe5bab33745538ab6887deac7bd790",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-ifb",
+      "bytes": 27484,
+      "sha256": "84f116b8c599ef695c233be55ef30f13efba8330a079b096870df962c6a2d797",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-main-flash",
+      "bytes": 5456,
+      "sha256": "41d4e0b136764b0aa3b7d37d9f9dcefcf7a0cb8b08e1b2c871a1cdd6f151b220",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-sha256",
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-tc",
+      "bytes": 334612,
+      "sha256": "9802d49038d80fa3ee7f32c9ae9a3fa68b300606d6f8737b1b6d36f7ad397df4",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-routing/wifi-rf.json",
+      "bytes": 5046,
+      "sha256": "18282c79bbcc23477a0526c2fdc66f89e0bee0e691cd2e1fd8268b41a680caa8",
+      "reason": "board-specific RF input"
+    },
+    {
+      "path": "main/payload/v/cli/api/ecs/chip/set_chip_attr",
+      "bytes": 608,
+      "sha256": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/v/cli/debug/sdk/sd56xx/level_0/special_pkt/get_act",
+      "bytes": 1088,
+      "sha256": "66de29a2d6f17b1cf75b3ef98bbf89eab7f733a489fdd0ecedc48c2e7d983ba7",
+      "reason": "native binary; matching local build/input required"
+    }
+  ]
+}

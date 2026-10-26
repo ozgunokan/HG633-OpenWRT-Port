@@ -1,0 +1,61 @@
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -3255,6 +3255,35 @@
+ int hg633_wan_rx_cpu0;
+ int hg633_wan_rx_remote_packets;
+ #ifdef CONFIG_SMP
++#include "hg633-rx-flow.h"
++static int hg633_packet_copy(const void *packet, unsigned offset,
++                             void *out, unsigned length)
++{
++    const void *p = skb_header_pointer(packet, offset, length, out);
++    if (!p) return 0;
++    if (p != out) memcpy(out, p, length);
++    return 1;
++}
++static int hg633_rx_cpu(const struct sk_buff *skb, int local_cpu)
++{
++    unsigned hash;
++    int mode = ACCESS_ONCE(hg633_wan_rx_cpu0);
++    if (!mode || !skb->dev || local_cpu == 0 || !cpu_online(0)) return local_cpu;
++    if (mode == 1) {
++        if (!strncmp(skb->dev->name, "eth0.2", 6) &&
++            (!skb->dev->name[6] || skb->dev->name[6] == '.')) return 0;
++    } else if (mode == 2 &&
++               (!strncmp(skb->dev->name, "eth", 3) ||
++                !strncmp(skb->dev->name, "wl", 2)) &&
++               hg633_rx_flow_hash(skb, ntohs(skb->protocol), hg633_packet_copy, &hash)) {
++        /* The IRQ CPU retains half the flows; the other half go to boot CPU0.
++         * No skb or net_device fields are added, preserving stock blob ABI.
++         * Reinjects on PPP/IFB are excluded to avoid steering a packet twice.
++         */
++        return (hash & 1) ? local_cpu : 0;
++    }
++    return local_cpu;
++}
+ static void hg633_rx_backlog_ipi(void *unused)
+ {
+     __napi_schedule(&__get_cpu_var(softnet_data).backlog);
+@@ -3296,10 +3325,7 @@
+ 	local_irq_save(flags);
+ 	cpu = smp_processor_id();
+ #ifdef CONFIG_SMP
+-	if (ACCESS_ONCE(hg633_wan_rx_cpu0) && skb->dev && cpu_online(0) &&
+-	    !strncmp(skb->dev->name, "eth0.2", 6) &&
+-	    (!skb->dev->name[6] || skb->dev->name[6] == '.'))
+-		cpu = 0;
++	cpu = hg633_rx_cpu(skb, cpu);
+ #endif
+ 	queue = &per_cpu(softnet_data, cpu);
+ 	spin_lock(&queue->input_pkt_queue.lock);
+--- a/net/core/sysctl_net_core.c
++++ b/net/core/sysctl_net_core.c
+@@ -29,7 +29,7 @@
+ /*end add by z00228368 for DTS2013101800046 630 ttnet add grefon fun @20131017 */
+ extern int hg633_wan_rx_cpu0;
+ extern int hg633_wan_rx_remote_packets;
+-static int hg633_rx_min, hg633_rx_max = 1;
++static int hg633_rx_min, hg633_rx_max = 2;
+ static struct ctl_table net_core_table[] = {
+     {
+         .ctl_name = CTL_UNNUMBERED,

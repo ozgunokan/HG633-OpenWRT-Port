@@ -1,0 +1,46 @@
+#!/bin/sh /etc/rc.common
+# SQM-style traffic shaping for OpenWrt Backfire, settings in /etc/config/sqm
+
+START=60
+STOP=10
+
+EXTRA_COMMANDS="status"
+EXTRA_HELP="	status	Show qdisc and class statistics"
+
+SQM=/usr/sbin/sqm-backfire
+
+load_env() {
+	WAN_IF=$(uci -q get sqm.main.interface)
+	UPLINK_KBIT=$(uci -q get sqm.main.upload)
+	DOWNLINK_KBIT=$(uci -q get sqm.main.download)
+	UP_PCT=$(uci -q get sqm.main.up_pct)
+	DOWN_PCT=$(uci -q get sqm.main.down_pct)
+	LINKLAYER=$(uci -q get sqm.main.linklayer)
+	OVERHEAD=$(uci -q get sqm.main.overhead)
+	SFQ_LIMIT=$(uci -q get sqm.main.sfq_limit)
+	INTERACTIVE_PORTS=$(uci -q get sqm.main.interactive_ports)
+	BULK_PORTS=$(uci -q get sqm.main.bulk_ports)
+	# empty values fall back to the defaults inside sqm-backfire
+	export WAN_IF UPLINK_KBIT DOWNLINK_KBIT UP_PCT DOWN_PCT LINKLAYER OVERHEAD \
+		SFQ_LIMIT INTERACTIVE_PORTS BULK_PORTS
+}
+
+start() {
+	[ "$(uci -q get sqm.main.enabled)" = "1" ] || return 0
+	load_env
+	if ! ifconfig "${WAN_IF:-ppp0}" >/dev/null 2>&1; then
+		logger -t sqm "${WAN_IF:-ppp0} is not up yet, hotplug will start SQM when it is"
+		return 0
+	fi
+	$SQM start 2>&1 | logger -t sqm
+}
+
+stop() {
+	load_env
+	$SQM stop 2>&1 | logger -t sqm
+}
+
+status() {
+	load_env
+	$SQM status
+}

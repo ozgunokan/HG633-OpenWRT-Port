@@ -1,0 +1,22 @@
+
+config main 'config'
+	option enabled '1'
+	# WAN cihaz(lar)i. Bos = otomatik (network.wan). Ornek: 'eth1' veya 'pppoe-wan'
+	option wan_ifaces ''
+	# none | hostlist | autohostlist
+	option mode_filter 'hostlist'
+	option ports_tcp '80,443'
+	option ports_udp '443'
+	# baglanti basina kuyruga alinacak ilk paket sayisi (0 = sinirsiz / gelen icin kapali)
+	option tcp_pkt_out '9'
+	option tcp_pkt_in '3'
+	option udp_pkt_out '9'
+	option udp_pkt_in '0'
+	option desync_mark '0x40000000'
+	option user 'nobody'
+	option autohostlist_fail_threshold '3'
+	option autohostlist_fail_time '60'
+	option autohostlist_retrans_threshold '3'
+	# 1 = nfqws ciktisini syslog'a yaz (logread ile okunur)
+	option log '0'
+	option nfqws_opt '--filter-tcp=80 <HOSTLIST> --dpi-desync=fake,fakedsplit --dpi-desync-autottl=2 --dpi-desync-fooling=badsum --new --filter-tcp=443 --hostlist=/opt/zapret/ipset/zapret-hosts-google.txt --dpi-desync=fake,multidisorder --dpi-desync-split-pos=1,midsld --dpi-desync-repeats=11 --dpi-desync-fooling=badsum --dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com --new --filter-udp=443 --hostlist=/opt/zapret/ipset/zapret-hosts-google.txt --dpi-desync=fake --dpi-desync-repeats=11 --dpi-desync-fake-quic=/opt/zapret/files/fake/quic_initial_www_google_com.bin --new --filter-udp=443 <HOSTLIST_NOAUTO> --dpi-desync=fake --dpi-desync-repeats=11 --new --filter-tcp=443 <HOSTLIST> --dpi-desync=multidisorder --dpi-desync-split-pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1'

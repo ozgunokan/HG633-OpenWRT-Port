@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+state=/tmp/hg633-zapret
+mkdir -p "$state"
+mkdir "$state/start.lock" || { echo ZAPRET_START_BUSY; exit 1; }
+trap 'rmdir "$state/start.lock"' 0
+for kind in watcher guard; do
+    option=--watch
+    [ "$kind" != guard ] || option=--guard
+    pid=$(cat "$state/$kind.pid" 2>/dev/null || :)
+    case "$pid" in ''|*[!0-9]*) pid= ;; esac
+    if [ -n "$pid" ] && [ -r "/proc/$pid/cmdline" ] && tr '\000' ' ' <"/proc/$pid/cmdline" | grep -q "/usr/sbin/hg633-zapret $option"; then continue; fi
+    lua /usr/sbin/hg633-zapret "$option" >>"$state/$kind.log" 2>&1 </dev/null &
+    pid=$!
+    echo "$pid" >"$state/$kind.pid"
+    sleep 1
+    kill -0 "$pid"
+done
+echo HG633_ZAPRET_WATCHER_AND_GUARD_RUNNING

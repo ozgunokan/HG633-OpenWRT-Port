@@ -1,0 +1,17 @@
+{
+  "status": "LIVE_DOH_ENABLED_AND_VERIFIED",
+  "provider": "cloudflare",
+  "router_DNS": "127.0.0.1",
+  "LAN_DNS": "192.168.50.1",
+  "plaintext_bootstrap_DNS": false,
+  "certificate_verification": true,
+  "fresh_install_default": "disabled",
+  "cold_router_reboot_tested": false,
+  "files": {
+    "usr/libexec/hg633-doh-engine": "7830ef490655d6950ce739e9b33ba8993c441b13223ee43d7704fd2bcd396132",
+    "usr/libexec/hg633-haveged": "5a09d7def21a1d354b03bdd8d0988fda47c6008661728b38e74b19e7def8552a",
+    "usr/sbin/hg633-dns-check": "bb6b44018b99997e51c2fe2c57bd7b1556fe5bab33745538ab6887deac7bd790",
+    "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe"
+  },
+  "software_router_reboot_tested": true
+}

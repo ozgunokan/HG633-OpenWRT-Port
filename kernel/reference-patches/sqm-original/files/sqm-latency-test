@@ -1,0 +1,77 @@
+#!/bin/sh
+# sqm-latency-test - measure latency under load ("bufferbloat") with SQM running
+#
+# usage: sqm-latency-test down|up [target] [seconds]
+#   down     you will start a big DOWNLOAD on a LAN PC during the test
+#   up       you will start a big UPLOAD on a LAN PC during the test
+#   target   host to ping (default 8.8.8.8)
+#   seconds  length of the loaded measurement (default 20)
+
+DIR="$1"; TARGET="${2:-8.8.8.8}"; SECS="${3:-20}"
+case "$DIR" in down|up) ;; *) echo "usage: $0 down|up [target] [seconds]"; exit 1 ;; esac
+
+WAN_IF=$(uci -q get sqm.main.interface); WAN_IF="${WAN_IF:-ppp0}"
+grep -q "^ *$WAN_IF:" /proc/net/dev || { echo "WAN interface $WAN_IF not found"; exit 1; }
+
+# /proc/net/dev may have extra receive columns on vendor kernels: count them from the header
+RXF=$(sed -n 2p /proc/net/dev | cut -d'|' -f2 | wc -w)
+
+counters() {   # prints "rx_bytes tx_bytes" for $WAN_IF
+	sed -n "s/^ *$WAN_IF://p" /proc/net/dev | awk -v n="$RXF" '{ print $1, $(n + 1) }'
+}
+
+ping_run() {   # ping_run count -> "min avg max loss"
+	ping -c "$1" "$TARGET" 2>/dev/null | awk '
+		/packet loss/ { for (i = 1; i <= NF; i++) if ($i ~ /%$/) { loss = $i; sub("%", "", loss) } }
+		/min\/avg\/max/ { split($0, a, "="); split(a[2], v, "/"); min = v[1] + 0; avg = v[2] + 0; max = v[3] + 0 }
+		END { printf "%s %s %s %s\n", (min == "" ? "-" : min), (avg == "" ? "-" : avg), (max == "" ? "-" : max), (loss == "" ? 100 : loss) }'
+}
+
+echo "== idle: 10 pings to $TARGET"
+set -- $(ping_run 10); I_MIN=$1; I_AVG=$2; I_MAX=$3; I_LOSS=$4
+[ "$I_AVG" = "-" ] && { echo "no ping reply from $TARGET, choose another target"; exit 1; }
+echo "   min/avg/max = $I_MIN/$I_AVG/$I_MAX ms, loss $I_LOSS%"
+
+echo
+if [ "$DIR" = down ]; then
+	echo "Start a big DOWNLOAD on a LAN PC now (or the download phase of a speed test),"
+else
+	echo "Start a big UPLOAD on a LAN PC now (or the upload phase of a speed test),"
+fi
+echo "wait 3-4 seconds until it is at full speed, then press Enter."
+read dummy
+
+set -- $(counters); B0_RX=$1; B0_TX=$2
+echo "== loaded: $SECS pings to $TARGET"
+set -- $(ping_run "$SECS"); L_MIN=$1; L_AVG=$2; L_MAX=$3; L_LOSS=$4
+set -- $(counters); B1_RX=$1; B1_TX=$2
+echo "   min/avg/max = $L_MIN/$L_AVG/$L_MAX ms, loss $L_LOSS%"
+
+if [ "$DIR" = down ]; then BYTES=$((B1_RX - B0_RX)); PCT_OPT=down_pct; LINE_OPT=download
+else BYTES=$((B1_TX - B0_TX)); PCT_OPT=up_pct; LINE_OPT=upload; fi
+
+LINE=$(uci -q get sqm.main.$LINE_OPT); LINE="${LINE:-0}"
+PCT=$(uci -q get sqm.main.$PCT_OPT)
+[ -n "$PCT" ] || { [ "$DIR" = down ] && PCT=85 || PCT=90; }
+
+echo
+awk -v ia="$I_AVG" -v la="$L_AVG" -v lm="$L_MAX" -v b="$BYTES" -v s="$SECS" \
+    -v line="$LINE" -v pct="$PCT" -v opt="$PCT_OPT" -v loss="$L_LOSS" 'BEGIN {
+	bloat = la - ia
+	g = (bloat < 5) ? "A+" : (bloat < 30) ? "A" : (bloat < 60) ? "B" : (bloat < 200) ? "C" : (bloat < 400) ? "D" : "F"
+	kbit = b * 8 / 1000 / s
+	printf "== result\n"
+	printf "   latency added under load : %.1f ms (avg), peak %.1f ms   grade %s\n", bloat, lm, g
+	printf "   throughput during test   : %.0f kbit/s", kbit
+	if (line > 0) printf " (shaper target %.0f kbit/s = %s%% of %s)", line * pct / 100, pct, line
+	printf "\n\n"
+	if (kbit < 100)
+		print "   Very little traffic was measured: the load probably was not running, or it bypassed SQM."
+	else if (bloat >= 30)
+		printf "   Too much added latency: lower %s by 5 (now %s) and test again.\n", opt, pct
+	else if (bloat < 5 && pct < 95)
+		printf "   Latency stays flat: you can try raising %s by 2-3 for more speed.\n", opt
+	else
+		print "   Good balance between speed and latency, keep the current settings."
+	if (loss > 2) printf "   Note: %s%% ping loss under load.\n", loss
+}'

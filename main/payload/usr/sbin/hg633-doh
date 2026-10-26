@@ -1,0 +1,44 @@
+#!/usr/bin/lua
+local m=require "luci.model.hg633doh"
+local nx=require "nixio"
+local fs=require "nixio.fs"
+if arg[1]=="--watch" then
+ local previous
+ while true do
+  local ok,err=pcall(m.refresh)
+  if not ok and tostring(err)~=previous then io.stderr:write(tostring(err).."\n") end
+  previous=not ok and tostring(err) or nil;nx.nanosleep(5,0)
+ end
+elseif arg[1]=="--status" then print(require("luci.hg633json").encode(m.snapshot()))
+elseif arg[1]=="--apply" then
+ local dir=m.runtime;local old=m.read();local candidate=m.read(dir)
+ local id=fs.readfile(dir.."/id");assert(id and fs.access(dir.."/change.lock"))
+ local function transaction(s) m.atomic(dir.."/transaction",s) end
+ transaction("APPLYING");nx.nanosleep(1,0)
+ local ok,err=pcall(m.apply,candidate);if not ok then print(err) end
+ local committed=false
+ if ok then
+  local deadline=m.uptime()+120;m.atomic(dir.."/deadline",tostring(deadline));transaction("AWAITING_CONFIRMATION")
+  while m.uptime()<deadline do
+   if fs.readfile(dir.."/revert")==id then break end
+   if fs.readfile(dir.."/confirm")==id then
+    local saved,why=pcall(function()
+     if not fs.access(m.configdir) then assert(fs.mkdir(m.configdir,700)) end
+     m.atomic(m.configdir.."/doh.previous",m.encode(old));m.atomic(m.configdir.."/doh",m.encode(candidate));assert(require("luci.sys").call("sync")==0)
+    end)
+    if saved then committed=true;transaction("COMMITTED") else print(why) end
+    break
+   end
+   nx.nanosleep(1,0)
+  end
+ end
+ if not committed then
+  transaction("RESTORING");local restored,why=pcall(m.apply,old)
+  if restored and fs.access(m.configdir) then
+   restored=pcall(m.atomic,m.configdir.."/doh",m.encode(old));require("luci.sys").call("sync")
+  end
+  if not restored then print(why) end
+  transaction(restored and (ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") or "RECOVERY_FAILED")
+ end
+ fs.rmdir(dir.."/change.lock");fs.rmdir("/tmp/hg633-network-change.lock")
+else error("Usage: hg633-doh --watch | --status | --apply") end

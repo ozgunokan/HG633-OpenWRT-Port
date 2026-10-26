@@ -1,0 +1,23 @@
+--- a/include/linux/skbuff.h
++++ b/include/linux/skbuff.h
+@@ -798,7 +798,7 @@
+ 
+ #if defined(CONFIG_NET_SCHED) || defined(CONFIG_HSAN)
+ 	__u16			tc_index;	/* traffic control index */
+-#ifdef CONFIG_NET_CLS_ACT
++#if defined(CONFIG_NET_CLS_ACT) && !defined(CONFIG_HSAN)
+ 	__u16			tc_verd;	/* traffic control verdict */
+ #endif
+ #endif
+@@ -813,6 +813,11 @@
+ 
+ #if 1// defined(CONFIG_IMQ) || defined(CONFIG_IMQ_MODULE)
+ 	__u8			imq_flags:5;//IMQ_F_BITS;
++#endif
++
++/* Preserve the stock HSAN IMQ byte; tc_verd uses existing padding. */
++#if defined(CONFIG_HSAN) && defined(CONFIG_NET_CLS_ACT)
++	__u16 tc_verd;
+ #endif
+ 
+ #ifdef CONFIG_NET_DMA

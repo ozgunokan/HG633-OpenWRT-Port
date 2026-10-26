@@ -1,0 +1,156 @@
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -3245,10 +3245,30 @@
+         skb->len, skb->mark, (int)skb_network_offset(skb), bytes);
+ }
+ 
++/* HG633 directional receive steering: default off; no vendor ABI changes.
++ * CPU0 handles WAN protocol work while the Ethernet IRQ stays on CPU1.
++ * Stable per-device selection preserves ordering within each WAN device.
++ * Only boot CPU0 is a remote target. Secondary CPU hot-unplug uses the
++ * existing backlog migration. The queue lock covers producers, consumer,
++ * and unregister flushing. This is not a full flow-hashing RPS backport.
++ */
++int hg633_wan_rx_cpu0;
++int hg633_wan_rx_remote_packets;
++#ifdef CONFIG_SMP
++static void hg633_rx_backlog_ipi(void *unused)
++{
++    __napi_schedule(&__get_cpu_var(softnet_data).backlog);
++}
++static struct call_single_data hg633_rx_csd = {
++    .func = hg633_rx_backlog_ipi,
++};
++#endif
++
+ int netif_rx(struct sk_buff *skb)
+ {
+ 	struct softnet_data *queue;
+ 	unsigned long flags;
++	int cpu;
+ 
+ 	hg633_rx_observe("netif_rx", skb);
+ 	/* if netpoll wants it, pretend we never saw it */
+@@ -3274,22 +3294,36 @@
+ 	 * short when CPU is congested, but is still operating.
+ 	 */
+ 	local_irq_save(flags);
+-	queue = &__get_cpu_var(softnet_data);
+-
+-	__get_cpu_var(netdev_rx_stat).total++;
++	cpu = smp_processor_id();
++#ifdef CONFIG_SMP
++	if (ACCESS_ONCE(hg633_wan_rx_cpu0) && skb->dev && cpu_online(0) &&
++	    !strncmp(skb->dev->name, "eth0.2", 6) &&
++	    (!skb->dev->name[6] || skb->dev->name[6] == '.'))
++		cpu = 0;
++#endif
++	queue = &per_cpu(softnet_data, cpu);
++	spin_lock(&queue->input_pkt_queue.lock);
++	per_cpu(netdev_rx_stat, cpu).total++;
+ 	if (queue->input_pkt_queue.qlen <= netdev_max_backlog) {
+-		if (queue->input_pkt_queue.qlen) {
+-enqueue:
+-			__skb_queue_tail(&queue->input_pkt_queue, skb);
+-			local_irq_restore(flags);
+-			return NET_RX_SUCCESS;
++		__skb_queue_tail(&queue->input_pkt_queue, skb);
++#ifdef CONFIG_SMP
++		if (cpu != smp_processor_id())
++			hg633_wan_rx_remote_packets++;
++#endif
++		if (napi_schedule_prep(&queue->backlog)) {
++#ifdef CONFIG_SMP
++			if (cpu != smp_processor_id())
++				__smp_call_function_single(cpu, &hg633_rx_csd, 0);
++			else
++#endif
++				__napi_schedule(&queue->backlog);
+ 		}
+-
+-		napi_schedule(&queue->backlog);
+-		goto enqueue;
+-	}
+-
+-	__get_cpu_var(netdev_rx_stat).dropped++;
++		spin_unlock(&queue->input_pkt_queue.lock);
++		local_irq_restore(flags);
++		return NET_RX_SUCCESS;
++	}
++	per_cpu(netdev_rx_stat, cpu).dropped++;
++	spin_unlock(&queue->input_pkt_queue.lock);
+ 	local_irq_restore(flags);
+ 
+ 	kfree_skb(skb);
+@@ -4580,12 +4614,15 @@
+ 	struct net_device *dev = arg;
+ 	struct softnet_data *queue = &__get_cpu_var(softnet_data);
+ 	struct sk_buff *skb, *tmp;
++	unsigned long flags;
++	spin_lock_irqsave(&queue->input_pkt_queue.lock, flags);
+ 
+ 	skb_queue_walk_safe(&queue->input_pkt_queue, skb, tmp)
+ 		if (skb->dev == dev) {
+ 			__skb_unlink(skb, &queue->input_pkt_queue);
+ 			kfree_skb(skb);
+ 		}
++	spin_unlock_irqrestore(&queue->input_pkt_queue.lock, flags);
+ }
+ 
+ static int napi_gro_complete(struct sk_buff *skb)
+@@ -4896,12 +4933,15 @@
+ 	do {		
+ 
+ 		local_irq_disable();
++		spin_lock(&queue->input_pkt_queue.lock);
+ 		skb = __skb_dequeue(&queue->input_pkt_queue);
+ 		if (!skb) {
+ 			__napi_complete(napi);
++			spin_unlock(&queue->input_pkt_queue.lock);
+ 			local_irq_enable();
+ 			break;
+ 		}
++		spin_unlock(&queue->input_pkt_queue.lock);
+ 		local_irq_enable();
+ 
+ 		netif_receive_skb(skb);
+@@ -7590,7 +7630,7 @@
+ 	local_irq_enable();
+ 
+ 	/* Process offline CPU's input_pkt_queue */
+-	while ((skb = __skb_dequeue(&oldsd->input_pkt_queue)))
++	while ((skb = skb_dequeue(&oldsd->input_pkt_queue)))
+ 		netif_rx(skb);
+ 
+ 	return NOTIFY_OK;
+--- a/net/core/sysctl_net_core.c
++++ b/net/core/sysctl_net_core.c
+@@ -27,7 +27,28 @@
+ int g_ssid3_vid = 0;
+ #endif
+ /*end add by z00228368 for DTS2013101800046 630 ttnet add grefon fun @20131017 */
++extern int hg633_wan_rx_cpu0;
++extern int hg633_wan_rx_remote_packets;
++static int hg633_rx_min, hg633_rx_max = 1;
+ static struct ctl_table net_core_table[] = {
++    {
++        .ctl_name = CTL_UNNUMBERED,
++        .procname = "hg633_wan_rx_cpu0",
++        .data = &hg633_wan_rx_cpu0,
++        .maxlen = sizeof(int),
++        .mode = 0644,
++        .proc_handler = proc_dointvec_minmax,
++        .extra1 = &hg633_rx_min,
++        .extra2 = &hg633_rx_max,
++    },
++    {
++        .ctl_name = CTL_UNNUMBERED,
++        .procname = "hg633_wan_rx_remote_packets",
++        .data = &hg633_wan_rx_remote_packets,
++        .maxlen = sizeof(int),
++        .mode = 0444,
++        .proc_handler = proc_dointvec,
++    },
+ #ifdef CONFIG_NET
+ 	{
+ 		.ctl_name	= NET_CORE_WMEM_MAX,

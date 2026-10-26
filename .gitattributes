@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.lua text eol=lf
+*.htm text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.patch text eol=lf
+*.c text eol=lf
+*.h text eol=lf

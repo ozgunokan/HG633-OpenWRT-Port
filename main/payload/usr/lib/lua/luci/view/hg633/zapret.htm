@@ -1,0 +1,52 @@
+<%+header%>
+<div class="dashboard-head"><div><h2>Zapret</h2><p class="page-subtitle">Selective DPI circumvention for devices using this router.</p></div><span class="badge" id="zp-state">Loading</span></div>
+<div id="zp-notice" class="dashboard-error" role="status" hidden></div>
+<form id="zp-form"><section class="dashboard-card">
+<div class="zp-tabs" role="tablist" aria-label="Zapret settings">
+<button type="button" role="tab" id="zp-tab-general" aria-controls="zp-panel-general" aria-selected="true">General settings</button>
+<button type="button" role="tab" id="zp-tab-strategy" aria-controls="zp-panel-strategy" aria-selected="false">Strategy</button>
+<button type="button" role="tab" id="zp-tab-hosts" aria-controls="zp-panel-hosts" aria-selected="false">Host lists</button>
+</div>
+<div id="zp-panel-general" role="tabpanel" aria-labelledby="zp-tab-general">
+<label class="zp-check"><input type="checkbox" id="zp-enabled" /> Enable Zapret</label>
+<p class="zp-help" id="zp-device">Detecting WAN</p>
+<div class="zp-grid"><label>Host filter mode<select id="zp-mode"><option value="hostlist">Listed domains</option><option value="learn">Automatic learning only</option><option value="autohostlist">Listed domains + automatic learning</option><option value="none">All matching public traffic</option></select></label><div class="zp-log-field"><label class="zp-check"><input type="checkbox" id="zp-log" aria-describedby="zp-log-help" /> Detailed logging</label><p class="zp-help" id="zp-log-help">Extra nfqws debug output in runtime diagnostics. Useful for troubleshooting; adds CPU and log activity. Leave off for everyday use. This does not enable automatic learning.</p></div></div>
+<p class="zp-help">Automatic learning only starts without an included-domain list. It detects connection failures and retransmissions, saves suspected blocked domains, and applies the strategy to later connections. A page may need to be retried. Learning does not select or test bypass methods: the selected strategy must work for the connection. Included and Google lists are ignored in this mode; exclusions still apply. Profiles using &lt;HOSTLIST_NOAUTO&gt; use learned domains without learning themselves.</p>
+<p class="zp-help">The active WAN follows DHCP, static IP or PPPoE, including VLAN changes. IPv4 only; private destinations and management connections are excluded. Keep vendor hardware acceleration off. SQM can remain enabled, with additional CPU load.</p>
+<div class="zp-grid"><label>TCP ports<input id="zp-tcp_ports" maxlength="89" placeholder="80,443" /></label><label>UDP ports<input id="zp-udp_ports" maxlength="89" placeholder="443" /></label></div>
+<details><summary>Packet selection</summary><div class="zp-grid">
+<label>TCP outgoing packets<input id="zp-tcp_out" type="number" min="0" max="64" required /></label><label>TCP incoming packets<input id="zp-tcp_in" type="number" min="0" max="64" required /></label>
+<label>UDP outgoing packets<input id="zp-udp_out" type="number" min="0" max="64" required /></label><label>UDP incoming packets<input id="zp-udp_in" type="number" min="0" max="64" required /></label>
+</div><p class="zp-help">Count the first packets of each new connection. Outgoing 0 processes the whole stream and increases CPU load. Incoming 0 disables incoming selection. Existing connections may need to be reopened after enabling.</p></details>
+</div>
+<div id="zp-panel-strategy" role="tabpanel" aria-labelledby="zp-tab-strategy" hidden>
+<div class="zp-grid"><label>Load a strategy preset<select id="zp-preset"><option value="custom">Current / custom strategy</option><option value="fake_split_ttl3">Fake + split (TTL 3; connection-specific)</option><option value="discord">Discord (tested on this connection)</option><option value="original">Original full package profiles (Discord + Google)</option></select></label></div>
+<label>nfqws strategy<textarea id="zp-strategy" rows="14" maxlength="8192" spellcheck="false"></textarea></label>
+<p class="zp-help">The supplied Backfire profiles are preloaded. Each --new starts another profile. &lt;HOSTLIST&gt; uses the selected host filter mode; &lt;HOSTLIST_NOAUTO&gt; reads learned domains without learning; &lt;GOOGLE&gt; uses the Google / YouTube list. Use space-separated arguments without shell quotes. Options are checked before applying; unsupported options leave the previous settings in place.</p>
+<p class="zp-help">The Discord preset was validated on this connection. The original Google profile caused YouTube TLS timeouts here; enable it only after testing. IP-fragmentation methods may not work on this kernel. Zapret does not resolve DNS poisoning or IP-based blocking.</p>
+</div>
+<div id="zp-panel-hosts" role="tabpanel" aria-labelledby="zp-tab-hosts" hidden>
+<p class="zp-help">One domain per line; subdomains are included. Lines beginning with # are comments. Maximum 32 KiB per list.</p>
+<label>Included domains<textarea id="zp-hosts" rows="9" maxlength="32768" spellcheck="false"></textarea></label>
+<label>Excluded domains<textarea id="zp-exclude" rows="9" maxlength="32768" spellcheck="false"></textarea></label>
+<label>Google / YouTube domains<textarea id="zp-google" rows="9" maxlength="32768" spellcheck="false"></textarea></label>
+<label>Automatically learned domains<textarea id="zp-learned" rows="7" readonly spellcheck="false" aria-describedby="zp-learned-help"></textarea></label><p class="zp-help" id="zp-learned-help">Learned by nfqws, saved across reboots. This read-only view refreshes automatically. Empty means no domains have been learned yet.</p>
+</div></section><div class="zp-actions"><button id="zp-save" type="submit">Save &amp; apply</button></div></form>
+<details class="dashboard-card"><summary>Runtime counters and diagnostics</summary><pre id="zp-diagnostics">Loading</pre></details>
+<style>
+.zp-tabs{display:flex;gap:8px;border-bottom:1px solid #dce4ec;margin-bottom:24px;flex-wrap:wrap}.zp-tabs button{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:#708197!important;padding:12px!important}.zp-tabs button[aria-selected=true]{border-bottom-color:#00998f!important;color:#007e77!important}.zp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.zp-grid label,#zp-panel-strategy>label,#zp-panel-hosts>label{display:flex;flex-direction:column;gap:8px;font-size:12px;margin:12px 0}.zp-grid input:not([type=checkbox]),.zp-grid select,#zp-form textarea{width:100%;max-width:none;box-sizing:border-box;min-height:40px;padding:8px 10px!important}#zp-form textarea{font-family:monospace;font-size:12px;resize:vertical}.zp-help{font-size:12px;color:#74869a;line-height:1.8}.zp-check{display:flex!important;flex-direction:row!important;gap:9px;align-items:center;font-size:12px;margin:18px 0}.modern #zp-form input[type=checkbox]{width:17px!important;height:17px!important;min-height:0!important;padding:0!important;flex:0 0 17px;margin:0}.zp-log-field .zp-check{margin:12px 0 8px}.zp-log-field .zp-help{margin-top:0}.zp-actions{text-align:right;margin:20px 0}#zp-form details{margin:20px 0}summary{cursor:pointer;font-size:13px;font-weight:600;padding:10px 0}#zp-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}[hidden]{display:none!important}@media(max-width:650px){.zp-grid{grid-template-columns:1fr}.zp-tabs button{font-size:12px!important}}
+</style>
+<script>
+(function(){
+ var root=<%=require('luci.hg633json').encode(luci.dispatcher.build_url('admin'))%>,token=<%=require('luci.hg633json').encode(luci.dispatcher.context.urltoken.stok)%>;
+ var names=['enabled','mode','tcp_ports','udp_ports','tcp_out','tcp_in','udp_out','udp_in','log','strategy','hosts','exclude','google'],loaded=false,busy=false,feedback='',presets={};
+ function el(n){return document.getElementById('zp-'+n);}
+ function notice(s){el('notice').textContent=s||'';el('notice').hidden=!s;}
+ el('preset').onchange=function(){if(presets[this.value])el('strategy').value=presets[this.value].replace(/ --new /g,'\n--new ');};
+ ['general','strategy','hosts'].forEach(function(tab){el('tab-'+tab).onclick=function(){['general','strategy','hosts'].forEach(function(t){el('tab-'+t).setAttribute('aria-selected',t===tab?'true':'false');el('panel-'+t).hidden=t!==tab;});};});
+ function request(url,body,done){var x=new XMLHttpRequest();x.open(body===null?'GET':'POST',root+'/'+url,true);x.timeout=30000;if(body!==null)x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');var finished=false;function finish(){if(finished)return;finished=true;var data;try{data=JSON.parse(x.responseText);}catch(e){}done(data,x.status);}x.onreadystatechange=function(){if(x.readyState===4)finish();};x.ontimeout=finish;x.onerror=finish;x.send(body);}
+ function poll(){request('hg633_zapret_status',null,function(s,status){if(status!==200||!s)return;presets=s.presets||{};el('learned').value=s.learned_hosts||'';el('state').textContent=s.state;el('device').textContent='Active WAN: '+s.device+'. '+s.scope;el('diagnostics').textContent=(s.rules||'No active rules.')+'\nAutomatic learning events:\n'+(s.learning_diagnostics||'No learning events yet.')+'\n'+(s.diagnostics||'');if(!loaded){names.forEach(function(k){if(k==='enabled'||k==='log')el(k).checked=s.settings[k]==='1';else el(k).value=k==='strategy'?s.settings[k].replace(/ --new /g,'\n--new '):s.settings[k];});loaded=true;}if(!busy)notice(s.error||feedback);});}
+ el('form').onsubmit=function(ev){ev.preventDefault();if(!loaded||busy)return;var body=['token='+encodeURIComponent(token)];names.forEach(function(k){var v=k==='enabled'||k==='log'?(el(k).checked?'1':'0'):el(k).value;body.push(k+'='+encodeURIComponent(v));});feedback='';busy=true;el('save').disabled=true;notice('Validating and applying Zapret...');request('hg633_zapret_apply',body.join('&'),function(s,status){busy=false;el('save').disabled=false;feedback=status===200?'Settings applied.':s&&s.error||'Update failed or timed out. Check runtime status before retrying.';notice(feedback);poll();});};poll();setInterval(function(){if(!busy)poll();},5000);
+})();
+</script>
+<%+footer%>

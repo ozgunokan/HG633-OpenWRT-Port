@@ -1,0 +1,66 @@
+{
+  "feature": "SQM + reviewed RPS IPI wakeup and ordered IFB steering; managed root mode3/map001/scope19",
+  "kernel_id": "Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #47 SMP PREEMPT Sat Oct 24 13:35:16 +03 2026",
+  "kernel_source": "/home/dragon/hg633-rps47-kernel",
+  "files": {
+    "lib/modules/act_mirred.ko": "987578ac0298a3a05614c8d0e68f2e0635a0e650417d3cc562136823e707d0b5",
+    "lib/modules/cls_u32.ko": "d74f53b68bd08c92e01036a7ff0c2fd6fcfa768ae7a9a62115374433888db36b",
+    "lib/modules/ifb.ko": "557d635fa7541d9cadf6781d8ea9fa50ae44a2038ed8819906da686ed86e35ee",
+    "lib/modules/sch_fq_codel.ko": "228add94630053226414e6958d75f98f8f20407b0a4d5d7c01c19c2cc7e54f18",
+    "lib/modules/sch_htb.ko": "f77f9e6d83870c9851144d5d82b2534c31beb3f0415c1c1b0d45dc919bf0c169",
+    "lib/modules/sch_ingress.ko": "40230821984a1f19a3b9b9d29e809f8d13ceb1c5d54b8b09058cf87331ff0e8c",
+    "lib/modules/sch_sfq.ko": "d6e6c54665482c55d7d3ee0fb6eadb06db39de4bfaef99f6d641e048f2681378",
+    "usr/sbin/hg633-tc": "9802d49038d80fa3ee7f32c9ae9a3fa68b300606d6f8737b1b6d36f7ad397df4",
+    "usr/sbin/hg633-ifb": "84f116b8c599ef695c233be55ef30f13efba8330a079b096870df962c6a2d797",
+    "etc/hg633/sqm-kernel-ready": "217d0a7dbb478f75c2b7f832cec588f86f59de4fa3c293978b398725bad75271"
+  },
+  "source_directory": "kernel-rps47",
+  "boot_candidate": {
+    "status": "MAIN_NAND_DEPLOYED_READBACK_VERIFIED",
+    "boot_offset": "0x160000",
+    "boot_bytes": 4194304,
+    "tag_offset": "0x20000",
+    "tag_bytes": 131072,
+    "DATA_preserved": true,
+    "SLAVE_preserved": true,
+    "root": "Existing UBI/gluebi JFFS2 DATA; no format or volume creation",
+    "fallback": "Existing RAM network/SSH fallback from storage manifest",
+    "sqm_default_enabled": false,
+    "rx_steering_default": 0,
+    "rps_mode3_available": true,
+    "hardware_boot_tested": true,
+    "uimage_crc": "passed",
+    "jffs2_byte_readback": "passed",
+    "boot_payload_fits_DATA_boundary": true,
+    "original_tag_sha256": "02cd66f4a34053231da04b001a8deb707d4c2841bf592f66ba38e543b7a7760e",
+    "files": {
+      "hg633-backfire-rps-storage.uImage": {
+        "bytes": 3591564,
+        "sha256": "52b85e44e4c397f0cd0d1589e7ebc22a9d982082affd95bb34105fc2995f2a2a"
+      },
+      "main-rps-rootfs.jffs2": {
+        "bytes": 4194304,
+        "sha256": "56e34865fc68814d6e92c42637211da58876bc219a18fcf3c7e65316dc41c1a3"
+      },
+      "main-rps-tag.bin": {
+        "bytes": 131072,
+        "sha256": "b81246bbe77f281e8f186a9462389160cfdd346e53a7649999d4d9ecf5ee4291"
+      }
+    },
+    "hardware_rps_maps_tested": [
+      "0 0 1",
+      "0"
+    ],
+    "hardware_pppoe_http_passed": true,
+    "hardware_pppoe_ip_passed": true,
+    "hardware_ifb_integrity_passed": true,
+    "final_mode": 0,
+    "post_write_readback_verified": true,
+    "managed_root_profile": {
+      "mode": 3,
+      "map": "0 0 1",
+      "scope": 19
+    },
+    "speed_improvement_measured": false
+  }
+}

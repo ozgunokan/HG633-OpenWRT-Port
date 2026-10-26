@@ -1,0 +1,37 @@
+#!/usr/bin/lua
+local m=require "luci.model.hg633admin"
+local fs=require "nixio.fs"
+local nx=require "nixio"
+local lan=require "luci.model.hg633lan"
+if arg[1]=="--start" then m.program(m.read(),false);print(m.pid() and "HG633_SSH_RUNNING" or "HG633_SSH_DISABLED");os.exit(0) end
+assert(arg[1]=="--apply","Usage: hg633-admin --start | --apply")
+local old=m.read();local candidate=m.read(m.workdir)
+local id=fs.readfile(m.workdir.."/id");assert(id and fs.access(m.workdir.."/lock"))
+m.state("APPLYING");nx.nanosleep(2,0)
+local ok,why=pcall(m.program,candidate,true);if not ok then print(tostring(why)) end
+local committed=false
+if ok then
+ local deadline=m.uptime()+120;lan.atomic(m.workdir.."/deadline",tostring(deadline));m.state("AWAITING_CONFIRMATION")
+ while m.uptime()<deadline do
+  if fs.readfile(m.workdir.."/revert")==id then break end
+  if fs.readfile(m.workdir.."/confirm")==id then
+   local saved,err=pcall(function()
+    if not fs.access(m.configdir) then assert(fs.mkdir(m.configdir,700)) end
+    m.write(m.configdir.."/ssh.previous",old);m.write(m.configdir.."/ssh",candidate);assert(require("luci.sys").call("sync")==0)
+   end)
+   if saved then committed=true;m.state("COMMITTED") else print(err) end
+   break
+  end
+  nx.nanosleep(1,0)
+ end
+end
+if not committed then
+ m.state("RESTORING");local restored,err=pcall(m.program,old,true)
+ if restored and fs.access(m.configdir) then
+  local saved=pcall(m.write,m.configdir.."/ssh",old)
+  if not saved then restored=false end
+ end
+ if not restored then print(err) end
+ m.state(restored and (ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") or "RECOVERY_FAILED")
+end
+fs.rmdir(m.workdir.."/lock")

@@ -1,0 +1,41 @@
+#!/usr/bin/lua
+local m=require "luci.model.hg633zapret"
+local nx=require "nixio"
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local lan=require "luci.model.hg633lan"
+local r=m.runtime
+fs.mkdir(r,700)
+if arg[1]=="--watch" then
+ while true do
+  lan.atomic(r.."/heartbeat",tostring(os.time()))
+  local ok,a,b=pcall(m.refresh)
+  if not ok then io.stderr:write(tostring(a).."\n") end
+  for _,f in ipairs({"nfqws.log","engine.log","watcher.log","autohostlist.log"}) do
+   local st=fs.stat(r.."/"..f)
+   if st and st.size>65536 then local h=io.open(r.."/"..f,"w");if h then h:write("Log rotated after 64 KiB\n");h:close() end end
+  end
+  nx.nanosleep(2,0)
+ end
+elseif arg[1]=="--guard" then
+ while true do
+  nx.nanosleep(2,0)
+  local pid=(fs.readfile(r.."/watcher.pid") or ""):match("^(%d+)\n?$")
+  local age=os.time()-(tonumber((fs.readfile(r.."/heartbeat"))) or 0)
+  if not m.identity(pid,"/usr/sbin/hg633-zapret --watch") or age>12 then
+   -- Only remove a kernel lock carrying a dead Zapret owner's PID.
+   local lock="/tmp/hg633-firewall-kernel.lock"
+   local owner=fs.readfile(lock.."/zapret.pid") or ""
+   if owner:match("^%d+$") and not fs.access("/proc/"..owner) then fs.unlink(lock.."/zapret.pid");fs.rmdir(lock) end
+   if m.identity(pid,"/usr/sbin/hg633-zapret --watch") and age>12 then sys.call("kill -KILL "..pid.." 2>/dev/null") end
+   m.emergency_stop("Watcher heartbeat expired; recovering")
+   sys.call("/bin/sh /usr/sbin/hg633-zapret-start >>"..r.."/guard.log 2>&1")
+  end
+ end
+elseif arg[1]=="--refresh" then
+ local s,e=m.refresh();print(s or "BUSY",e or "");os.exit((s=="ACTIVE" or s=="DISABLED" or s=="WAITING_FOR_WAN") and 0 or 1)
+elseif arg[1]=="--status" then print(require("luci.hg633json").encode(m.snapshot()))
+elseif arg[1]=="--enable" or arg[1]=="--disable" then
+ local c=m.read();c.enabled=arg[1]=="--enable" and "1" or "0";local s,e=m.configure(c);print(s or "ERROR",e or "");os.exit(s and 0 or 1)
+elseif arg[1]=="--check" then local ok,e=m.check(m.read());print(ok and "OPTIONS_VALID" or e);os.exit(ok and 0 or 1)
+else io.stderr:write("Usage: hg633-zapret --status | --check | --enable | --disable | --refresh | --watch | --guard\n");os.exit(2) end

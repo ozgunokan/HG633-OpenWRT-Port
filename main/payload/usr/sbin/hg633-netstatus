@@ -1,0 +1,10 @@
+#!/bin/sh
+echo '--- Startup state ---'
+if [ -f /tmp/hg633-network.state ]; then cat /tmp/hg633-network.state; else echo NOT_STARTED; fi
+echo '--- Recent startup output ---'
+if [ -f /tmp/hg633-network.log ]; then tail -n 18 /tmp/hg633-network.log; fi
+echo '--- Network counters ---'
+cat /proc/net/dev
+echo '--- Test listeners, if started ---'
+grep ':D11F' /proc/net/tcp /proc/net/udp
+exit 0

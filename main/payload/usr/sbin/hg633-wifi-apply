@@ -1,0 +1,85 @@
+#!/usr/bin/lua
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local m=require "luci.model.hg633wifi"
+fs.mkdir(m.workdir,700);fs.mkdir("/tmp/hg633-wifi",700)
+local mode=arg and arg[1] or "--transaction"
+if mode=="--watch-cac" then
+ local cfg=assert(m.read())
+ local ready,reason=m.wait_cac(cfg,nil,nil,true)
+ if not ready and reason~="superseded" then
+  sys.call("ifconfig wl1 down")
+  m.atomic("/tmp/hg633-wifi/state","DFS_CAC_FAILED\n")
+ end
+ os.exit(0)
+end
+if mode=="--boot" then
+ if fs.access(m.workdir.."/lock") then print("HG633_WIFI_TRANSACTION_IN_PROGRESS");os.exit(1) end
+ local cfg=m.read();local ok=cfg and pcall(m.program,cfg)
+ if not ok then
+  local previous=fs.readfile(m.configdir.."/wifi.previous")
+  if previous then
+   fs.mkdir(m.workdir.."/boot-recovery",700);m.atomic(m.workdir.."/boot-recovery/wifi",previous)
+   local old=m.read(m.workdir.."/boot-recovery")
+   if old and pcall(m.program,old) then m.write(m.configdir.."/wifi",old);cfg=old;ok=true;print("HG633_WIFI_BOOT_RECOVERED") end
+  end
+  if not ok then
+   sys.call("ifconfig wl0 down; ifconfig wl1 down")
+   m.atomic("/tmp/hg633-wifi/state","FAILED\n");print("HG633_WIFI_BOOT_FAILED");os.exit(1)
+  end
+ end
+ if m.cac_seconds(cfg.wl1)>0 then
+  sys.call("/usr/bin/lua /usr/sbin/hg633-wifi-apply --watch-cac >/tmp/hg633-wifi/cac.log 2>&1 </dev/null &")
+  print("HG633_WIFI_CAC_STARTED")
+ else print("HG633_WIFI_READY") end
+ os.exit(0)
+end
+local cfg=m.read(m.workdir)
+local old=m.read()
+local id=fs.readfile(m.workdir.."/id")
+if not cfg or not old or not id or not fs.access(m.workdir.."/lock") then
+ print("INVALID_WIFI_TRANSACTION");os.exit(1)
+end
+m.state("APPLYING")
+local ok=pcall(m.program,cfg)
+local ready=true
+if ok and m.cac_seconds(cfg.wl1)>0 then
+ m.state("DFS_CAC")
+ local reason
+ ready,reason=m.wait_cac(cfg,id,function(remaining) m.atomic(m.workdir.."/cac_remaining",tostring(remaining)) end)
+ if not ready and reason~="cancelled" then ok=false end
+end
+if ok and ready then
+ m.atomic(m.workdir.."/deadline",tostring(os.time()+90))
+ m.state("AWAITING_CONFIRMATION")
+ for second=1,90 do
+  if m.cac_seconds(cfg.wl1)>0 then
+   local live=m.runtime("wl1")
+   if live.channel~=tonumber(cfg.wl1.channel) or live.txpaused~=0 or live.radar~=0 then ok=false;break end
+  end
+  if fs.readfile(m.workdir.."/revert")==id then break end
+  if fs.readfile(m.workdir.."/confirm")==id then
+   -- Only the confirmed candidate becomes the configuration used on the next boot.
+   local saved=pcall(function()
+    m.write(m.configdir.."/wifi.previous",old)
+    m.write(m.configdir.."/wifi",cfg)
+    sys.call("sync")
+   end)
+   if saved then m.state("COMMITTED");fs.unlink(m.workdir.."/wifi");fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock");os.exit(0) end
+   break
+  end
+  sys.call("sleep 1")
+ end
+end
+m.state("RESTORING")
+local restored=pcall(m.program,old)
+if restored and m.cac_seconds(old.wl1)>0 then
+ m.state("RESTORE_CAC")
+ restored=m.wait_cac(old,nil,function(remaining) m.atomic(m.workdir.."/cac_remaining",tostring(remaining)) end)
+end
+if restored then m.state(ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") else
+ sys.call("ifconfig wl0 down; ifconfig wl1 down")
+ m.atomic("/tmp/hg633-wifi/state","FAILED\n");m.state("RECOVERY_FAILED")
+end
+fs.unlink(m.workdir.."/wifi");fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock")
+print(restored and "HG633_WIFI_PREVIOUS_SETTINGS_RESTORED" or "HG633_WIFI_RECOVERY_FAILED")

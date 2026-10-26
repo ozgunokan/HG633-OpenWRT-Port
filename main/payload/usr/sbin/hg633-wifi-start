@@ -1,0 +1,5 @@
+#!/bin/sh
+# Persistent vendor-radio profile, shared with the LuCI Wi-Fi settings screen.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec /usr/bin/lua /usr/sbin/hg633-wifi-apply --boot

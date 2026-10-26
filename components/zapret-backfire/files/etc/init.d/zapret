@@ -1,0 +1,72 @@
+#!/bin/sh /etc/rc.common
+# zapret (nfqws) for OpenWrt Backfire 10.03 / 10.03.1
+# based on remittor/zapret-openwrt v72.20260307, bol-van/zapret v72
+
+START=95
+STOP=10
+
+EXTRA_COMMANDS="status check"
+EXTRA_HELP="	status	Show nfqws and firewall state
+	check	Check nfqws options without starting"
+
+start()
+{
+	. /opt/zapret/backfire.sh
+	if [ "$(zp_cfg enabled 1)" != 1 ]; then
+		echo "zapret is disabled (/etc/config/zapret: option enabled 0)"
+		return 0
+	fi
+	if zp_runner_alive; then
+		echo "zapret already running"
+		return 0
+	fi
+	zp_load_modules
+	zp_check_kernel || return 1
+	zp_prepare_files
+	set -f
+	if ! $NFQWS --dry-run $(zp_build_opts) >/tmp/zapret-dryrun.log 2>&1; then
+		zp_log "nfqws rejected options, see /tmp/zapret-dryrun.log"
+		return 1
+	fi
+	start-stop-daemon -S -b -m -p $RUNPID -x /bin/sh -- /opt/zapret/zapret-run.sh
+}
+
+stop()
+{
+	. /opt/zapret/backfire.sh
+	local p
+	if [ -f $RUNPID ]; then
+		p="$(cat $RUNPID)"
+		[ -n "$p" ] && kill $p 2>/dev/null
+		sleep 1
+	fi
+	zp_fw_del
+	killall nfqws 2>/dev/null
+	rm -f $RUNPID $NFQPID
+	return 0
+}
+
+status()
+{
+	. /opt/zapret/backfire.sh
+	if zp_nfqws_alive; then
+		echo "nfqws: running (pid $(cat $NFQPID))"
+	elif zp_runner_alive; then
+		echo "nfqws: starting / restarting"
+	else
+		echo "nfqws: stopped"
+	fi
+	echo "wan: $(zp_wan_devs)"
+	$IPT -t mangle -L zapret_out -v -n 2>/dev/null || echo "firewall rules: not active"
+	$IPT -t mangle -L zapret_in -v -n 2>/dev/null
+}
+
+check()
+{
+	. /opt/zapret/backfire.sh
+	zp_load_modules
+	zp_check_kernel
+	set -f
+	echo "$NFQWS $(zp_build_opts)"
+	$NFQWS --dry-run $(zp_build_opts)
+}

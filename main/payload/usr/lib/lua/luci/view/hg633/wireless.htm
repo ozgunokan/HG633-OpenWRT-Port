@@ -1,0 +1,7 @@
+<%+header%>
+<h2>Wi-Fi</h2><p>WPA2-CCMP / Region: Turkey / 20 MHz</p>
+<details><summary>Radios</summary><pre><%=pcdata(require("nixio.fs").readfile("/tmp/hg633-wifi/summary") or "Unavailable")%></pre></details>
+<p>Wi-Fi settings are currently managed through SSH. Web editing is being adapted for these radios.</p>
+<details><summary>Connected stations / 2.4 GHz</summary><pre><%=pcdata(require("luci.sys").exec("cat /proc/wl0/sta_info 2>/dev/null"))%></pre></details>
+<details><summary>Connected stations / 5 GHz</summary><pre><%=pcdata(require("luci.sys").exec("cat /proc/wl1/sta_info 2>/dev/null"))%></pre></details>
+<%+footer%>

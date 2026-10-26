@@ -1,0 +1,32 @@
+#!/usr/bin/lua
+local m=require 'luci.model.hg633settings'
+local fs=require 'nixio.fs'
+local app=require 'luci.model.hg633upgrade'
+local sys=require 'luci.sys'
+local nx=require 'nixio'
+local function reboot()
+ local t=require 'luci.model.hg633time'
+ local p=t.ownedpid('/tmp/hg633-routing/wan.started.pid','/usr/sbin/pppd file /tmp/hg633-routing/ppp.options')
+ if p then nx.kill(p,15);nx.nanosleep(2,0) end
+ assert(sys.call('sync')==0);assert(sys.call('/sbin/reboot -f')==0)
+end
+local active=false
+local ok,why=pcall(function()
+ if arg[1]=='--boot-recover' then if m.bootrecover()=='REBOOT' then reboot() end
+ elseif arg[1]=='--apply' then active=true;nx.nanosleep(3,0);m.install();reboot()
+ elseif arg[1]=='--watch' then
+  active=true
+  while m.state()=='AWAITING_CONFIRMATION' do
+   local s=m.status()
+   if fs.readfile(m.pending()..'/confirm')==s.id then m.commit();return end
+   if fs.readfile(m.pending()..'/revert')==s.id or s.remaining<=0 then m.restore();fs.rmdir('/tmp/hg633-network-change.lock');reboot();return end
+   nx.nanosleep(1,0)
+  end
+ elseif arg[1]=='--status' then print(require('luci.model.hg633upgradejson').encode(m.status()))
+ else error('Usage: hg633-settings --status | --boot-recover | --apply | --watch') end
+end)
+if not ok then
+ app.mkdir(m.base());app.atomic(m.base()..'/last-error',tostring(why));io.stderr:write(tostring(why)..'\n')
+ if active then local restored=pcall(m.restore);if restored then fs.rmdir('/tmp/hg633-network-change.lock');reboot() end end
+ os.exit(1)
+end

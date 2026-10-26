@@ -1,0 +1,37 @@
+{
+  "mbedtls-3.6.7.tar.bz2": {
+    "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.7/mbedtls-3.6.7.tar.bz2",
+    "sha256": "a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6",
+    "bytes": 5473689
+  },
+  "nghttp2-1.70.0.tar.xz": {
+    "url": "https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz",
+    "sha256": "e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2",
+    "bytes": 2018996
+  },
+  "c-ares-1.34.9.tar.gz": {
+    "url": "https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz",
+    "sha256": "9364b70a12eb59a06830fb488d9357f90100dff0d98b23ea3593a183d43e6f2f",
+    "bytes": 1083895
+  },
+  "libev-4.33.tar.gz": {
+    "url": "https://dist.schmorp.de/libev/Attic/libev-4.33.tar.gz",
+    "sha256": "507eb7b8d1015fbec5b935f34ebed15bf346bed04a11ab82b8eee848c4205aea",
+    "bytes": 569527
+  },
+  "curl-8.23.0.tar.xz": {
+    "url": "https://curl.se/download/curl-8.23.0.tar.xz",
+    "sha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5",
+    "bytes": 2990916
+  },
+  "https_dns_proxy-e83e0b6118f06ac5a42ae162a9acba71d6b5c5cb.tar.gz": {
+    "url": "https://codeload.github.com/aarond10/https_dns_proxy/tar.gz/e83e0b6118f06ac5a42ae162a9acba71d6b5c5cb",
+    "sha256": "5c4b323c5d146ed06c62c08f08744abaa6120cc833b9755cbc86b1e39f20e719",
+    "bytes": 65012
+  },
+  "cacert.pem": {
+    "url": "https://curl.se/ca/cacert.pem",
+    "sha256": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
+    "bytes": 200116
+  }
+}

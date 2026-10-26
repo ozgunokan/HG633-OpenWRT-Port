@@ -1,0 +1,162 @@
+module("luci.model.hg633lan",package.seeall)
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+configdir="/etc/hg633/lan-config"
+workdir="/tmp/hg633-lan-apply"
+local fields={"ip","netmask","dhcp","start","stop","lease","dns","hosts"}
+function quote(s) return "'"..s:gsub("'","'\\''").."'" end
+function atomic(path,data)
+ local n=require("nixio").open(path..".new","w",600);assert(n);assert(n:writeall(data));n:close();assert(fs.rename(path..".new",path))
+end
+function state(s) if s then atomic(workdir.."/state",s) end;return fs.readfile(workdir.."/state") or "IDLE" end
+function defaults() return {ip="192.168.50.1",netmask="255.255.255.0",dhcp="1",start="192.168.50.100",stop="192.168.50.199",lease="3600",dns="192.168.5.1",hosts=""} end
+function read(dir)
+ local u=require("luci.model.uci").cursor(dir or configdir)
+ local cfg=u:get_all("network","lan")
+ if not cfg then return defaults() end
+ local out={};for _,k in ipairs(fields) do out[k]=cfg[k] or defaults()[k] end
+ return out
+end
+function ipnum(ip)
+ if type(ip)~="string" then return nil end
+ local a,b,c,d=ip:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+ if not a then return nil end
+ local n=0
+ for _,x in ipairs({a,b,c,d}) do
+  if #x>3 or tonumber(x)>255 or tostring(tonumber(x))~=x then return nil end
+  n=n*256+tonumber(x)
+ end
+ return n
+end
+function ipstr(n) return string.format("%d.%d.%d.%d",math.floor(n/16777216)%256,math.floor(n/65536)%256,math.floor(n/256)%256,n%256) end
+function subnet(c)
+ local mask=ipnum(c.netmask);if not mask then return nil end
+ for prefix=16,30 do
+  local size=2^(32-prefix)
+  if mask==4294967296-size then
+   local ip=ipnum(c.ip);if not ip then return nil end
+   local base=math.floor(ip/size)*size
+   return base,base+size-1,prefix
+  end
+ end
+end
+function validate(c)
+ for _,k in ipairs(fields) do if type(c[k])~="string" then return nil,"Missing LAN setting: "..k end end
+ local ip=ipnum(c.ip);local base,last,prefix=subnet(c)
+ if not base or ip<=base or ip>=last then return nil,"Enter a valid LAN host address and contiguous /16 to /30 netmask." end
+ if not ((ip>=167772160 and ip<184549376) or (ip>=2886729728 and ip<2887778304) or (ip>=3232235520 and ip<3232301056)) then return nil,"Use a private IPv4 LAN subnet." end
+ -- Protect management and any configured/current WAN subnet.
+ if base<=3232235775 and last>=3232235520 then return nil,"LAN overlaps management 192.168.0.0/24." end
+ local wan=require("luci.model.hg633wan")
+ local w=wan.read();local wi,wm
+ if w.enabled=="1" and w.protocol=="static" then wi=w.ip;wm=w.netmask
+ else local lease=fs.readfile("/tmp/hg633-routing/wan.lease") or "";wi=lease:match("ip=([%d%.]+)");wm=lease:match("subnet=([%d%.]+)") end
+ if wi and wm then local wb,wl=wan.runtime_subnet(wi,wm);if wb and base<=wl and last>=wb then return nil,"LAN overlaps the configured or active WAN subnet." end end
+
+ if c.dhcp~="0" and c.dhcp~="1" then return nil,"Invalid DHCP state." end
+ if fs.access("/etc/hg633/firewall-config/firewall") then local fw=require("luci.model.hg633firewall");local valid,err=fw.validate(fw.read(),c);if not valid then return nil,err end end
+ local start,stop=ipnum(c.start),ipnum(c.stop)
+ if not start or not stop or start<=base or stop>=last or start>stop or (ip>=start and ip<=stop) then return nil,"DHCP range must fit the LAN and exclude the router address." end
+ local lease=tonumber(c.lease)
+ if not lease or tostring(lease)~=c.lease or lease<120 or lease>604800 then return nil,"Lease time must be 120 to 604800 seconds." end
+ local dnscount=0
+ for s in c.dns:gmatch("[^ ]+") do
+  local n=ipnum(s);if not n or n==0 or n>=3758096384 or math.floor(n/16777216)==127 then return nil,"Invalid DNS server address." end
+  dnscount=dnscount+1
+ end
+ if dnscount<1 or dnscount>3 or not c.dns:match("^[%d%. ]+$") then return nil,"Enter one to three DNS addresses separated by spaces." end
+ local macs,ips,names={},{},{};local count=0
+ for line in c.hosts:gmatch("[^\r\n]+") do
+  if line:match("%S") then
+   local mac,addr,name=line:match("^%s*([%x:]+)%s+([%d%.]+)%s*([%w_-]*)%s*$")
+   local n=ipnum(addr)
+   if not mac or not mac:match("^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") or tonumber(mac:sub(1,2),16)%2~=0 or mac=="00:00:00:00:00:00" or not n or n<=base or n>=last or n==ip or #name>63 then return nil,"Static leases use: unicast MAC, LAN IP, optional hostname (letters/numbers/hyphen/underscore)." end
+   mac=mac:lower()
+   if macs[mac] or ips[addr] or (name~="" and names[name:lower()]) then return nil,"Static leases contain a duplicate MAC, IP or hostname." end
+   macs[mac]=true;ips[addr]=true;if name~="" then names[name:lower()]=true end
+   count=count+1;if count>64 then return nil,"Maximum 64 static leases." end
+  end
+ end
+ return true
+end
+function write(path,c)
+ assert(validate(c))
+ local out={"config lan 'lan'"}
+ for _,k in ipairs(fields) do out[#out+1]="\toption "..k.." "..quote(c[k]) end
+ atomic(path,table.concat(out,"\n").."\n")
+end
+function dhcpconf(c)
+ assert(validate(c))
+ local dnslist={};for s in c.dns:gmatch("[^ ]+") do dnslist[#dnslist+1]=s end
+ if fs.access("/usr/lib/lua/luci/model/hg633doh.lua") then dnslist=require("luci.model.hg633doh").dhcp_dns(c) or dnslist end
+ local dns=table.concat(dnslist,",")
+ local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=eth0.4","except-interface=lo","bind-interfaces","no-resolv","no-hosts",
+ "dhcp-range="..c.start..","..c.stop..","..c.netmask..","..c.lease.."s","dhcp-option=3,"..c.ip,"dhcp-option=6,"..dns,
+ "dhcp-leasefile=/tmp/hg633-routing/lan.leases","pid-file=/tmp/hg633-routing/lan-dhcp.pid","log-dhcp"}
+ for line in c.hosts:gmatch("[^\r\n]+") do
+  local mac,ip,name=line:match("^%s*([%x:]+)%s+([%d%.]+)%s*([%w_-]*)%s*$")
+  if mac then lines[#lines+1]="dhcp-host="..mac:lower()..","..ip..(name~="" and ","..name or "") end
+ end
+ return table.concat(lines,"\n").."\n"
+end
+function run(cmd) assert(sys.call(cmd)==0,"LAN operation failed") end
+local function ownedpid(path,pattern)
+ local p=(fs.readfile(path) or ""):match("^%d+")
+ if p and (fs.readfile("/proc/"..p.."/cmdline") or ""):find(pattern,1,true) then return p end
+end
+function program(c)
+ require('luci.model.hg633offload').before_change('LAN settings changed')
+ assert(validate(c))
+ assert((fs.readfile("/sys/class/net/eth0.4/address") or ""):match("00:e0:fc:55:55:56"),"Management MAC changed")
+ assert(not fs.access("/sys/class/net/eth0.4/brport"),"Management is bridged")
+ assert(sys.exec("ifconfig eth0.4"):find("inet addr:192.168.0.100",1,true),"Management IP changed")
+ local base,_,prefix=subnet(c);local cidr=ipstr(base).."/"..prefix
+ atomic(workdir.."/dnsmasq.conf",dhcpconf(c))
+ run("/usr/sbin/dnsmasq --test --conf-file="..workdir.."/dnsmasq.conf >/dev/null 2>&1")
+ local oldip=sys.exec("ifconfig br-lan"):match("inet addr:([%d%.]+)")
+ local pids={}
+ for p in fs.dir("/proc") do
+  if p:match("^%d+$") then
+   local cmd=fs.readfile("/proc/"..p.."/cmdline") or ""
+   if cmd:find("/usr/sbin/dnsmasq",1,true)==1 and (cmd:find("--conf-file=/tmp/hg633-routing/lan.conf",1,true) or cmd:find("--conf-file=/usr/share/hg633-routing/lan-dhcp.conf",1,true)) then
+    pids[#pids+1]=p;sys.call("kill "..p)
+   end
+  end
+ end
+ if #pids>0 then
+  require("nixio").nanosleep(1,0)
+  for _,p in ipairs(pids) do
+   local cmd=fs.readfile("/proc/"..p.."/cmdline") or ""
+   if cmd:find("/usr/sbin/dnsmasq",1,true)==1 and (cmd:find("--conf-file=/tmp/hg633-routing/lan.conf",1,true) or cmd:find("--conf-file=/usr/share/hg633-routing/lan-dhcp.conf",1,true)) then run("kill -9 "..p) end
+  end
+ end
+ run("ifconfig br-lan "..c.ip.." netmask "..c.netmask.." up")
+ -- Block forwarding while replacing only our dedicated chains.
+ if sys.call("iptables -L HG633_LAN_GUARD -n >/dev/null 2>&1")~=0 then
+  run("iptables -N HG633_LAN_GUARD");run("iptables -A HG633_LAN_GUARD -j DROP")
+ end
+ sys.call("iptables -D FORWARD -i br-lan -j HG633_LAN_GUARD 2>/dev/null; iptables -D FORWARD -i eth0.2 -j HG633_LAN_GUARD 2>/dev/null")
+ run("iptables -I FORWARD 1 -i br-lan -j HG633_LAN_GUARD");run("iptables -I FORWARD 1 -i eth0.2 -j HG633_LAN_GUARD")
+ run("iptables -F HG633_FWD")
+ run("iptables -A HG633_FWD -m state --state INVALID -j DROP")
+ run("iptables -A HG633_FWD -i br-lan -o "..require("luci.model.hg633wanlink").logical().." -s "..cidr.." -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT")
+ run("iptables -A HG633_FWD -i "..require("luci.model.hg633wanlink").logical().." -o br-lan -d "..cidr.." -m state --state ESTABLISHED,RELATED -j ACCEPT")
+ run("iptables -A HG633_FWD -j DROP")
+ run("iptables -t nat -F HG633_NAT")
+ run("iptables -t nat -A HG633_NAT -s "..cidr.." -o "..require("luci.model.hg633wanlink").logical().." -j MASQUERADE")
+ atomic("/tmp/hg633-routing/lan.conf",dhcpconf(c))
+ if c.dhcp=="1" then
+  run("/usr/sbin/dnsmasq --no-daemon --conf-file=/tmp/hg633-routing/lan.conf >/tmp/hg633-routing/lan-dhcp.log 2>&1 </dev/null & echo $! >/tmp/hg633-routing/lan.started.pid")
+  require("nixio").nanosleep(1,0)
+  assert(ownedpid("/tmp/hg633-routing/lan.started.pid","/usr/sbin/dnsmasq"),"DHCP did not start")
+ else fs.unlink("/tmp/hg633-routing/lan.started.pid") end
+ if fs.access("/tmp/hg633-firewall-active/bank") then require("luci.model.hg633firewall").refresh() end
+ run("iptables -D FORWARD -i br-lan -j HG633_LAN_GUARD");run("iptables -D FORWARD -i eth0.2 -j HG633_LAN_GUARD")
+ local live=sys.exec("ifconfig br-lan");assert(live:find("inet addr:"..c.ip,1,true),"LAN address readback failed")
+ atomic(workdir.."/active-ip",c.ip)
+ if oldip~=c.ip then
+  local web=ownedpid("/tmp/hg633-web/server.pid","/usr/sbin/uhttpd")
+  if web then run("kill "..web);require("nixio").nanosleep(1,0) end
+  run("HG633_LAN_IP="..c.ip.." /usr/sbin/hg633-web-start >/tmp/hg633-web/restart.log 2>&1")
+ end
+end

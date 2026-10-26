@@ -1,0 +1,2 @@
+config offload 'main'
+	option mode 'auto'

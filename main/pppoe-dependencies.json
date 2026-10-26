@@ -1,0 +1,12 @@
+{
+  "kernel": "2.6.30 HG633 #33",
+  "files": {
+    "lib/modules/hg633_8021q.ko": "5aad2d678d6b3dc6ef505ca2be143e4b2f7607658eb07706e2a9277f92b5e40e",
+    "lib/modules/hg633_pppoe.ko": "b46cd5388e71b5048831ff9796a70d2f6057f5f00d4a49d1552ecdc5cedd0187",
+    "lib/modules/hg633_pppox.ko": "a27cc39324d4ceddfa02e72c21a7ca342a63aea15920a6bf4d9e8a2fd016d4eb",
+    "v/cli/api/intf/add": "7acf8cae76126a2c5aaf3e26c678ae6534fd5857d6839f40416a001d83bf3875",
+    "v/cli/api/intf/delete": "205c77fd50a5fb443c2bee6cdce6536e88cea79227a1587c9385236d1c91b092"
+  },
+  "packet_session_test": "real ONT: PAP/IPCP, IPv4 internet and DNS passed using native CFE VLAN 35",
+  "wire_vlan_test": "native CFE VLAN35 session passed; no independent wire capture"
+}

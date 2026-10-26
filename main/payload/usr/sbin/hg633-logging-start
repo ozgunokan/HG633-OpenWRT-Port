@@ -1,0 +1,25 @@
+#!/bin/sh
+# RAM-only syslog ring, shared with stock logread. Never clear an existing ring.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+mkdir -p /tmp/hg633-logging
+if ! mkdir /tmp/hg633-logging/start.lock 2>/dev/null; then exit 0; fi
+trap 'rmdir /tmp/hg633-logging/start.lock' 0
+if ! /bin/busybox pidof syslogd >/dev/null 2>&1; then
+ /sbin/syslogd -n -C128 >/tmp/hg633-logging/syslogd.log 2>&1 </dev/null &
+ echo $! >/tmp/hg633-logging/syslogd.pid
+ sleep 1
+ kill -0 "$(cat /tmp/hg633-logging/syslogd.pid)"
+fi
+if ! /bin/busybox pidof klogd >/dev/null 2>&1; then
+ /sbin/klogd -n >/tmp/hg633-logging/klogd.log 2>&1 </dev/null &
+ echo $! >/tmp/hg633-logging/klogd.pid
+ sleep 1
+ kill -0 "$(cat /tmp/hg633-logging/klogd.pid)"
+fi
+if [ ! -f /tmp/hg633-logging/started ]; then
+ /bin/busybox logger -t hg633 'RAM system logging ready (128 KiB ring)'
+ echo READY >/tmp/hg633-logging/started
+fi
+echo HG633_RAM_LOGGING_READY

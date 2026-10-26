@@ -1,0 +1,12 @@
+{
+  "files": {
+    "usr/sbin/hg633-logging-start": "14c21c009002ccfa5ca6d982e21ac2708e11cff910545a2b4af95ad2f0327ec5",
+    "usr/sbin/hg633-routing-start": "d932e8eb6cae6d2ad8c06c3b17b58afe21067f99095b8c6d8aafb1c75c3579b1",
+    "usr/sbin/hg633-web-start": "a72c7e9d04182120289f63fdd98dad9d7d70be5f98608c569be0757856df188c",
+    "usr/lib/lua/luci/controller/hg633logs.lua": "bcb53e591c1b2a9c647aa4ede8294162964f42e105622ef74bf1117208d48cfb",
+    "usr/lib/lua/luci/controller/admin/status.lua": "95c0b4c45b946a52542671bff4c1e31cbcce0a78780170e6973341d03ca02d92",
+    "usr/lib/lua/luci/view/hg633/logs.htm": "aeee81c504f7860eee7658d01366c8c8b26fd6fc7e689a4b8b8f4d425af14e7f"
+  },
+  "RAM_ring_KiB": 128,
+  "writes_logs_to_flash": false
+}

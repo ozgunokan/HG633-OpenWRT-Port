@@ -1,0 +1,40 @@
+--- a/net/sched/sch_htb.c
++++ b/net/sched/sch_htb.c
+@@ -127,6 +127,9 @@
+ 	psched_time_t t_c;	/* checkpoint time */
+ };
+ 
++static int hg633_htb_debug;
++module_param_named(hg633_debug,hg633_htb_debug,int,0400);
++
+ struct htb_sched {
+ 	struct Qdisc_class_hash clhash;
+ 	struct list_head drops[TC_HTB_NUMPRIO];/* active leaves (for drops) */
+@@ -1013,6 +1016,7 @@
+ 	err = qdisc_class_hash_init(&q->clhash);
+ 	if (err < 0)
+ 		return err;
++	if(hg633_htb_debug) printk(KERN_WARNING "HG633_HTB_INIT sch=%p priv=%p hash=%p mask=%x size=%u refs=%d\n",sch,q,q->clhash.hash,q->clhash.hashmask,q->clhash.hashsize,atomic_read(&sch->refcnt));
+ 	for (i = 0; i < TC_HTB_NUMPRIO; i++)
+ 		INIT_LIST_HEAD(q->drops + i);
+ 
+@@ -1159,7 +1163,10 @@
+ 
+ static unsigned long htb_get(struct Qdisc *sch, u32 classid)
+ {
+-	struct htb_class *cl = htb_find(classid, sch);
++	struct htb_sched *q=qdisc_priv(sch);
++	struct htb_class *cl;
++	if(hg633_htb_debug) printk(KERN_WARNING "HG633_HTB_GET sch=%p priv=%p hash=%p mask=%x size=%u refs=%d id=%x\n",sch,q,q->clhash.hash,q->clhash.hashmask,q->clhash.hashsize,atomic_read(&sch->refcnt),classid);
++	cl=htb_find(classid,sch);
+ 	if (cl)
+ 		cl->refcnt++;
+ 	return (unsigned long)cl;
+@@ -1218,6 +1225,7 @@
+ 	unsigned int i;
+ 
+ 	cancel_work_sync(&q->work);
++	if(hg633_htb_debug) printk(KERN_WARNING "HG633_HTB_DESTROY sch=%p priv=%p hash=%p refs=%d\n",sch,q,q->clhash.hash,atomic_read(&sch->refcnt));
+ 	qdisc_watchdog_cancel(&q->watchdog);
+ 	/* This line used to be after htb_destroy_class call below
+ 	   and surprisingly it worked in 2.4. But it must precede it

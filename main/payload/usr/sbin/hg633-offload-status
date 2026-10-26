@@ -1,0 +1,52 @@
+#!/bin/sh
+# Read-only inventory of the vendor CFE forwarding path.
+# This command never loads modules or changes flow tables.
+echo HG633_OFFLOAD_STATUS_BEGIN
+echo '--- vendor modules ---'
+for m in hi_kcfe_res hi_kcfe_fw_deliver hi_kcfe_sw_normal hi_kcfe_srv_mark hi_kcfe_srv_qos hi_kcfe_lrn_napt; do
+    if grep -q "^$m " /proc/modules 2>/dev/null; then
+        echo "$m=loaded"
+    elif [ -f "/vendor/modules/$m.ko" ]; then
+        echo "$m=available"
+    else
+        echo "$m=missing"
+    fi
+done
+echo '--- hardware flow CLI ---'
+for p in \
+ /v/cli/level_1/flow/set_iflow \
+ /v/cli/level_1/flow/set_eflow \
+ /v/cli/debug/sdk/sd56xx/level_1/flow/set_iflow \
+ /v/cli/debug/sdk/sd56xx/level_1/flow/set_eflow \
+ /v/cli/api/qos/add_soft_fwd_flow \
+ /v/cli/api/qos/set_default_flow; do
+    [ -f "$p" ] && echo "$p=present" || echo "$p=absent"
+done
+echo '--- learning and acceleration state ---'
+if [ -f /proc/hg633_napt_interlock ]; then
+    cat /proc/hg633_napt_interlock
+fi
+if ! grep -q '^hi_kcfe_lrn_napt ' /proc/modules; then
+    echo 'napt_capability=0'
+    echo 'hardware_offload=disabled'
+    echo 'software_offload=disabled'
+    echo 'reason=NAPT learner is not loaded'
+elif [ -f /v/cli/debug/app/res/getcap ]; then
+    result=$(/v/hc /v/cli/debug/app/res/getcap -v srvname napt 2>&1)
+    cap=$(printf '%s\n' "$result" | sed -n '/alias(cap[[:space:]]*)/s/.*= *//p' | tail -n 1 | tr -d ' \r\n')
+    case "$cap" in
+        00000000|0)
+            echo 'napt_capability=0'
+            echo 'hardware_offload=disabled'
+            echo 'software_offload=disabled' ;;
+        00000001|1|00000002|2|00000003|3)
+            echo "napt_capability=$cap"
+            echo 'acceleration=capability_enabled_not_yet_verified'
+            echo 'reason=capability alone does not prove packet acceleration' ;;
+        *) echo 'acceleration=unknown'; echo 'reason=capability readback failed' ;;
+    esac
+else
+    echo 'acceleration=unknown'
+    echo 'reason=capability getter is missing'
+fi
+echo HG633_OFFLOAD_STATUS_END

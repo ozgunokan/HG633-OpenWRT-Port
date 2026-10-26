@@ -1,0 +1,2 @@
+#!/usr/bin/lua
+require("luci.model.hg633time").event()

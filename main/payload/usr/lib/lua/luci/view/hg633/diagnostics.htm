@@ -1,0 +1,13 @@
+<%+header%>
+<h2>Diagnostics</h2>
+<section class="dashboard-card"><div class="card-head"><h3>Network utilities</h3></div>
+<form id="diag-tools" class="diag-tools">
+<% for _,tool in ipairs({{name="ping",label="Ping"},{name="traceroute",label="Traceroute"},{name="nslookup",label="Nslookup"}}) do %>
+<div class="diag-row"><label for="diag-<%=tool.name%>"><%=tool.label%></label><input id="diag-<%=tool.name%>" name="<%=tool.name%>" type="text" value="openwrt.org" maxlength="253" spellcheck="false" required /><button type="button" data-tool="<%=tool.name%>"><%=tool.label%></button></div>
+<% end %>
+</form><pre id="diag-output" hidden role="status" aria-live="polite"></pre></section>
+<style>.modern .diag-tools{max-width:680px;display:grid;gap:16px}.modern .diag-row{display:grid;grid-template-columns:100px minmax(0,1fr) 115px;gap:12px;align-items:center}.modern .diag-row label{margin:0}.modern .diag-row input{width:100%;max-width:none;min-width:0;margin:0;box-sizing:border-box}.modern .diag-row button{width:100%;margin:0}#diag-output{margin-top:24px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:540px){.modern .diag-row{grid-template-columns:minmax(0,1fr) 110px}.modern .diag-row label{grid-column:1/-1}}</style>
+<script>(function(){var form=document.getElementById('diag-tools'),out=document.getElementById('diag-output'),busy=false,base=<% luci.http.write_json(luci.dispatcher.build_url('admin','network')) %>;
+function run(tool){if(busy)return;var input=document.getElementById('diag-'+tool),addr=input.value.trim();if(!/^[a-zA-Z0-9.:_-]+$/.test(addr)){out.hidden=false;out.textContent='Enter a valid hostname or IP address.';return;}busy=true;out.hidden=false;out.textContent='Waiting for router...';var buttons=form.querySelectorAll('button');Array.prototype.forEach.call(buttons,function(b){b.disabled=true;});var x=new XMLHttpRequest();x.open('GET',base+'/diag_'+tool+'/'+encodeURIComponent(addr),true);x.timeout=60000;x.onload=function(){finish(x.status===200?x.responseText:'Diagnostic request failed ('+x.status+').');};x.onerror=function(){finish('Could not reach the router.');};x.ontimeout=function(){finish('Diagnostic request timed out.');};function finish(text){out.textContent=text;busy=false;Array.prototype.forEach.call(buttons,function(b){b.disabled=false;});}x.send();}
+Array.prototype.forEach.call(form.querySelectorAll('button'),function(b){b.onclick=function(){run(b.getAttribute('data-tool'));};});form.onsubmit=function(e){e.preventDefault();var a=document.activeElement;run(a&&a.name?a.name:'ping');};})();</script>
+<%+footer%>

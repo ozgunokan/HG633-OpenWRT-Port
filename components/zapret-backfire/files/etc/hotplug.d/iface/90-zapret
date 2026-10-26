@@ -1,0 +1,9 @@
+#!/bin/sh
+# re-apply zapret rules when WAN comes up (pppoe / 3g device names appear only after ifup)
+
+[ "$ACTION" = ifup ] || exit 0
+[ "$INTERFACE" = wan ] || exit 0
+[ -f /opt/zapret/backfire.sh ] || exit 0
+. /opt/zapret/backfire.sh
+zp_nfqws_alive || exit 0
+zp_fw_add

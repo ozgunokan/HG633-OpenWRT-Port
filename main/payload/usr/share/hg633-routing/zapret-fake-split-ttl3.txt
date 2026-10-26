@@ -1,0 +1,1 @@
+--filter-tcp=80 <HOSTLIST> --dpi-desync=multisplit --dpi-desync-split-pos=method+2 --new --filter-tcp=443 <HOSTLIST> --dpi-desync=fake,multisplit --dpi-desync-ttl=3 --dpi-desync-repeats=3 --dpi-desync-split-pos=sniext+1

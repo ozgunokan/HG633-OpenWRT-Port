@@ -1,0 +1,22 @@
+#!/bin/sh
+state=/tmp/hg633-routing
+echo '--- Routing startup ---'
+cat "$state/start.state" 2>/dev/null
+echo '--- WAN lease/state ---'
+cat "$state/wan.state" "$state/wan.lease" 2>/dev/null
+echo '--- Processes ---'
+ps | grep -E 'dnsmasq|udhcpc'
+echo '--- WAN DHCP log ---'
+tail -n 10 "$state/wan-dhcp.log" 2>/dev/null
+echo '--- LAN DHCP log/leases ---'
+tail -n 8 "$state/lan-dhcp.log" 2>/dev/null
+cat "$state/lan.leases" 2>/dev/null
+echo '--- Forwarding ---'
+cat /proc/sys/net/ipv4/ip_forward
+fw_bank=$(cat /tmp/hg633-firewall-active/bank 2>/dev/null)
+case "$fw_bank" in
+ A|B) iptables -t filter -L "HG633_FW_${fw_bank}_FWD" -n -v ;;
+ *) iptables -t filter -L HG633_FWD -n -v ;;
+esac
+iptables -t nat -L HG633_NAT -n -v
+route -n

@@ -1,0 +1,5 @@
+#!/usr/bin/lua
+local m=require 'luci.model.hg633dsl'
+if arg[1]=='--collect' then os.exit(m.collect() and 0 or 1)
+elseif not arg[1] or arg[1]=='--status' then print(require('luci.hg633json').encode(m.snapshot()))
+else io.stderr:write('Usage: hg633-dsl-status [--status | --collect]\n');os.exit(64) end

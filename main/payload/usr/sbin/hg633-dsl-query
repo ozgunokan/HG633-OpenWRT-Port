@@ -1,0 +1,32 @@
+#!/bin/sh
+# Read-only allowlist. Never load drivers, upload firmware or change a line.
+unset LD_LIBRARY_PATH LD_PRELOAD
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+case "$*" in
+ 'is-dev-ready'|'version'|'get-dsl-status'|'get-dsl-stats'|'get-dsl-stats-sht'|'get-profile'|'get-bitswap'|'get-sra'|'get-pm'|'get-layer2-mode'|'get-ptm-stats'|'get-atm-total-stats'|'get-dfe-info'|'eth-status'|'resource-info'|'get-psd'|'get-atm-bond'|'get-ptm-bond'|'print-l2mode'|'get-sos us'|'get-sos ds'|'get-hs-tone A43'|'get-hs-tone B43'|'get-hs-tone V43') ;;
+ 'get-conn '[0-7]|'get-atm-ch-stats '[0-7]) ;;
+ *) echo DSL_QUERY_NOT_ALLOWED >&2;exit 64;;
+esac
+test -d /sys/module/ipcdrv && test -d /sys/module/tri_ctl && test -c /dev/ipcdrv || { echo DSL_DRIVER_NOT_LOADED >&2;exit 69; }
+tool=/usr/libexec/hg633-dsl/tricmd
+if [ ! -x "$tool" ]; then tool=/tmp/hg633-dsl-test/stock/bin/tricmd;fi
+test -x "$tool" || { echo DSL_TOOL_NOT_INSTALLED >&2;exit 69; }
+"$tool" "$@" &
+child=$!
+(
+ sleeper=''
+ trap 'test -z "$sleeper" || kill "$sleeper" 2>/dev/null; exit 0' TERM HUP INT
+ sleep 2 &
+ sleeper=$!
+ wait "$sleeper"
+ if [ -r "/proc/$child/cmdline" ] && grep -q "$tool" "/proc/$child/cmdline"; then
+  echo DSL_QUERY_TIMEOUT >&2
+  kill -KILL "$child"
+ fi
+) &
+watch=$!
+wait "$child"
+result=$?
+kill "$watch" 2>/dev/null || :
+exit "$result"

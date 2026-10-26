@@ -1,0 +1,3 @@
+<%+header%><h2>Firewall</h2>
+<fieldset class="cbi-section"><legend>Forwarding rules</legend><pre><%=pcdata(require("luci.sys").exec("iptables -t filter -L -n -v"))%></pre></fieldset>
+<fieldset class="cbi-section"><legend>NAT rules</legend><pre><%=pcdata(require("luci.sys").exec("iptables -t nat -L -n -v"))%></pre></fieldset><%+footer%>

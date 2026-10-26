@@ -1,0 +1,63 @@
+<%+header%>
+<div class="dashboard-head"><div><h2>Smart Queue Management</h2><p class="page-subtitle">Shape traffic and keep latency low while the connection is busy.</p></div><span class="badge" id="sqm-state">Loading</span></div>
+<div id="sqm-notice" class="dashboard-error" role="status" hidden></div>
+<form id="sqm-form">
+<section class="dashboard-card">
+<div class="sqm-tabs" role="tablist" aria-label="SQM settings">
+<button type="button" role="tab" id="sqm-tab-basic" aria-controls="sqm-panel-basic" aria-selected="true">Basic settings</button>
+<button type="button" role="tab" id="sqm-tab-queue" aria-controls="sqm-panel-queue" aria-selected="false">Queue discipline</button>
+<button type="button" role="tab" id="sqm-tab-link" aria-controls="sqm-panel-link" aria-selected="false">Link layer adaptation</button>
+</div>
+<div id="sqm-panel-basic" role="tabpanel" aria-labelledby="sqm-tab-basic">
+<label class="sqm-check"><input type="checkbox" id="sqm-enabled" /> Enable this SQM instance</label>
+<div class="sqm-grid"><label>Interface name<select id="sqm-interface"><option value="auto">Automatic WAN</option></select><small id="sqm-device">Loading interfaces</small></label></div>
+<p class="sqm-help">Choose the interface carrying the traffic you want to shape. On a LAN or Wi-Fi interface, ingress is traffic from clients and egress is traffic towards clients. Use Automatic WAN to follow PPPoE reconnects and WAN protocol changes.</p>
+<div class="sqm-grid">
+<label>Download speed / ingress (kbit/s)<input id="sqm-download" type="number" min="100" max="100000" required /></label>
+<label>Upload speed / egress (kbit/s)<input id="sqm-upload" type="number" min="100" max="100000" required /></label>
+</div><p class="sqm-help">Start around 90% of your measured line speed. Hardware and software acceleration must be off while SQM is enabled. One interface can be shaped at a time.</p>
+</div>
+<div id="sqm-panel-queue" role="tabpanel" aria-labelledby="sqm-tab-queue" hidden>
+<div class="sqm-grid">
+<label>Queueing discipline<select id="sqm-qdisc"></select></label>
+<label>Queue setup script<select id="sqm-script"><option value="simplest.qos">simplest.qos  -  single class</option><option value="simple.qos">simple.qos  -  three priority classes</option></select></label>
+</div><p class="sqm-help" id="sqm-queue-help"></p>
+<details id="sqm-advanced"><summary>Show advanced queue settings</summary>
+<div class="sqm-grid sqm-fq">
+<label>Latency target (ms)<input id="sqm-target" type="number" min="1" max="100" required /></label>
+<label>Control interval (ms)<input id="sqm-interval" type="number" min="10" max="1000" required /></label>
+<label>Flow buckets<input id="sqm-flows" type="number" min="16" max="4096" required /></label>
+</div><div class="sqm-grid" id="sqm-limit-row"><label>Queue limit (packets)<input id="sqm-limit" type="number" min="16" max="4096" required /></label></div>
+<label class="sqm-check sqm-fq"><input id="sqm-ecn" type="checkbox" /> Enable ECN</label>
+<p class="sqm-help" id="sqm-sfq-help" hidden>SFQ uses its native limit of 127 packets and a 10-second hash perturbation. FQ-CoDel target, interval, ECN and flow-bucket settings do not apply.</p>
+</details>
+<details><summary>Other queue disciplines</summary><p class="sqm-help" id="sqm-unavailable"></p></details>
+</div>
+<div id="sqm-panel-link" role="tabpanel" aria-labelledby="sqm-tab-link" hidden>
+<div class="sqm-grid"><label>Link layer adaptation<select id="sqm-linklayer"><option value="none">None  -  no overhead compensation</option><option value="ethernet">Ethernet with overhead</option></select></label></div>
+<div class="sqm-grid" id="sqm-overhead-fields"><label>Per-packet overhead (bytes)<input id="sqm-overhead" type="number" min="0" max="256" required /></label><label>Minimum packet size (bytes)<input id="sqm-mpu" type="number" min="0" max="256" required /></label></div>
+<p class="sqm-help">PPPoE over Ethernet with one VLAN: 30 bytes covers Ethernet, PPPoE/PPP, VLAN and FCS above each IP packet. Physical wire overhead may need a different value. ATM cell accounting is not implemented in this bundle.</p>
+</div>
+</section>
+<div class="sqm-actions"><button id="sqm-save" type="submit">Save &amp; apply</button></div>
+</form>
+<details class="dashboard-card"><summary>Runtime status and queue counters</summary><pre id="sqm-queues">Loading</pre></details>
+<style>
+.sqm-tabs{display:flex;gap:8px;border-bottom:1px solid #dce4ec;margin-bottom:24px;flex-wrap:wrap}.sqm-tabs button{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:#708197!important;padding:12px!important}.sqm-tabs button[aria-selected=true]{border-bottom-color:#00998f!important;color:#007e77!important}.sqm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.sqm-grid label{display:flex;flex-direction:column;gap:8px;font-size:12px}.sqm-grid input,.sqm-grid select{width:100%;max-width:none;box-sizing:border-box;min-height:40px;padding:8px 10px!important}.sqm-grid small,.sqm-help{font-size:12px;color:#74869a;line-height:1.8}.sqm-check{display:flex;gap:9px;align-items:center;font-size:12px;margin:18px 0}.sqm-actions{text-align:right;margin:20px 0}.dashboard-card details{margin:20px 0}summary{cursor:pointer;font-size:13px;font-weight:600;padding:10px 0}#sqm-queues{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}[hidden]{display:none!important}@media(max-width:650px){.sqm-grid{grid-template-columns:1fr}.sqm-tabs button{font-size:12px!important}}
+</style>
+<script>
+(function(){
+ var root=<%=require('luci.hg633json').encode(luci.dispatcher.build_url('admin'))%>,token=<%=require('luci.hg633json').encode(luci.dispatcher.context.urltoken.stok)%>;
+ var names=['enabled','interface','qdisc','script','linklayer','upload','download','overhead','mpu','target','interval','limit','flows','ecn'],loaded=false,busy=false,feedback='';
+ function el(n){return document.getElementById('sqm-'+n);}
+ function notice(s){el('notice').textContent=s||'';el('notice').hidden=!s;}
+ function dependencies(){var q=el('qdisc').value;Array.prototype.forEach.call(document.querySelectorAll('.sqm-fq'),function(n){n.hidden=q!=='fq_codel';});el('limit-row').hidden=q==='sfq';el('sfq-help').hidden=q!=='sfq';el('overhead-fields').hidden=el('linklayer').value==='none';el('queue-help').textContent=(q==='fq_codel'?'FQ-CoDel combines flow fairness with active queue management.':q==='sfq'?'SFQ provides flow fairness without active latency control.':'FIFO queues packets in arrival order and does not provide flow fairness or active queue management.')+' '+(el('script').value==='simple.qos'?'Three HTB classes: IPv4 EF/CS6 high priority, CS1 low priority, all other IPv4 and IPv6 traffic normal.':'One HTB class contains the selected queue discipline.');}
+ ['basic','queue','link'].forEach(function(tab){el('tab-'+tab).onclick=function(){['basic','queue','link'].forEach(function(t){el('tab-'+t).setAttribute('aria-selected',t===tab?'true':'false');el('panel-'+t).hidden=t!==tab;});};});
+ ['qdisc','script','linklayer'].forEach(function(k){el(k).onchange=dependencies;});
+ function options(node,items,value){node.textContent='';items.forEach(function(i){var o=document.createElement('option');o.value=i.value;o.textContent=i.label;node.appendChild(o);});if(!items.some(function(i){return i.value===value;})){var o=document.createElement('option');o.value=value;o.textContent=value+' (not currently present)';node.appendChild(o);}node.value=value;}
+ function request(url,body,done){var x=new XMLHttpRequest();x.open(body===null?'GET':'POST',root+'/'+url,true);x.timeout=30000;if(body!==null)x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');var finished=false;function finish(){if(finished)return;finished=true;var data;try{data=JSON.parse(x.responseText);}catch(e){}done(data,x.status);}x.onreadystatechange=function(){if(x.readyState===4)finish();};x.ontimeout=finish;x.onerror=finish;x.send(body);}
+ function poll(){request('hg633_sqm_status',null,function(s,status){if(status!==200||!s)return;el('state').textContent=s.state;el('device').textContent='Current device: '+s.device;el('queues').textContent=s.queues||'No active SQM queues.';if(!loaded){var devices=[{value:'auto',label:'Automatic WAN'}];(s.devices||[]).forEach(function(d){devices.push({value:d.name,label:d.name});});options(el('interface'),devices,s.settings.interface);options(el('qdisc'),(s.qdiscs||[]).filter(function(q){return q.available;}).map(function(q){return {value:q.name,label:q.name};}),s.settings.qdisc);el('unavailable').textContent=(s.qdiscs||[]).filter(function(q){return !q.available;}).map(function(q){return q.name+': '+q.reason+'.';}).join(' ');names.forEach(function(k){if(k==='enabled'||k==='ecn')el(k).checked=s.settings[k]==='1';else el(k).value=s.settings[k];});loaded=true;dependencies();}if(!busy)notice(s.error||feedback||(!s.ready?'The running firmware lacks the matching scheduler bundle. Settings cannot be enabled yet.':s.learner_loaded?'Vendor acceleration is loaded. Disable and drain it before enabling SQM.':''));});}
+ el('form').onsubmit=function(ev){ev.preventDefault();if(!loaded||busy)return;var body=['token='+encodeURIComponent(token)];names.forEach(function(k){var v=k==='enabled'||k==='ecn'?(el(k).checked?'1':'0'):el(k).value;body.push(k+'='+encodeURIComponent(v));});feedback='';busy=true;el('save').disabled=true;notice('Applying SQM settings...');request('hg633_sqm_apply',body.join('&'),function(s,status){busy=false;el('save').disabled=false;feedback=status===200?'Settings applied.':s&&s.error||'SQM update failed or timed out. Check runtime status before retrying.';notice(feedback);poll();});};poll();setInterval(function(){if(!busy)poll();},5000);
+})();
+</script>
+<%+footer%>

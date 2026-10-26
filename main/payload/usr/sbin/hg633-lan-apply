@@ -1,0 +1,42 @@
+#!/usr/bin/lua
+local fs=require "nixio.fs"
+local sys=require "luci.sys"
+local m=require "luci.model.hg633lan"
+local mode=arg and arg[1]
+if mode=="--address" then local c=m.read();assert(m.validate(c));print(c.ip);os.exit(0) end
+if mode=="--boot-env" then
+ local c=m.read();assert(m.validate(c));local base,_,prefix=m.subnet(c)
+ print("lan_ip="..c.ip.."\nlan_mask="..c.netmask.."\nlan_cidr="..m.ipstr(base).."/"..prefix.."\nlan_dhcp="..c.dhcp)
+ os.exit(0)
+end
+if mode=="--boot-dhcp" then local c=m.read();m.atomic("/tmp/hg633-routing/lan.conf",m.dhcpconf(c));os.exit(0) end
+local old=m.read();local candidate=m.read(m.workdir)
+local id=fs.readfile(m.workdir.."/id")
+assert(id and fs.access(m.workdir.."/lock"),"Invalid LAN transaction")
+m.state("APPLYING")
+-- Allow the initiating CGI response to close before any uhttpd restart.
+require("nixio").nanosleep(2,0)
+local ok,reason=pcall(m.program,candidate)
+if not ok then print(tostring(reason)) end
+local committed=false
+if ok then
+ local deadline=tonumber(sys.exec("cut -d. -f1 /proc/uptime"))+120
+ m.atomic(m.workdir.."/deadline",tostring(deadline));m.state("AWAITING_CONFIRMATION")
+ while tonumber(sys.exec("cut -d. -f1 /proc/uptime"))<deadline do
+  if fs.readfile(m.workdir.."/revert")==id then break end
+  if fs.readfile(m.workdir.."/confirm")==id then
+   local saved=pcall(function() fs.mkdir(m.configdir,700);m.write(m.configdir.."/network.previous",old);m.write(m.configdir.."/network",candidate);m.run("sync") end)
+   if saved then committed=true;m.state("COMMITTED") end
+   break
+  end
+  require("nixio").nanosleep(1,0)
+ end
+end
+if not committed then
+ m.state("RESTORING")
+ local restored=pcall(m.program,old)
+ -- In case commit failed after a partial persistent write, restore old config.
+ if restored then fs.mkdir(m.configdir,700);m.write(m.configdir.."/network",old);sys.call("sync") end
+ m.state(restored and (ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") or "RECOVERY_FAILED")
+end
+fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock")

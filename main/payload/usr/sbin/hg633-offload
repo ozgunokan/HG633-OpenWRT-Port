@@ -1,0 +1,61 @@
+#!/usr/bin/lua
+local m=require 'luci.model.hg633offload'
+local fs=require 'nixio.fs';local nx=require 'nixio'
+local app=require 'luci.model.hg633upgrade'
+local function recover()
+ local p='/etc/hg633/offload-qualification'
+ if fs.access(p..'/armed') then
+  local bytes=assert(fs.readfile(p..'/zapret'))
+  local expected=assert(fs.readfile(p..'/sha256')):match('^(%x+)$')
+  assert(#bytes<32768 and expected and require('luci.sys').exec('/usr/sbin/hg633-sha256 '..p..'/zapret'):match('^(%x+)')==expected,'Qualification recovery hash mismatch')
+  m.fence('Qualification recovery')
+  if fs.access(p..'/sqm') then
+   app.atomic('/etc/hg633/sqm-config/sqm',assert(fs.readfile(p..'/sqm')))
+   local s,e=require('luci.model.hg633sqm').refresh();assert(s=='DISABLED' or s=='ACTIVE' or s=='WAITING_FOR_WAN',e or s)
+  end
+  app.atomic('/etc/hg633/zapret-config/zapret',bytes)
+  local z=require 'luci.model.hg633zapret';local s,e=z.refresh()
+  assert(s=='ACTIVE' or s=='WAITING_FOR_WAN' or (z.read().enabled=='0' and s=='DISABLED'),e or s)
+  fs.unlink(p..'/armed')
+ end
+end
+local function identity(pid)
+ return pid and (fs.readfile('/proc/'..pid..'/cmdline') or ''):gsub('%z',' '):find('lua /usr/sbin/hg633-offload --watch',1,true)==1
+end
+if arg[1]=='--watch' then
+ fs.mkdir(m.runtime,700)
+ local pid=(fs.readfile(m.runtime..'/watcher.pid') or ''):match('^(%d+)$')
+ if identity(pid) then os.exit(0) end
+ require('luci.model.hg633upgrade').atomic(m.runtime..'/watcher.pid',tostring(nx.getpid()))
+ while true do
+  app.atomic(m.runtime..'/heartbeat',tostring(app.now()))
+  local ok,e=pcall(m.refresh);if not ok then io.stderr:write(tostring(e)..'\n') end
+  local st=fs.stat(m.runtime..'/commands.log');if st and st.size>65536 then fs.writefile(m.runtime..'/commands.log','Log rotated\n') end
+  nx.nanosleep(3,0)
+ end
+elseif arg[1]=='--start' or arg[1]=='--spawn' then
+ if arg[1]=='--start' then recover() end
+ fs.mkdir(m.runtime,700)
+ local pid=(fs.readfile(m.runtime..'/watcher.pid') or ''):match('^(%d+)$')
+ if not identity(pid) then assert(require('luci.sys').call('lua /usr/sbin/hg633-offload --watch >>/tmp/hg633-offload/watcher.log 2>&1 </dev/null &')==0) end
+ local gp=(fs.readfile(m.runtime..'/guard.pid') or ''):match('^(%d+)$')
+ local cmd=gp and (fs.readfile('/proc/'..gp..'/cmdline') or ''):gsub('%z',' ') or ''
+ if cmd:find('lua /usr/sbin/hg633-offload --guard',1,true)~=1 then assert(require('luci.sys').call('lua /usr/sbin/hg633-offload --guard >>/tmp/hg633-offload/guard.log 2>&1 </dev/null &')==0) end
+elseif arg[1]=='--guard' then
+ app.atomic(m.runtime..'/guard.pid',tostring(nx.getpid()))
+ while true do
+  nx.nanosleep(5,0)
+  local pid=(fs.readfile(m.runtime..'/watcher.pid') or ''):match('^(%d+)$')
+  local stale=app.now()-(tonumber(fs.readfile(m.runtime..'/heartbeat')) or 0)>25
+  if not identity(pid) or stale then
+   if identity(pid) then nx.kill(tonumber(pid),9) end
+   local ok=pcall(m.fence,'Watcher restart')
+   if ok then require('luci.sys').call('lua /usr/sbin/hg633-offload --spawn >>/tmp/hg633-offload/guard.log 2>&1 </dev/null') end
+  end
+ end
+elseif arg[1]=='--recover-test' then recover()
+elseif arg[1]=='--fence' then m.fence('Explicit service fence')
+elseif arg[1]=='--refresh' then m.refresh()
+elseif arg[1]=='--auto' or arg[1]=='--disable' then m.configure({mode=arg[1]=='--auto' and 'auto' or 'off'})
+elseif arg[1]~='--status' then os.exit(2) end
+if arg[1]~='--watch' then print(require('luci.hg633json').encode(m.snapshot())) end

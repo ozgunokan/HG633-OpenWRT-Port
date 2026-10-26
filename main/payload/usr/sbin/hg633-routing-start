@@ -1,0 +1,85 @@
+#!/bin/sh
+# Automatic fresh-RAM-boot router setup. Dedicated management eth0.4 is excluded.
+set -e
+if [ -x /usr/sbin/hg633-logging-start ]; then
+ /bin/sh /usr/sbin/hg633-logging-start > /tmp/hg633-logging-start.log 2>&1 || echo HG633_LOGGING_START_FAILED
+fi
+lan_env=$(lua /usr/sbin/hg633-lan-apply --boot-env) || exit 1
+eval "$lan_env"
+state=/tmp/hg633-routing
+base=/usr/share/hg633-routing
+[ -d /sys/class/net/eth0.4 ] || { echo MANAGEMENT_MISSING; exit 1; }
+[ ! -e /sys/class/net/eth0.4/brport ] || { echo MANAGEMENT_BRIDGED; exit 1; }
+[ ! -e /sys/class/net/br-lan ] || { echo 'br-lan exists; fresh boot required.'; exit 1; }
+# Capability checks precede port or firewall changes.
+iptables -t filter -L -n > /dev/null
+iptables -t nat -L -n > /dev/null
+grep -q '^MASQUERADE$' /proc/net/ip_tables_targets
+grep -q '^state$' /proc/net/ip_tables_matches
+if grep -q ':0043 ' /proc/net/udp; then echo DHCP_SERVER_ALREADY_PRESENT; exit 1; fi
+if iptables -t filter -L HG633_FWD -n >/dev/null 2>&1; then echo FORWARD_CHAIN_EXISTS; exit 1; fi
+if iptables -t nat -L HG633_NAT -n >/dev/null 2>&1; then echo NAT_CHAIN_EXISTS; exit 1; fi
+mkdir "$state" 2>/dev/null || { echo 'Routing setup already attempted; inspect logs.'; exit 1; }
+echo STARTING > "$state/start.state"
+cat /proc/sys/net/ipv4/ip_forward > "$state/ip_forward.before"
+cat /etc/resolv.conf > "$state/resolv.before" 2>/dev/null || true
+sh "$base/bridge.sh"
+sh "$base/spare.sh"
+ifconfig br-lan "$lan_ip" netmask "$lan_mask" up
+mkdir -p /tmp/hg633-wan
+cp "$base"/wan/*.sh /tmp/hg633-wan/
+sh /tmp/hg633-wan/prepare.sh
+cli() {
+    /v/hc "$@" > "$state/cli.last" 2>&1
+    cat "$state/cli.last"
+    ! grep -q 'ERROR CODE' "$state/cli.last"
+}
+# Linux bridge MAC is used as the routed next-hop MAC on both remaining ports.
+mac=$(cat /sys/class/net/br-lan/address)
+[ "$mac" = '00:e0:fc:55:55:58' ] || { echo UNEXPECTED_BRIDGE_MAC; exit 1; }
+cli /v/cli/hg633/local_cpu_set -v mask 9 igr 2560 dmac "$mac" fwd 1 priority 7 srvc_name normal
+hex=$(sed -n '/alias(fid[[:space:]]*)/s/.*= *//p' "$state/cli.last" | tail -n 1 | tr -d ' \r\n')
+case "$hex" in ''|*[!0-9a-fA-F]*) echo LAN_FID_PARSE_FAILED; exit 1 ;; esac
+fid=$((0x$hex))
+[ "$fid" -ge 2 ] && [ "$fid" -le 383 ] || { echo UNEXPECTED_LAN_FID; exit 1; }
+echo "$fid" > "$state/lan.fid"
+for port in 8 9 11; do
+    for proto in 1 3 7; do
+        cli /v/cli/debug/sdk/sd56xx/level_0/special_pkt/set_act -v port "$port" protoid "$proto" fwd_act 1
+    done
+done
+# Preserve the proven management ICMP capture after all new CPU flows.
+cli /v/cli/debug/sdk/sd56xx/level_0/special_pkt/set_act -v port 10 protoid 7 fwd_act 1
+# Populate dedicated chains before attaching them. INPUT/OUTPUT policies remain intact.
+iptables -t filter -N HG633_FWD
+iptables -t filter -A HG633_FWD -m state --state INVALID -j DROP
+iptables -t filter -A HG633_FWD -i br-lan -o eth0.2 -s "$lan_cidr" -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
+iptables -t filter -A HG633_FWD -i eth0.2 -o br-lan -d "$lan_cidr" -m state --state ESTABLISHED,RELATED -j ACCEPT
+iptables -t filter -A HG633_FWD -j DROP
+iptables -t nat -N HG633_NAT
+iptables -t nat -A HG633_NAT -s "$lan_cidr" -o eth0.2 -j MASQUERADE
+iptables -t filter -I FORWARD 1 -i br-lan -j HG633_FWD
+iptables -t filter -I FORWARD 1 -i eth0.2 -j HG633_FWD
+iptables -t nat -A POSTROUTING -j HG633_NAT
+lua /usr/sbin/hg633-lan-apply --boot-dhcp
+/usr/sbin/dnsmasq --test --conf-file="$state/lan.conf"
+if [ "$lan_dhcp" = 1 ]; then
+/usr/sbin/dnsmasq --no-daemon --conf-file="$state/lan.conf" > "$state/lan-dhcp.log" 2>&1 &
+lanpid=$!
+echo "$lanpid" > "$state/lan.started.pid"
+sleep 1
+kill -0 "$lanpid" 2>/dev/null || { cat "$state/lan-dhcp.log"; exit 1; }
+fi
+lua /usr/sbin/hg633-firewall-apply --boot
+echo 1 > /proc/sys/net/ipv4/ip_forward
+# Start the confirmed WAN protocol; its DHCP client remains running to renew.
+lua /usr/sbin/hg633-wan-apply --boot
+if ! /bin/sh /usr/sbin/hg633-sqm-start > /tmp/hg633-sqm-start.log 2>&1; then
+    echo HG633_SQM_WATCHER_FAILED
+fi
+if ! /bin/sh /usr/sbin/hg633-zapret-start > /tmp/hg633-zapret-start.log 2>&1; then
+    echo HG633_ZAPRET_WATCHER_FAILED
+fi
+echo SERVICES_STARTED > "$state/start.state"
+lua /usr/sbin/hg633-offload --start >/tmp/hg633-offload-start.log 2>&1 || echo HG633_OFFLOAD_START_FAILED
+echo 'HG633_ROUTING_SERVICES_STARTED; use hg633-routing-status to check WAN lease and logs.'

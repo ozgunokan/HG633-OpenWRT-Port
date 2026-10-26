@@ -1,0 +1,16 @@
+#!/bin/sh
+# Reproduce verified bridge/WAN/router-internet steps once after a fresh RAM boot.
+# Does not start LAN DHCP, NAT, forwarding or SSH.
+set -e
+[ ! -e /sys/class/net/br-lan ] || { echo 'br-lan exists; use only after a fresh boot.'; exit 1; }
+mkdir /tmp/hg633-routing-replay.lock 2>/dev/null || { echo 'Already attempted; inspect before retrying.'; exit 1; }
+base=/usr/share/hg633-routing
+sh "$base/bridge.sh"
+sh "$base/spare.sh"
+ifconfig br-lan 192.168.50.1 netmask 255.255.255.0 up
+mkdir -p /tmp/hg633-wan
+cp "$base"/wan/*.sh /tmp/hg633-wan/
+sh /tmp/hg633-wan/prepare.sh
+sh /tmp/hg633-wan/dhcp.sh
+sh "$base/internet.sh"
+echo HG633_ROUTING_BASE_REPLAY_COMPLETE

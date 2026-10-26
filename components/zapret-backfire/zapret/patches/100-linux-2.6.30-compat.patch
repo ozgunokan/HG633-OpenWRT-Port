@@ -1,0 +1,34 @@
+diff --git a/nfq/darkmagic.c b/nfq/darkmagic.c
+index a0b3854..869d0ca 100644
+--- a/nfq/darkmagic.c
++++ b/nfq/darkmagic.c
+@@ -1749,8 +1749,14 @@ static int rawsend_socket(sa_family_t family)
+ 		}
+ 		if (family==AF_INET && setsockopt(*sock, IPPROTO_IP, IP_NODEFRAG, &yes, sizeof(yes)) == -1)
+ 		{
+-			DLOG_PERROR("rawsend: setsockopt(IP_NODEFRAG)");
+-			goto exiterr;
++			// IP_NODEFRAG appeared in linux 2.6.36. old kernels (OpenWrt Backfire 2.6.30/2.6.32) return ENOPROTOOPT.
++			// do not fail : everything works except ipfrag desync modes which may be reassembled by conntrack
++			static bool nodefrag_warned = false;
++			if (!nodefrag_warned)
++			{
++				DLOG_ERR("rawsend: IP_NODEFRAG not supported by kernel (<2.6.36). ignoring. ipfrag modes may not work.\n");
++				nodefrag_warned = true;
++			}
+ 		}
+ 		if (family==AF_INET && setsockopt(*sock, IPPROTO_IP, IP_FREEBIND, &yes, sizeof(yes)) == -1)
+ 		{
+diff --git a/nfq/sec.c b/nfq/sec.c
+index a219a04..8c11a10 100644
+--- a/nfq/sec.c
++++ b/nfq/sec.c
+@@ -258,6 +258,8 @@ bool dropcaps(void)
+ 		{
+ 			if (prctl(PR_CAPBSET_DROP, cap)<0)
+ 			{
++				// old kernels (no /proc/sys/kernel/cap_last_cap, <3.2) know less caps than our headers. EINVAL means cap does not exist
++				if (errno==EINVAL) break;
+ 				DLOG_ERR("could not drop bound cap %d\n", cap);
+ 				DLOG_PERROR("cap_drop_bound");
+ 			}

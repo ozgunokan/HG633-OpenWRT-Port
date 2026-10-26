@@ -1,0 +1,11 @@
+{
+  "source_archive_sha256": "2fc3d1264e471b6b7c9a20dca783682b71b7a00feb9fa92366fa4a7bd6990f6c",
+  "toolchain": "ziglang 0.17.0",
+  "ARMv7_rebuilt_nfqws_sha256": "424270218a846852504c513a880f969e11700e6348935c3f9c939ab251c538de",
+  "byte_identical_to_supplied": true,
+  "payload_files": 53,
+  "native_dependency_files": 44,
+  "boot_changed": false,
+  "fresh_seed_default_enabled": false,
+  "existing_device_configuration_preserved": true
+}

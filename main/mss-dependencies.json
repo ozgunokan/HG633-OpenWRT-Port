@@ -1,0 +1,10 @@
+{
+  "kernel": "2.6.30 HG633 #33",
+  "files": {
+    "lib/modules/iptable_mangle.ko": "fb3eb5e5f9ec1149522c733a99a16809040a8a0915c8be9f811e694e2e99f3b4",
+    "lib/modules/xt_TCPMSS.ko": "ca838fe59b5bad7d2b82232174a298807c7241c4efbe536560625cf9c74c0e2b",
+    "usr/lib/iptables/libxt_TCPMSS.so": "05121bb547cffc12ffc53cee03b4448bf8d8ae0b648ab1a32615093835c930c4"
+  },
+  "source": "../hg633-pppoe-mss/upstream-source.json",
+  "verified": "real PPPoE VLAN35: two 40 MB downloads, 93.17/93.30 Mbps, no new fragment-to-CPU packets"
+}

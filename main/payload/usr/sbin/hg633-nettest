@@ -1,0 +1,31 @@
+#!/bin/sh
+# Paste this entire file into the current RAM Backfire shell.
+# Dedicated DNS-only test instance; no DHCP ranges, upstream DNS or config imports.
+hg633_dns_test_start() {
+    [ -x /usr/sbin/dnsmasq ] || { echo DNSMASQ_MISSING; return 1; }
+    mkdir -p /tmp/hg633-nettest || return
+    if [ -f /tmp/hg633-nettest/started.pid ]; then
+        echo "Test already started in this RAM session. Check existing listeners."
+        return 1
+    fi
+    : > /tmp/hg633-nettest/empty.conf || return
+    /usr/sbin/dnsmasq --no-daemon \
+        --conf-file=/tmp/hg633-nettest/empty.conf \
+        --port=53535 --listen-address=192.168.0.100 --bind-interfaces \
+        --no-resolv --no-hosts --address=/hg633.test/192.168.0.100 \
+        --pid-file=/tmp/hg633-nettest/dnsmasq.pid \
+        > /tmp/hg633-nettest/server.log 2>&1 &
+    hg633_dns_test_pid=$!
+    sleep 1
+    if ! kill -0 "$hg633_dns_test_pid" 2>/dev/null; then
+        echo HG633_DNS_TEST_START_FAILED
+        cat /tmp/hg633-nettest/server.log
+        return 1
+    fi
+    echo "$hg633_dns_test_pid" > /tmp/hg633-nettest/started.pid
+    echo "HG633_DNS_TEST_RUNNING PID=$hg633_dns_test_pid"
+    echo "Expected: both TCP and UDP on 192.168.0.100:53535 (hex D11F)."
+    grep ':D11F' /proc/net/tcp /proc/net/udp
+    cat /tmp/hg633-nettest/server.log
+}
+hg633_dns_test_start

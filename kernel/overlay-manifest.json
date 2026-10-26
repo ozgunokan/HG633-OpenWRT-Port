@@ -1,0 +1,215 @@
+{
+  "format": 1,
+  "kernel": "2.6.30 #49 SMP PREEMPT",
+  "base": "HUAWEI HG633 Open source software package/linux/2.6.30",
+  "files": {
+    ".config": {
+      "sha256": "73664496f6ce21bfc2c4033642748ed017a499e018d4987938dfaad62c6adb8e",
+      "bytes": 41358,
+      "baseline_sha256": "ea7545c17fabc760ffa2c6ab39d37ae5e0acd0d6f14326500ea6dd27ee5f45ce"
+    },
+    "arch/arm/include/asm/uaccess.h": {
+      "sha256": "6de189a2850e2da96778eb5a7fcac821fbf5bbeaa590c8e0eee051ebbb892331",
+      "bytes": 12388,
+      "baseline_sha256": "7c7bfcd3d682c1cb02068c7014afa9aa154456c4b639cbe1f1e136cbf3cca11d"
+    },
+    "arch/arm/kernel/Makefile": {
+      "sha256": "dcbc117e6db0098fbbaa2c266e64c69f8ff64fbc5d53403fad598285ebcac44d",
+      "bytes": 1467,
+      "baseline_sha256": "e81e2e6fce51abeb857c85d5dbe2b9304007671219f8bbd6111be2f736e23b81"
+    },
+    "arch/arm/kernel/head-common.S": {
+      "sha256": "fde10a67778d4d5e1c965322d6b89fc4deb7f94fe11d6ecf5569db5cb63013a5",
+      "bytes": 6692,
+      "baseline_sha256": "55ef821a217780f76a8ca0f78640e55beabce9d127c1a614a2c7a5474e3920c3"
+    },
+    "arch/arm/kernel/head.S": {
+      "sha256": "feebc8814a12f164e5f142d273794ff2f69ce6d4a59a35a2837cb2ff7b660f18",
+      "bytes": 9635,
+      "baseline_sha256": "7a3b1731027cfd367c6f1c8e67a4eb4ee1b8528a3a1adda54dff95b7b134e835"
+    },
+    "arch/arm/kernel/hg633_flash_tag.c": {
+      "sha256": "f0a0aa627a051d15ad267753f30724310cec159ce24a3c78d8286357d960a5a2",
+      "bytes": 3981,
+      "baseline_sha256": null
+    },
+    "arch/arm/kernel/setup.c": {
+      "sha256": "dcc01fa5ce4b3bbc485beb407f03505a7752b3402819952d9ca8f72c90b368a3",
+      "bytes": 20702,
+      "baseline_sha256": "3287cc0db8db6e876b60b2d06f24fc6853981363c3ba36369642ef0ccdb79e9b"
+    },
+    "arch/arm/kernel/smp.c": {
+      "sha256": "504d87a739d276a09b44318c383a353b464978b67ee7e22d5007124dd784528f",
+      "bytes": 13473,
+      "baseline_sha256": "ce1c95ea9199be837dee5053ab73fa18ed8b1c2b35e317e1e1cf840be9cffc35"
+    },
+    "arch/arm/kernel/sys_arm.c": {
+      "sha256": "942e07ad5d7b433f4e12ed03dc911474e26e6a47c87e2cb3e1f2818dc0f1620f",
+      "bytes": 7592,
+      "baseline_sha256": "53848530b9ee1f59cc867d4b17a919439f7b9c386d606a0a6399fb6251582645"
+    },
+    "arch/arm/lib/memset.S": {
+      "sha256": "91490d499fe250542a275f2865c0eeab4fdb3b5b6f9e29b26e32ebd9ea1dfea5",
+      "bytes": 2641,
+      "baseline_sha256": "5675804143abc96cb58d75abe965d6bb8176c780b94324bdfcfd337ad4de3fef"
+    },
+    "arch/arm/mach-sd56xx/Makefile": {
+      "sha256": "60e0011e46f4efabcb8359ddc3942da6c8e0ead7806d696097b65ae66d3a4a66",
+      "bytes": 393,
+      "baseline_sha256": "5e5de0ed354dd4d05c59e332fccfe84ef9faa7e718ef46dbbdf738dbd70421fd"
+    },
+    "arch/arm/mach-sd56xx/include/mach/debug-macro.S": {
+      "sha256": "6c81b0782059d17329c27be729e1462ad34b1c4423c31c5e235a8a2bab926d13",
+      "bytes": 534,
+      "baseline_sha256": "eea1ff71419fa85797f194c5946070b7b8add9ee4a142d3db490c9bb4fc858f9"
+    },
+    "drivers/usb/core/hub.c": {
+      "sha256": "c692d6c5f54dafa1b42d19fe1a840769d6f1eab11e02fe2bcf670e466f691411",
+      "bytes": 113234,
+      "baseline_sha256": "3f0cb837dd2277e5c75eca7b73b1f0e0f16911367b3bda5def3d246b7321cb5d"
+    },
+    "drivers/usb/storage/transport.c": {
+      "sha256": "959b88683f35f0ea3a9d556b9a8c4a685aef22a936eeb0ba81d0b16af9b800c4",
+      "bytes": 41897,
+      "baseline_sha256": "ebdfd1c0eb1f79dee436ccf82a6f43acb96ab65b209b9a50f7867d1a38c1b150"
+    },
+    "drivers/usb/storage/unusual_devs.h": {
+      "sha256": "2e5bf1fd613eb301a3c7aeb766185ede43467b26cb7911979040c317109ae30b",
+      "bytes": 56749,
+      "baseline_sha256": "477377f5561b29f6253711e7dbdfe56509cdcd4cbb2452e7a1c202ecce89d85d"
+    },
+    "include/atpconfig.h": {
+      "sha256": "65647cc0ba7de10e37ef66efbb71461ff25a2ebc128f4b0b1c2fe6b003b5855e",
+      "bytes": 259,
+      "baseline_sha256": null
+    },
+    "include/atplogdef.h": {
+      "sha256": "0fa4696cd7418547f0b9244db1ea0d4a6001793d97d2819172545e27ab8ed717",
+      "bytes": 858,
+      "baseline_sha256": null
+    },
+    "include/linux/compiler-gcc11.h": {
+      "sha256": "bf7c4f4e9534b7c01b55e90b4dca83d3b2eecdc73fc36cdcbb8aa0e448ecfc35",
+      "bytes": 1407,
+      "baseline_sha256": null
+    },
+    "include/linux/pkt_sched.h": {
+      "sha256": "14efa4ca0b856e68192bcc32812750d00f26b7ba07dbd85ef619ecc524d4cc3f",
+      "bytes": 16005,
+      "baseline_sha256": "78bbcafcdf6c86cc50a507260f5886c0b69d26aea5766f592b8a9aeef2b6bd6e"
+    },
+    "include/linux/skbuff.h": {
+      "sha256": "8b381d930b018421d9ba4254cbcfd4a27731fe2f3db248f21f376dda37e4da9c",
+      "bytes": 75207,
+      "baseline_sha256": "5a9c910d9c9a2a7bd4a6efff8a22eb990521f0fdfcfbdafa03615b4532e14013"
+    },
+    "include/msg/kcmsmonitormsgtypes.h": {
+      "sha256": "7de4c4e6ce06444e8f1d12e9a6d6e57b86dc03e136676e23e1994bb3ec35147e",
+      "bytes": 1715,
+      "baseline_sha256": null
+    },
+    "include/net/codel.h": {
+      "sha256": "61297a39bb13cfc840204b3945cbd23569139b49e36d6d59bbb057bcd2987e62",
+      "bytes": 11695,
+      "baseline_sha256": null
+    },
+    "include/net/hg633_rps.h": {
+      "sha256": "35443ee5a2e9956f617e51be6bd0894372e1b18ca5abde84a97bbd325cf86bd0",
+      "bytes": 3272,
+      "baseline_sha256": null
+    },
+    "lib/Kconfig": {
+      "sha256": "3159f4825620cce21148098f21c18dea13e3ac555a0ffdb94f16b155e3049cdf",
+      "bytes": 4149,
+      "baseline_sha256": "b16db156f4d0cce274ac630d1d03fbbd57bccf6450c1b5850a13cc7daf27de5a"
+    },
+    "net/bridge/br_fdb.c": {
+      "sha256": "cdafc6084003df546330d60412719d8ccada83c0e54dd28cd75138aedf0629aa",
+      "bytes": 18517,
+      "baseline_sha256": "b17465da8b794f893ffdd7ee9756a65f08c1a86c8d2b390e6b59c0831ed66896"
+    },
+    "net/bridge/br_forward.c": {
+      "sha256": "42fc8b0524e24f064b14f28c98357198585ec495cabd23a0c0f67c4c169a91a6",
+      "bytes": 29216,
+      "baseline_sha256": "2d64852857c9770070c8a9416a4144252c0a52b575c25e168cbc8129c982e8c2"
+    },
+    "net/bridge/br_input.c": {
+      "sha256": "5c0e6b9bb59331febf7cd8c034501294dd0d178cc6446b84c6a55c8e6fa673c7",
+      "bytes": 38884,
+      "baseline_sha256": "aeaa0493f96541b0e81162cb31fdc77270f2c5ecefa1858aa71bea7e64611845"
+    },
+    "net/core/Makefile": {
+      "sha256": "6fff57cdcd391656e58217e0c6d2038d4368b58bdf1c264dc2e45028af5efa66",
+      "bytes": 1205,
+      "baseline_sha256": "f12417d2d746202b9f111d448424e2f3ab92f4eb5574969e838cb9ebc10453ce"
+    },
+    "net/core/dev.c": {
+      "sha256": "c8892f4fbbade104f65f30eaca2969165833c1f443c6cb3cae3047186f7ba017",
+      "bytes": 210338,
+      "baseline_sha256": "53c4e77f44800e8905856c84d15a4cbb4ce064441287a1fc3b11d9a51550f72f"
+    },
+    "net/core/hg633-rx-flow.h": {
+      "sha256": "30cbde2d4b89a7edc73a35f065255672c6b80ae5bcf9d923b842fcb48606928c",
+      "bytes": 2079,
+      "baseline_sha256": null
+    },
+    "net/core/hg633_rps.c": {
+      "sha256": "be6eda7ac778d8c96154e95d026ab0bb9abeecc45262c0c05978febcfb740d63",
+      "bytes": 20555,
+      "baseline_sha256": null
+    },
+    "net/core/sysctl_net_core.c": {
+      "sha256": "8fbc0d7e9a5278d970f41a7fba8750e078a2705139f9146f139e9e650b14f343",
+      "bytes": 7600,
+      "baseline_sha256": "9f0be1e4acc96970f727a4a4735a6b38d07f0bccfa9e024c823134cd870db3a7"
+    },
+    "net/ipv4/ip_input.c": {
+      "sha256": "80088cd3876a9975bd00b5eb59415d4c6f2fe43ff20484cb3716847081f71649",
+      "bytes": 28282,
+      "baseline_sha256": "f16adf5f2183f3a93ccd4aff3d68c5e9affd9e8636afeddcace4c337aeee80a3"
+    },
+    "net/netfilter/Kconfig": {
+      "sha256": "b7e017f9d8b64dab568accf350a607934a7b8bd84237b1ab7a0c2c1ffff1e0e3",
+      "bytes": 34456,
+      "baseline_sha256": "3b3c4080718dba206ef0bc8a8804e799287a713abf8809d5185cdddec778b8dc"
+    },
+    "net/netfilter/core.c": {
+      "sha256": "de95482fd02dcd1dd0d13da7b1c14a76c747991a38fd1a3581591926580c42fc",
+      "bytes": 9001,
+      "baseline_sha256": "c5a9aa2fe7a5250eeeedb838764d7a2e28875ccec3a14472de48b3d84d3a90a4"
+    },
+    "net/netlink/Makefile": {
+      "sha256": "1d4ed8b97ce8205fa3af01d32d3b3191af4c83c231fa6e93a3cea4128204dbd6",
+      "bytes": 246,
+      "baseline_sha256": "cf31506fcf490f742dc930037a049661a2b7769ea436bcedf9a1f9d8b455a3ef"
+    },
+    "net/sched/Kconfig": {
+      "sha256": "59b41fe9bfd6f50d48470459fe05c0097cdb26e726299ebb8110ccc00bed204b",
+      "bytes": 17989,
+      "baseline_sha256": "09aa299bda62130635657e2f57e5b6f8a5091c69b0627376e18bae0bb1a92d3e"
+    },
+    "net/sched/Makefile": {
+      "sha256": "8a77277293e2111c25a3c96f86bbd67d10346960027c11a15f5331a19597703b",
+      "bytes": 1961,
+      "baseline_sha256": "5ff574a9d2c778202614ba7d62dfa6eadbc298590c1ad3f5302f60736489d671"
+    },
+    "net/sched/sch_fq_codel.c": {
+      "sha256": "d2bc51332d572cc7726ad8d862b82c0d3aac74701c9244059d3c143201e4437d",
+      "bytes": 20600,
+      "baseline_sha256": null
+    },
+    "net/sched/sch_htb.c": {
+      "sha256": "b279f9322310ba3f2fc5ff119981d13ba634bce6e4d65ca67ece1dd41f81bd2c",
+      "bytes": 43824,
+      "baseline_sha256": "ef7f3a057228932ae2d08278b2b01b5143eba5d6ebc62fca9ab7c9bb1aa8c0ec"
+    },
+    "usr/Makefile": {
+      "sha256": "bb6ac5750864c50b012b24a9fec28450ef22c7882c91810cba9c051914e0705b",
+      "bytes": 2234,
+      "baseline_sha256": "199d03f16b05539030d7bad07167859fd71826c43beb804a49f19d755e70f3e2"
+    }
+  },
+  "excluded_native_inputs": [],
+  "initramfs_source_removed": true,
+  "bootable_without_private_inputs": false
+}

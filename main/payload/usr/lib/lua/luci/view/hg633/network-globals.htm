@@ -1,0 +1,5 @@
+<%+header%>
+<div class="device-tabs"><a href="<%=luci.dispatcher.build_url('admin','network','network')%>">Interfaces</a><a href="<%=luci.dispatcher.build_url('admin','network','network','devices')%>">Devices</a><a class="active" href="<%=luci.dispatcher.build_url('admin','network','network','globals')%>">Global network options</a></div>
+<h2>Global network options</h2><section class="dashboard-card"><div class="kv"><span>IPv4 forwarding</span><span><%=require('nixio.fs').readfile('/proc/sys/net/ipv4/ip_forward')=='1\n' and 'Enabled' or 'Disabled'%></span></div><div class="kv"><span>LAN bridge</span><span>br-lan</span></div><div class="kv"><span>Management</span><span>192.168.0.100/24 · LAN3</span></div><h3>Active DNS resolver</h3><pre><%=pcdata(require('nixio.fs').readfile('/etc/resolv.conf') or '')%></pre></section>
+<style>.device-tabs{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:25px;font-size:12px}.device-tabs .active{border-bottom:2px solid #008f87;padding-bottom:8px}</style>
+<%+footer%>

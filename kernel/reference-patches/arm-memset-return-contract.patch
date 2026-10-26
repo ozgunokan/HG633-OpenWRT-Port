@@ -1,0 +1,31 @@
+--- a/arch/arm/lib/memset.S
++++ b/arch/arm/lib/memset.S
+@@ -16,6 +16,13 @@
+ 	.align	5
+ 	.word	0
+ 
++/* Preserve the C return-value contract, including compiler-generated calls. */
++ENTRY(memset)
++	stmfd	sp!, {r0, lr}
++	bl	hg633_memset_legacy
++	ldmfd	sp!, {r0, pc}
++ENDPROC(memset)
++
+ 1:	subs	r2, r2, #4		@ 1 do we have enough
+ 	blt	5f			@ 1 bytes to align with?
+ 	cmp	r3, #2			@ 1
+@@ -28,7 +35,7 @@
+  * memset again.
+  */
+ 
+-ENTRY(memset)
++hg633_memset_legacy:
+ 	ands	r3, r0, #3		@ 1 unaligned?
+ 	bne	1b			@ 1
+ /*
+@@ -124,4 +131,4 @@
+ 	tst	r2, #1
+ 	strneb	r1, [r0], #1
+ 	mov	pc, lr
+-ENDPROC(memset)
++

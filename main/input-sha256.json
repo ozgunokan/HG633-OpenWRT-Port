@@ -1,0 +1,7 @@
+{
+  "running-source.tar.gz": "e3d24ee3f5c7ff25d6a1b599631df61ed53ce2716ca2eda709a925867a4be32e",
+  "base-root-seed.tar.gz": "3daff6260a5a75ed9a9d9fab8d2f6a1c5a1ffb0c4bb38b86fd52c5d4c57e8c61",
+  "hg633-backfire-main.uImage": "122f20234eaaeaa0d3fd794b64669728d843cfb94bdea9b9c20dd976ad9a2f29",
+  "main-rootfs.jffs2": "b6ae1cccfa3803a1fc9e900a2b4cbd9e8a0f32a9de36d3ed871855671a654d6a",
+  "main-tag.bin": "82647fc690194d93b4f0f5a59e898415d29b80d6b02f188290c550dbfa721956"
+}

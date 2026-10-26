@@ -1,0 +1,196 @@
+module('luci.model.hg633dsl',package.seeall)
+local fs=require 'nixio.fs'
+local nx=require 'nixio'
+local sys=require 'luci.sys'
+local json=require 'luci.model.hg633upgradejson'
+local encode=require('luci.hg633json').encode
+runtime='/tmp/hg633-dsl-status'
+local function read(p) return fs.readfile(p) or '' end
+local function trim(s) return (s:gsub('^%s+',''):gsub('%s+$','')) end
+local function up() return tonumber(read('/proc/uptime'):match('^[%d%.]+')) or 0 end
+function loaded()
+ return fs.access('/sys/module/ipcdrv') and fs.access('/sys/module/tri_ctl') and fs.access('/dev/ipcdrv') and
+  (fs.access('/usr/libexec/hg633-dsl/tricmd') or fs.access('/tmp/hg633-dsl-test/stock/bin/tricmd')) or false
+end
+-- These are read APIs, not the stock reset/clear/configuration commands.
+queries={
+ {'status','get-dsl-status','Line status'}, {'totals','get-dsl-stats','Cumulative DSL counters'},
+ {'showtime','get-dsl-stats-sht','Showtime counters'}, {'version','version','Firmware and DSP'},
+ {'profile','get-profile','Active profile'}, {'layer2','get-layer2-mode','Layer 2 mode'},
+ {'bitswap','get-bitswap','Bit swap'}, {'sra','get-sra','Seamless rate adaptation'},
+ {'pm','get-pm','Power management'}, {'sos_ds','get-sos ds','Downstream SOS'},
+ {'sos_us','get-sos us','Upstream SOS'}, {'ptm','get-ptm-stats','PTM counters'},
+ {'atm','get-atm-total-stats','ATM counters'}, {'hardware','get-dfe-info','DSL processor'},
+ {'ethernet','eth-status','DSL internal Ethernet'}, {'resources','resource-info','DSL processor resources'},
+ {'psd','get-psd','PSD state'}, {'atm_bond','get-atm-bond','ATM bonding'},
+ {'ptm_bond','get-ptm-bond','PTM bonding'}, {'supported','print-l2mode','Supported transport modes'},
+ {'tone_a','get-hs-tone A43','A43 handshake tone'}, {'tone_b','get-hs-tone B43','B43 handshake tone'},
+ {'tone_v','get-hs-tone V43','V43 handshake tone'}
+}
+for i=0,7 do
+ queries[#queries+1]={'conn'..i,'get-conn '..i,'Connection '..i}
+ queries[#queries+1]={'atmch'..i,'get-atm-ch-stats '..i,'ATM channel '..i}
+end
+local function fields(text)
+ local out={};local keys={}
+ for line in (text or ''):gmatch('[^\r\n]+') do
+  local key,value=line:match('^%s*([^:=]+)%s*[:=]%s*(.-)%s*$')
+  if key then key=trim(key);out[key]=value;keys[#keys+1]=key end
+ end
+ return out,keys
+end
+function usable_report(text)
+ return type(text)=='string' and #trim(text)>0 and not text:find('Error!!',1,true) and
+  not text:find('DSL_QUERY_',1,true) and not text:find('Usage:',1,true) and
+  not text:find("can't ",1,true) and not text:find('Killed',1,true)
+end
+-- Public pure transformation: also used to test no-line/stale/ShowTime fixtures.
+function parse(reports)
+ local f=fields(reports.status);local state=f.state or 'Unavailable'
+ local sync=state:lower()=='showtime'
+ local d={line_state=state,showtime=sync,groups={},reports={},units_verified=false}
+ local used={};local function use(id,k) used[id..'\0'..k]=true end
+ local function get(id,k) local v=fields(reports[id]);return v[k] end
+ local function clean(v,line)
+  if v==nil or v=='' or v:lower()=='unknown' or v:lower()=='unknow' then return 'Unavailable' end
+  if line and (not sync or v=='-512' or v=='1023' or v=='32767' or v=='65535' or v=='4294967295') then return 'Unavailable' end
+  return v
+ end
+ local function group(title,description)
+  local g={title=title,description=description,rows={}};d.groups[#d.groups+1]=g;return g
+ end
+ local function row(g,label,id,key,important,line,unit)
+  use(id,key);g.rows[#g.rows+1]={label=label,value=clean(get(id,key),line),important=important or false,unit=unit or '',source=id..': '..key}
+ end
+ local function pair(g,label,id,ds,us,important,line,unit)
+  use(id,ds);use(id,us);g.rows[#g.rows+1]={label=label,down=clean(get(id,ds),line),up=clean(get(id,us),line),important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
+ end
+ local g=group('1. Connection and line quality','Downstream is DSLAM to router; upstream is router to DSLAM. Physical readings require ShowTime.')
+ row(g,'DSL line state','status','state',true)
+ row(g,'DSL modulation and annex','status','mode',true,true)
+ pair(g,'Current sync rate','status','Downstream current rate','Upstream current rate',true,true,'vendor raw')
+ pair(g,'Attainable rate','status','Downstream max rate','Upstream max rate',true,true,'vendor raw')
+ pair(g,'SNR margin','status','Downstream SNR margin','Upstream SNR margin',true,true,'vendor raw')
+ pair(g,'Line attenuation','status','Downstream attenuation','Upstream attenuation',true,true,'vendor raw')
+ pair(g,'Signal attenuation','status','Downstream SignalAttn','Upstream SignalAttn',false,true,'vendor raw')
+ pair(g,'Transmit power','status','Downstream power','Upstream power',false,true,'vendor raw')
+ row(g,'Data path','status','data path',false,true)
+ row(g,'DSL power state','status','power state')
+ g=group('2. Errors and stability','Counters are cumulative or last-ShowTime data. A total alone does not give an error rate. With no line, zero does not prove a healthy circuit.')
+ local errors=g
+ pair(g,'CRC errors (ShowTime)','showtime','DSCrcErrors','USCrcErrors',true,false,'errors')
+ pair(g,'Errored seconds (ES)','totals','DSTotalES','USTotalES',true,false,'seconds')
+ pair(g,'Severely errored seconds (SES)','totals','DSTotalSES','USTotalSES',true,false,'seconds')
+ pair(g,'Unavailable seconds (UAS)','totals','DSTotalUAS','USTotalUAS',false,false,'seconds')
+ pair(g,'FEC corrections (ShowTime)','showtime','DSFecErrors','USFecErrors',false,false,'corrections')
+ pair(g,'Correctable RS words','totals','DSRSCorrectable','USRSCorrectable',false,false,'words')
+ pair(g,'Uncorrectable RS words','totals','DSRSUnCorrectable','USRSUnCorrectable',true,false,'words')
+ pair(g,'HEC errors','totals','DSHECErrors','USHECErrors',false,false,'errors')
+ row(g,'Initialization timeouts','totals','InitTimeoutErrors',true,false,'errors')
+ row(g,'TotalStart (vendor counter)','status','TotalStart')
+ row(g,'STStart (vendor counter)','status','STStart')
+ g=group('3. Protection, bands and peer identity','Configuration readback is not evidence that a feature is negotiated on a live line.')
+ local protection=g
+ pair(g,'Trellis','status','Downstream Trellis','Upstream Trellis',false,true)
+ pair(g,'Line coding','status','Downstream line coding','Upstream line coding',false,true)
+ pair(g,'Actual SNR mode','status','Downstream Actual SNRMode','Upstream Actual SNRMode',false,true)
+ pair(g,'SNR margin per band','status','Downstream SNRMpb','Upstream SNRMpb',false,true,'driver dB')
+ row(g,'Local vendor ID','status','AturVendor');row(g,'Local country code','status','AturCountry')
+ row(g,'Remote DSLAM vendor ID','status','AtucVendor',false,true);row(g,'Remote country code','status','AtucCountry',false,true)
+ local traffic=group('4. PTM, ATM and internal Ethernet','Transport counters come from the DSL processor. They do not represent your separate Ethernet WAN.')
+ local hardware=group('5. DSL firmware and processor','Firmware, hardware and resource readback from the DSL processor.')
+ local channels=group('6. Connection and ATM channel details','Readback of all eight connection slots and ATM channels. An empty slot is not an active service.')
+ -- Preserve every additional reported field and all queried scalar outputs.
+ -- New firmware fields automatically appear here without being silently dropped.
+ for _,q in ipairs(queries) do
+  local id,cmd,title=q[1],q[2],q[3];local text=reports[id]
+  if text then
+   local valid=usable_report(text);d.reports[#d.reports+1]={title=title,command=cmd,text=text,supported=valid}
+   local map,order=fields(valid and text or '')
+   local extras={};for _,key in ipairs(order) do if not used[id..'\0'..key] then extras[#extras+1]=key end end
+   if #extras>0 or #order==0 then
+    local x=(id:match('^conn') or id:match('^atmch')) and channels or (id=='ptm' or id=='atm' or id=='ethernet') and traffic or (id=='version' or id=='hardware' or id=='resources') and hardware or (id=='totals' or id=='showtime') and errors or protection
+    if not valid then x.rows[#x.rows+1]={label=title,value='Unavailable or unsupported',important=false,unit=''}
+    elseif #order==0 then x.rows[#x.rows+1]={label=title,value=clean(trim(text),(id=='profile')),important=false,unit=''}
+    else
+     for _,key in ipairs(extras) do row(x,title..' / '..key,id,key,false,id=='status') end
+    end
+   end
+  end
+ end
+ -- Keep every section in importance order, retaining original order within rank.
+ for i,x in ipairs(d.groups) do x.order=i end
+ table.sort(d.groups,function(a,b) local x=tonumber(a.title:sub(1,1)) or 9;local y=tonumber(b.title:sub(1,1)) or 9;return x==y and a.order<b.order or x<y end)
+ return d
+end
+local function acquire()
+ if not fs.access(runtime) then fs.mkdir(runtime,700) end
+ if fs.mkdir(runtime..'/lock',700) then fs.writefile(runtime..'/lock/pid',tostring(nx.getpid()));return true end
+ local pid=read(runtime..'/lock/pid'):match('^(%d+)$')
+ if pid and not fs.access('/proc/'..pid) then fs.unlink(runtime..'/lock/pid');fs.rmdir(runtime..'/lock') end
+ return false
+end
+function collect()
+ if not loaded() or not acquire() then return false end
+ local ok,err=pcall(function()
+  local start=up();local reports={};local failures=0
+  local ready=sys.exec('/usr/sbin/hg633-dsl-query is-dev-ready 2>&1')
+  if ready:match('Yes:%s*0') then
+   for _,q in ipairs(queries) do
+    if up()-start>20 or failures>=2 then break end
+    local text=sys.exec('/usr/sbin/hg633-dsl-query '..q[2]..' 2>&1'):sub(1,16384)
+    reports[q[1]]=text
+    if text:find('DSL_QUERY_TIMEOUT',1,true) or text:find('Wait receive response error',1,true) then failures=failures+1 else failures=0 end
+   end
+  end
+  local d=parse(reports);d.available=true;d.ready=ready:match('Yes:%s*0')~=nil;d.ready_report=ready
+  d.collected=os.time();d.uptime=up();d.started=start;d.boot=trim(read('/proc/sys/kernel/random/boot_id'))
+  local dest=runtime..'/snapshot.json';local temp=dest..'.new'
+  assert(fs.writefile(temp,encode(d)));assert(fs.rename(temp,dest))
+ end)
+ fs.unlink(runtime..'/lock/pid');fs.rmdir(runtime..'/lock')
+ if not ok then fs.writefile(runtime..'/error',tostring(err));return false end
+ fs.unlink(runtime..'/error');return true
+end
+function snapshot()
+ local available=loaded();local text=read(runtime..'/snapshot.json');local ok,d=pcall(json.decode,text)
+ if not available or not ok or type(d)~='table' or d.boot~=trim(read('/proc/sys/kernel/random/boot_id')) or not d.uptime or d.uptime>up() then
+  d=parse({});d.available=available;d.ready=false;d.collected=0;d.uptime=0
+ end
+ d.cache_age=math.max(0,up()-(d.uptime or 0));d.stale=(d.collected or 0)>0 and d.cache_age>45
+ d.error=read(runtime..'/error'):sub(1,256)
+ if available and (d.collected==0 or d.cache_age>15) then
+  sys.call('/usr/sbin/hg633-dsl-status --collect >/dev/null 2>&1 </dev/null &')
+ end
+ d.refreshing=fs.access(runtime..'/lock') or (available and d.collected==0) or false
+ if not available then d.line_state='Driver not loaded';d.showtime=false
+ elseif not d.ready then d.line_state=d.collected==0 and 'Reading DSL processor' or 'Firmware not ready';d.showtime=false end
+ return d
+end
+-- Compact dashboard view. Never infer distance, synchronization time or units
+-- from undocumented vendor counters such as TotalStart/STStart.
+function overview_from_snapshot(d)
+ local reports=d.reports or {};local byid={}
+ for _,r in ipairs(reports) do byid[r.command]=r.text end
+ local status=fields(byid['get-dsl-status']);local version=fields(byid.version)
+ local active=d.available==true and d.ready==true and d.showtime==true and not d.stale
+ local function value(s)
+  s=trim(s or '');if s=='' or s:lower()=='unknown' or s:lower()=='unknow' then return 'Unavailable' end;return s
+ end
+ local function rate(key)
+  local n=tonumber(status[key]);return active and n and n>0 and n<4294967295 and tostring(n)..' (raw)' or 'Unavailable'
+ end
+ local peer=value(status.AtucVendor)
+ if not active or peer=='00000000' or peer=='ffffffff' then peer='Unavailable'
+ elseif peer:match('^%x%x%x%x%x%x%x%x$') then
+  local ascii=peer:gsub('%x%x',function(h) local b=tonumber(h,16);return b>=32 and b<=126 and string.char(b) or '' end)
+  if #ascii==4 then peer=ascii..' ('..peer..')' end
+ end
+ return {available=d.available==true,ready=d.ready==true,synchronized=active,stale=d.stale==true,
+  state=d.line_state or 'Unavailable',firmware=value(version['Firmware version']),dsp=value(version['DSP version']),
+  mode=active and value(status.mode) or 'Unavailable',profile=active and value(byid['get-profile']) or 'Unavailable',
+  downstream=rate('Downstream current rate'),upstream=rate('Upstream current rate'),peer=peer,
+  distance='Not reported',sync_duration='Not reported',rate_scale_verified=false,
+  collected=d.collected or 0,cache_age=d.cache_age or 0,refreshing=d.refreshing or false}
+end
+function overview() return overview_from_snapshot(snapshot()) end

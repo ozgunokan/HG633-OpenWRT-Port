@@ -1,0 +1,13 @@
+--- a/net/sched/sch_fq_codel.c
++++ b/net/sched/sch_fq_codel.c
+@@ -464,6 +464,10 @@
+ 	err = nla_parse_nested(tb, TCA_FQ_CODEL_MAX, opt, fq_codel_policy);
+ 	if (err < 0)
+ 		return err;
++	/* A signed deficit must never wrap on a user-supplied quantum. */
++	if (tb[TCA_FQ_CODEL_QUANTUM] &&
++	    nla_get_u32(tb[TCA_FQ_CODEL_QUANTUM]) > (1U << 20))
++		return -EINVAL;
+ 	if (tb[TCA_FQ_CODEL_FLOWS]) {
+ 		if (q->flows)
+ 			return -EINVAL;
