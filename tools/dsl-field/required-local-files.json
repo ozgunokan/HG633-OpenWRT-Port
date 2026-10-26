@@ -1,0 +1,362 @@
+{
+  "format": 2,
+  "release": "dsl-field-v2-20261027",
+  "files": [
+    {
+      "path": "bin/hi_cli",
+      "sha256": "ce6e9d164f8c6eceb2ee3479af05a7c32ea7e43e8951505d2049ee2c5b36ccc8",
+      "bytes": 309
+    },
+    {
+      "path": "cli/api/ecs/chip/set_chip_attr",
+      "sha256": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
+      "bytes": 608
+    },
+    {
+      "path": "cli/api/intf/add",
+      "sha256": "7acf8cae76126a2c5aaf3e26c678ae6534fd5857d6839f40416a001d83bf3875",
+      "bytes": 1798
+    },
+    {
+      "path": "cli/api/intf/addroot",
+      "sha256": "44b2731f863e5cd177e1dcf4d4899f0bb1f227a080151d6eaa932c3d2d4edd40",
+      "bytes": 1011
+    },
+    {
+      "path": "cli/api/intf/delete",
+      "sha256": "205c77fd50a5fb443c2bee6cdce6536e88cea79227a1587c9385236d1c91b092",
+      "bytes": 230
+    },
+    {
+      "path": "payload/ca-certificates.crt",
+      "sha256": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
+      "bytes": 200116
+    },
+    {
+      "path": "payload/dsl-netprobe",
+      "sha256": "79b9d9e331fa2a3827e2671b798be690a2a99ae4e32ce114b5006beca93d91dd",
+      "bytes": 590220
+    },
+    {
+      "path": "payload/hg633_dsl_compat.ko",
+      "sha256": "cf9423e01dcfd49420934226e31d65aeca0bb4e69fd79c9326e4609ed36d5401",
+      "bytes": 3816
+    },
+    {
+      "path": "payload/ipcdrv.ko",
+      "sha256": "422723d194c399cf70d2d5c18fde6a1bfa85f2eaf3468f7759a58cbe67ec6902",
+      "bytes": 18114
+    },
+    {
+      "path": "payload/kernel-id.txt",
+      "sha256": "2a7fb0217a2be08c194136f5c72d179ad596ab28dee6ee64a3787d00d7fc2eca",
+      "bytes": 153
+    },
+    {
+      "path": "payload/lib/libatserversdk.so",
+      "sha256": "831ae6c8f3d2dd8eef48db02012df6218a8963255799008d4f607e87af57eaae",
+      "bytes": 35617
+    },
+    {
+      "path": "payload/lib/libatshared.so",
+      "sha256": "88da3b4ef90eea39e0316652f562aef4717d239d42ab5d6e7250737a0e55165d",
+      "bytes": 69497
+    },
+    {
+      "path": "payload/lib/libavcodec.so.52",
+      "sha256": "c79e56b920823b6d3fe83682031dd95d586736ff3f9926b876975aa7dd65b28a",
+      "bytes": 565793
+    },
+    {
+      "path": "payload/lib/libavformat.so.52",
+      "sha256": "01d5fca006da2bc5e8c0917803315a97f86510e25e95bb7bf7525907676b9b39",
+      "bytes": 367033
+    },
+    {
+      "path": "payload/lib/libavutil.so.49",
+      "sha256": "798d93f559d32469a958ac9fd8f2b1b4ca259e07e8087d497510399a18b60c26",
+      "bytes": 133641
+    },
+    {
+      "path": "payload/lib/libbhalapi.so",
+      "sha256": "2bb03369a771b1f73584817269c0efea5fba24f68b0ab94ef3e4ba56e2bea783",
+      "bytes": 71521
+    },
+    {
+      "path": "payload/lib/libc.so.0",
+      "sha256": "0b79610b0479cf91a2935bcfe2a2144519c3631c5bc3c7c1d8772552b14c9673",
+      "bytes": 418033
+    },
+    {
+      "path": "payload/lib/libcfmapi.so",
+      "sha256": "f47d831e597c1ca8c2ec7a09f53f7136eee08b94bf653b80a185af1cea069d7f",
+      "bytes": 237941
+    },
+    {
+      "path": "payload/lib/libcrypt-0.9.32.1-git.so",
+      "sha256": "a66acd05365a798eb7e7071e877753fbcc9a856221912132922afc18b36fcd8f",
+      "bytes": 33593
+    },
+    {
+      "path": "payload/lib/libcrypt.so.0",
+      "sha256": "a66acd05365a798eb7e7071e877753fbcc9a856221912132922afc18b36fcd8f",
+      "bytes": 33593
+    },
+    {
+      "path": "payload/lib/libcups.so.2",
+      "sha256": "837ebe8216076c5c636fbf74ddc4f4f9a5be67a3fc614fd0472ca8b111697c69",
+      "bytes": 402857
+    },
+    {
+      "path": "payload/lib/libcupsmime.so.1",
+      "sha256": "2eee7305a2fa2c7777e4d02a183bbf53df33130fdb97ca76ac54cca4e7ea1528",
+      "bytes": 165921
+    },
+    {
+      "path": "payload/lib/libcyassl.so.5",
+      "sha256": "0218c481972f2e8ee512771ad2aef8956c0a9012e3c73b8c14f80a82f878b606",
+      "bytes": 241249
+    },
+    {
+      "path": "payload/lib/libcyassl.so.5.0.5",
+      "sha256": "0218c481972f2e8ee512771ad2aef8956c0a9012e3c73b8c14f80a82f878b606",
+      "bytes": 241249
+    },
+    {
+      "path": "payload/lib/libdhcpsstack.so",
+      "sha256": "b31c84fedcdc6276adb98c8cc238e6dcba65615c36d2d6b4927973603dc8c47b",
+      "bytes": 34385
+    },
+    {
+      "path": "payload/lib/libdl-0.9.32.1-git.so",
+      "sha256": "9c7df9cbbd4dc091ed030819c3d364481d40e1a6ec0ad9c053705f569c004570",
+      "bytes": 66941
+    },
+    {
+      "path": "payload/lib/libdl.so.0",
+      "sha256": "9c7df9cbbd4dc091ed030819c3d364481d40e1a6ec0ad9c053705f569c004570",
+      "bytes": 66941
+    },
+    {
+      "path": "payload/lib/libdlnaapi.so",
+      "sha256": "799b49da43ed43cd6af06fe989277db6d6cacf0445864e91fb1cfa29d85aa19b",
+      "bytes": 68741
+    },
+    {
+      "path": "payload/lib/libdmsapi.so",
+      "sha256": "f677b0e694f803b97b863c66657844c8f86e479d2f987022851e025c79ac0d5e",
+      "bytes": 36005
+    },
+    {
+      "path": "payload/lib/libgcc_s.so.1",
+      "sha256": "5c5002d8a639e341915affa173270e27a826bb106fcc5681a6b029fec16cebd6",
+      "bytes": 70909
+    },
+    {
+      "path": "payload/lib/libgplutil.so",
+      "sha256": "42188d995e5b7dbcbc2c8957e8b34d441ff59ad1e5c0355e4c9a24af15fdbbe0",
+      "bytes": 101781
+    },
+    {
+      "path": "payload/lib/libhttpapi.so",
+      "sha256": "25154ddecb6be5ff1f2038b9cd8336375e1fadb0025f307e83a5cdb44fa4b572",
+      "bytes": 73005
+    },
+    {
+      "path": "payload/lib/libiconv.so.2",
+      "sha256": "5c2521c5d5a06ef5663d127df115540d1f9ca8170b7cefe8da81f3bc2951e718",
+      "bytes": 296661
+    },
+    {
+      "path": "payload/lib/libiconv.so.2.5.0",
+      "sha256": "5c2521c5d5a06ef5663d127df115540d1f9ca8170b7cefe8da81f3bc2951e718",
+      "bytes": 296661
+    },
+    {
+      "path": "payload/lib/libiupnp.so",
+      "sha256": "efb3569691e112a894adbbfe4fb2b819a55eae46ad4a1cdf021fe9fd63566d0a",
+      "bytes": 205673
+    },
+    {
+      "path": "payload/lib/libixml.so",
+      "sha256": "1ed240013778653ae1dfc3565b51f717b2f897c44b3dbdc1afe6f5e83fc75632",
+      "bytes": 70041
+    },
+    {
+      "path": "payload/lib/liblgplutil.so",
+      "sha256": "51248268bb83ae876a54d90417a1cf03b1f84a401955dfe217da8cab455f6e38",
+      "bytes": 34029
+    },
+    {
+      "path": "payload/lib/liblua.so",
+      "sha256": "e1ed4f9e8f6220eeb77f0c912553a5a4b8a059a44b0cf39fa14a3f983625b8fc",
+      "bytes": 168973
+    },
+    {
+      "path": "payload/lib/libm-0.9.32.1-git.so",
+      "sha256": "5e12c86717dc7f193b990d532a00443aa940270e29798dd6999754e64104eee8",
+      "bytes": 68277
+    },
+    {
+      "path": "payload/lib/libm.so.0",
+      "sha256": "5e12c86717dc7f193b990d532a00443aa940270e29798dd6999754e64104eee8",
+      "bytes": 68277
+    },
+    {
+      "path": "payload/lib/libmdbcore.so",
+      "sha256": "95d90a11af35855cb15bf82b0ca1012a1e53783499393ad6350584d8bc9fcf68",
+      "bytes": 70173
+    },
+    {
+      "path": "payload/lib/libmini_upnp.so",
+      "sha256": "4be0b2e8f8dd01618c7b28b35e8fc9748c56a187e9908ed7cb8e9fc73b2be712",
+      "bytes": 36424
+    },
+    {
+      "path": "payload/lib/libmsgapi.so",
+      "sha256": "a71d55dc99f291a8512ac04352285cc7127fe10f6eabc0bd5db7cf0159a88f72",
+      "bytes": 534741
+    },
+    {
+      "path": "payload/lib/libnsl-0.9.32.1-git.so",
+      "sha256": "25f46d4b046661fe7dd24449b9d1739994cc826d78b8f8c895fa710849fcc315",
+      "bytes": 33449
+    },
+    {
+      "path": "payload/lib/libnsl.so.0",
+      "sha256": "25f46d4b046661fe7dd24449b9d1739994cc826d78b8f8c895fa710849fcc315",
+      "bytes": 33449
+    },
+    {
+      "path": "payload/lib/libntfs-3g.so.84",
+      "sha256": "a450d26f9733715143c4aa9cfa7b3f9ed5b0000b6fa4f30d9087e5b88ec2cd9a",
+      "bytes": 532489
+    },
+    {
+      "path": "payload/lib/liboamsdk.so",
+      "sha256": "967eebd0ccc74249a8213330244f0ad62f5b1ee2976c1e494f6bafb5e1f3783b",
+      "bytes": 35245
+    },
+    {
+      "path": "payload/lib/libpthread-0.9.32.1-git.so",
+      "sha256": "65c1d951872171d2261c500ef1dd7dc8897dc4f0a262feabb9a82019fb64f2f8",
+      "bytes": 171049
+    },
+    {
+      "path": "payload/lib/libpthread.so.0",
+      "sha256": "65c1d951872171d2261c500ef1dd7dc8897dc4f0a262feabb9a82019fb64f2f8",
+      "bytes": 171049
+    },
+    {
+      "path": "payload/lib/libresolv-0.9.32.1-git.so",
+      "sha256": "4aa57435eefa5432278548158cc188035a8a322849b565e844e5b1be2051ab19",
+      "bytes": 33409
+    },
+    {
+      "path": "payload/lib/libresolv.so.0",
+      "sha256": "4aa57435eefa5432278548158cc188035a8a322849b565e844e5b1be2051ab19",
+      "bytes": 33409
+    },
+    {
+      "path": "payload/lib/librestcore.so",
+      "sha256": "f2bd935ef1b2f0eb6a0b4af5f1f9e6f92f82812b23673d4ce4ce83e8ff55db02",
+      "bytes": 36709
+    },
+    {
+      "path": "payload/lib/librt-0.9.32.1-git.so",
+      "sha256": "d2498b2408485dc8c8e3e4e76a24b9e8515345a685e30b84a11efc5955bb8fd8",
+      "bytes": 100093
+    },
+    {
+      "path": "payload/lib/librt.so.0",
+      "sha256": "d2498b2408485dc8c8e3e4e76a24b9e8515345a685e30b84a11efc5955bb8fd8",
+      "bytes": 100093
+    },
+    {
+      "path": "payload/lib/libsqlite.so",
+      "sha256": "94c81f7da9fd9d42d4b046a3965cd2b26e74736d49a73d02e9c4d36ceaf58dcd",
+      "bytes": 562917
+    },
+    {
+      "path": "payload/lib/libstuncapir.so",
+      "sha256": "8923f32bc7345f3c021b9d20ac2c9bd4df5be422c630c733956b0daf10ee439f",
+      "bytes": 34589
+    },
+    {
+      "path": "payload/lib/libthreadutil.so",
+      "sha256": "b8bcc81f9dd667b2168501cb9593f502b28557dcc7ad9643b8d6e2390148f212",
+      "bytes": 35229
+    },
+    {
+      "path": "payload/lib/libtriapi.so",
+      "sha256": "390327ebe7044d1e00f93ceaebf674a249adcc34d5d2ad3c006ff3dea7c6b5d9",
+      "bytes": 69901
+    },
+    {
+      "path": "payload/lib/libuClibc-0.9.32.1-git.so",
+      "sha256": "0b79610b0479cf91a2935bcfe2a2144519c3631c5bc3c7c1d8772552b14c9673",
+      "bytes": 418033
+    },
+    {
+      "path": "payload/lib/libupnpcommon.so",
+      "sha256": "0d09227e72cc4943946ded8987dc5f61612b7800ddfc032e99654d18750b8b15",
+      "bytes": 35041
+    },
+    {
+      "path": "payload/lib/libutil-0.9.32.1-git.so",
+      "sha256": "e0b7a01aacf804a29dd4fd2056cb401c1c6864b183ae792cfb88d1b9594b0c0c",
+      "bytes": 33797
+    },
+    {
+      "path": "payload/lib/libutil.so.0",
+      "sha256": "e0b7a01aacf804a29dd4fd2056cb401c1c6864b183ae792cfb88d1b9594b0c0c",
+      "bytes": 33797
+    },
+    {
+      "path": "payload/lib/libxmlapi.so",
+      "sha256": "86e88b3481d1013f717df97978b97507e5ffe1be33710ce26c9f1e5e7428a452",
+      "bytes": 35461
+    },
+    {
+      "path": "payload/lib/libz.so",
+      "sha256": "64e1a67ca9a6088c51e939457762a3286dc97cc41c401d8f6dac478a157415ba",
+      "bytes": 100793
+    },
+    {
+      "path": "payload/lib/libz.so.1",
+      "sha256": "64e1a67ca9a6088c51e939457762a3286dc97cc41c401d8f6dac478a157415ba",
+      "bytes": 100793
+    },
+    {
+      "path": "payload/read-secret",
+      "sha256": "d958a5477ba3c43f3296cd8888c2aeba97da94cb17bd435b5ead011d3b95fe8f",
+      "bytes": 2388
+    },
+    {
+      "path": "payload/tri_ctl.ko",
+      "sha256": "004cb0c7e66149b96c7758540e2911943afbb3edd8fb4cf52315de9a793bcbd5",
+      "bytes": 5110
+    },
+    {
+      "path": "payload/tri_image.bin",
+      "sha256": "44464dc918399a571a663f0bc015a0a664c5af949d197e762b9e5ca59f252c28",
+      "bytes": 1370197
+    },
+    {
+      "path": "payload/triboot",
+      "sha256": "b9c3e8272077a8e32ee04e21b3c92abe193028f20e91eec7074e07514486a3af",
+      "bytes": 24388
+    },
+    {
+      "path": "payload/tricmd",
+      "sha256": "139053860d4ef3141c1f351b4d9d4987bc3dff526ae681118e4a554fea56ab13",
+      "bytes": 54424
+    },
+    {
+      "path": "payload/xtmcmd",
+      "sha256": "af6fd286a398625cab0a1e167c733bff5e46522e93a1df6fb77f313441ba288b",
+      "bytes": 29057
+    }
+  ],
+  "note": "Matching local vendor inputs and compiled helper; binaries not published"
+}

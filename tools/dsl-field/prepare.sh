@@ -21,6 +21,9 @@ for rel in api/intf/addroot api/intf/add api/intf/delete api/ecs/chip/set_chip_a
 done
 cp "$base/bin/hi_cli" "$state/bin/hi_cli.new";chmod 700 "$state/bin/hi_cli.new";mv "$state/bin/hi_cli.new" "$state/bin/hi_cli"
 cp "$base/payload/read-secret" "$state/bin/read-secret.new";chmod 700 "$state/bin/read-secret.new";mv "$state/bin/read-secret.new" "$state/bin/read-secret"
+cp "$base/payload/dsl-netprobe" "$state/bin/dsl-netprobe.new";chmod 700 "$state/bin/dsl-netprobe.new";mv "$state/bin/dsl-netprobe.new" "$state/bin/dsl-netprobe"
+cp "$base/payload/ca-certificates.crt" "$state/ca-certificates.crt"
+"$state/bin/dsl-netprobe" selftest || { echo NETWORK_HELPER_SELFTEST_FAILED;exit 1; }
 for file in "$base"/payload/lib/*; do
  name=${file##*/};cp "$file" "$stock/lib/$name.new";mv "$stock/lib/$name.new" "$stock/lib/$name"
 done

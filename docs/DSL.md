@@ -1,11 +1,19 @@
-# DSL saha testi
+# DSL saha testi v2 — 2026-10-27
 
-Evde DSL hattı bulunmadığından çalışma çevrimdışı USB kayıtlarıyla değerlendirildi. Son gerçek hat testinde VDSL2 Annex B ShowTime ve PPP/PAP/IPCP başarılıydı. Ping cevap vermedi; internet erişimi sonuçlanmış sayılmadı. Test sonu `XTM netdev removal did not finish` hatası ayrıca açık.
+[Tam saha kullanım notu](../tools/dsl-field/KULLANIM.md). Takılı USB kiti `dsl-field-v2-20261027` sürümüne güncellendi; hash ve öz testleri USB üzerinde geçti ve güvenle unmount edildi. Eski kit yedeği ve 128 eski sonuç dosyasının yol listesi korundu.
 
-`tools/dsl-field` ve `components/dsl-field-kit` **kaynak dosyalarıdır**, doğrudan USB'ye atılacak tamamlanmış kit değildir. Eşleşen #49 sürücüleri, DSL firmware'i, native araçları ve hashleri yerel kitte tamamlanmadan çalıştırılmaz. PPPoE hesap bilgileri yalnız testte girilir, repo veya paylaşılan loga eklenmez.
+`start` → LED/kablo gözlemi → ShowTime sonrası `pppoe` → `stop` → sync/unmount. PPP/IPCP sonrası DNS, TCP, HTTP, sertifika doğrulamalı HTTPS ve çift yönlü başlık kaydı otomatik yapılır. PPP hesabı sihirbazda gizli girilir. HTTPS için saat doğru olmalı; LuCI Sync with browser internet olmadan kullanılabilir.
 
-USB `cat /proc/partitions` içinde `sda1` olarak görünse bile `/proc/mounts` içinde yoksa henüz bağlı değildir. Boş `/mnt/hg633-usb` dizini USB'nin bağlandığını kanıtlamaz. FAT32 olduğu doğrulanan bölüm için önce mevcut mount durumu kontrol edilir; doğru aygıtla `mount -t vfat /dev/sda1 /mnt/hg633-usb` kullanılır. Dosya sistemi farklıysa zorlayarak biçimlendirilmez.
+Önceki gerçek hatta ShowTime, PPP/PAP ve IPCP adres alımı başarılıydı. **DSL interneti ve v2 temizleme hâlâ gerçek hat doğrulaması bekliyor.** ARM/QEMU HTTP/TLS ve yanlış sertifika adı reddi, router loopback/AF_PACKET ve rota/temizleme fixture testleri geçti; bunlar gerçek DSL hattı başarısı değildir.
 
-Tamamlanmış kit USB kökünde `HG633-DSL` dizini olarak bulunmalıdır. Bu kitte `start.sh` giriş noktasıdır; `prepare.sh` tam dosya/hash denetimi yapar. Sonuçlar USB'deki `HG633-DSL-RESULTS` altında korunur. Kayıtlar PPP adresi, cihaz bilgisi veya hesap izi içerebileceği için depoya yüklenmez.
+Soketler `ppp-dsltest` ile sınırlandırılır. İki sahipli /32 hedef rotası dışında normal WAN/default/DNS/LAN NAT değişmez. Capture IP/PPPoE/VLAN başlık metadatasıyla sınırlı; PAP/CHAP ve paket gövdesi kaydedilmez. Fixture kipleri yalnız loopback kullanır.
 
-Sonraki saha turu: senkron → PPP kimlik doğrulama → IPCP → hedef arayüzden TCP/HTTP → geri dönüş/temizlik → LED fiziksel gözlem. Firmware/modül yükleme, sıcak XTM/IPC sürücüsü kaldırma ve günlük Ethernet WAN ayarlarını değiştirme bu kaynak incelemesinin parçası değildir.
+Temizleme boş ifname kullanan stok `--deletenetdev` yerine sahipliği doğrulanan açık VLAN/`dsl_field` adlarını ve XTM disable readback kontrolünü kullanır. Sahiplik değişirse silmez; eksik temizlik reboot gereği olarak raporlanır. Root down bırakılır; tek veri yolu denemesi/boot sınırı sürer. `ipcdrv` sıcak kaldırılmaz.
+
+Repo'daki `tools/dsl-field` kaynak dizinidir, hazır USB kiti değildir. `required-local-files.json` yerel vendor/native girdileri tanımlar. Mevcut eşleşen araçlarla helper derlemek için:
+
+```sh
+python3 tools/dsl-field/build-netprobe.py --cc ~/hg633-sqm-review/musl/bin/musl-gcc --tls-prefix ~/hg633-doh-stage/build-state/prefix --output ./private/dsl-netprobe
+```
+
+Tam yerel kit için `python3 tools/dsl-field/package-v2.py /path/to/complete-kit --output /path/outside-kit/field-v2.zip` kullanılabilir. Farklı derleme hashleri ancak doğrulandıktan sonra güncellenir. Paketleme flash işlemi değildir. Ham saha kayıtları ve kişisel/vendor kit binary'leri GitHub'a eklenmez.

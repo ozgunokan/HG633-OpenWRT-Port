@@ -19,3 +19,12 @@
 - Ağ işlemlerinde sahiplik/işlem kimliği kontrolüyle otomatik onay ve başarısızlık geri alması korunur.
 - 12 bölümde Save-only API testleri, mobil/masaüstü gerçek tarayıcı akışları ve iki korumalı firewall uygulama/geri yükleme testi geçti.
 - Windows/Ubuntu üretim manifestleri eşleşti; WAN/LAN/Wi-Fi fiziksel koparma veya reboot testi yapılmadı.
+
+
+## 2026-10-27 — DSL USB saha testi v2
+
+- USB güncellendi; eski kit ve sonuçlar korundu.
+- Arayüze bağlı DNS/TCP/HTTP/doğrulanmış HTTPS, sahipli hedef rotaları ve iki yönlü başlık metadatası.
+- Sahiplik/readback kontrollü CFE/XTM temizliği ve açık reboot-gerekli sonucu.
+- ARM/QEMU TLS ve router loopback/rota/temizleme fixture testleri geçti; gerçek DSL v2 sonucu bekleniyor.
+- Kullanım notu, helper derleyici ve yerel paketleyici eklendi; private/vendor binary ve ham sonuçlar paylaşılmadı.

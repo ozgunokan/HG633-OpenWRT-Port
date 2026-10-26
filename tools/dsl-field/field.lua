@@ -208,34 +208,72 @@ local function wait_missing(dev)
  for _=1,50 do if not fs.access('/sys/class/net/'..dev) then return true end;nx.nanosleep(0,100000000) end
  return not fs.access('/sys/class/net/'..dev)
 end
+local probes=require 'probes'
+local function probe_context()
+ return {root=root,out=out,state=state,read=read,run=run,event=event,put=put,save=save,encode=encode,stop_pid=stop_pid,say=print,
+  launch=function(command) assert(sys.call(command)==0,'Could not start bounded capture') end,
+  dsl_snapshot=function() local m=require 'luci.model.hg633dsl';m.collect();return m.snapshot() end}
+end
 local function cleanup_path()
- if state.probe_route then run('route del -host 9.9.9.9 dev ppp-dsltest',5);state.probe_route=nil end
+ local warnings={};local function warn(s) warnings[#warnings+1]=s;event('CLEANUP_WARNING',s) end
+ probes.stop_capture(probe_context())
+ if not probes.routes_cleanup(probe_context()) then warn('An unverified probe route was left untouched') end
  stop_pid(root..'/ppp.pid','file\0'..root..'/ppp.options')
  fs.unlink(root..'/ppp.options');fs.unlink(root..'/lease')
- if state.vlan_created then
-  if fs.access('/sys/class/net/'..state.device) then run('ifconfig '..quote(state.device)..' down',5);cli('api/intf/delete','ifname '..state.device) end
-  assert(wait_missing(state.device),'VLAN removal did not finish; reboot is the complete cleanup path');state.vlan_created=nil
+ if not wait_missing('ppp-dsltest') then
+  warn('Test PPP netdev is still present; lower devices were not removed')
+ else
+  if state.vlan_created then
+   if fs.access('/sys/class/net/'..state.device) then
+    if owns_root() and policy.owned_index(state.vlan_ifindex,trim(read('/sys/class/net/'..state.device..'/ifindex'))) then
+     run('ifconfig '..quote(state.device)..' down',5)
+     local ok,why=pcall(cli,'api/intf/delete','ifname '..state.device);if not ok then warn(tostring(why)) end
+    else warn('VLAN ownership changed; refusing removal') end
+   end
+   if wait_missing(state.device) then state.vlan_created=nil else warn('VLAN removal incomplete; reboot required') end
+  end
+  if state.xtm_address and not state.vlan_created then
+   if fs.access('/sys/class/net/dsl_field') then
+    if owns_root() and policy.owned_index(state.dsl_ifindex,trim(read('/sys/class/net/dsl_field/ifindex'))) then
+     run('ifconfig dsl_field down',5)
+     -- Stock xtmcmd --deletenetdev passes an empty CFE ifname. Name the
+     -- owned Linux netdev explicitly, then verify both layers separately.
+     local ok,why=pcall(cli,'api/intf/delete','ifname dsl_field');if not ok then warn(tostring(why)) end
+    else warn('DSL netdev ownership changed; refusing removal') end
+   end
+   if wait_missing('dsl_field') then
+    run(quote(stock..'xtmcmd')..' conn --delete '..quote(state.xtm_address),5)
+    local back=state.connection_id and tri('get-conn '..state.connection_id) or ''
+    if back:find('connen: disable',1,true) then state.xtm_address=nil else warn('XTM connection disable readback incomplete; reboot required') end
+   else warn('DSL netdev removal incomplete; retained owned state for stop/reboot') end
+  end
+  if state.qos_index and not state.xtm_address then run(quote(stock..'xtmcmd')..' tdte --delete '..state.qos_index,5);state.qos_index=nil end
  end
- if state.xtm_address then
-  run(quote(stock..'xtmcmd')..' conn --deletenetdev '..quote(state.xtm_address),5)
-  assert(wait_missing('dsl_field'),'XTM netdev removal did not finish')
-  run(quote(stock..'xtmcmd')..' conn --delete '..quote(state.xtm_address),5)
-  state.xtm_address=nil
+ local root_down=not state.root_created
+ if state.root_created then
+  if owns_root() then
+   local down=run('ifconfig nas0 down; echo FIELD_ROOT_DOWN_EXIT=$?',5)
+   local flags=tonumber(trim(read('/sys/class/net/nas0/flags')))
+   root_down=down:find('FIELD_ROOT_DOWN_EXIT=0',1,true)~=nil and flags~=nil and flags%2==0
+   if not root_down then warn('Owned root down-state could not be verified; reboot required') end
+  else warn('Root ownership changed; no root link change was made') end
  end
- if state.qos_index then run(quote(stock..'xtmcmd')..' tdte --delete '..state.qos_index,5);state.qos_index=nil end
- -- Stock root deletion leaves a Linux netdev behind. Keep this owned root
- -- down for reuse until reboot; never delete/recreate an orphaned root.
- if state.root_created and owns_root() then run('ifconfig nas0 down',5) end
- state.device=nil;save()
- if state.xtm_tables_ours then
-  for _,p in ipairs({'/tmp/tri_xtm_devinfo','/tmp/tri_conn_qos','/tmp/tri_xtm_txqt','/tmp/tri_xtm_qost'}) do fs.unlink(p) end
-  state.xtm_tables_ours=nil;save()
+ if not state.xtm_address and not state.vlan_created then
+  state.device=nil
+  if state.xtm_tables_ours then
+   for _,p in ipairs({'/tmp/tri_xtm_devinfo','/tmp/tri_conn_qos','/tmp/tri_xtm_txqt','/tmp/tri_xtm_qost'}) do fs.unlink(p) end
+   state.xtm_tables_ours=nil
+  end
  end
+ state.cleanup_reboot_required=#warnings>0;save()
+ put(out..'/cleanup-result.json',encode({complete=#warnings==0,reboot_required=#warnings>0,warnings=warnings,root_left_down_until_reboot=root_down,real_line_cleanup_qualification_pending=true})..'\n')
+ if #warnings>0 then print('TEMIZLIK_EKSIK: Kayitlar korundu. Tam RAM temizligi icin stop sonrasi reboot -f gerekir.') end
+ return #warnings==0
 end
 local function pppoe()
  restore();assert(alive(root..'/monitor.pid',base..'/field.lua'),'Run start first')
  print('Deneysel DSL veri yolu testi. Ethernet WAN ayari, varsayilan rota ve LAN NAT degismez.')
- print('Bu test PPP/IPCP ve routerdan DSL uzerinden ping dener; LAN istemcilerine internet aktarmayi kurmaz.')
+ print('Bu test PPP/IPCP ve routerdan DSL uzerinden ping, DNS, TCP, HTTP ve dogrulanmis HTTPS dener; LAN istemcilerine internet aktarmayi kurmaz.')
  assert(not state.xtm_address,'Previous data-path attempt is still owned; use stop then start')
  username=prompt('PPPoE kullanici adi');assert(#username>0 and #username<=128)
  password=secret();pppquote(username);pppquote(password)
@@ -281,13 +319,13 @@ local function pppoe()
  assert(#active_ids==1,'Cannot identify the single new DSL connection');state.connection_id=active_ids[1];save()
  good(run(quote(stock..'xtmcmd')..' conn --createnetdev '..quote(state.xtm_address)..' dsl_field',10))
  assert(fs.access('/sys/class/net/dsl_field'),'XTM netdev did not appear; data path is unproven')
- run('ifconfig dsl_field 0.0.0.0 up',5);state.device='dsl_field';save()
+ run('ifconfig dsl_field 0.0.0.0 up',5);state.device='dsl_field';state.dsl_ifindex=trim(read('/sys/class/net/dsl_field/ifindex'));assert(state.dsl_ifindex:match('^%d+$'));save()
  if vlan~='' then
   local mac=trim(read('/sys/class/net/dsl_field/address'));assert(mac:match('^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$'))
   local child='dsl_field.'..vlan
   cli('api/intf/add','fatherifname dsl_field ifname '..child..' mapmode 4 matchmode 0 vid '..vlan..' dmac '..mac..' pri 0 allocwanid 1')
   assert(fs.access('/sys/class/net/'..child),'CFE VLAN netdev did not appear')
-  state.device=child;state.vlan_created=true;save();run('ifconfig '..child..' 0.0.0.0 up',5)
+  state.device=child;state.vlan_created=true;state.vlan_ifindex=trim(read('/sys/class/net/'..child..'/ifindex'));assert(state.vlan_ifindex:match('^%d+$'));save();run('ifconfig '..child..' 0.0.0.0 up',5)
   -- Determine the newly allocated firmware channel by readback; never guess ID.
   good(tri('set-conn id '..state.connection_id..' vfg enable vid '..vlan..' l2md ptm en enable'))
   local back=tri('get-conn '..state.connection_id);assert(back:find('vid: '..vlan..'\n',1,true),'Firmware VLAN readback mismatch')
@@ -312,25 +350,16 @@ local function pppoe()
  put(out..'/ppp-sanitized.log',policy.sanitize(log,username,password));event('PPP_RESULT',policy.ppp_result(log,lease))
  if lease~='' then
   event('PPP_LEASE',lease)
-  local peer=lease:match('^ppp%-dsltest%s+[%d%.]+%s+([%d%.]+)')
-  if peer then put(out..'/dsl-peer-ping.txt',run('ping -I ppp-dsltest -c 3 '..quote(peer),10)) end
-  -- A nodefaultroute PPP interface has no Internet route. Use one explicitly
-  -- owned /32 for the probe only, never a default or LAN/firewall change.
-  local existing=run('route -n | awk \'$1=="9.9.9.9" {print}\'',5)
-  if trim(existing)=='' then
-   local add=run('route add -host 9.9.9.9 dev ppp-dsltest; echo ROUTE_ADD_EXIT=$?',5)
-   if add:find('ROUTE_ADD_EXIT=0',1,true) then
-    state.probe_route=true;save()
-    put(out..'/dsl-ping.txt',run('ping -I ppp-dsltest -c 5 9.9.9.9',15))
-    run('route del -host 9.9.9.9 dev ppp-dsltest',5);state.probe_route=nil;save()
-   else event('PUBLIC_PING_SKIPPED','Cannot create the private probe host route') end
-  else event('PUBLIC_PING_SKIPPED','An existing 9.9.9.9 host route is not ours') end
-  print('IPCP_UP. PPP acildi; DSL ping sonucunu dsl-ping.txt icinden kontrol et.')
+  local tested,why=pcall(probes.run,probe_context())
+  if not tested then
+   event('INTERNET_PROBE_ERROR',tostring(why));put(out..'/internet-probe-error.txt',policy.sanitize(tostring(why),username,password)..'\n')
+   print('IPCP_UP, ancak Internet testi tamamlanamadi; internet-probe-error.txt kaydina bak.')
+  end
  else print('PPP_IPCP_YOK. Sonuc: '..policy.ppp_result(log,''));print('PADO yoksa hesap sifresi reddedilmis sayilmaz; DSL veri yolu veya servis tarafi olabilir.') end
  local default_after=run('route -n | awk \'$1=="0.0.0.0" {print}\'',5)
  event('DEFAULT_ROUTE_UNCHANGED',tostring(default_before==default_after))
  assert(default_before==default_after,'Unexpected default route change: stop the test and inspect logs')
- cleanup_path();username='';password='';sys.call('sync')
+ local cleaned=cleanup_path();event('PPP_TEST_COMPLETE','cleanup_complete='..tostring(cleaned));username='';password='';sys.call('sync')
  print('Deneme bitti; DSL senkron izleme suruyor. Yeni veri yolu denemesi icin stop ve reboot gerekir.')
 end
 local function stop()

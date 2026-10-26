@@ -1,4 +1,4 @@
-# Durum — 2026-10-26
+# Durum — 2026-10-27
 
 | Özellik | Durum / sınır |
 | --- | --- |
@@ -27,7 +27,7 @@ LAN4 PPPoE: SQM kapalı 92.47/55.08 Mbps; SQM 90/45 açık 84.43/42.31 Mbps. SQM
 ## Kalan işler
 
 1. DSL: gerçek hatta TCP/HTTP testi ve çift yönlü capture ile IP veri yolunu tamamlamak.
-2. DSL saha betiğinde XTM netdev kaldırmanın boş arayüz adıyla hata vermesini düzeltmek; gerçek hatta yeniden sınamak.
+2. DSL saha betiğindeki açık ad/sahiplik kontrollü v2 temizlemeyi gerçek hatta doğrulamak; fixture testleri geçti, saha sonucu bekleniyor.
 3. Genel ilk kurulum ve temiz makineden yeniden derleme akışını tamamlamak; kişisel base snapshot bağımlılığını kaldırmak.
 4. Donanım NAT kapsamını/yeniden bağlantı ve uzun süreli kararlılığı genişletmek; SQM/Zapret güvenlik geçişlerini korumak.
 5. Geliştirme bitince LAN3'ü normal LAN'a katma ve kurtarma erişimini yeniden tasarlama.

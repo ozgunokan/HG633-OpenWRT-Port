@@ -1,0 +1,37 @@
+{
+  "native-build.json": {
+    "compiler": "existing ARMv7 soft-float musl-gcc",
+    "TLS": "existing pinned mbedTLS 3.6.7 static libraries from DoH build",
+    "source_sha256": "9816e4f558de77f0246d0c00e4805a1fe7fc49e77fecae235b0108db04d555d2",
+    "binary_sha256": "79b9d9e331fa2a3827e2671b798be690a2a99ae4e32ce114b5006beca93d91dd",
+    "bytes": 590220
+  },
+  "tls-loopback-tests.json": {
+    "ARM_binary_QEMU_HTTP_response": true,
+    "ARM_binary_QEMU_verified_HTTPS": true,
+    "wrong_certificate_hostname_rejected": true,
+    "HTTP_body_not_logged": true,
+    "normal_WAN_interface_refused": true,
+    "test_transport": "127.0.0.1 loopback only; no DSL/WAN route changes"
+  },
+  "router-fixture-tests.json": {
+    "Lua_policy_tests": true,
+    "probe_orchestration_and_owned_cleanup_fixtures": true,
+    "ARM_native_HTTP_loopback": true,
+    "ARM_native_AF_PACKET_two_way_metadata": true,
+    "payload_not_logged": true,
+    "PPP_session_and_routes_unchanged": true,
+    "DSL_drivers_loaded_or_line_changed": false,
+    "real_DSL_HTTPS_and_cleanup_tested": false
+  },
+  "usb-install.json": {
+    "release": "dsl-field-v2-20261027",
+    "USB_path": "HG633-DSL",
+    "previous_kit_backup": "HG633-DSL.before-v2-20261027",
+    "old_results_file_inventory_preserved": true,
+    "manifest_verified_on_USB_before_and_after_rename": true,
+    "Lua_fixtures_run_from_USB": true,
+    "USB_unmounted_safely": true,
+    "DSL_line_or_firmware_started": false
+  }
+}
