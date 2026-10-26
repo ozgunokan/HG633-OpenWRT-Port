@@ -79,7 +79,7 @@ required += ['usr/lib/lua/luci/model/hg633wanlink.lua','usr/share/hg633-routing/
  'usr/share/hg633-routing/ppp-down.sh','v/cli/debug/sdk/sd56xx/level_0/special_pkt/get_act',
  'usr/sbin/pppd','usr/lib/pppd/2.4.4/rp-pppoe.so','lib/modules/hg633_pppox.ko',
  'lib/modules/hg633_pppoe.ko','lib/modules/hg633_8021q.ko','v/cli/api/intf/add','v/cli/api/intf/delete']
-required += ['usr/sbin/hg633-rps-start']
+required += ['usr/sbin/hg633-rps-start','usr/lib/lua/luci/model/hg633changes.lua','usr/lib/lua/luci/controller/hg633changes.lua','usr/lib/lua/luci/view/hg633/changes.htm','www/luci-static/hg633-modern/changes.js','www/luci-static/hg633-modern/changes.css']
 required += ['usr/lib/lua/luci/model/hg633admin.lua','usr/lib/lua/luci/controller/hg633admin.lua',
  'usr/lib/lua/luci/view/hg633/admin.htm','usr/sbin/hg633-admin','usr/lib/lua/luci/controller/admin/system.lua']
 required += ['usr/lib/lua/luci/model/hg633time.lua','usr/lib/lua/luci/controller/hg633time.lua',
@@ -114,7 +114,7 @@ if sqm_deps.exists():
  assert b'hg633-sqm-start' in entries['usr/sbin/hg633-routing-start'][1]
  assert b'/proc/sys/net/core/hg633_wan_rx_cpu0' in entries['usr/lib/lua/luci/model/hg633sqm.lua'][1]
 zapret_deps=kit/'zapret-dependencies.json'
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json'):
+for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path

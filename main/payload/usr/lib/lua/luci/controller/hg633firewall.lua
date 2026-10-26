@@ -11,6 +11,7 @@ function offload_policy()
  if not post() then json({error="Authenticated POST required"},403);return end
  local m=require "luci.model.hg633offload";local c={mode=http.formvalue("mode")};local ok,e=m.validate(c)
  if not ok then json({error=e},400);return end
+ if require('luci.model.hg633changes').capture('offload',c,{mode=m.policy()}) then return end
  if fs.access("/tmp/hg633-network-change.lock") then json({error="Another network change is active"},409);return end
  local worked,result=pcall(m.configure,c);if not worked then json({error=tostring(result)},409);return end;json(result)
 end
@@ -22,7 +23,7 @@ function index()
  entry({"admin","hg633_firewall_confirm"},call("confirm")).leaf=true
 end
 function page()
- local cfg=m.read();local s=m.state()
+ local cfg=require('luci.model.hg633changes').config('firewall',m.read());local s=m.state()
  if (s=="QUEUED" or s=="APPLYING" or s=="AWAITING_CONFIRMATION") and fs.readfile(m.workdir.."/owner")==ctx().authsession then cfg=m.read(m.workdir) end
  http.header("Cache-Control","no-store");require("luci.template").render("hg633/firewall-settings",{settings=cfg})
 end
@@ -36,6 +37,7 @@ function apply()
  for i=1,pc do local r={};for _,key in ipairs({"enabled","name","proto","external","ip","internal","source"}) do r[key]=http.formvalue("p"..i.."_"..key) or "" end;c.redirects[i]=r end
  for i=1,rc do local r={};for _,key in ipairs({"enabled","name","direction","proto","source","destination","port","action"}) do r[key]=http.formvalue("r"..i.."_"..key) or "" end;c.rules[i]=r end
  local ok,err=m.validate(c);if not ok then json({error=err},400);return end
+ if require('luci.model.hg633changes').capture('firewall',c,m.read()) then return end
  fs.mkdir(m.workdir,700);if not fs.mkdir(m.workdir.."/lock",700) then json({error="A firewall update is already pending."},409);return end
  if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(m.workdir.."/lock");json({error="Another network update is in progress."},409);return end
  local id=sys.uniqueid(16)
@@ -50,7 +52,7 @@ function status()
   raw=sys.exec("iptables -n -v -L HG633_FW_"..bank.."_IN; iptables -n -v -L HG633_FW_"..bank.."_FWD; iptables -t nat -n -v -L HG633_FW_"..bank.."_DNAT")
  end
  local now=tonumber(sys.exec("cut -d. -f1 /proc/uptime")) or 0
- json({state=m.state(),id=fs.readfile(m.workdir.."/id"),settings=m.read(),active_bank=bank,wan_ip=fs.readfile(m.active.."/wanip"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,active_rules=raw,acceleration=require("luci.model.hg633offload").snapshot()})
+ json({state=m.state(),id=fs.readfile(m.workdir.."/id"),settings=require('luci.model.hg633changes').config('firewall',m.read()),active_bank=bank,wan_ip=fs.readfile(m.active.."/wanip"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,active_rules=raw,acceleration=require("luci.model.hg633offload").snapshot()})
 end
 function confirm()
  if not post() then json({error="Authenticated POST required."},403);return end

@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-26",
+  "api": {
+    "saved_sections": [
+      "wan",
+      "lan",
+      "wifi",
+      "firewall",
+      "sqm",
+      "zapret",
+      "doh",
+      "time",
+      "system",
+      "theme",
+      "offload",
+      "admin"
+    ],
+    "all_live_configurations_and_ppp_unchanged": true,
+    "summary_has_no_credentials": true,
+    "draft_pages_rendered": true,
+    "discard_all_passed": true,
+    "network_settings_applied": false
+  },
+  "browser": {
+    "save_only_from_actual_form": true,
+    "pending_badge_survives_navigation": true,
+    "changes_dialog_lists_fields": true,
+    "modal_save_apply_applied": true,
+    "page_save_apply_applied_without_manual_confirmation": true,
+    "guarded_firewall_auto_confirmation_passed": true,
+    "original_firewall_and_system_settings_restored": true,
+    "theme_save_discard_passed": true,
+    "original_theme_retained": true,
+    "mobile_layout": {
+      "width": 390,
+      "overflow": false,
+      "modalWidth": 358
+    },
+    "browser_exceptions": 0
+  },
+  "live": {
+    "source_files_matched": 27,
+    "PPP_session_preserved": true,
+    "pending_changes": 0,
+    "apply_lock_held": false,
+    "no_device_reboot": true
+  }
+}

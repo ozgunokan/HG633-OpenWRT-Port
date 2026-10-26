@@ -23,9 +23,13 @@ function systemread()
  u:foreach("system","system",function(v) if not s then s=v end end)
  s=s or {};return {hostname=s.hostname or "HG633",description=s.description or "",notes=s.notes or ""}
 end
-function systemconfigure(c)
+function systemvalidate(c)
  assert(type(c.hostname)=="string" and #c.hostname>0 and #c.hostname<=63 and c.hostname:match("^[%w][%w%-]*$") and c.hostname:sub(-1)~="-","Invalid hostname")
  for _,k in ipairs({"description","notes"}) do assert(type(c[k])=="string" and #c[k]<=(k=="notes" and 2048 or 128) and not c[k]:find("%z"),"Invalid "..k) end
+ return true
+end
+function systemconfigure(c)
+ systemvalidate(c)
  local u=require("luci.model.uci").cursor();local name
  u:foreach("system","system",function(s) if not name then name=s['.name'] end end)
  name=name or u:add("system","system")

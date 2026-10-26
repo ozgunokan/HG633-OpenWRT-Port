@@ -12,6 +12,7 @@ function apply()
  if http.getenv('REQUEST_METHOD')~='POST' or c.authuser~='root' or not c.urltoken or not c.urltoken.stok or http.formvalue('token')~=c.urltoken.stok then json({error='Authenticated POST required'},403);return end
  local v={mode=http.formvalue('mode')};local ok,why=m.validate(v)
  if not ok then json({error=why},400);return end
+ if require('luci.model.hg633changes').capture('theme',v,m.read()) then return end
  local worked,result=pcall(m.configure,v);if not worked then json({error='Could not save theme'},500);return end
  json(result)
 end

@@ -12,7 +12,7 @@ function index()
  entry({"admin","hg633_zapret_apply"},call("apply")).leaf=true
 end
 function page() http.header("Cache-Control","no-store");require("luci.template").render("hg633/zapret") end
-function status() json(m.snapshot()) end
+function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('zapret',s.settings);json(s) end
 function apply()
  local ctx=require("luci.dispatcher").context
  if http.getenv("REQUEST_METHOD")~="POST" or ctx.authuser~="root" or not ctx.urltoken or not ctx.urltoken.stok then json({error="Authenticated POST required."},403);return end
@@ -26,6 +26,7 @@ function apply()
  if supplied~=ctx.urltoken.stok then json({error="Authenticated POST required."},403);return end
  local c={};for _,k in ipairs(m.fields) do c[k]=http.formvalue(k) or "" end
  local ok,e=m.validate(c);if not ok then json({error=e},400);return end
+ if require('luci.model.hg633changes').capture('zapret',c,m.read()) then return end
  local worked,s,why=pcall(m.configure,c)
  if not worked then json({error="Zapret update failed; inspect runtime diagnostics."},500);return end
  if not s then json({error=why},409);return end

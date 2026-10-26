@@ -9,11 +9,17 @@ function index()
  entry({"admin","hg633_admin_apply"},call("apply")).leaf=true
  entry({"admin","hg633_admin_confirm"},call("confirm")).leaf=true
 end
-function page() http.header("Cache-Control","no-store");require("luci.template").render("hg633/admin",{snapshot=m.snapshot()}) end
-function status() local s=m.snapshot();s.can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession;json(s) end
+function page() http.header("Cache-Control","no-store");require("luci.template").render("hg633/admin",{snapshot=(function() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);return s end)()}) end
+function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);s.can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession;json(s) end
 local function post() return http.getenv("REQUEST_METHOD")=="POST" and ctx().authuser=="root" and ctx().urltoken and ctx().urltoken.stok and http.formvalue("token")==ctx().urltoken.stok end
 function apply()
  if not post() then json({error="Authenticated POST required"},403);return end
+ if http.formvalue('save_only')=='1' then
+  if http.formvalue('action')~='ssh' then json({error='This action cannot be staged'},400);return end
+  local c={};for _,k in ipairs(m.fields) do c[k]=http.formvalue(k) or '' end
+  local valid,why=m.validate(c);if not valid then json({error=why},400);return end
+  require('luci.model.hg633changes').capture('admin',c,m.read());return
+ end
  local ok,result=pcall(function()
   local action=http.formvalue("action")
   if action=="password" then m.password(http.formvalue("password"),http.formvalue("confirmation"));return {accepted=true}

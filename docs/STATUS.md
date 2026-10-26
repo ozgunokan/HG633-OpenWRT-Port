@@ -15,6 +15,7 @@
 | DoH | TLS doğrulamalı motor, LAN cache ve DNS yönlendirmesi |
 | LuCI | Interfaces/Wi-Fi/firewall/SQM/DSL, light/dark/auto tema, loglar, administration/NTP ve güncelleme/ayar yönetimi |
 | LED | Internet gerçek WAN IP+rota+fiziksel linke; WLAN açık ve UP radyo durumuna bağlı. DSL/USB/Power korunuyor |
+| Save / Save & Apply | 12 ayar bölümü için ortak RAM taslağı, sağ üst değişiklik listesi, Discard ve bağlantı sonrası otomatik onay; hata/ulaşılamama geri alması korunur |
 | Loglar | RAM'de 128 KiB syslog ring; kernel/system görünümü, arama/yenileme/indirme |
 | Sıcaklık | Ham değerin Fahrenheit kabul edilmesiyle °C gösterimi; sensör birimi kalibre/doğrulanmış değil |
 | DSL | Gerçek VDSL hatta ShowTime, PPP/PAP ve IPCP adres alımı başarılı; IP internet erişimi henüz kanıtlanmadı |

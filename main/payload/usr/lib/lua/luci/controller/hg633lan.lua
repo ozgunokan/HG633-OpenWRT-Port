@@ -14,7 +14,7 @@ function index()
 end
 function legacy() http.redirect(require("luci.dispatcher").build_url("admin","network","network","lan")) end
 function page()
- local cfg=m.read();local stage=m.state()
+ local cfg=require('luci.model.hg633changes').config('lan',m.read());local stage=m.state()
  if (stage=="QUEUED" or stage=="APPLYING" or stage=="AWAITING_CONFIRMATION") and fs.readfile(m.workdir.."/owner")==ctx().authsession then cfg=m.read(m.workdir) end
  http.header("Cache-Control","no-store");require("luci.template").render("hg633/lan-settings",{settings=cfg})
 end
@@ -22,6 +22,7 @@ function apply()
  if not post() then json({error="Authenticated POST required."},403);return end
  local cfg={};for _,k in ipairs({"ip","netmask","dhcp","start","stop","lease","dns","hosts"}) do cfg[k]=http.formvalue(k) or "" end
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
+ if require('luci.model.hg633changes').capture('lan',cfg,m.read()) then return end
  local old=m.read()
  local host=http.getenv("HTTP_HOST") or ""
  if (cfg.ip~=old.ip or cfg.netmask~=old.netmask) and host~="192.168.0.100" and host~="192.168.0.100:80" then json({error="Open this page through http://192.168.0.100 before changing the LAN address or netmask."},409);return end
@@ -40,7 +41,7 @@ function apply()
 end
 function status()
  local uptime=tonumber(require("luci.sys").exec("cut -d. -f1 /proc/uptime")) or 0
- json({state=m.state(),id=fs.readfile(m.workdir.."/id"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-uptime),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,settings=m.read(),active_ip=fs.readfile(m.workdir.."/active-ip")})
+ json({state=m.state(),id=fs.readfile(m.workdir.."/id"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-uptime),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,settings=require('luci.model.hg633changes').config('lan',m.read()),active_ip=fs.readfile(m.workdir.."/active-ip")})
 end
 function confirm()
  if not post() then json({error="Authenticated POST required."},403);return end

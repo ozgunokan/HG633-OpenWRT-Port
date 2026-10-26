@@ -10,6 +10,7 @@ Huawei HG633 için OpenWrt Backfire 10.03.1 / vendor Linux 2.6.30 tabanlı geli�
 - [DSL saha testi](docs/DSL.md)
 - [Kaynakların kökeni](docs/SOURCES.md)
 - [Bundan sonraki güncellemeler](CONTRIBUTING.md)
+- [Save / Save & Apply ve bekleyen değişiklikler](docs/SETTINGS.md)
 
 ## Bu depoda ne var?
 

@@ -12,15 +12,16 @@ function index()
  entry({"admin","hg633_doh_confirm"},call("confirm")).leaf=true
 end
 function page()
- local s=m.snapshot()
+ local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('doh',s.settings)
  if fs.readfile(m.runtime.."/owner")==ctx().authsession and fs.access(m.runtime.."/change.lock") then s.settings=m.read(m.runtime) end
  http.header("Cache-Control","no-store");require("luci.template").render("hg633/dns",{snapshot=s})
 end
-function status() local s=m.snapshot();s.can_confirm=fs.readfile(m.runtime.."/owner")==ctx().authsession;json(s) end
+function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('doh',s.settings);s.can_confirm=fs.readfile(m.runtime.."/owner")==ctx().authsession;json(s) end
 function apply()
  if not post() then json({error="Authenticated POST required"},403);return end
  local c={};for _,k in ipairs(m.fields) do c[k]=http.formvalue(k) or "" end
  local ok,why=m.validate(c);if not ok then json({error=why},400);return end
+ if require('luci.model.hg633changes').capture('doh',c,m.read()) then return end
  fs.mkdir(m.runtime,700)
  if not fs.mkdir(m.runtime.."/change.lock",700) then json({error="A DNS update is already pending"},409);return end
  if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(m.runtime.."/change.lock");json({error="Another network update is pending"},409);return end

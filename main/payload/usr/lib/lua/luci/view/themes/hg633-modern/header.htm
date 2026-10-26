@@ -104,13 +104,15 @@
 <script>(function(){var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null,mode=<% http.write_json(appearance) %>;function apply(){document.documentElement.setAttribute('data-theme',mode==='auto'?(mq&&mq.matches?'dark':'light'):mode);}window.hg633Appearance=function(value){if(['light','dark','auto'].indexOf(value)<0)return;mode=value;apply();};apply();if(mq){if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);}})();</script>
 <link rel="stylesheet" href="<%=media%>/cascade.css?v=2" />
 <link rel="stylesheet" href="<%=media%>/dark.css?v=3" />
+<link rel="stylesheet" href="<%=media%>/changes.css?v=2" /><script src="<%=media%>/changes.js?v=2"></script>
 <script src="<%=resource%>/xhr.js"></script><script src="<%=resource%>/cbi.js"></script>
 </head><body class="td modern<% if not show_menu then %> login-page<% end %>">
 <header class="modern-top"><a class="modern-brand" href="<%=controller%>">open<span>wrt</span><small>HG633</small></a>
 <% if show_menu then %><button type="button" class="menu-toggle" aria-controls="modern-sidebar" aria-expanded="false" onclick="var e=document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',e?'true':'false')">&#9776; Menu</button><% end %>
-<div class="modern-top-right"><span class="firmware-label">Backfire 10.03.1</span>
+<div class="modern-top-right"><% if authed then %><button type="button" id="hg633-changes-toggle" hidden>Unsaved changes (0)</button><% end %><span class="firmware-label">Backfire 10.03.1</span>
 <% if changes > 0 and has_changes_page then %><a href="<%=url('admin','uci','changes')%>">Unsaved changes (<%=changes%>)</a><% end %>
 <% if has_logout then %><a href="<%=url(category,'logout')%>">Log out &#8599;</a><% end %></div></header>
+<% if authed then %><%+hg633/changes%><% end %>
 <% if show_menu then %>
 <aside class="modern-sidebar" id="modern-sidebar"><div class="sidebar-label">ROUTER MANAGEMENT</div><nav aria-label="Main navigation">
 <% for _, name in ipairs(level1) do local n=catnode.nodes[name]; local children=childs(n) %>

@@ -18,7 +18,7 @@ local function post()
  return http.getenv("REQUEST_METHOD")=="POST" and d.authuser=="root" and d.urltoken.stok and http.formvalue("token")==d.urltoken.stok
 end
 function page()
- local cfg,err=m.read()
+ local cfg,err=m.read();cfg=require('luci.model.hg633changes').config('wifi',cfg)
  local stage=m.state()
  if (stage=="QUEUED" or stage=="APPLYING" or stage=="DFS_CAC" or stage=="AWAITING_CONFIRMATION") and fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession then cfg=m.read(m.workdir) or cfg end
  if not cfg then http.status(500);http.write("Wi-Fi configuration unavailable.");return end
@@ -37,6 +37,7 @@ function apply()
   for _,field in ipairs({"power","encryption","cipher","wep_auth","width","dfs"}) do cfg[dev][field]=http.formvalue(dev.."_"..field) or current[dev][field] end
  end
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
+ if require('luci.model.hg633changes').capture('wifi',cfg,m.read()) then return end
  fs.mkdir(m.workdir,700);fs.chmod(m.workdir,700)
  if not fs.mkdir(m.workdir.."/lock",700) then json({error="A Wi-Fi update is already in progress."},409);return end
  if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(m.workdir.."/lock");json({error="Another network update is in progress."},409);return end
@@ -55,7 +56,7 @@ end
 function status()
  local stage=m.state()
  local remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-os.time())
- local cfg=m.read()
+ local cfg=require('luci.model.hg633changes').config('wifi',m.read())
  json({state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,settings=cfg and m.public(cfg) or nil,runtime={wl0=m.runtime("wl0"),wl1=m.runtime("wl1")}})
 end
 function confirm()
