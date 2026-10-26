@@ -13,3 +13,7 @@ Optional local private/factory-wifi-key.txt provisions this board's label key in
 Automatic label extraction from SLAVE is NOT implemented/verified: generic defaultcfg is encrypted and the per-device /config/factorycfg is absent from extracted root filesystems. No second NAND controller was loaded alongside UBI. These remain private-input personal builds; fresh DATA installation and DSL IP internet access remain unverified. No boot flash/reboot was performed for these changes.
 
 Validation: 16 deterministic no-hardware Lua cases; 8 synthetic private seed checks; live driver readback/credential preservation; 6 light/dark desktop/mobile browser cases, DFS channel-list and 52/80 width checks, no DFS toggle, no settings POSTs and no browser exceptions.
+
+
+## Automatic label provisioning implemented - 2026-10-27
+The earlier unimplemented note is superseded: live factory-page recovery now matches the owner label. Fresh-seed guarded adoption and preservation/error paths pass synthetic tests; actual fresh DATA install remains unverified. See [factory key notes](FACTORY-WIFI.md).

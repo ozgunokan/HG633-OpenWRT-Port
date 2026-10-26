@@ -47,6 +47,10 @@ Uygulama paketi kernel/bootstrap/ayar yedeği değildir. Her native modül ve ya
 Taban: `HUAWEI HG633 Open source software package/linux/2.6.30`.
 `kernel/overlay-manifest.json` değişen dosyaların hem taban hem son SHA256 değerini içerir. `python3 tools/apply-kernel-overlay.py /path/to/copied/vendor/linux/2.6.30` önce dry-run doğrulama yapar; aynı komuta `--apply` eklemek değişiklikleri **ayrı kopyaya** uygular. Ardından gereken eşleşen vendor/uyumluluk girdileri ve bootstrap manifesti üretim ortamından sağlanmalıdır.
 
-`.config` içindeki `CONFIG_INITRAMFS_SOURCE` paylaşımda boşaltılmıştır. Bu nedenle yalnız bu ağacı `make` ile derlemek, çalışan kalıcı depolama bootstrap'ını yeniden üretmez. Tarihsel sıralama: RPS47 tabanı → `firmware/build-bootstrap.py` ile maintenance #49 bootstrap → `main/build.py` ile DATA/uygulama paketleri. Bu betikler mevcut yerel `~/hg633-*` çalışma ağaçlarını bekler. Tam temiz makinede uçtan uca yeniden derleme henüz doğrulanmamıştır.
+`.config` içindeki `CONFIG_INITRAMFS_SOURCE` paylaşımda boşaltılmıştır. Bu nedenle yalnız bu ağacı `make` ile derlemek, çalışan kalıcı depolama bootstrap'ını yeniden üretmez. Tarihsel sıralama: RPS47 tabanı → `firmware/build-bootstrap.py` ile maintenance #49 bootstrap → `main/build.py` ile DATA/uygulama paketleri. Bu betikler mevcut yerel `~/hg633/hg633-*` çalışma ağaçlarını bekler. Tam temiz makinede uçtan uca yeniden derleme henüz doğrulanmamıştır.
 
 `kernel/reference-patches` açıklama/referanstır; #49 overlay üzerine tüm eski yamalar tekrar uygulanmaz. Vendor ABI, `sk_buff` düzeni, exported semboller ve NAND sınırları korunmadan modül yüklenmez.
+
+
+## Consolidated Ubuntu workspace - 2026-10-27
+All current HG633 trees are under `~/hg633/`. Repository: `~/hg633/HG633-OpenWRT-Port`; production: `~/hg633/hg633-main-current`. Maintained script defaults were rebased; historical reference patches keep their original bytes. See [factory/workspace verification](FACTORY-WIFI.md).

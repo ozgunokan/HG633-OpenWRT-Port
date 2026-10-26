@@ -1,7 +1,7 @@
 from pathlib import Path
 import shlex,json,hashlib
 kit=Path(__file__).resolve().parent
-raw=(Path.home()/'hg633-storage-kernel/usr/initramfs_data.cpio').read_bytes();entries={};pos=0
+raw=(Path.home()/'hg633/hg633-storage-kernel/usr/initramfs_data.cpio').read_bytes();entries={};pos=0
 while raw[pos:pos+6] in (b'070701',b'070702'):
  fields=[int(raw[pos+6+i*8:pos+14+i*8],16) for i in range(13)]
  size,namesize=fields[6],fields[11]

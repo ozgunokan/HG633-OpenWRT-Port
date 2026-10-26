@@ -396,6 +396,18 @@
       "bytes": 1088,
       "sha256": "66de29a2d6f17b1cf75b3ef98bbf89eab7f733a489fdd0ecedc48c2e7d983ba7",
       "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_factory_ro.ko",
+      "bytes": 4904,
+      "sha256": "bbb99172f22c8eed7f35c371f6781adb14f0dc8d9864c5d65854d95cdef7984d",
+      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-factory-key",
+      "bytes": 3004,
+      "sha256": "ab47bdd03c2ac91600f85924f57793ddbcaed0d78173b7708ab9f1c3a75a8426",
+      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     }
   ]
 }

@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,json,hashlib
-k=Path.home()/'hg633-wifi-kernel'
-out=Path.home()/'hg633-offload-abi';out.mkdir(exist_ok=True)
+k=Path.home()/'hg633/hg633-wifi-kernel'
+out=Path.home()/'hg633/hg633-offload-abi';out.mkdir(exist_ok=True)
 source='''#include <linux/module.h>
 #include <linux/skbuff.h>
 #include <linux/netdevice.h>

@@ -4,7 +4,7 @@ import subprocess,urllib.request,json,tarfile,hashlib,os,shutil,sys
 kit=Path(__file__).resolve().parent
 state=kit/'build-state';state.mkdir(exist_ok=True)
 prefix=state/'prefix';prefix.mkdir(exist_ok=True)
-cc=Path.home()/'hg633-sqm-review/musl/bin/musl-gcc'
+cc=Path.home()/'hg633/hg633-sqm-review/musl/bin/musl-gcc'
 assert cc.is_file()
 env={**os.environ,'CC':str(cc),'AR':'arm-linux-gnueabi-ar','RANLIB':'arm-linux-gnueabi-ranlib','CFLAGS':'-Os -march=armv7-a -mfloat-abi=soft -ffunction-sections -fdata-sections','LDFLAGS':'-static -Wl,--gc-sections','CPPFLAGS':'-I'+str(prefix/'include'),'PKG_CONFIG_LIBDIR':str(prefix/'lib/pkgconfig'),'PKG_CONFIG_PATH':str(prefix/'lib/pkgconfig')}
 def run(args,cwd=None,extra=None):

@@ -17,10 +17,10 @@ with tarfile.open(private/'running-source.tar.gz') as tar:
    if digest!=local[name]['sha256']:differences.append(name)
    else:matches+=1
 assert not differences,differences
-c.show(c.get('vm','/home/dragon/hg633-main-current/private/root-files.json',private/'vm-root-files.json'))
+c.show(c.get('vm','/home/dragon/hg633/hg633-main-current/private/root-files.json',private/'vm-root-files.json'))
 remote=json.loads((private/'vm-root-files.json').read_text())
 assert local==remote,'Root files or modes differ between Windows and Ubuntu'
-c.show(c.get('vm','/home/dragon/hg633-main-current/applications-current.json',private/'vm-applications-current.json'))
+c.show(c.get('vm','/home/dragon/hg633/hg633-main-current/applications-current.json',private/'vm-applications-current.json'))
 app=json.loads((kit/'applications-current.json').read_text())
 assert app==json.loads((private/'vm-applications-current.json').read_text())
 for path in ['lib/modules/iptable_mangle.ko','lib/modules/xt_TCPMSS.ko','usr/lib/iptables/libxt_TCPMSS.so','usr/sbin/hg633-mss-apply','usr/lib/lua/luci/model/hg633firewall.lua']:

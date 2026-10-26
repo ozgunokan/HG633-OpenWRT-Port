@@ -1,0 +1,12 @@
+{
+  "files": {
+    "usr/lib/lua/luci/model/hg633factory.lua": "a23657b7aefa49e8de617a5bac56e6dc81bd301ef9a57cbc1a8b8e74391e68c5",
+    "usr/sbin/hg633-factory-key": "ab47bdd03c2ac91600f85924f57793ddbcaed0d78173b7708ab9f1c3a75a8426",
+    "usr/sbin/hg633-wifi-start": "7d432ec3b65a1b284cb42cdd9bfa88c657b9713fcc7b6acf0b41b7ccc8ccc007",
+    "lib/modules/hg633_factory_ro.ko": "bbb99172f22c8eed7f35c371f6781adb14f0dc8d9864c5d65854d95cdef7984d"
+  },
+  "source_files": {
+    "factory-wifi.py": "a81dcd136a19e9cb38ccca6f2ff41a58d04a2796e480b5810ca0386c5e54cc08"
+  },
+  "scope": "one fixed 2048-byte factory page; no controller init, NAND program or erase"
+}

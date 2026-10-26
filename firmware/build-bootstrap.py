@@ -2,11 +2,11 @@
 from pathlib import Path
 import subprocess,shutil,json,hashlib,re
 kit=Path(__file__).resolve().parent
-kernel=Path.home()/'hg633-maintenance-kernel'
-baseline=Path.home()/'hg633-rps47-kernel'
+kernel=Path.home()/'hg633/hg633-maintenance-kernel'
+baseline=Path.home()/'hg633/hg633-rps47-kernel'
 if not kernel.exists():subprocess.run(['cp','-a','--reflink=auto',str(baseline),str(kernel)],check=True)
-builder=(Path.home()/'hg633-main-current/kernel-rps47/build-persistent-candidate.py').read_text()
-builder=builder.replace("kernel=Path.home()/'hg633-rps47-kernel'","kernel=Path.home()/'hg633-maintenance-kernel'")
+builder=(Path.home()/'hg633/hg633-main-current/kernel-rps47/build-persistent-candidate.py').read_text()
+builder=builder.replace("kernel=Path.home()/'hg633/hg633-rps47-kernel'","kernel=Path.home()/'hg633/hg633-maintenance-kernel'")
 needle="newmanifest=state/'initramfs.list';"
 addition="""module=kit/'nand-maintenance/hg633_data_ubi.ko'
 assert module.is_file()

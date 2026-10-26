@@ -1,7 +1,7 @@
 from pathlib import Path
 import single_block as single
 import subprocess,hashlib,json
-root=Path.home()/'hg633-persistent-kernel'
+root=Path.home()/'hg633/hg633-persistent-kernel'
 kit=Path(__file__).resolve().parent
 files=single.transform(root/'drivers/mtd/hinand')
 single.audit(files)

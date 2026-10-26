@@ -2,8 +2,8 @@
 from pathlib import Path
 import subprocess,hashlib,json,shutil,tarfile,os,re
 kit=Path(__file__).resolve().parent
-base=Path.home()/'hg633-rps-kernel'
-kernel=Path.home()/'hg633-rps47-kernel'
+base=Path.home()/'hg633/hg633-rps-kernel'
+kernel=Path.home()/'hg633/hg633-rps47-kernel'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def run(args,**kw):
  print('+',' '.join(map(str,args)),flush=True)
@@ -46,8 +46,8 @@ run(['gcc','-O1','-g','-pthread','-fsanitize=address,undefined','hasheq.c','-o',
 run([sim/'hasheq'],cwd=sim)
 print('PATCHES_SOURCE_HASHES_ABI_HEADERS_AND_INDEPENDENT_HOST_TESTS_PASSED',flush=True)
 builder=(kit.parent/'kernel-rps/build-persistent-candidate.py').read_text()
-assert "kernel=Path.home()/'hg633-rps-kernel'" in builder
-builder=builder.replace("kernel=Path.home()/'hg633-rps-kernel'","kernel=Path.home()/'hg633-rps47-kernel'")
+assert "kernel=Path.home()/'hg633/hg633-rps-kernel'" in builder
+builder=builder.replace("kernel=Path.home()/'hg633/hg633-rps-kernel'","kernel=Path.home()/'hg633/hg633-rps47-kernel'")
 (kit/'build-persistent-candidate.py').write_text(builder)
 run(['python3',kit/'build-persistent-candidate.py'])
 def exports(path):

@@ -6,9 +6,9 @@ removed at exit. The peer uses noauth; this is not an ISP PAP/CHAP test.
 """
 import os,socket,struct,subprocess,select,time,json,signal,sys
 from pathlib import Path
-if os.geteuid()!=0:raise SystemExit('Run: sudo python3 ~/hg633-pppoe-lab-peer.py')
+if os.geteuid()!=0:raise SystemExit('Run: sudo python3 ~/hg633/hg633-pppoe-lab-peer.py')
 interface='ens33';vlanif='hg633lab35';client=bytes.fromhex('00e0fc555557');service=b'hg633-lab'
-work=Path.home()/'hg633-pppoe-lab';work.mkdir(exist_ok=True)
+work=Path.home()/'hg633/hg633-pppoe-lab';work.mkdir(exist_ok=True)
 lock=Path('/run/hg633-pppoe-lab.lock')
 try:lock.mkdir()
 except FileExistsError:raise SystemExit('Lab peer already running or stale lock; inspect before retrying')

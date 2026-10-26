@@ -1,0 +1,22 @@
+{
+  "live_factory_read_only_recovery": true,
+  "matches_label_supplied_by_owner": true,
+  "key_not_printed": true,
+  "NAND_write_erase_or_second_controller_init": false,
+  "factory_offsets": [
+    "0x128",
+    "0x218"
+  ],
+  "factory_absolute_page": "0x07d20000",
+  "fresh_DATA_install_tested": false,
+  "first_boot_guard_fixtures": 7,
+  "private_seed_synthetic_tests": 11,
+  "native_synthetic_selftest": true,
+  "automatic_module_load_read_unload_verified": true,
+  "existing_saved_WiFi_unchanged": true,
+  "workspace_items_moved": 221,
+  "workspace_root": "~/hg633",
+  "symlinks_rebased": 28,
+  "generated_toolchain_metadata_rebased": 11,
+  "toolchain_qemu_and_new_path_build_verified": true
+}

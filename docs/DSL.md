@@ -13,7 +13,7 @@ Temizleme boş ifname kullanan stok `--deletenetdev` yerine sahipliği doğrulan
 Repo'daki `tools/dsl-field` kaynak dizinidir, hazır USB kiti değildir. `required-local-files.json` yerel vendor/native girdileri tanımlar. Mevcut eşleşen araçlarla helper derlemek için:
 
 ```sh
-python3 tools/dsl-field/build-netprobe.py --cc ~/hg633-sqm-review/musl/bin/musl-gcc --tls-prefix ~/hg633-doh-stage/build-state/prefix --output ./private/dsl-netprobe
+python3 tools/dsl-field/build-netprobe.py --cc ~/hg633/hg633-sqm-review/musl/bin/musl-gcc --tls-prefix ~/hg633/hg633-doh-stage/build-state/prefix --output ./private/dsl-netprobe
 ```
 
 Tam yerel kit için `python3 tools/dsl-field/package-v2.py /path/to/complete-kit --output /path/outside-kit/field-v2.zip` kullanılabilir. Farklı derleme hashleri ancak doğrulandıktan sonra güncellenir. Paketleme flash işlemi değildir. Ham saha kayıtları ve kişisel/vendor kit binary'leri GitHub'a eklenmez.

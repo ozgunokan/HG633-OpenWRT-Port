@@ -2,4 +2,6 @@
 # Persistent vendor-radio profile, shared with the LuCI Wi-Fi settings screen.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
+# Only a fresh seed carries this request. Existing installations are preserved.
+/usr/bin/lua -e 'local ok,status=require("luci.model.hg633factory").provision();print(status);os.exit(ok and 0 or 1)' || exit 1
 exec /usr/bin/lua /usr/sbin/hg633-wifi-apply --boot

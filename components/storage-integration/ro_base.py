@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepare/build an isolated read-only vendor NAND module; never load it.
 
-Run from the successfully built ~/hg633-kernel directory, without sudo.
+Run from the successfully built ~/hg633/hg633-kernel directory, without sudo.
 The kernel configuration, kernel sources and boot images are not changed.
 """
 import argparse
@@ -238,8 +238,8 @@ EXTRA_CFLAGS += -I$(STAGING_INC_DIR) -include $(src)/hg633_ro_config.h
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', action='store_true')
-    parser.add_argument('--kernel', type=Path, default=Path.home() / 'hg633-persistent-kernel')
-    parser.add_argument('--out', type=Path, default=Path.home() / 'hg633-data-stage/module')
+    parser.add_argument('--kernel', type=Path, default=Path.home() / 'hg633/hg633-persistent-kernel')
+    parser.add_argument('--out', type=Path, default=Path.home() / 'hg633/hg633-data-stage/module')
     args = parser.parse_args()
     if hasattr(os, 'geteuid') and os.geteuid() == 0:
         raise SystemExit('Run without sudo.')
@@ -247,7 +247,7 @@ def main():
     out = args.out.resolve()
     source = root / 'drivers/mtd/hinand'
     if not (source / 'hi_nand.c').is_file() or not (root / '.config').is_file():
-        raise SystemExit('Run from the built ~/hg633-kernel directory.')
+        raise SystemExit('Run from the built ~/hg633/hg633-kernel directory.')
     if out == root or out.is_relative_to(root):
         raise SystemExit('Output must be outside the kernel tree.')
     config = (root / '.config').read_text()

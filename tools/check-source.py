@@ -34,6 +34,10 @@ for f in (root/'main').glob('*-dependencies.json'):
   if src.is_file() and isinstance(digest,str) and len(digest)==64:
    dependencies+=1
    if hashlib.sha256(src.read_bytes()).hexdigest()!=digest:errors.append('Production source hash mismatch: '+name)
+ for name,digest in json.loads(f.read_text()).get('source_files',{}).items():
+  src=root/'main'/name
+  dependencies+=1
+  if not src.is_file() or hashlib.sha256(src.read_bytes()).hexdigest()!=digest:errors.append('Build source hash mismatch: '+name)
 for key in ['build.py','application-package.py','firmware-package.py','required-local-files.json']:
  if not (root/'main'/key).is_file():errors.append('Missing main source: '+key)
 print(json.dumps({'checked_files':count,'kernel_overlay_files':len(m['files']),'production_source_checks':dependencies,'errors':errors},indent=2))

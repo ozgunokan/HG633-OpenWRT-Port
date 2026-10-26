@@ -12,7 +12,7 @@ if not folder.exists():
    assert not m.name.startswith('/') and '..' not in Path(m.name).parts
   t.extractall(folder)
 src=next(p for p in folder.iterdir() if p.is_dir())
-cc=Path.home()/'hg633-sqm-review/musl/bin/musl-gcc'
+cc=Path.home()/'hg633/hg633-sqm-review/musl/bin/musl-gcc'
 env={**os.environ,'CC':str(cc),'AR':'arm-linux-gnueabi-ar','RANLIB':'arm-linux-gnueabi-ranlib','CFLAGS':'-O2 -march=armv7-a -mfloat-abi=soft -idirafter /usr/arm-linux-gnueabi/include','LDFLAGS':'-static -Wl,--start-group -lc -lgcc -Wl,--end-group'}
 compat=state/'haveged-pselect-compat.o'
 subprocess.run([str(cc),'-std=c99','-Os','-c',str(kit/'haveged-pselect-compat.c'),'-o',str(compat)],check=True)

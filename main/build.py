@@ -4,7 +4,7 @@ This is a two-part release, not a generic sysupgrade image. Does not flash,
 format DATA, or overwrite an existing installation.
 """
 from pathlib import Path, PurePosixPath
-import tarfile, hashlib, json, io, struct, zlib, re
+import tarfile, hashlib, json, io, struct, zlib, re, runpy
 kit=Path(__file__).resolve().parent
 private=kit/'private'
 pins=json.loads((kit/'input-sha256.json').read_text())
@@ -49,13 +49,24 @@ assert _countries==2, 'Expected two private Wi-Fi country fields'
 # Optional per-device label provisioning. Never ship one board's key as a
 # universal default, and never include this file in the application package.
 _label_file=private/'factory-wifi-key.txt'
-if _label_file.exists():
+_factory_page=private/'factory-wifi-record.bin'
+_label=None
+if _factory_page.exists():
+ _label=runpy.run_path(str(kit/'factory-wifi.py'))['recover'](_factory_page.read_bytes())
+ if _label_file.exists():assert _label==_label_file.read_bytes().rstrip(b'\r\n'), 'Factory record/manual label mismatch'
+elif _label_file.exists():
  _label=_label_file.read_bytes().rstrip(b'\r\n')
- assert 8<=len(_label)<=63 and all(32<=b<=126 for b in _label), 'Invalid private label key'
+if _label is not None:
+ assert 8<=len(_label)<=63 and all(32<=b<=126 and b!=44 for b in _label), 'Invalid private label key'
  _quoted=b"'"+_label.replace(b"'",b"'\\''")+b"'"
  _wifi_data,_keys=re.subn(rb"(?m)^([ \t]*option[ \t]+key[ \t]+)[^\r\n]*",lambda m:m[1]+_quoted,_wifi_data)
  assert _keys==2, 'Expected two private Wi-Fi key fields'
 _wifi_member.size=len(_wifi_data);entries[_wifi_name]=(_wifi_member,_wifi_data)
+# Explicit fresh-seed request only. Application updates cannot create this guard.
+for _name,_data in (('factory.request',b'HG633_FACTORY_WIFI_V1\n'),('wifi.factory-seed',_wifi_data)):
+ _member=tarfile.TarInfo('etc/hg633/wifi-config/'+_name);_member.uid=_member.gid=_member.mtime=0;_member.mode=0o600;_member.size=len(_data)
+ entries[_member.name]=(_member,_data)
+
 
 # Text application sources are editable build inputs, independently of the
 # private base snapshot. Later UI changes belong here instead of reinstalling
@@ -107,6 +118,7 @@ required += ['usr/lib/lua/luci/view/hg633/password-toggle.htm']
 required += ['usr/lib/lua/luci/model/hg633firmware.lua','usr/lib/lua/luci/controller/hg633firmware.lua','usr/lib/lua/luci/view/hg633/firmware.htm','usr/sbin/hg633-firmware','usr/sbin/hg633-main-flash']
 required += ['usr/lib/lua/luci/model/hg633dsl.lua','usr/lib/lua/luci/controller/hg633dsl.lua','usr/lib/lua/luci/view/hg633/dsl.htm','usr/sbin/hg633-dsl-query','usr/sbin/hg633-dsl-status']
 required += ['usr/lib/lua/luci/model/hg633rf.lua','usr/share/hg633-routing/wifi-rf.json']
+required += ['usr/lib/lua/luci/model/hg633factory.lua', 'usr/sbin/hg633-factory-key', 'usr/sbin/hg633-wifi-start', 'lib/modules/hg633_factory_ro.ko']
 assert all(p in entries for p in required)
 if (kit/'dsl-dependencies.json').exists():
  for path,digest in json.loads((kit/'dsl-dependencies.json').read_text())['files'].items():
@@ -131,7 +143,9 @@ if sqm_deps.exists():
  assert b'hg633-sqm-start' in entries['usr/sbin/hg633-routing-start'][1]
  assert b'/proc/sys/net/core/hg633_wan_rx_cpu0' in entries['usr/lib/lua/luci/model/hg633sqm.lua'][1]
 zapret_deps=kit/'zapret-dependencies.json'
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json'):
+for _path,_digest in json.loads((kit/'factory-wifi-dependencies.json').read_text())['source_files'].items():
+ assert hashlib.sha256((kit/_path).read_bytes()).hexdigest()==_digest, _path
+for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json','factory-wifi-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path

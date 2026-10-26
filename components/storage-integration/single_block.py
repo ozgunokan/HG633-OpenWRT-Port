@@ -173,7 +173,7 @@ def audit(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--kernel', type=Path, default=Path.home() / 'hg633-persistent-kernel')
+    parser.add_argument('--kernel', type=Path, default=Path.home() / 'hg633/hg633-persistent-kernel')
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
     if hasattr(os, 'geteuid') and os.geteuid() == 0:

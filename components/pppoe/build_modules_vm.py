@@ -6,8 +6,8 @@ kernel configuration. Runtime/wire tests are separate acceptance requirements.
 from pathlib import Path
 import argparse,subprocess,shutil,hashlib,json,re
 p=argparse.ArgumentParser()
-p.add_argument('--kernel',type=Path,default=Path.home()/'hg633-wifi-kernel')
-p.add_argument('--output',type=Path,default=Path.home()/'hg633-pppoe-build')
+p.add_argument('--kernel',type=Path,default=Path.home()/'hg633/hg633-wifi-kernel')
+p.add_argument('--output',type=Path,default=Path.home()/'hg633/hg633-pppoe-build')
 a=p.parse_args();kernel=a.kernel.resolve();out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
 assert (kernel/'Module.symvers').is_file() and (kernel/'include/linux/autoconf.h').is_file(), 'Use the exact configured running-kernel build tree'
 config=hashlib.sha256((kernel/'.config').read_bytes()).hexdigest()

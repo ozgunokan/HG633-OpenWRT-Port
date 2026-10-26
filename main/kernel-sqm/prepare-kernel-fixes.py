@@ -6,7 +6,7 @@ Byte-oriented patch processing preserves the vendor header's original encoding.
 from pathlib import Path
 import subprocess,hashlib,json
 kit=Path(__file__).resolve().parent
-kernel=Path.home()/'hg633-sqm-kernel'
+kernel=Path.home()/'hg633/hg633-sqm-kernel'
 assert kernel.is_dir() and kernel.name=='hg633-sqm-kernel'
 fixes=[('source/arm-memset-return-contract.patch','arch/arm/lib/memset.S',b'hg633_memset_legacy'),
  ('source/hsan-skb-action-padding.patch','include/linux/skbuff.h',b'tc_verd uses existing padding'),

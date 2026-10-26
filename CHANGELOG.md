@@ -43,3 +43,7 @@ Owner-requested DFS-off default, non-DFS channel list, PA default and private pe
 
 ## Current Wi-Fi profile: DFS enabled - 2026-10-27
 The owner reversed the earlier off request. Radar/CAC and all country-supported channels are enabled; there is no separate DFS toggle. Existing saved off fields and reset defaults normalize to enabled. Current device: PA/channel 48/80 MHz, driver disable_DFS=0 / CAC_enable=1. Browser checks cover the restored DFS list and 52/80 MHz. Earlier off notes are historical. See [Wi-Fi notes](docs/WIFI.md).
+
+
+## Automatic factory key and Ubuntu organization - 2026-10-27
+Live factory key extraction now matches the owner label without printing it; fresh-seed-only adoption guards and existing-setting preservation are integrated. No current password change/reboot/flash. Ubuntu project files now live under ~/hg633; source/build/toolchain checks passed after migration. Actual fresh DATA install and DSL IP internet remain unverified. [Details](docs/FACTORY-WIFI.md).
