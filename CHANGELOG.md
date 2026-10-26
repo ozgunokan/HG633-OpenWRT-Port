@@ -28,3 +28,10 @@
 - Sahiplik/readback kontrollü CFE/XTM temizliği ve açık reboot-gerekli sonucu.
 - ARM/QEMU TLS ve router loopback/rota/temizleme fixture testleri geçti; gerçek DSL v2 sonucu bekleniyor.
 - Kullanım notu, helper derleyici ve yerel paketleyici eklendi; private/vendor binary ve ham sonuçlar paylaşılmadı.
+
+
+## 2026-10-27 — Save düğmeleri ve uygulama metni
+
+- Ayar düğmeleri sağda tek grup; Save/Save & Apply arasında sabit 8 px boşluk.
+- Bozuk uygulama durum metni düzeltildi; açık Wi-Fi/bölüm adları kullanılıyor.
+- Dış JS/CSS için kodlama koruması; 72 görünüm / 78 grup kontrolü.

@@ -10,6 +10,12 @@ for f in root.rglob('*'):
  if secret.search(data):errors.append('Credential marker: '+r)
  if data.startswith(b'\x7fELF'):errors.append('Unexpected native binary: '+r)
  if f.name in ('authorized_keys','known_hosts','shadow','passwd','host_rsa','wifi-rf.json'):errors.append('Private input path: '+r)
+ if r.startswith('main/payload/') and f.suffix in ('.js','.css','.htm'):
+  try:
+   decoded=data.decode('utf8')
+   if any(x in decoded for x in ('\u00c2\u00b7','\u00e2\u20ac','\u00e2\u2020','\ufffd')):errors.append('Corrupted UI text: '+r)
+  except UnicodeDecodeError:errors.append('Non-UTF8 UI source: '+r)
+ if r=='main/payload/www/luci-static/hg633-modern/changes.js' and not data.isascii():errors.append('Use ASCII or Unicode escapes in changes.js')
  if f.suffix=='.json':
   try:json.loads(data)
   except Exception as e:errors.append(r+': '+str(e))

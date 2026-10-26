@@ -114,7 +114,7 @@ if sqm_deps.exists():
  assert b'hg633-sqm-start' in entries['usr/sbin/hg633-routing-start'][1]
  assert b'/proc/sys/net/core/hg633_wan_rx_cpu0' in entries['usr/lib/lua/luci/model/hg633sqm.lua'][1]
 zapret_deps=kit/'zapret-dependencies.json'
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json'):
+for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path
@@ -136,9 +136,10 @@ assert 'v/cli/debug/app/res/getcap' in entries
 getter=bytes(x^0xa5 for x in entries['v/cli/debug/app/res/getcap'][1])
 assert b'functionname=hi_kernel_res_hook_getcap_cmd;' in getter
 for name,(member,data) in entries.items():
- if name.startswith('usr/lib/lua/luci/view/hg633/') and name.endswith('.htm'):
+ if (name.startswith('usr/lib/lua/luci/view/hg633/') and name.endswith('.htm')) or (name.startswith('www/luci-static/hg633-modern/') and name.endswith(('.js','.css'))):
   text=data.decode('utf-8')
   assert not any(bad in text for bad in ('\u00c2\u00b7','\u00e2\u20ac','\u00e2\u2020','\u00c3\u201a','\ufffd')),'Corrupted UI encoding: '+name
+assert entries['www/luci-static/hg633-modern/changes.js'][1].isascii(),'External changes script must use ASCII or Unicode escapes'
 for path,digest in json.loads((kit/'pppoe-dependencies.json').read_text())['files'].items():
  assert hashlib.sha256(entries[path][1]).hexdigest()==digest,path
 assert b'hg633-upgrade --boot-recover' in entries['etc/hg633/network-start.sh'][1]

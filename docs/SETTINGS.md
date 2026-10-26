@@ -25,3 +25,7 @@ Hata veya tekrar bağlantı kurulamaması halinde mevcut ağ worker'larının ge
 - Cihazdaki 27 kaynak dosya ana derleme ile birebir eşleşti; Windows/Ubuntu üretim manifestleri eşleşti.
 
 WAN/LAN/Wi-Fi fiziksel bağlantı koparma veya tam reboot testi bu değişiklikte yapılmadı. Sonuç özeti `tests/reports/pending-settings-20261026.json` içindedir. `tests/pending-queue.lua`, nixio/LuCI bulunan ortamda yalnız ayrı geçici fixture dizini kullanır; gerçek ayarları uygulamaz.
+
+
+## Görünüm düzeltmesi — 2026-10-27
+Save/Save & Apply ve yanlarındaki Reset/Cancel, sağda aynı düğme grubu içinde 8 px aralıkla tutulur. Wi-Fi uygulama metnindeki bozuk karakterler kaldırıldı; dış JavaScript durum metinleri ASCII kullanır. Derleme/kaynak kontrolü artık dış JS/CSS kodlama bozulmalarını da reddeder. 72 görünüm / 78 düğme grubu, üç genişlik ve açık/koyu tema kontrolü geçti; uygulama metni testte sahte transport ile gösterildi, gerçek ayarlara POST gönderilmedi. Test: tests/reports/action-layout-20261027.json.

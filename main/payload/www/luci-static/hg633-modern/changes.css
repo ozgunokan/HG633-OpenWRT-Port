@@ -8,3 +8,7 @@
 /* Configuration applies now acknowledge the healthy authenticated connection automatically. */
 #ssh-confirm-panel,#wan-confirm-panel,#lan-confirm-panel,#wifi-confirm-panel,.wifi-confirm-panel,#fw-confirm-panel,#dns-confirm-panel{display:none!important}
 @media(max-width:600px){.modern-top-right{gap:8px;flex-wrap:wrap;justify-content:flex-end}.modern-top-right .firmware-label{display:none}.hg633-changes-box{padding:18px}.hg633-changes-actions button{flex:1}.modern #hg633-changes-toggle{font-size:10px;padding:6px}}
+.modern .hg633-settings-buttons{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex-shrink:0;max-width:100%;margin-left:auto}
+.modern .hg633-settings-buttons>button{width:auto!important;margin:0!important;flex:0 0 auto;white-space:nowrap}
+.modern .hg633-changes-actions{justify-content:flex-end;gap:8px}
+@media(max-width:760px){.modern .hg633-settings-buttons{align-self:flex-end;justify-content:flex-end;flex-direction:row;width:auto;max-width:100%}}

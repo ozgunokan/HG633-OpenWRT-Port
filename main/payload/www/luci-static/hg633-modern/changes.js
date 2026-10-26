@@ -13,6 +13,7 @@
   x.onload=x.onerror=x.ontimeout=finish;x.send(data===null?null:encode(data));
  }
  function text(s) { if(notice)notice.textContent=s; }
+ function sectionLabel(kind) { return {admin:'SSH access',wan:'WAN',lan:'LAN and DHCP',wifi:'Wi-Fi',firewall:'firewall',doh:'DNS',sqm:'SQM',zapret:'Zapret',time:'time and NTP',system:'system settings',theme:'theme',offload:'acceleration'}[kind]||'settings'; }
  function fieldLabel(key) {
   var names={enabled:'Enabled',hostname:'Hostname',description:'Description',notes:'Notes',zone:'Time zone',servers:'NTP servers',mode:'Mode',ip:'IPv4 address',netmask:'Netmask',gateway:'Gateway',dns:'DNS servers',vlan:'VLAN ID',username:'PPPoE username',password:'PPPoE password',service:'PPPoE service',mtu:'MTU',dhcp:'DHCP server',start:'DHCP range start',stop:'DHCP range end',lease:'Lease time',hosts:'Static leases',ssid:'Network name',key:'Wi-Fi password',country:'Country',power:'Transmit power',encryption:'Security',cipher:'Cipher',channel:'Channel',width:'Channel width',dfs:'DFS channels',download:'Download limit',upload:'Upload limit',qdisc:'Queue discipline',script:'Queue setup',strategy:'Strategy',provider:'DNS provider',redirect:'DNS redirect',wan_ping:'WAN ping',port:'Port',interface:'Interface',keepalive:'Keepalive',password_auth:'Password login',root_login:'Root login',forwarding:'SSH forwarding',idle:'Idle timeout'};
   var parts=key.split('.'),prefix='';if(parts[0]==='wl0'||parts[0]==='wl1')prefix=(parts.shift()==='wl0'?'2.4 GHz: ':'5 GHz: ');else if(parts[0]==='rules'||parts[0]==='redirects')prefix=(parts.shift()==='rules'?'Traffic rule ':'Port forward ')+parts.shift()+': ';
@@ -35,13 +36,13 @@
  };
  api.apply=function(done){
   if(active){if(done)done(false,'An apply is already running.');return;}
-  active=true;show();text('Applying saved changesâ€¦');render({items:items,count:items.length});
+  active=true;show();text('Applying saved changes...');render({items:items,count:items.length});
   function finish(ok,error){request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){window.location.reload();},1000);});}
   function next(){request('hg633_changes_action',{action:'next'},function(d,c){
    if(c!==200||!d){finish(false,d&&d.error||'Connection lost. Reconnect and retry Save & Apply.');return;}
    if(d.complete){finish(true);return;}
    var spec=specs[d.kind];if(!spec){finish(false,'Unsupported settings section.');return;}
-   text('Applying '+d.kind+'â€¦');
+   text('Applying '+sectionLabel(d.kind)+'...');
    request(spec[0],d.fields,function(s,code){
     if(code!==200||!s){finish(false,s&&s.error||'Connection interrupted. Reconnect to the router and retry.');return;}
     function ack(){request('hg633_changes_action',{action:'ack',kind:d.kind,version:d.version},function(a,ac){if(ac!==200){finish(false,a&&a.error||'Could not acknowledge settings.');return;}api.refresh();next();});}
@@ -49,13 +50,13 @@
     var id=s.id,deadline=Date.now()+900000;
     function poll(){request(spec[1],null,function(status,sc){
      if(Date.now()>deadline){finish(false,'Apply timed out; inspect runtime status before retrying.');return;}
-     if(sc!==200||!status||status.id!==id){text('Reconnectingâ€¦ Keep this window open. Previous settings return if contact cannot be restored.');setTimeout(poll,2000);return;}
+     if(sc!==200||!status||status.id!==id){text('Reconnecting... Keep this window open. Previous settings return if contact cannot be restored.');setTimeout(poll,2000);return;}
      var state=status.transaction||status.state;
      if(state==='COMMITTED'){ack();return;}
      if(['ROLLED_BACK','FAILED_ROLLED_BACK','RECOVERY_FAILED'].indexOf(state)>=0){finish(false,'Could not apply '+d.kind+': '+state+'.');return;}
      if(state==='AWAITING_CONFIRMATION'){
-      text('Connection restored; completing '+d.kind+'â€¦');request(spec[2],{id:id},function(r,rc){if(rc!==200){text('Waiting for the routerâ€¦');}setTimeout(poll,1000);});
-     }else{ text(state==='DFS_CAC'?'Wi-Fi is listening for radar. Keep this window open.':'Applying '+d.kind+'â€¦');setTimeout(poll,1500); }
+      text('Connection restored; completing '+sectionLabel(d.kind)+'...');request(spec[2],{id:id},function(r,rc){if(rc!==200){text('Waiting for the router...');}setTimeout(poll,1000);});
+     }else{ text(state==='DFS_CAC'?'Wi-Fi is listening for radar. Keep this window open.':'Applying '+sectionLabel(d.kind)+'...');setTimeout(poll,1500); }
     });}poll();
    });
   });}
@@ -71,7 +72,15 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden){overlay.hidden=true;toggle.focus();}});
   document.addEventListener('submit',function(e){if(e.submitter)saveOnly=e.submitter.getAttribute('data-save-only')==='1';},true);
   document.addEventListener('DOMContentLoaded',function(){
-   document.querySelectorAll('[data-pending-apply]').forEach(function(b){var save=document.createElement('button');save.type=b.type==='submit'?'submit':'button';save.textContent='Save';save.className='hg633-save-only';save.setAttribute('data-save-only','1');save.onclick=function(){saveOnly=true;if(b.type!=='submit')b.click();};b.parentNode.insertBefore(save,b);});
+   document.querySelectorAll('[data-pending-apply]').forEach(function(b){
+    if(b.parentNode.classList.contains('hg633-settings-buttons'))return;
+    var parent=b.parentNode,group=document.createElement('div'),save=document.createElement('button');
+    group.className='hg633-settings-buttons';group.setAttribute('role','group');group.setAttribute('aria-label','Settings actions');
+    save.type=b.type==='submit'?'submit':'button';save.textContent='Save';save.className='hg633-save-only';save.setAttribute('data-save-only','1');
+    save.onclick=function(){saveOnly=true;if(b.type!=='submit')b.click();};
+    parent.insertBefore(group,b);group.appendChild(save);group.appendChild(b);b.textContent='Save & Apply';
+    while(group.nextElementSibling&&group.nextElementSibling.tagName==='BUTTON'&&!group.nextElementSibling.hasAttribute('data-pending-apply'))group.appendChild(group.nextElementSibling);
+   });
    api.refresh();setInterval(api.refresh,5000);
   });
  };

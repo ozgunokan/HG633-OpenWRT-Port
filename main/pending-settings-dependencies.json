@@ -24,9 +24,9 @@
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "8868e7b954a12550adca30410c6e3491a89cb8d06ccb4253f180b5a6792ba93f",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "fe763f2c61a32f46c4a81cb97cf0989abcb739050f6da2f0bcf25c7077677048",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "45723ed8c4ea1821310fc5d0813f7ff8bb5a36799bd0ad59ae5f95904d8300c6",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "8075854c7ce9f96e611a77ace8748ae43212e5137a30efe180776035d1abcc99",
-    "www/luci-static/hg633-modern/changes.css": "53401d673df8c74e410ba80f1699226cbe67913ed7971045eeea3842794e35e4",
-    "www/luci-static/hg633-modern/changes.js": "c690c515bd68b1667a647e9472c0e2d77772a22dd0cd3046080fbb5e8ebd3757"
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "3e6ffa5ec3aad259c2cd60645c9ecccf298890485f44d3c295a21ad8631d5f72",
+    "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
+    "www/luci-static/hg633-modern/changes.js": "31ef0560a66543d29b616798df8e2a1426dbfec09fe69c0270d85ef9feae9c14"
   },
   "verification": {
     "feature": "Shared pending settings and automatic authenticated apply confirmation",
