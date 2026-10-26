@@ -21,7 +21,14 @@ for r,row in m['files'].items():
  f=root/'kernel/overlay'/r
  if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=row['sha256']:errors.append('Kernel overlay mismatch: '+r)
 if b'CONFIG_INITRAMFS_SOURCE=""' not in (root/'kernel/overlay/.config').read_bytes():errors.append('Private initramfs path retained')
+dependencies=0
+for f in (root/'main').glob('*-dependencies.json'):
+ for name,digest in json.loads(f.read_text()).get('files',{}).items():
+  src=root/'main/payload'/name
+  if src.is_file() and isinstance(digest,str) and len(digest)==64:
+   dependencies+=1
+   if hashlib.sha256(src.read_bytes()).hexdigest()!=digest:errors.append('Production source hash mismatch: '+name)
 for key in ['build.py','application-package.py','firmware-package.py','required-local-files.json']:
  if not (root/'main'/key).is_file():errors.append('Missing main source: '+key)
-print(json.dumps({'checked_files':count,'kernel_overlay_files':len(m['files']),'errors':errors},indent=2))
+print(json.dumps({'checked_files':count,'kernel_overlay_files':len(m['files']),'production_source_checks':dependencies,'errors':errors},indent=2))
 sys.exit(bool(errors))

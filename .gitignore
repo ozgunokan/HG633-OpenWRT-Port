@@ -19,8 +19,10 @@ __pycache__/
 *.key
 *.bin
 !main/payload/opt/zapret/files/fake/http_iana_org.bin
+!main/payload/opt/zapret/files/fake/dht_get_peers.bin
 !components/zapret-backfire/files/opt/zapret/files/fake/http_iana_org.bin
 !components/zapret-backfire/upstream/zapret-ef637c48-patched/files/fake/http_iana_org.bin
+!components/zapret-backfire/upstream/zapret-ef637c48-patched/files/fake/dht_get_peers.bin
 applications-current.json
 release-report.json
 HG633-DSL-RESULTS/
