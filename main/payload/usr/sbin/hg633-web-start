@@ -3,6 +3,9 @@ set -eu
 if [ -x /usr/sbin/hg633-logging-start ]; then
  /bin/sh /usr/sbin/hg633-logging-start > /tmp/hg633-logging-start.log 2>&1 || echo HG633_LOGGING_START_FAILED
 fi
+if [ -f /usr/sbin/hg633-usb ]; then
+ lua /usr/sbin/hg633-usb --start >/tmp/hg633-usb-start.log 2>&1 || echo HG633_USB_START_FAILED
+fi
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 # Reconcile LAN-bound SSH after the bridge exists or its address changed.

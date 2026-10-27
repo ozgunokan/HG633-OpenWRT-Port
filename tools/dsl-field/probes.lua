@@ -18,12 +18,38 @@ function M.routes_cleanup(c)
  end
  c.save();return complete
 end
+local CAPTURE_NEEDLE='dsl-netprobe\0capture\0'
+-- 'owned': our capture helper; 'starting': PID exists but may still be
+-- between fork and exec (cmdline is the launching shell's); 'gone': exited;
+-- 'unknown': no PID recorded yet.
+local function capture_proc(c,n)
+ local pid=c.read(c.root..'/capture-'..n..'.pid'):match('^%s*(%d+)%s*$')
+ if not pid then return 'unknown' end
+ if c.read('/proc/'..pid..'/cmdline'):find(CAPTURE_NEEDLE,1,true) then return 'owned' end
+ if c.read('/proc/'..pid..'/stat')~='' then return 'starting' end
+ return 'gone'
+end
+local function capture_alive(c,n) return capture_proc(c,n)=='owned' end
+-- ready: socket bound (CAPTURE_STARTED); failed: explicit helper error or
+-- the process has exited; nil: still pending (never failed just because the
+-- child has not reached exec yet).
+function M.capture_state(log,proc)
+ log=log or ''
+ if log:find('CAPTURE_STARTED',1,true) then return 'ready' end
+ if log:find('CAPTURE_UNAVAILABLE',1,true) or log:find('REFUSED_INTERFACE',1,true) or proc=='gone' then return 'failed' end
+end
+-- Returns per-interface end state; also used by cleanup (result ignored).
 function M.stop_capture(c)
+ local summary={}
  for _,n in ipairs({'ppp','lower'}) do
-  c.stop_pid(c.root..'/capture-'..n..'.pid','dsl-netprobe\0capture\0')
+  local still=capture_alive(c,n)
+  c.stop_pid(c.root..'/capture-'..n..'.pid',CAPTURE_NEEDLE)
   local data=c.read(c.root..'/capture-'..n..'.log')
   if data~='' then c.put(c.out..'/capture-'..n..'-metadata.txt',data) end
+  local packets=tonumber(data:match('CAPTURE_FINISHED metadata_packets=(%d+)') or '')
+  summary[n]={running_until_probes_ended=still,finished_line=packets~=nil,metadata_packets=packets,packet_limit_reached=packets~=nil and packets>=256}
  end
+ return summary
 end
 function M.run(c)
  local localip,peer=policy.lease(c.read(c.root..'/lease'));assert(localip,'Invalid test PPP lease')
@@ -51,8 +77,31 @@ function M.run(c)
  local helper=c.root..'/bin/dsl-netprobe'
  for _,v in ipairs({{'ppp','ppp-dsltest'},{'lower',c.state.device}}) do
   assert(v[2]=='ppp-dsltest' or v[2]=='dsl_field' or v[2]:match('^dsl_field%.%d+$'),'Refused capture interface')
+  -- v7: empty old log/PID synchronously. The shell redirection below runs
+  -- in the background child, so a stale CAPTURE_STARTED could otherwise be
+  -- read as "ready" before the new helper truncates the file.
+  c.put(c.root..'/capture-'..v[1]..'.log','');c.put(c.root..'/capture-'..v[1]..'.pid','')
   c.launch(quote(helper)..' capture '..quote(v[2])..' 90 >'..quote(c.root..'/capture-'..v[1]..'.log')..' 2>&1 </dev/null & echo $! >'..quote(c.root..'/capture-'..v[1]..'.pid'))
  end
+ -- Wait at most 15 x 200 ms for both packet sockets. The outcome is reported
+ -- per interface; probes continue either way, but a missing capture means
+ -- absent packets prove nothing about the data path.
+ report.capture={ppp={},lower={}}
+ local waits=0
+ while true do
+  local pending=false
+  for _,n in ipairs({'ppp','lower'}) do
+   local k=report.capture[n]
+   if not k.status then
+    k.status=M.capture_state(c.read(c.root..'/capture-'..n..'.log'),capture_proc(c,n))
+    if k.status then k.wait_ms=waits*200 else pending=true end
+   end
+  end
+  if not pending or not c.sleep or waits>=15 then break end
+  c.sleep();waits=waits+1
+ end
+ for _,n in ipairs({'ppp','lower'}) do local k=report.capture[n];if not k.status then k.status='timeout';k.wait_ms=waits*200 end end
+ report.capture.lower.interface=c.state.device
  local function probe(key,args)
   local text=c.run('exec '..quote(helper)..' '..args,15);report.tests[key]=text;c.put(c.out..'/probe-'..key..'.txt',text)
  end
@@ -62,13 +111,36 @@ function M.run(c)
   probe('tcp','tcp ppp-dsltest 1.1.1.1 443');probe('http','http ppp-dsltest');probe('https','https ppp-dsltest '..quote(c.root..'/ca-certificates.crt'))
  end
  if available['9.9.9.9'] then probe('dns_tcp','tcp ppp-dsltest 9.9.9.9 53');probe('dns','dns ppp-dsltest') end
- M.stop_capture(c)
+ local ended=M.stop_capture(c)
+ local complete=true
+ for _,n in ipairs({'ppp','lower'}) do
+  local k=report.capture[n]
+  for key,value in pairs(ended[n]) do k[key]=value end
+  if k.status~='ready' or not k.running_until_probes_ended or k.packet_limit_reached then complete=false end
+ end
+ report.capture.complete=complete
+ if not complete then report.capture.note='Packet capture incomplete or limited; absence of packets must not be used as data-path evidence' end
  c.put(c.out..'/network-after.txt',c.run(snapshot,10))
  if c.dsl_snapshot then c.put(c.out..'/dsl-after-probes.json',c.encode(c.dsl_snapshot())..'\n') end
  report.result=policy.probe_result(report.tests);report.host_routes_removed=M.routes_cleanup(c)
- report.certificate_clock_epoch=os.time();c.put(c.out..'/internet-tests.json',c.encode(report)..'\n');c.event('PUBLIC_APPLICATION_RESULT',report.result)
+ -- Raw TLS facts kept separately; no clock verdict is turned into an
+ -- Internet verdict. router_clock_before_release_floor=false is NOT proof
+ -- that the clock is right.
+ report.certificate_clock_epoch=os.time()
+ report.router_clock_before_release_floor=policy.clock_before_floor(os.time())
+ report.https_failure=policy.tls_failure(report.tests.https)
+ c.put(c.out..'/internet-tests.json',c.encode(report)..'\n');c.event('PUBLIC_APPLICATION_RESULT',report.result)
  if c.say then
   c.say('DSL INTERNET SONUCU: '..report.result)
+  local f=report.https_failure
+  if f and f.certificate_rejected then
+   c.say('HTTPS sunucu kimligi DOGRULANMADI (verify_flags='..tostring(f.verify_flags)..'). Bu, dogrulanmis HTTPS veya genel Internet basarisi sayilmaz.')
+   if f.router_clock_suspected then c.say('Tek hata sertifika tarihi ve router saati kit tarihinden once: saati duzeltip yeniden deneyin (kesin neden saat oldugu kanitlanmadi).')
+   elseif f.certificate_date_check_failed then c.say('Sertifika tarih kontrolu de basarisiz, ancak baska dogrulama hatalari ya da makul saat var; saat tek basina neden sayilmaz.') end
+  end
+  if not report.capture.complete then
+   c.say('PAKET KAYDI EKSIK: ppp='..report.capture.ppp.status..' lower='..report.capture.lower.status..'. Paket yoklugundan veri yolu sonucu cikarmayin.')
+  end
   c.say('Ayrinti: internet-tests.json, probe-*.txt ve capture-*-metadata.txt')
  end
  return report

@@ -1,7 +1,7 @@
 {
   "files": {
     "usr/sbin/hg633-temperature": "997f7d9e6924ff3442e481fa76394241c24266d761c7aa7da89216e9dcc6fef4",
-    "usr/sbin/hg633-web-start": "a72c7e9d04182120289f63fdd98dad9d7d70be5f98608c569be0757856df188c",
+    "usr/sbin/hg633-web-start": "741384577912ad6cc294ca0a7fce4f4faaafdc24d07fd5db8c801031872f72cf",
     "usr/lib/lua/luci/model/hg633temperature.lua": "f1f08f8e9d60d29e554c95dca236036125f33ec62e40c64c0c460488c742a749",
     "usr/lib/lua/luci/controller/hg633.lua": "c4e96c7ffb14fa6c98e29ac2f9088f90c450c8755da3a785cc1d3b56788442f9",
     "usr/lib/lua/luci/view/hg633/overview.htm": "480f410434138a9712f8c814d3aa37252b38c8cc36d03af243cf03924042ef15",

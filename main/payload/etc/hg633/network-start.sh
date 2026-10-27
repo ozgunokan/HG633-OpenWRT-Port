@@ -11,6 +11,11 @@ fi
 if [ -f /usr/sbin/hg633-settings ]; then
  lua /usr/sbin/hg633-settings --boot-recover || { echo HG633_SETTINGS_RECOVERY_FAILED; exit 1; }
 fi
+# USB discovery is independent of WAN/network success and catches boot media.
+if [ -f /usr/sbin/hg633-usb ]; then
+ lua /usr/sbin/hg633-usb --start >/tmp/hg633-usb-start.log 2>&1 || echo HG633_USB_START_FAILED
+fi
+
 echo STARTING > /tmp/hg633-network.state
 hg633_stage=begin
 

@@ -1,0 +1,4 @@
+source_sha256=da01974b28ce6679d62beca0c6162186625527c863cd55852d78e952481119b7
+binary_sha256=3daaa1c442a0ebf89b30ac12e59b15a9fc708f5f8a80ccf3808831d2e9be7292
+compiler=arm-linux-gnueabi-gcc 13
+cflags=-O2 -nostdlib -static -ffreestanding -fno-builtin -fno-stack-protector -fno-pie -no-pie -Wall -Wno-misleading-indentation -Wl,--build-id=none -march=armv7-a -marm -Wl,-e,_start

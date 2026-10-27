@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-27",
+  "USB_auto_mount_on_device_passed": true,
+  "USB_start_idempotent_passed": true,
+  "USB_policy_checks_on_real_Lua": 20,
+  "USB_cold_boot_and_physical_replug_unverified": true,
+  "FAT_shortname_case_issue_confirmed": true,
+  "guide_original_hash_matched": true,
+  "integrity_bypass_used": false,
+  "BusyBox_missing_command_exit_observed": 2,
+  "field_kit_integrity_on_device_passed": true,
+  "field_all_selftests_on_device_passed": true,
+  "ARM_ABI_probe_on_kernel_passed": true,
+  "exec_checks_available_on_device": 28,
+  "PPP_wait_checks": 18,
+  "LED_ownership_checks": 24,
+  "DSL_line_or_network_test_started": false,
+  "DSL_IP_internet_and_physical_LED_fault_unverified": true,
+  "reboot_or_flash_performed": false,
+  "raw_logs_and_private_data_not_published": true
+}

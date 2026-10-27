@@ -1,0 +1,77 @@
+#!/usr/bin/lua
+-- Polling handles both already-inserted media and old vendor hotplug gaps.
+local fs=require'nixio.fs';local nx=require'nixio';local sys=require'luci.sys'
+local policy=require'luci.model.hg633usb'
+local root='/tmp/hg633-usb';local state={};local first={}
+local function read(p)return fs.readfile(p) or '' end
+local function q(s)return "'"..s:gsub("'","'\\''").."'" end
+local function now()return tonumber(read('/proc/uptime'):match('^[%d.]+')) or 0 end
+local function atomic(p,s)assert(fs.writefile(p..'.new',s));assert(fs.rename(p..'.new',p))end
+local function directory(p)
+ assert(not fs.readlink(p),'Symlink mount path refused')
+ local st=fs.lstat(p);if not st then assert(fs.mkdir(p,700));st=fs.lstat(p)end
+ assert(st and st.type=='dir','Non-directory mount path refused')
+end
+local function devices()
+ local found={};local disks={}
+ for disk in fs.dir('/sys/block')do if disk:match('^sd[a-z]+$')then
+  disks[disk]=true
+  local base='/sys/block/'..disk
+  local physical=sys.exec('cd '..q(base..'/device')..' 2>/dev/null && pwd -P'):gsub('%s+$','')
+  if policy.usb(physical)then
+   local parts={};for name in fs.dir(base)do if name:match('^'..disk..'%d+$')then parts[#parts+1]=name end end
+   if #parts==0 then first[disk]=first[disk] or now();if now()-first[disk]>=4 then parts[1]=disk end end
+   table.sort(parts,function(a,b)return (tonumber(a:match('(%d+)$'))or 0)<(tonumber(b:match('(%d+)$'))or 0)end)
+   for _,name in ipairs(parts)do
+    local path=name==disk and base or base..'/'..name;local st=fs.stat(path)
+    found[#found+1]={name=name,physical=physical,id=read(path..'/dev')..':'..tostring(st and st.ino or '')}
+   end
+  end
+ end end
+ for disk in pairs(first)do if not disks[disk]then first[disk]=nil end end
+ return found
+end
+local ctx={devices=devices,now=now,mounts=function()return policy.mounts(read('/proc/mounts'))end}
+ctx.types=function()
+ local text=read('/proc/filesystems');local list={}
+ for _,t in ipairs({'vfat','ext3','ext2'})do if text:match('%s'..t..'%s')then list[#list+1]=t end end;return list
+end
+ctx.point=function(p)
+ local ok=pcall(function()
+  directory('/mnt');if p:match('^/mnt/usb/')then directory('/mnt/usb')end;directory(p)
+  for n in fs.dir(p)do if n~='.'and n~='..'then error('Mount path is not empty')end end
+ end);return ok
+end
+ctx.block=function(n)local st=fs.lstat('/dev/'..n);return st and st.type=='blk' or false end
+ctx.mount=function(n,p,t)
+ local opts='rw,nodev,nosuid,noexec';if t=='vfat'then opts=opts..',shortname=mixed,uid=0,gid=0,umask=077' end
+ local rc=sys.call('mount -t '..t..' -o '..opts..' '..q('/dev/'..n)..' '..q(p)..' >>'..root..'/mount.log 2>&1')
+ for _,m in ipairs(ctx.mounts())do if m.device=='/dev/'..n and m.path==p then return rc==0 end end
+ return false
+end
+ctx.unmount=function(p)return sys.call('umount '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
+local function owned_pid()
+ local p=read(root..'/watch.pid'):match('^%s*([1-9]%d*)%s*$')
+ if p and read('/proc/'..p..'/cmdline'):find('/usr/sbin/hg633-usb\0--watch\0',1,true)then return tonumber(p)end
+end
+local action=arg[1] or '--status'
+if action=='--status'then io.write(read(root..'/state'));os.exit(0)end
+directory(root)
+if action=='--start'then
+ if owned_pid()then print('HG633_USB_ALREADY_RUNNING');os.exit(0)end
+ if not fs.mkdir(root..'/start.lock',700)then print('HG633_USB_START_PENDING');os.exit(0)end
+ local ok,err=pcall(function()
+  assert(sys.call("sh -c 'trap \"\" HUP; exec /usr/bin/lua /usr/sbin/hg633-usb --watch' >"..root.."/watch.log 2>&1 </dev/null & echo $! >"..root..'/watch.pid')==0)
+  for _=1,10 do if owned_pid()then return end;nx.nanosleep(0,100000000)end
+  error('USB watcher did not start')
+ end)
+ fs.rmdir(root..'/start.lock');assert(ok,err)
+ print('HG633_USB_AUTOMOUNT_STARTED');os.exit(0)
+end
+assert(action=='--watch','Usage: hg633-usb --start | --status')
+while true do
+ local ok,text=pcall(policy.scan,ctx,state)
+ atomic(root..'/state',ok and text or ('ERROR '..tostring(text)..'\n'))
+ atomic(root..'/heartbeat',tostring(now()))
+ nx.nanosleep(2,0)
+end

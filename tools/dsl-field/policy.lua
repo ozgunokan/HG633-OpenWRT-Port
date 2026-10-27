@@ -19,11 +19,46 @@ end
 function M.owned_index(expected,current)
  return type(expected)=='string' and expected:match('^%d+$')~=nil and expected==current
 end
+-- Kit release floor (2026-10-01T00:00:00Z). A clock BEFORE this is certainly
+-- wrong. A clock after it is only "not obviously wrong", never proof.
+M.CLOCK_FLOOR=1790812800
+function M.clock_before_floor(epoch) return type(epoch)=='number' and epoch<M.CLOCK_FLOOR end
+-- mbedTLS date flags: BADCERT_EXPIRED 0x01, BADCRL_EXPIRED 0x20,
+-- BADCERT_FUTURE 0x200, BADCRL_FUTURE 0x400. 0xFFFFFFFF = no verification ran.
+local DATE_BITS={1,32,512,1024}
+local NOT_VERIFIED=4294967295
+-- Parse a dsl-netprobe HTTPS_FAILED line into separate facts. Certificate
+-- date failure and router clock suspicion are kept apart: a really expired
+-- or future certificate, a broken server or an extra trust failure must not
+-- be reported as "only the clock is wrong".
+function M.tls_failure(text)
+ local line=(text or ''):match('HTTPS_FAILED[^\n]*');if not line then return nil end
+ local flags=tonumber(line:match('verify_flags=(%d+)'))
+ local epoch=tonumber(line:match('clock_epoch=(%d+)'))
+ local r={tls_code=tonumber(line:match('tls_code=(%-?%d+)')),verify_flags=flags,probe_clock_epoch=epoch,
+  -- 0 = no certificate checked yet (or it passed and a later step failed);
+  -- non-zero = a presented certificate was checked and rejected.
+  certificate_rejected=flags~=nil and flags~=0 and flags~=NOT_VERIFIED,
+  router_clock_before_release_floor=M.clock_before_floor(epoch)}
+ if r.certificate_rejected then
+  local date=0;for _,b in ipairs(DATE_BITS) do if math.floor(flags/b)%2==1 then date=date+b end end
+  r.certificate_date_check_failed=date>0
+  r.other_verify_flags=flags-date
+  -- Clock is only *suspected* when the date bits are the sole failure AND
+  -- the router clock is before the kit release floor.
+  r.router_clock_suspected=date>0 and flags-date==0 and r.router_clock_before_release_floor
+ end
+ return r
+end
 function M.probe_result(t)
  if (t.https or ''):find('HTTPS_VERIFIED ',1,true) then return 'HTTPS_VERIFIED_OVER_DSL' end
  if (t.http or ''):find('HTTP_RESPONSE ',1,true) then return 'HTTP_REACHABLE_HTTPS_NOT_PROVEN' end
+ -- A certificate was presented and checked, but the server identity was
+ -- NOT verified: this is neither verified HTTPS nor general Internet proof.
+ local tls=M.tls_failure(t.https)
+ if tls and tls.certificate_rejected then return 'TLS_CERTIFICATE_RECEIVED_IDENTITY_NOT_VERIFIED' end
  if (t.dns or ''):find('DNS_RESPONSE rcode=0 ',1,true) then return 'DNS_RESPONSE_NO_HTTP_PROOF' end
- if (t.tcp or ''):find('SOCKET_CONNECTED ',1,true) then return 'TCP_CONNECTED_NO_HTTP_PROOF' end
+ if (t.tcp or ''):find('SOCKET_CONNECTED ',1,true) or (t.dns_tcp or ''):find('SOCKET_CONNECTED ',1,true) then return 'TCP_CONNECTED_NO_HTTP_PROOF' end
  return 'NO_SUCCESSFUL_PUBLIC_APPLICATION_PROBE'
 end
 function M.line(text)

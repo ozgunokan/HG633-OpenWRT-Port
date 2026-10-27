@@ -108,12 +108,50 @@ end
 local function spawn(which,pidfile)
  assert(sys.call('sh -c '..quote('trap "" HUP; exec /usr/bin/lua '..quote(base..'/field.lua')..' '..quote(base)..' '..which)..' >'..quote(root..'/'..which..'.log')..' 2>&1 </dev/null & echo $! >'..quote(pidfile))==0)
 end
+-- v6: read-only front-panel evidence. No GPIO writes, no service signals.
+-- PRIVATE USB record: may contain local WAN state/addresses; never publish.
+local function led_diagnostics(tag)
+ local script=[[
+echo "PRIVATE FIELD RECORD: may contain WAN state/addresses. Do not upload."
+echo "uptime=$(cut -d' ' -f1 /proc/uptime) epoch=$(date +%s)"
+echo "## normal LED service"
+p=$(cat /tmp/hg633-leds/watch.pid 2>/dev/null); echo "watch.pid=$p"
+if [ -n "$p" ]; then
+ if [ -d "/proc/$p" ]; then echo "process=alive"; else echo "process=missing"; fi
+ echo "cmdline=$(tr '\000' ' ' <"/proc/$p/cmdline" 2>/dev/null)"
+fi
+h=$(cat /tmp/hg633-leds/heartbeat 2>/dev/null); echo "heartbeat=$h"
+case "$h" in ''|*[!0-9]*) echo "heartbeat_age=unknown";; *) echo "heartbeat_age_seconds=$(( $(date +%s)-h ))";; esac
+ls -la /tmp/hg633-leds 2>&1
+echo "## LED state file"; cat /tmp/hg633-leds/state 2>&1
+for f in /tmp/hg633-leds/*.log /tmp/hg633-leds*.log /tmp/hg633-dsl-field/led-restore.log; do
+ [ -f "$f" ] && { echo "## $f (last 40 lines)"; tail -n 40 "$f"; }
+done
+echo "## LED processes"; ps | grep -i 'hg633-leds' | grep -v grep
+echo "## wifi radios"
+for d in wl0 wl1; do echo "$d flags=$(cat /sys/class/net/$d/flags 2>/dev/null) operstate=$(cat /sys/class/net/$d/operstate 2>/dev/null)"; done
+echo "## WAN decision inputs"
+echo "wan.state=$(cat /tmp/hg633-routing/wan.state 2>/dev/null)"
+echo "wan.lease=$(head -n 3 /tmp/hg633-routing/wan.lease 2>/dev/null)"
+echo "default routes:"; awk '$2=="00000000"' /proc/net/route
+echo "## GPIO read-only (79=internet 88=wlan 89=dsl)"
+for g in 79 88 89; do
+ echo "gpio $g attr: $(/v/hc /v/cli/hg633/leds/attr -v gpio $g 2>&1 | grep -i 'alias' | tr '\n' ' ')"
+ echo "gpio $g read: $(/v/hc /v/cli/hg633/leds/read -v gpio $g 2>&1 | grep -i 'alias' | tr '\n' ' ')"
+done
+]]
+ local text=run(script,15)
+ local ok,wifi=pcall(function() return require('luci.model.hg633wifi').read() end)
+ local enabled={}
+ for _,d in ipairs({'wl0','wl1'}) do enabled[#enabled+1]=d..'.enabled='..(ok and type(wifi)=='table' and type(wifi[d])=='table' and tostring(wifi[d].enabled) or 'unreadable') end
+ text=text..'## wifi configuration\n'..table.concat(enabled,' ')..(ok and '' or ' error='..tostring(wifi))..'\n'
+ put(out..'/led-diagnostics-'..tag..'.txt',policy.sanitize(text,username,password))
+ event('LED_DIAGNOSTICS',tag)
+end
 local function start()
  local mount=usb_check();verify()
  assert(not alive(root..'/monitor.pid',base..'/field.lua'),'Test is already running; use status or stop')
  assert(not alive(root..'/led.pid',base..'/field.lua'),'LED test is still running; use stop first')
- -- Install only the reviewed LED service; never pause all LEDs for DSL.
- assert(sys.call('/bin/sh '..quote(base..'/led-service/install.sh')..' '..quote(base))==0,'LED service update failed; DSL test not started')
  fs.mkdir(root,700)
  fs.unlink(root..'/stop');fs.unlink(root..'/led-override')
  local results=mount..'/HG633-DSL-RESULTS';if not fs.access(results) then assert(fs.mkdir(results,700)) end
@@ -124,8 +162,16 @@ local function start()
  assert(out,'Cannot create results directory');assert(fs.mkdir(out..'/samples',700))
  put(out..'/README.txt','HG633 DSL field results. Wall clock may be unset: compare uptime values. No PPP credentials are intentionally saved. GPIO readback is not proof of visible light. Real DSL Internet and recovery must be judged from the evidence, not from script completion.\n')
  state={started=uptime(),max_seconds=7200};save();event('START','Kernel #49; RAM-only DSL runtime; no raw NAND or MAIN flashing')
+ -- v6: record the normal LED service BEFORE the LED source install/restart,
+ -- so a pre-existing front-panel fault is not hidden by the install.
+ led_diagnostics('before-led-install')
+ -- Install only the reviewed LED service; never pause all LEDs for DSL.
+ assert(sys.call('/bin/sh '..quote(base..'/led-service/install.sh')..' '..quote(base)..' >'..quote(out..'/led-install.log')..' 2>&1')==0,'LED service update failed; DSL test not started; see led-install.log')
+ nx.nanosleep(3,0);led_diagnostics('after-led-install')
  capture('before')
- local boot=run('/bin/sh '..quote(base..'/prepare.sh')..' '..quote(base),35)
+ -- v6: prepare.sh nests its own bounded calls (firmware upload alone may use
+ -- 35 s). Now that limits are really enforced, give the whole step 90 s.
+ local boot=run('/bin/sh '..quote(base..'/prepare.sh')..' '..quote(base),90)
  assert(boot:find('DSL_RUNTIME_READY_NO_AUTOBOOT',1,true),'DSL bootstrap did not pass readiness checks; inspect USB log')
  local original=policy.line(tri('get-dsl-status'));state.original_line=original
  save()
@@ -150,6 +196,9 @@ local function ledwatch()
   assert(n==(on and 0 or 1),'LED GPIO readback mismatch')
  end
  local function work()
+  -- v5: one failed GPIO write/readback no longer ends the whole watcher
+  -- (that silently stopped LINE_SAMPLE records for the rest of the test).
+  local failures=0
   while not fs.access(root..'/stop') and uptime()-started<state.max_seconds do
    local text=tri('get-dsl-status');local line=policy.line(text)
    local valid=line~='Unavailable' and not text:find('Error!!',1,true) and not text:find('FIELD_COMMAND_TIMEOUT',1,true)
@@ -157,7 +206,13 @@ local function ledwatch()
    local until_,manual=override:match('^(%d+) (%w+)$')
    if until_ and tonumber(until_)>uptime() then mode=manual;on=manual=='on' or manual=='blink' and tick%2==0 end
    private(root..'/live-line',encode({uptime=uptime(),state=line,valid=valid,led_mode=mode,on=on}))
-   if on~=last then level(on);last=on end
+   if on~=last then
+    local ok,err=pcall(level,on)
+    if ok then last=on;failures=0 else
+     last=nil;failures=failures+1;event('LED_WATCH_ERROR',tostring(err)..' consecutive='..failures)
+     assert(failures<30,'DSL LED GPIO failed 30 times in a row')
+    end
+   end
    event('LINE_SAMPLE',encode({state=line,valid=valid,expected_led=mode,on=on}))
    tick=tick+1;nx.nanosleep(1,0)
   end
@@ -184,9 +239,18 @@ end
 local function ledtest()
  restore();assert(alive(root..'/led.pid',base..'/field.lua'),'Start the field test first')
  for _,mode in ipairs({'off','on','blink'}) do
-  private(root..'/led-override',tostring(math.floor(uptime()+60))..' '..mode)
-  print('DSL LED testi: '..mode..'. Diger LEDler bu testte degistirilmiyor.');nx.nanosleep(3,0)
-  observe('Fiziksel DSL LED beklenen durumda mi: '..mode)
+  -- The override window is 600 s. It is NOT guaranteed to last until the
+  -- answer: validity at answer time is recorded, and a late answer is
+  -- marked as not describing the requested mode.
+  local until_=math.floor(uptime()+600)
+  private(root..'/led-override',tostring(until_)..' '..mode)
+  print('DSL LED testi: '..mode..' (en fazla 10 dk). Diger LEDler bu testte degistirilmiyor.');nx.nanosleep(3,0)
+  local answer=observe('Fiziksel DSL LED beklenen durumda mi: '..mode)
+  local at=uptime();local current=read(root..'/led-override')
+  local active=current==tostring(until_)..' '..mode and at<until_
+  local live=read(root..'/live-line')
+  event('LED_SELFTEST_STEP',encode({requested=mode,answer=answer,answered_uptime=at,override_until=until_,override_active_at_answer=active,live=live}))
+  if not active then print('UYARI: Cevap geldiginde override suresi dolmustu; bu cevap '..mode..' durumu icin gecerli sayilmaz.') end
  end
  fs.unlink(root..'/led-override');event('LED_SELFTEST_DONE','Automatic line-state policy resumed')
 end
@@ -215,6 +279,7 @@ local probes=require 'probes'
 local function probe_context()
  return {root=root,out=out,state=state,read=read,run=run,event=event,put=put,save=save,encode=encode,stop_pid=stop_pid,say=print,
   launch=function(command) assert(sys.call(command)==0,'Could not start bounded capture') end,
+  sleep=function() nx.nanosleep(0,200000000) end,
   dsl_snapshot=function() local m=require 'luci.model.hg633dsl';m.collect();return m.snapshot() end}
 end
 local function cleanup_path()
@@ -278,6 +343,16 @@ local function pppoe()
  print('Deneysel DSL veri yolu testi. Ethernet WAN ayari, varsayilan rota ve LAN NAT degismez.')
  print('Bu test PPP/IPCP ve routerdan DSL uzerinden ping, DNS, TCP, HTTP ve dogrulanmis HTTPS dener; LAN istemcilerine internet aktarmayi kurmaz.')
  assert(not state.xtm_address,'Previous data-path attempt is still owned; use stop then start')
+ -- A router without NTP starts in the past; HTTPS can then never verify.
+ -- Only a clock before the kit release is certainly wrong; a later clock is
+ -- recorded but not treated as proof of correct time.
+ event('ROUTER_CLOCK_AT_PPPOE',os.date('!%Y-%m-%dT%H:%M:%SZ')..' epoch='..os.time()..' before_release_floor='..tostring(policy.clock_before_floor(os.time())))
+ if policy.clock_before_floor(os.time()) then
+  print('UYARI: Router saati kit tarihinden once: '..os.date('!%Y-%m-%d %H:%M UTC')..'. HTTPS sertifika dogrulamasi bu saatle gecemez.')
+  print('Duzeltmek icin: LuCI > System > System > Sync with browser, ya da: date -u -s "2026-10-27 08:00:00" (gercek UTC saati yaz).')
+  local go=prompt('Yine de devam edilsin mi? (e/h)','h')
+  if go~='e' then print('PPP denenmedi. Saati duzeltip tekrar: sh start.sh pppoe');return end
+ end
  username=prompt('PPPoE kullanici adi');assert(#username>0 and #username<=128)
  password=secret();pppquote(username);pppquote(password)
  local mode=prompt('Hat tipi: vdsl veya adsl','vdsl');assert(mode=='vdsl' or mode=='adsl')
@@ -374,8 +449,10 @@ local function stop()
  nx.nanosleep(2,0)
  stop_pid(root..'/monitor.pid',base..'/field.lua');stop_pid(root..'/led.pid',base..'/field.lua')
  if state.enabled_line then tri('dsl-line disable') end
- if state.restart_leds then run('/bin/sh /usr/sbin/hg633-leds-start',10) end
- fs.unlink(root..'/led-override');capture('after')
+ -- Daemon start: never inside the bounded runner, whose output-holder
+ -- timeout would stop a daemon that keeps the pipe open.
+ if state.restart_leds then sys.call('/bin/sh /usr/sbin/hg633-leds-start >/tmp/hg633-dsl-field/led-restore.log 2>&1') end
+ fs.unlink(root..'/led-override');capture('after');pcall(led_diagnostics,'at-stop')
  event('STOP_COMPLETE','DSL modules remain RAM-only; do not rmmod ipcdrv. Reboot is complete runtime cleanup.')
  sys.call('sync');print('KAYIT_TAMAMLANDI: '..out)
  print('USB cikarmadan once: cd / ; umount <USB baglama noktasi>')
