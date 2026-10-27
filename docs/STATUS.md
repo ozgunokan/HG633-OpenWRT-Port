@@ -46,3 +46,7 @@ The owner reversed the earlier off request. Radar/CAC and all country-supported 
 
 ## Automatic factory key and Ubuntu organization - 2026-10-27
 Live factory key extraction now matches the owner label without printing it; fresh-seed-only adoption guards and existing-setting preservation are integrated. No current password change/reboot/flash. Ubuntu project files now live under ~/hg633; source/build/toolchain checks passed after migration. Actual fresh DATA install and DSL IP internet remain unverified. [Details](FACTORY-WIFI.md).
+
+
+## Responsive light/dark login - 2026-10-27
+Anonymous login now uses a centered card without dashboard sidebar spacing, mobile 16 px fields and 44 px buttons. Sixteen responsive light/dark cases plus auto-theme, focus and error checks passed with zero POSTs/exceptions. Authentication and saved settings unchanged. [Details](UI.md).

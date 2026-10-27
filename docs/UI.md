@@ -1,0 +1,7 @@
+# Anonymous login layout (2026-10-27)
+
+The existing generic body.modern .modern-content rule outranked .login-page .modern-content, so login inherited the dashboard's sidebar margin, full-width layout and minimum height. Small-screen overrides still left desktop-oriented form rows and undersized inputs/buttons. The new login.css is loaded only on anonymous/menu-free login pages and all selectors are scoped to body.modern.login-page.
+
+The form is a centered card capped at 440 px, without a sidebar gutter, with readable theme colors, stacked labels, 16 px inputs and 44 px button targets. The description no longer has an unnecessary inner card; Reset remains secondary. The footer does not inherit the dashboard sidebar margin. A short-height/focused-password view scrolls normally. No zoom is disabled. Login route, POST action, username/password fields, validation and sessions are unchanged; no authentication code or system settings were modified and no service restart was needed.
+
+Chrome emulation passed 16 light/dark viewport cases (320-1920 px, portrait, landscape and short keyboard-like viewport), minimum input/button dimensions and 4.5:1 text contrast, auto theme light/dark switching, masked focused password and error-message layout. Zero browser exceptions and zero browser POSTs. Authentication is checked separately using the existing valid login. This is browser emulation, not a physical Android-device validation. Only safe geometry/contrast reports and test code are published; captures remain private.

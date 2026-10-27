@@ -1,0 +1,336 @@
+{
+  "baseline": false,
+  "layoutCases": 16,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "automatic_theme_checked": true,
+  "mobile_password_focus_checked": true,
+  "error_message_layout_checked": true,
+  "anonymous_login_only": true,
+  "actual_POST_requests": 0,
+  "browser_exceptions": 0,
+  "rows": [
+    {
+      "width": 320,
+      "height": 740,
+      "theme": "light",
+      "cardWidth": 288,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "theme": "dark",
+      "cardWidth": 288,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "cardWidth": 358,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "cardWidth": 358,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 567,
+      "height": 1000,
+      "theme": "light",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 567,
+      "height": 1000,
+      "theme": "dark",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "theme": "light",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "theme": "dark",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "theme": "light",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "theme": "dark",
+      "cardWidth": 440,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 390,
+      "height": 360,
+      "theme": "light",
+      "cardWidth": 358,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 12.222729446355137,
+      "descriptionContrast": 5.483426759864531,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    },
+    {
+      "width": 390,
+      "height": 360,
+      "theme": "dark",
+      "cardWidth": 358,
+      "centerOffset": 0,
+      "overflow": false,
+      "sidebar": false,
+      "inputFont": 16,
+      "inputHeight": 46,
+      "buttonHeights": [
+        44,
+        44
+      ],
+      "inputContrast": 13.17599824229318,
+      "descriptionContrast": 7.309084118151622,
+      "submitContrast": 5.072547664923289,
+      "passwordMasked": true,
+      "username_prefilled": true
+    }
+  ]
+}
