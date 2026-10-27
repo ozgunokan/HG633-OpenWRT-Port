@@ -74,3 +74,16 @@ GPIO25 short/long press recognition physically verified in non-destructive test 
 
 
 Reset-button follow-up: the real reboot action completed; a new boot identity and SSH return were observed, with normal button watcher and USB mount automatically restored (68.1 s). Settings remained IDLE and were not reset. Actual settings reset/recovery, mains power cycling and physical USB reinsertion remain untested.
+
+
+## Deferred network topology work - after DSL (user decision, 2026-10-27)
+Priority: complete the DSL field/IP Internet qualification first. Port/VLAN and dynamic Interfaces work is deferred; no port, bridge or recovery-access changes are authorized by recording this item.
+
+Planned scope:
+- Configurable LAN1-LAN4 roles: LAN, WAN and management; preserve a reachable recovery path when repurposing LAN3.
+- VLAN/device management using the actual Huawei CFE capabilities, including per-port tagged/untagged/off and PVID only where implemented and verified. This platform has no swconfig/switch0 backend; do not present an unimplemented switch matrix as working.
+- Add/edit/delete logical interfaces and select supported devices/protocols instead of the current three fixed LAN/WAN/Management records.
+- Make DHCP, firewall/NAT, SQM and hardware offload follow the selected topology, with validated apply/rollback and recovery.
+- Example acceptance case: assign LAN3 as WAN with VLAN 35, without assuming the currently proven LAN1 PPPoE path automatically qualifies another port.
+
+Keep the current LAN3 management role until this deferred work is taken up after DSL. This item records future work only.
