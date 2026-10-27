@@ -9,7 +9,7 @@ local wanmodel=require 'luci.model.hg633wan'
 local wanlink=require 'luci.model.hg633wanlink'
 local wifimodel=require 'luci.model.hg633wifi'
 local root='/tmp/hg633-leds'
-local pins={power=90,dsl=89,internet=79,wlan=88,lan=84,usb=86}
+local pins={power=90,dsl=89,internet=88,wlan=79,lan=84,usb=86}
 local order={'power','dsl','internet','wlan','lan','usb'}
 local levels={};local lastlinks=false;local tick=0
 local function read(path) return fs.readfile(path) or '' end

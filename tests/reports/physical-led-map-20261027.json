@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-27",
+  "user_report_WAN_disconnect_extinguished_WLAN": true,
+  "isolated_GPIO79_blink_physically_identified_as_WLAN_by_user": true,
+  "corrected_active_low_GPIO": {
+    "internet": 88,
+    "wlan": 79
+  },
+  "Power_DSL_LAN_USB_mapping_unchanged": true,
+  "only_LED_service_restarted": true,
+  "network_WAN_WiFi_restarted": false,
+  "device_status_uses_corrected_pins": true,
+  "physical_WAN_disconnect_recheck_pending": true,
+  "DSL_IP_Internet_unverified": true
+}

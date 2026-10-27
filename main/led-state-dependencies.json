@@ -1,15 +1,18 @@
 {
   "files": {
-    "usr/sbin/hg633-leds": "f514cc8262230e05efaefdca49ad74f89f4b61f43d3c01f80ebaf6fc6912c602",
+    "usr/sbin/hg633-leds": "cc39364e07247dfcc22e00ae67379c0e35778e8c5fa9c288c99d403b3a3b1013",
     "usr/sbin/hg633-leds-start": "3068c3a40cfb00d4630fca0fff9bc4073c2fadc780bda8ad53bc40a6c79571da",
     "usr/lib/lua/luci/model/hg633ledpolicy.lua": "557bb40371c1bc9c500276fdfeb5708fb3607e07d06ded920341f06434eb6c13"
   },
   "active_low_pins": {
-    "internet": 79,
-    "wlan": 88
+    "internet": 88,
+    "wlan": 79
   },
   "GPIO_and_decision_tests_passed": true,
   "dsl_field_ownership": "Exact live led-watch argv delegates only GPIO89; normal LED daemon continues",
   "offline_LED_owner_regressions_passed": 24,
-  "live_v4_LED_validation_pending": true
+  "live_v4_LED_validation_pending": true,
+  "GPIO79_physical_WLAN_blink_confirmed_by_user": "2026-10-27",
+  "WAN_cable_physical_Internet_followup_pending": true,
+  "normal_LED_status_and_GPIO79_physical_test_passed": true
 }

@@ -134,7 +134,7 @@ echo "## WAN decision inputs"
 echo "wan.state=$(cat /tmp/hg633-routing/wan.state 2>/dev/null)"
 echo "wan.lease=$(head -n 3 /tmp/hg633-routing/wan.lease 2>/dev/null)"
 echo "default routes:"; awk '$2=="00000000"' /proc/net/route
-echo "## GPIO read-only (79=internet 88=wlan 89=dsl)"
+echo "## GPIO read-only (79=wlan 88=internet 89=dsl)"
 for g in 79 88 89; do
  echo "gpio $g attr: $(/v/hc /v/cli/hg633/leds/attr -v gpio $g 2>&1 | grep -i 'alias' | tr '\n' ' ')"
  echo "gpio $g read: $(/v/hc /v/cli/hg633/leds/read -v gpio $g 2>&1 | grep -i 'alias' | tr '\n' ' ')"

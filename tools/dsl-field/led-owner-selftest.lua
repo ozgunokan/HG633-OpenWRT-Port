@@ -25,6 +25,7 @@ check(p.safe(function() return true,'radio up' end),'healthy radio remains on')
 local saved={};local names={'nixio.fs','nixio','luci.sys','luci.model.hg633ledpolicy','luci.model.hg633wan','luci.model.hg633wanlink','luci.model.hg633wifi'}
 for _,name in ipairs(names) do saved[name]=package.loaded[name] end
 local previous_arg=arg
+local INTERNET,WLAN=88,79
 local function scenario(options)
  local written,values,files={},{},{}
  local reads={['/tmp/hg633-dsl-field/led.pid']=options.owner and '123' or '',['/proc/123/cmdline']=options.owner and cmd or '',
@@ -55,15 +56,15 @@ local function scenario(options)
  return values,written,files['/tmp/hg633-leds/state'] or ''
 end
 local v,w,s=scenario({owner=true,connected=false})
-check(v[79]==1 and v[88]==0 and not w[89] and s:find('state=delegated',1,true),'offline WAN off, WLAN on, DSL delegated in real daemon')
+check(v[INTERNET]==1 and v[WLAN]==0 and not w[89] and s:find('state=delegated',1,true),'offline WAN off, WLAN on, DSL delegated in real daemon')
 v,w,s=scenario({owner=false,connected=true})
-check(v[79]==0 and v[88]==0 and v[89]==1,'connected WAN on, idle DSL off')
+check(v[INTERNET]==0 and v[WLAN]==0 and v[89]==1,'connected WAN on, idle DSL off')
 v,w,s=scenario({owner=true,bad_wan=true})
-check(v[79]==1 and v[88]==0 and not w[89],'nil WAN configuration does not freeze WLAN')
+check(v[INTERNET]==1 and v[WLAN]==0 and not w[89],'nil WAN configuration does not freeze WLAN')
 v,w,s=scenario({owner=true,connected=true,bad_wifi=true})
-check(v[79]==0 and v[88]==1,'Wi-Fi read exception does not freeze Internet LED')
-v,w,s=scenario({owner=true,connected=true,fail_pin=79})
-check(not w[79] and v[88]==0 and not w[89] and s:find('internet_error=',1,true),'one GPIO fault does not block remaining LEDs')
+check(v[INTERNET]==0 and v[WLAN]==1,'Wi-Fi read exception does not freeze Internet LED')
+v,w,s=scenario({owner=true,connected=true,fail_pin=INTERNET})
+check(not w[INTERNET] and v[WLAN]==0 and not w[89] and s:find('internet_error=',1,true),'one GPIO fault does not block remaining LEDs')
 for _,name in ipairs(names)do package.loaded[name]=saved[name]end;arg=previous_arg
 local f=assert(io.open(base..'/field.lua'));local source=f:read('*a');f:close()
 check(not source:find("nx.kill(ledpid",1,true) and source:find('led-service/install.sh',1,true),'field tool no longer pauses general LED service')
