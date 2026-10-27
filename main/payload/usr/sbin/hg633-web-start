@@ -18,6 +18,10 @@ fi
 if [ -x /usr/sbin/hg633-leds-start ]; then
  /bin/sh /usr/sbin/hg633-leds-start > /tmp/hg633-leds-start.log 2>&1 || echo HG633_LEDS_START_FAILED
 fi
+# GPIO button watcher starts only after the GPIO CLI/input driver is ready.
+if [ -x /usr/sbin/hg633-button ]; then
+ lua /usr/sbin/hg633-button --start >/tmp/hg633-button-start.log 2>&1 || echo HG633_BUTTON_START_FAILED
+fi
 # Application updates also retain the clock watcher on older boot seeds.
 if [ -x /usr/sbin/hg633-doh-start ]; then
  /bin/sh /usr/sbin/hg633-doh-start > /tmp/hg633-doh-start.log 2>&1 || echo HG633_DOH_START_FAILED

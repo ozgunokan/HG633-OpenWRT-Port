@@ -17,5 +17,7 @@
   "DSL_line_or_network_test_started": false,
   "DSL_IP_internet_and_physical_LED_fault_unverified": true,
   "reboot_or_flash_performed": false,
-  "raw_logs_and_private_data_not_published": true
+  "raw_logs_and_private_data_not_published": true,
+  "USB_auto_mount_after_actual_reboot_passed": true,
+  "physical_unplug_replug_pending": true
 }

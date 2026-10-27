@@ -67,3 +67,10 @@ Field v8 ABI and all available target selftests now pass. Old BusyBox ash return
 
 ## Physical Internet/WLAN LED mapping correction - 2026-10-27
 A WAN cable removal extinguished the LED labelled WLAN. An isolated GPIO79 blink was then physically identified as WLAN by the user. Corrected the front-panel mapping to Internet=GPIO88, WLAN=GPIO79, both active-low. Prior software labels were reversed; the pre-DSL photo fault is separate from the field watcher coexistence issue. Device service and companion policy, production source/hash records, LED regression fixtures and USB field diagnostic labels are kept consistent. Other LED pins and all WAN/Wi-Fi settings unchanged. Actual WAN-disconnect physical follow-up remains pending.
+
+
+## Physical reset button - 2026-10-27
+GPIO25 short/long press recognition physically verified in non-destructive test mode (1.84 / 11.80 s); 21 policy/action fixtures passed on the target Lua. Added normal watcher startup, short-release reboot and 10-second-release journalled settings reset with private backup and exact journal confirmation. Held-at-boot, debounce, stuck/input-failure and update-lock protections apply. Existing Wi-Fi/admin/management access is retained. Actual settings reset/recovery and physical power cycling remain untested; real reboot and service autostart were verified in the follow-up below. See [BUTTONS.md](BUTTONS.md).
+
+
+Reset-button follow-up: the real reboot action completed; a new boot identity and SSH return were observed, with normal button watcher and USB mount automatically restored (68.1 s). Settings remained IDLE and were not reset. Actual settings reset/recovery, mains power cycling and physical USB reinsertion remain untested.

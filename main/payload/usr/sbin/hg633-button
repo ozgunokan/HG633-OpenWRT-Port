@@ -1,0 +1,97 @@
+#!/usr/bin/lua
+-- Physical reset key: only GPIO25 INPUT reads. No GPIO writes or mux changes.
+local fs=require'nixio.fs';local nx=require'nixio';local sys=require'luci.sys'
+local policy=require'luci.model.hg633button'
+local root='/tmp/hg633-button'
+local function read(p)return fs.readfile(p)or''end
+local function now()return tonumber(read('/proc/uptime'):match('^[%d.]+'))or 0 end
+local function write(p,s)assert(fs.writefile(p..'.new',s));assert(fs.rename(p..'.new',p))end
+local function log(s)
+ local st=fs.stat(root..'/events.log');if st and st.size>16384 then fs.unlink(root..'/events.previous');fs.rename(root..'/events.log',root..'/events.previous')end
+ local f=assert(io.open(root..'/events.log','a'));f:write(string.format('%.2f ',now())..s..'\n');f:close()
+end
+local function pid()
+ local p=read(root..'/watch.pid'):match('^%s*([1-9]%d*)%s*$')
+ if p and read('/proc/'..p..'/cmdline'):find('/usr/sbin/hg633-button'..string.char(0)..'--watch'..string.char(0),1,true)then return tonumber(p)end
+end
+local function actual(kind)
+ local m=require'luci.model.hg633settings';local app=require'luci.model.hg633upgrade'
+ local function pending(p)
+  local v=read(p..'/pending/state'):gsub('%s+$','')
+  return v~=''and v~='COMMITTED'and v~='ROLLED_BACK'
+ end
+ local c={}
+ c.lock=function()
+  if pending('/etc/hg633/update')or pending('/etc/hg633/firmware-update')then return false end
+  return fs.mkdir('/tmp/hg633-network-change.lock',700)and true or false
+ end
+ c.unlock=function()fs.rmdir('/tmp/hg633-network-change.lock')end
+ c.backup=function()
+  app.mkdir('/etc/hg633/button-recovery')
+  m.pack(m.snapshot(),'/etc/hg633/button-recovery/before-reset.tar.gz')
+ end
+ c.prepare=function()return m.prepare(m.defaults(),'physical-button-reset')end
+ c.confirm=function(id)app.atomic(m.pending()..'/confirm',id)end
+ c.cancel=function()if m.state()=='PREPARED'then m.cancel()end end
+ c.queue=function()
+  m.state('QUEUED')
+  assert(sys.call("sh -c 'trap \"\" HUP; exec lua /usr/sbin/hg633-settings --apply' >/tmp/hg633-button/reset-worker.log 2>&1 </dev/null &")==0)
+ end
+ c.reboot=function()
+  log('REBOOT_REQUESTED');assert(sys.call('sync')==0);nx.nanosleep(2,0)
+  local t=require'luci.model.hg633time'
+  local p=t.ownedpid('/tmp/hg633-routing/wan.started.pid','/usr/sbin/pppd file /tmp/hg633-routing/ppp.options')
+  if p then nx.kill(p,15);nx.nanosleep(2,0)end
+  assert(sys.call('sync')==0);assert(sys.call('/sbin/reboot -f')==0)
+ end
+ return require('luci.model.hg633buttonaction').run(kind,c)
+end
+local action=arg[1]or'--status'
+if action=='--status'then io.write(read(root..'/state'));io.write(read(root..'/last-action'));os.exit(0)end
+if not fs.access(root)then assert(fs.mkdir(root,700))end
+if action=='--perform'then
+ local kind=arg[2];log('ACTION '..tostring(kind))
+ local ok,err=pcall(actual,kind)
+ if not ok then log('ACTION_FAILED '..tostring(err));write(root..'/last-action','FAILED '..tostring(kind)..'\n');os.exit(1)end
+ os.exit(0)
+end
+if action=='--start'or action=='--test-start'then
+ local running=pid()
+ if running then
+  local mode=read('/proc/'..running..'/cmdline'):find(string.char(0)..'test'..string.char(0),1,true)and'test'or'normal'
+  assert(action~='--test-start' or mode=='test','Button is in NORMAL mode; test mode was NOT started')
+  print('HG633_BUTTON_ALREADY_RUNNING mode='..mode);os.exit(0)
+ end
+ if not fs.mkdir(root..'/start.lock',700)then print('HG633_BUTTON_START_PENDING');os.exit(0)end
+ local mode=action=='--test-start'and'test'or'normal'
+ local ok,err=pcall(function()
+  assert(sys.call("sh -c 'trap \"\" HUP; exec lua /usr/sbin/hg633-button --watch "..mode.."' >/tmp/hg633-button/watch.log 2>&1 </dev/null & echo $! >/tmp/hg633-button/watch.pid")==0)
+  for _=1,10 do if pid()then return end;nx.nanosleep(0,100000000)end
+  error('Button watcher failed to start')
+ end)
+ fs.rmdir(root..'/start.lock');assert(ok,err);print('HG633_BUTTON_STARTED '..mode);os.exit(0)
+end
+assert(action=='--watch','Usage: hg633-button --start | --test-start | --status')
+local test=arg[2]=='test'
+local attr=sys.exec('/v/hc /v/cli/hg633/leds/attr -v gpio 25 2>/dev/null')
+assert(tonumber(attr:match('alias%(mode%s*%)%s*=%s*(%x+)')or'',16)==0,'GPIO25 is not an input; refused')
+local s=policy.new();local last;local previous_event
+log('WATCH_STARTED mode='..(test and'test'or'normal')..' gpio=25')
+while true do
+ local out=sys.exec('/v/hc /v/cli/hg633/leds/read -v gpio 25 2>/dev/null')
+ local level=tonumber(out:match('alias%(level%s*%)%s*=%s*(%x+)')or'',16)
+ local event,held=policy.sample(s,level,now())
+ if level~=last then log('LEVEL '..tostring(level));last=level end
+ if event and (event~='INPUT_UNAVAILABLE' or previous_event~=event)then
+  log(event..' held='..string.format('%.2f',held or 0))
+  if event=='REBOOT'or event=='RESET'then
+   write(root..'/last-action',(test and'TEST_ONLY 'or'QUEUED ')..event..' held='..string.format('%.2f',held)..'\n')
+   if not test then
+    assert(sys.call("sh -c 'trap \"\" HUP; exec lua /usr/sbin/hg633-button --perform "..event.."' >/tmp/hg633-button/action.log 2>&1 </dev/null &")==0)
+   end
+  end
+ end
+ write(root..'/state','mode='..(test and'test'or'normal')..' gpio=25 level='..tostring(level)..' armed='..tostring(s.armed)..' hold='..(s.press and string.format('%.2f',now()-s.press)or'0')..'\n')
+ previous_event=event
+ nx.nanosleep(0,250000000)
+end

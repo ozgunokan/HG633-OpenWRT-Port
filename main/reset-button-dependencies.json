@@ -1,0 +1,14 @@
+{
+  "files": {
+    "usr/lib/lua/luci/model/hg633button.lua": "e0a9b1a0a0be49907d60735336ee32fef33f2955f7c798c00fad239f56d80ae6",
+    "usr/lib/lua/luci/model/hg633buttonaction.lua": "3f2634b7014a725aadf0b48dd98161e707c2df5acd7bc4c96d9fc64ac2cba686",
+    "usr/sbin/hg633-button": "856390b3468c3d86183a79193cc53b0f9ef82fee91ed7222285f1a463d1d6813",
+    "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a"
+  },
+  "GPIO": 25,
+  "input_only": true,
+  "policy_checks_passed": 21,
+  "physical_short_and_long_recognition_passed_in_test_mode": true,
+  "actual_reboot_and_autostart_verified": true,
+  "actual_settings_reset_validation_pending": true
+}
