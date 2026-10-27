@@ -51,3 +51,7 @@ Live factory key extraction now matches the owner label without printing it; fre
 
 ## Responsive light/dark login - 2026-10-27
 Anonymous login now uses a centered card without dashboard sidebar spacing, mobile 16 px fields and 44 px buttons. Sixteen responsive light/dark cases plus auto-theme, focus and error checks passed with zero POSTs/exceptions. Authentication and saved settings unchanged. [Details](docs/UI.md).
+
+
+## DSL USB v3 review - 2026-10-27
+Returned #49/v2 field evidence shows VDSL2 Annex B ShowTime, manual cable retrain and affirmative physical LED selftest; owned VLAN/child deletion, XTM disable and root-down cleanup completed without warnings. Latest PPP attempt produced no IPCP and an empty log with an early result. A first fork/exec ownership miss can prematurely end the old wait; unit tests reproduce that path, but the exact hardware cause is not proved. v3 adds bounded startup grace, launcher/pppd ownership, validated lease handling and ppp-process.json diagnostics. 18 ARM Lua wait/classification tests pass. No new live DSL/network test or reboot. DSL IP internet and root reuse remain unverified; the once-per-boot data-path guard remains. Raw field logs/accounts/IPs/captures are not committed. [Usage](tools/dsl-field/KULLANIM.md).

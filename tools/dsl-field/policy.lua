@@ -36,11 +36,31 @@ function M.led(state,valid,tick)
  if state=='nosignal' or state=='training' or state=='hankshake' or state=='handshake' then return 'blink',tick%2==0 end
  return 'off',false
 end
-function M.ppp_result(log,lease)
- if lease and lease~='' then return 'IPCP_UP_ROUTED_INTERNET_NOT_YET_PROVEN' end
+-- The child can still be between fork and exec when the parent returns.
+-- Never turn that first ownership miss into an immediate PPP failure.
+function M.wait_ppp(c,seconds,grace)
+ local start=c.now();local deadline=start+(seconds or 90);local startup=start+(grace or 5);local seen=false
+ local function result(reason) return {reason=reason,owned_process_seen=seen,elapsed_seconds=math.max(0,c.now()-start)} end
+ while c.now()<deadline do
+  if M.lease(c.lease()) then return result('IPCP_UP') end
+  if c.owned() then seen=true
+  elseif seen then return result('PROCESS_EXITED')
+  elseif c.now()>=startup then return result('PROCESS_NOT_OBSERVED') end
+  c.sleep()
+ end
+ return result('TIMEOUT')
+end
+function M.ppp_result(log,lease,wait)
+ if M.lease(lease or '') then return 'IPCP_UP_ROUTED_INTERNET_NOT_YET_PROVEN' end
  local s=(log or ''):lower()
  if s:find('authentication failed',1,true) or s:find('pap authentication failed',1,true) or s:find('chap authentication failed',1,true) then return 'AUTH_REJECTED' end
  if s:find('pado',1,true) and (s:find('timeout',1,true) or s:find('timed out',1,true)) then return 'NO_PADO_DSL_DATA_PATH_OR_PROVIDER' end
+ if s:find('unrecognized option',1,true) or s:find('unknown option',1,true) or s:find('couldn\'t load plugin',1,true) then return 'PPPD_CONFIGURATION_OR_PLUGIN_ERROR' end
+ if s:match('^%s*$') and wait then
+  if wait.reason=='PROCESS_NOT_OBSERVED' then return 'PPPD_START_NOT_CONFIRMED_EMPTY_LOG' end
+  if wait.reason=='PROCESS_EXITED' then return 'PPPD_EXITED_WITHOUT_LOG' end
+  if wait.reason=='TIMEOUT' then return 'PPPD_NO_LOG_BEFORE_TIMEOUT' end
+ end
  return 'NO_IPCP_SEE_SANITIZED_LOG'
 end
 function M.sanitize(s,user,password)

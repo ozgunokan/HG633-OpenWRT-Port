@@ -5,6 +5,7 @@ local fs=require 'nixio.fs';local nx=require 'nixio';local sys=require 'luci.sys
 local json=require 'luci.model.hg633upgradejson';local encode=require('luci.hg633json').encode
 local policy=require 'policy'
 local root='/tmp/hg633-dsl-field';local stock='/tmp/hg633-dsl-test/stock/bin/'
+local ppp_needles={'file\0'..root..'/ppp.options\0','/bin/sh\0'..root..'/ppp-launch\0'}
 local out;local state={};local username,password='',''
 local function read(p) return fs.readfile(p) or '' end
 local function trim(s) return (s:gsub('^%s+',''):gsub('%s+$','')) end
@@ -36,7 +37,9 @@ end
 local function cli(path,args) return good(run('/v/hc '..quote('/v/cli/'..path)..' -v '..args,5)) end
 local function alive(path,needle)
  local pid=read(path):match('^%s*(%d+)%s*$');if not pid then return nil end
- return read('/proc/'..pid..'/cmdline'):find(needle,1,true) and tonumber(pid) or nil
+ local command=read('/proc/'..pid..'/cmdline')
+ for _,part in ipairs(type(needle)=='table' and needle or {needle}) do if command:find(part,1,true) then return tonumber(pid) end end
+ return nil
 end
 local function stop_pid(path,needle)
  local p=alive(path,needle);if p then nx.kill(p,15);nx.nanosleep(1,0);if alive(path,needle) then nx.kill(p,9) end end
@@ -218,8 +221,8 @@ local function cleanup_path()
  local warnings={};local function warn(s) warnings[#warnings+1]=s;event('CLEANUP_WARNING',s) end
  probes.stop_capture(probe_context())
  if not probes.routes_cleanup(probe_context()) then warn('An unverified probe route was left untouched') end
- stop_pid(root..'/ppp.pid','file\0'..root..'/ppp.options')
- fs.unlink(root..'/ppp.options');fs.unlink(root..'/lease')
+ stop_pid(root..'/ppp.pid',ppp_needles)
+ fs.unlink(root..'/ppp.options');fs.unlink(root..'/ppp-launch');fs.unlink(root..'/lease')
  if not wait_missing('ppp-dsltest') then
   warn('Test PPP netdev is still present; lower devices were not removed')
  else
@@ -343,11 +346,13 @@ local function pppoe()
  assert(not fs.access('/sys/class/net/ppp-dsltest'),'Test PPP interface already exists')
  local default_before=run('route -n | awk \'$1=="0.0.0.0" {print}\'',5)
  private(root..'/ppp.log','');fs.unlink(root..'/lease')
- assert(sys.call('/usr/sbin/pppd file '..root..'/ppp.options >'..root..'/ppp-console.log 2>&1 </dev/null & echo $! >'..root..'/ppp.pid')==0)
- local finish=uptime()+90
- while uptime()<finish and read(root..'/lease')=='' and alive(root..'/ppp.pid','file\0'..root..'/ppp.options') do nx.nanosleep(1,0) end
- local lease=read(root..'/lease');local log=read(root..'/ppp.log')..read(root..'/ppp-console.log')
- put(out..'/ppp-sanitized.log',policy.sanitize(log,username,password));event('PPP_RESULT',policy.ppp_result(log,lease))
+ private(root..'/ppp-launch','#!/bin/sh\ntrap "" HUP\nexec /usr/sbin/pppd file '..root..'/ppp.options\n')
+ assert(sys.call('/bin/sh '..root..'/ppp-launch >'..root..'/ppp-console.log 2>&1 </dev/null & echo $! >'..root..'/ppp.pid')==0)
+ local waited=policy.wait_ppp({now=uptime,lease=function() return read(root..'/lease') end,owned=function() return alive(root..'/ppp.pid',ppp_needles) end,sleep=function() nx.nanosleep(1,0) end},90,5)
+ local lease=read(root..'/lease');if not policy.lease(lease) then lease='' end
+ local log=read(root..'/ppp.log')..read(root..'/ppp-console.log')
+ put(out..'/ppp-process.json',encode(waited)..'\n');event('PPP_PROCESS_WAIT',encode(waited))
+ put(out..'/ppp-sanitized.log',policy.sanitize(log,username,password));event('PPP_RESULT',policy.ppp_result(log,lease,waited))
  if lease~='' then
   event('PPP_LEASE',lease)
   local tested,why=pcall(probes.run,probe_context())
@@ -355,7 +360,7 @@ local function pppoe()
    event('INTERNET_PROBE_ERROR',tostring(why));put(out..'/internet-probe-error.txt',policy.sanitize(tostring(why),username,password)..'\n')
    print('IPCP_UP, ancak Internet testi tamamlanamadi; internet-probe-error.txt kaydina bak.')
   end
- else print('PPP_IPCP_YOK. Sonuc: '..policy.ppp_result(log,''));print('PADO yoksa hesap sifresi reddedilmis sayilmaz; DSL veri yolu veya servis tarafi olabilir.') end
+ else print('PPP_IPCP_YOK. Sonuc: '..policy.ppp_result(log,'',waited));print('PADO yoksa hesap sifresi reddedilmis sayilmaz; DSL veri yolu veya servis tarafi olabilir.') end
  local default_after=run('route -n | awk \'$1=="0.0.0.0" {print}\'',5)
  event('DEFAULT_ROUTE_UNCHANGED',tostring(default_before==default_after))
  assert(default_before==default_after,'Unexpected default route change: stop the test and inspect logs')

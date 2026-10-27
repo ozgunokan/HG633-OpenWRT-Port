@@ -135,3 +135,9 @@ USB kökünde `HG633-DSL-RESULTS/<zaman-uptime>/`:
 - `ppp-sanitized.log`, `events.jsonl`, `samples/` ve LED gözlem kayıtları.
 
 Bir adım erken durursa her dosyanın oluşması beklenmez; mevcut kayıtları silme. Eski test sonuçları ayrı dizinlerde korunur. Kaynak/özel binary kit yedeği ve ham saha kayıtları GitHub'a yüklenmez.
+
+
+## v3: PPP baslangic izleme duzeltmesi (2026-10-27)
+Saha kaydi, ilk PID/cmdline kontrolu henuz exec tamamlanmadan basarisizsa eski testin 90 saniyeyi beklemeden bitebildigini gosterdi; kesin saha nedenini eski bos logla belirleyemiyoruz. Yeni kit 5 saniye baslangic toleransi, sahipli launcher/pppd takibi ve ppp-process.json ekler. Bu dosyadaki PROCESS_NOT_OBSERVED / PROCESS_EXITED / TIMEOUT sonuclari kullanici adi/sifre reddi degildir. AUTH_REJECTED ancak PPP gunlugunde acik PAP/CHAP reddi varsa raporlanir. Gecersiz/kismi lease, IPCP basarisi sayilmaz.
+
+Bir bootta tek DSL veri-yolu denemesi siniri suruyor. Tekrar denemeden once stop, sync, reboot -f; ardindan USB baglaninca start ve pppoe. HG633-DSL-RESULTS klasorunu silme. Kayit temizligi bir onceki gercek hat denemesinde gecti; DSL uzerinden genel internet ve root reuse henuz dogrulanmis degil.

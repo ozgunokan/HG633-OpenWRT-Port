@@ -1,6 +1,6 @@
 local base=assert(arg[1]);package.path=base..'/?.lua;'..package.path
 local p=require 'policy'
-for _,n in ipairs({'field.lua','policy.lua','probes.lua','probe-selftest.lua','selftest.lua'}) do assert(loadfile(base..'/'..n)) end
+for _,n in ipairs({'field.lua','policy.lua','probes.lua','probe-selftest.lua','ppp-wait-selftest.lua','selftest.lua'}) do assert(loadfile(base..'/'..n)) end
 local mode,on=p.led('ShowTime',true,1);assert(mode=='solid' and on)
 local a,b=p.led('Training',true,0);local c,d=p.led('Training',true,1);assert(a=='blink' and c=='blink' and b and not d)
 assert(p.led('NoSignal',true,0)=='blink')
@@ -23,3 +23,5 @@ assert(p.probe_result({https='HTTPS_FAILED tls_code=-1',http='HTTP_RESPONSE stat
 assert(p.probe_result({https='HTTPS_FAILED tls_code=-1'})=='NO_SUCCESSFUL_PUBLIC_APPLICATION_PROBE')
 print('FIELD_POLICY_SELFTEST_OK: DSL LED, stale/no-state, PPP failure classification, literal credential redaction')
 print('FIELD_V2_SELFTEST_OK: lease validation, exact host routes, interface ownership, independent HTTP/TLS results')
+
+dofile(base..'/ppp-wait-selftest.lua')
