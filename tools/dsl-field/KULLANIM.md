@@ -141,3 +141,11 @@ Bir adım erken durursa her dosyanın oluşması beklenmez; mevcut kayıtları s
 Saha kaydi, ilk PID/cmdline kontrolu henuz exec tamamlanmadan basarisizsa eski testin 90 saniyeyi beklemeden bitebildigini gosterdi; kesin saha nedenini eski bos logla belirleyemiyoruz. Yeni kit 5 saniye baslangic toleransi, sahipli launcher/pppd takibi ve ppp-process.json ekler. Bu dosyadaki PROCESS_NOT_OBSERVED / PROCESS_EXITED / TIMEOUT sonuclari kullanici adi/sifre reddi degildir. AUTH_REJECTED ancak PPP gunlugunde acik PAP/CHAP reddi varsa raporlanir. Gecersiz/kismi lease, IPCP basarisi sayilmaz.
 
 Bir bootta tek DSL veri-yolu denemesi siniri suruyor. Tekrar denemeden once stop, sync, reboot -f; ardindan USB baglaninca start ve pppoe. HG633-DSL-RESULTS klasorunu silme. Kayit temizligi bir onceki gercek hat denemesinde gecti; DSL uzerinden genel internet ve root reuse henuz dogrulanmis degil.
+
+
+## v4: DSL disindaki LEDlerin donmasini onleme (2026-10-27)
+Eski kit DSL testi baslarken tum normal LED yoneticisini durduruyordu. Internet eski durumda kalabiliyor, WLAN guncellenmiyordu. v4 yalniz DSL GPIO89'u canli led-watch surecine devreder; Power/Internet/WLAN/LAN/USB normal yonetici tarafindan guncellenir. Internet isigi WAN IP/lease/default route/fiziksel link durumunu gosterir; her sitenin Internet uzerinden erisilebilir oldugunu kanitlamaz. WLAN en az bir etkin ve UP radyo varsa yanar, bagli istemci gerektirmez.
+
+Kitin start komutu hash kontrolunden sonra yalniz iki incelenmis LED kaynak dosyasini gerektiginde cihaza kurar ve sadece LED servisini yeniler. Eski kaynaklar /tmp/hg633-leds/*.before-v4 altinda RAM yedeginde kalir. WAN/Wi-Fi/DSL ayarlarini degistirmez ve yeniden baslatmaz. Bu kaynak guncellemesi NAND bolumlerini silmez veya firmware flash islemi yapmaz; dosya sistemine normal LED dosyalarini yazar. Ayni kaynak varsa yeniden yazmaz. Yeni kiti mevcut test durduktan sonra kopyala; HG633-DSL-RESULTS klasorunu koru.
+
+24 ARM Lua regresyon kontrolu ve onceki 18 PPP izleme testi donanima dokunmadan gecti. Internet/WLAN isiklarinin fiziksel v4 kontrolu ve DSL uzerinden IP Internet henuz dogrulanmadi. Manuel led-test zorunlu degildir. Normal komutlar: verify, start, pppoe, stop, sync. Bir bootta bir DSL veri-yolu denemesi korumasi devam eder.

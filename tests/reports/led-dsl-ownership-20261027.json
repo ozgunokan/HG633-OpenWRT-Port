@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-27",
+  "cause_in_reviewed_source": "DSL field start stopped the complete front-panel daemon; other indicators could remain stale",
+  "fix": "Delegate only DSL GPIO89 to exact live field led-watch process; continue normal Internet/WLAN/LAN/USB decisions",
+  "kernel_GPIO_mapping_changed": false,
+  "offline_ARM_Lua_LED_regressions_passed": 24,
+  "prior_PPP_wait_tests_passed": 18,
+  "nil_or_throwing_model_does_not_freeze_other_LED": true,
+  "single_GPIO_failure_does_not_block_other_LEDs": true,
+  "stale_owner_releases_and_reconciles_DSL": true,
+  "device_SSH_unreachable": true,
+  "live_GPIO_visible_LED_and_DSL_validation_pending": true,
+  "DSL_IP_internet_still_unverified": true,
+  "network_configuration_or_DSL_runtime_changed_by_tests": false
+}

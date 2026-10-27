@@ -25,3 +25,5 @@ print('FIELD_POLICY_SELFTEST_OK: DSL LED, stale/no-state, PPP failure classifica
 print('FIELD_V2_SELFTEST_OK: lease validation, exact host routes, interface ownership, independent HTTP/TLS results')
 
 dofile(base..'/ppp-wait-selftest.lua')
+
+dofile(base..'/led-owner-selftest.lua')

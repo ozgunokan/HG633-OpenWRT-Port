@@ -1,12 +1,15 @@
 {
   "files": {
-    "usr/sbin/hg633-leds": "d6d2dfc1a09e7960d837489f42e23c3c5727a0982f2bd07a7f42fe5cf20735a6",
+    "usr/sbin/hg633-leds": "f514cc8262230e05efaefdca49ad74f89f4b61f43d3c01f80ebaf6fc6912c602",
     "usr/sbin/hg633-leds-start": "3068c3a40cfb00d4630fca0fff9bc4073c2fadc780bda8ad53bc40a6c79571da",
-    "usr/lib/lua/luci/model/hg633ledpolicy.lua": "5105f78e25ee0ecc375c9e77c3a586f3038d8fa8677b398bb34d7f697d79abfe"
+    "usr/lib/lua/luci/model/hg633ledpolicy.lua": "557bb40371c1bc9c500276fdfeb5708fb3607e07d06ded920341f06434eb6c13"
   },
   "active_low_pins": {
     "internet": 79,
     "wlan": 88
   },
-  "GPIO_and_decision_tests_passed": true
+  "GPIO_and_decision_tests_passed": true,
+  "dsl_field_ownership": "Exact live led-watch argv delegates only GPIO89; normal LED daemon continues",
+  "offline_LED_owner_regressions_passed": 24,
+  "live_v4_LED_validation_pending": true
 }

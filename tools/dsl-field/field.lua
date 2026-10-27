@@ -112,6 +112,8 @@ local function start()
  local mount=usb_check();verify()
  assert(not alive(root..'/monitor.pid',base..'/field.lua'),'Test is already running; use status or stop')
  assert(not alive(root..'/led.pid',base..'/field.lua'),'LED test is still running; use stop first')
+ -- Install only the reviewed LED service; never pause all LEDs for DSL.
+ assert(sys.call('/bin/sh '..quote(base..'/led-service/install.sh')..' '..quote(base))==0,'LED service update failed; DSL test not started')
  fs.mkdir(root,700)
  fs.unlink(root..'/stop');fs.unlink(root..'/led-override')
  local results=mount..'/HG633-DSL-RESULTS';if not fs.access(results) then assert(fs.mkdir(results,700)) end
@@ -126,8 +128,6 @@ local function start()
  local boot=run('/bin/sh '..quote(base..'/prepare.sh')..' '..quote(base),35)
  assert(boot:find('DSL_RUNTIME_READY_NO_AUTOBOOT',1,true),'DSL bootstrap did not pass readiness checks; inspect USB log')
  local original=policy.line(tri('get-dsl-status'));state.original_line=original
- local ledpid=alive('/tmp/hg633-leds/watch.pid','/usr/sbin/hg633-leds')
- if ledpid then nx.kill(ledpid,15);nx.nanosleep(1,0);assert(not alive('/tmp/hg633-leds/watch.pid','/usr/sbin/hg633-leds'),'Cannot pause the existing LED daemon');state.restart_leds=true end
  save()
  spawn('led-watch',root..'/led.pid');spawn('monitor',root..'/monitor.pid')
  if original:lower()~='showtime' then

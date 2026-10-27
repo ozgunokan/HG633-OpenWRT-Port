@@ -49,7 +49,7 @@ local function usb()
 end
 local function wan_live()
  local ok,c=pcall(wanmodel.read)
- if not ok then return false,'WAN configuration unavailable' end
+ if not ok or type(c)~='table' then return false,'WAN configuration unavailable' end
  local dev=wanlink.logical(c)
  if not wanlink.valid(dev) then return false,'Invalid WAN device' end
  local state=read('/tmp/hg633-routing/wan.state'):gsub('%s','')
@@ -75,7 +75,7 @@ local function wan_live()
 end
 local function wlan_live()
  local ok,c=pcall(wifimodel.read)
- if not ok then return false,'Wi-Fi configuration unavailable' end
+ if not ok or type(c)~='table' then return false,'Wi-Fi configuration unavailable' end
  local radios,description={},{}
  for _,dev in ipairs({'wl0','wl1'})do
   local enabled=c[dev] and c[dev].enabled=='1' or false
@@ -85,15 +85,26 @@ local function wlan_live()
  end
  return policy.wlan(radios),table.concat(description,'; ')
 end
+-- DSL_FIELD_OWNER_V1: delegate GPIO89 only, keeping other LEDs live.
+local function dsl_owned()
+ local pid=read('/tmp/hg633-dsl-field/led.pid')
+ local n=pid:match('^%s*([1-9]%d*)%s*$')
+ return n and policy.dsl_owner(pid,read('/proc/'..n..'/cmdline')) or false
+end
 local function refresh()
- if tick%5==0 then lastlinks=lanlinks() end
+ if tick%5==0 then lastlinks=policy.safe(lanlinks) end
  local reconcile=tick%5==0
  tick=tick+1
- local internet,wan_reason=wan_live()
- local radio,wlan_reason=wlan_live()
- local states={power=true,dsl=false,internet=internet,wlan=radio,lan=lastlinks,usb=usb()}
- local rows={'HG633_FRONT_PANEL_LED_STATE','DSL remains off until a DSL line driver supplies real synchronization state.'}
- for _,name in ipairs(order) do led(name,states[name],reconcile and (name=='internet' or name=='wlan'));rows[#rows+1]=name..' gpio='..pins[name]..' state='..(states[name] and 'on' or 'off')..' readback='..levels[name] end
+ local internet,wan_reason=policy.safe(wan_live)
+ local radio,wlan_reason=policy.safe(wlan_live)
+ local delegated=dsl_owned()
+ local states={power=true,dsl=false,internet=internet,wlan=radio,lan=lastlinks,usb=policy.safe(usb)}
+ local rows={'HG633_FRONT_PANEL_LED_STATE','DSL_FIELD_OWNER_V1'}
+ for _,name in ipairs(order) do
+  local ok,result=pcall(policy.drive,name,states[name],delegated,levels,function(n,on) led(n,on,true) end,reconcile)
+  rows[#rows+1]=name..' gpio='..pins[name]..' state='..(ok and result or 'error')..' readback='..tostring(levels[name] or 'unowned')
+  if not ok then rows[#rows+1]=name..'_error='..tostring(result) end
+ end
  rows[#rows+1]='internet_reason='..wan_reason;rows[#rows+1]='wlan_reason='..wlan_reason
  atomic(root..'/state',table.concat(rows,'\n')..'\n')
  atomic(root..'/heartbeat',tostring(os.time()))
