@@ -1,0 +1,158 @@
+{
+  "date": "2026-10-31",
+  "scope": "Matched HG633 firmware1.02.39/G3_01.52.09; VDSL/PTM PPPoE; no reboot or firmware flash",
+  "native_API_trial": {
+    "parameter": 48,
+    "training": [
+      0,
+      6,
+      0
+    ],
+    "config_trial": "01010006",
+    "config_restored": "01010000",
+    "sync_trial_kbps": [
+      72544,
+      15353
+    ],
+    "sync_restored_kbps": [
+      64993,
+      15353
+    ],
+    "download20MB_Bps": [
+      8016205,
+      7992483
+    ],
+    "upload5MB_Bps": 1711112,
+    "HTTP": [
+      200,
+      200,
+      200
+    ],
+    "curl_exits": [
+      0,
+      0,
+      0
+    ],
+    "ShowTime_seconds": 57,
+    "DS_CRC": 0,
+    "DS_FEC": 0,
+    "DS_ES": 0,
+    "flags_TR100_BT_case1c_case1e": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "boot_unchanged": true,
+    "direct_RAM_writes": false
+  },
+  "initial_CLI_failure": {
+    "cause": "SSH PATH omitted sbin; existing WAN ifconfig call failed",
+    "runtime_restored": 0,
+    "PPP_recovery_required": true,
+    "resolution": "CLI supplies fixed PATH; existing profile PPP recovered before retry",
+    "counted_as_pass": false
+  },
+  "persistent_command": {
+    "command": "hg633-snr set 6",
+    "saved_target": 6,
+    "runtime_target": 6,
+    "sync_kbps": [
+      72952,
+      15353
+    ],
+    "WAN": "CONNECTED",
+    "DSL_ping": [
+      2,
+      2
+    ],
+    "ShowTime_seconds": 79,
+    "DS_CRC": 0,
+    "DS_FEC": 0,
+    "DS_ES": 0,
+    "US_CRC": 26,
+    "US_FEC": 1693,
+    "US_counters_may_include_prior_sessions": true,
+    "reported_SNR_db": [
+      8.0,
+      15.5
+    ]
+  },
+  "validation": {
+    "native_strict_build": "passed",
+    "ARM_static_strict_build": "passed",
+    "Lua51_source_load": "passed",
+    "shell_syntax": "passed",
+    "mock_lifecycle_checks": 24,
+    "live_startup6_idempotence_no_retrain": "passed",
+    "query_exclusion_exit": 75,
+    "invalid_target_rejected_without_change": true,
+    "new_hook_powercycle_tested": false,
+    "multi_hour_target6_stability_qualified": false
+  },
+  "files": {
+    "native_source": "main/native/dsl-phy.c",
+    "native_binary_SHA256": "aefe90cd0bdc987bae651f7b22131ec5d1797ee040d04243d624f211e2d65ca4",
+    "native_binary_published": false
+  },
+  "final_intent": {
+    "saved_and_active_target": 6,
+    "no_display_substitution": true,
+    "no_firmware_flash": true
+  },
+  "final": {
+    "saved_target": 6,
+    "runtime_target": 6,
+    "sync_kbps": [
+      72952,
+      15353
+    ],
+    "ShowTime_seconds": 238,
+    "reported_SNR_db": [
+      8.0,
+      15.5
+    ],
+    "DS_CRC": 0,
+    "DS_FEC": 0,
+    "DS_ES": 0,
+    "US_CRC": 26,
+    "US_FEC": 1693,
+    "US_change_since79s": [
+      0,
+      0
+    ],
+    "DSL_ping": [
+      2,
+      2
+    ],
+    "boot_unchanged": true,
+    "temporary_memory_node_absent": true,
+    "operation_lock_absent": true,
+    "Lenovo_owned_route_removed": true
+  },
+  "build": {
+    "status": "RELEASE_BUILT_CONTENT_VERIFIED_NOT_FLASHED",
+    "apps": {
+      "release": "hg633-apps-8b0879c5e89c",
+      "package": "applications-current.hgu",
+      "files": 143,
+      "bytes": 2639202,
+      "sha256": "dfd266330728ef1fab70a83f3715631900178cc1732696db54329da83893225e",
+      "scope": "applications; credentials/configuration/kernel/boot excluded"
+    },
+    "firmware": {
+      "file": "firmware-current.bin",
+      "bytes": 7145409,
+      "sha256": "39afd7bab296a6e498aea371930d1e9583c43f1ed661581f2092b361ea40fc1a",
+      "release": "hg633-firmware-8b0879c5e89c",
+      "application_and_module_files": 165,
+      "native_kernel_modules": 22,
+      "boot_bytes": 4194304,
+      "tag_bytes": 131072,
+      "running_settings_DATA_SLAVE_bootloader_excluded": true,
+      "private_recovery_material_may_be_embedded_in_bootstrap": true,
+      "device_flash_performed": false
+    },
+    "device_flash_performed": false
+  }
+}

@@ -1,7 +1,7 @@
 {
   "scope": "read-only DSL statistics; optional RAM driver bootstrap is separate",
   "files": {
-    "usr/sbin/hg633-dsl-query": "3b7d51cf3991dba09f292f5d08698e7387551535d4debd6780a1239c5e6577e1",
+    "usr/sbin/hg633-dsl-query": "fc44af3a712d4d88b99fc2f2030fe910666b7bce25af5c33a56dc34d982b3a7d",
     "usr/sbin/hg633-dsl-status": "8d20d955af19f5c0a2fefcd61eeced343b092f232435e9ad2953926f78f74310",
     "usr/lib/lua/luci/model/hg633dsl.lua": "2070942e3a698ea4a86ca04cf9b6d72c7cf36f06ccb63c3031fc71613844cb16",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "29932384d0172ca1bdc2a20b0c00001d8a14e0771b4d42d47915c39d80df4a89",

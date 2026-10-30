@@ -396,3 +396,11 @@ contains no SET, write mapping, arbitrary-address option or startup integration.
 It prints the hypothetical roots explicitly as candidates. The live follow-up
 did not retrain or modify the line. No permanent SNR control or display
 substitution was added on the strength of these incomplete context results.
+
+
+### Qualified native PHY control, 2026-10-31
+
+The later native PHY6 trial and persistent CLI succeeded. See
+[the control and its limits](DSL-SNR-CONTROL.md). This supersedes the earlier
+statement that no persistent training control had been added; external physical
+margin calibration and multi-hour target6 stability are still unqualified.

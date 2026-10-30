@@ -65,7 +65,7 @@ function prepare(c)
   if not s then
    assert(not fs.access('/tmp/hg633-dsl-field/monitor.pid'),'Stop the USB field test before using DSL WAN')
    run('/bin/sh '..q(base..'/prepare.sh')..' '..q(base),90,true)
-   tri('set-mode 63 1');tri('dsl-line enable')
+   tri('set-mode 63 1');require('luci.model.hg633snr').startup();tri('dsl-line enable')
    local deadline=tonumber(read('/proc/uptime'):match('^[%d.]+'))+120
    while true do
     local report=tri('get-dsl-status')

@@ -2,7 +2,7 @@
   "format": 1,
   "scope": "VDSL PTM PPPoE WAN via DSL ingress0 destination-MAC CPU delivery; Ethernet remains default",
   "files": {
-    "usr/lib/lua/luci/model/hg633dslwan.lua": "3ea4020e053bb0cadba047463f53d972b1114a0ae37f2b9554c7eba7b28b1ca1",
+    "usr/lib/lua/luci/model/hg633dslwan.lua": "3b291a5769bb8d9481b66bf5c5c866a1748109e877678b0eb7c24e19ecb4e75b",
     "usr/lib/lua/luci/model/hg633wan.lua": "05ab569ed0698aad297318e34ba5edd62654cd4a4735d959f2384c87e0e2cda7",
     "usr/lib/lua/luci/model/hg633wanlink.lua": "f06893cf5bdd8170d816b1f658ee5fba05078710a67dd8b9081c90fda63d7f9f",
     "usr/lib/lua/luci/controller/hg633wan.lua": "740f124817f8632018a6523122ed132d176fbdb8d12a6542c70d3568ba46204a",
@@ -86,12 +86,18 @@
     "usr/share/hg633-dsl-runtime/cli/api/intf/add": "7acf8cae76126a2c5aaf3e26c678ae6534fd5857d6839f40416a001d83bf3875",
     "usr/share/hg633-dsl-runtime/cli/api/intf/addroot": "44b2731f863e5cd177e1dcf4d4899f0bb1f227a080151d6eaa932c3d2d4edd40",
     "usr/share/hg633-dsl-runtime/cli/api/intf/delete": "205c77fd50a5fb443c2bee6cdce6536e88cea79227a1587c9385236d1c91b092",
-    "usr/share/hg633-dsl-runtime/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8"
+    "usr/share/hg633-dsl-runtime/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
+    "usr/lib/lua/luci/model/hg633snr.lua": "73f4c85420fdeed69d6cd23b662b60c215c8165ff270b67bdaa2dbc98b1880c4",
+    "usr/sbin/hg633-snr": "36876ab4860d2376b4019751c68fe6bb7c905f23dc8fe7284c00399568b6868c",
+    "usr/sbin/hg633-dsl-phy": "aefe90cd0bdc987bae651f7b22131ec5d1797ee040d04243d624f211e2d65ca4"
   },
   "real_line_router_https_verified": true,
   "real_wifi_client_https_via_temporary_dsl_nat_verified": true,
   "normal_wan_lifecycle_qualification": "LuCI transaction, real Wi-Fi HTTPS/DNS and saved DSL profile automatic reboot passed",
   "ADSL_enabled": false,
   "same_boot_vlan_change": "requires reboot; root teardown/recreation not qualified",
-  "native_inputs": "matching local field runtime; binaries omitted from public sources"
+  "native_inputs": "matching local field runtime; binaries omitted from public sources",
+  "source_files": {
+    "native/dsl-phy.c": "8106cb01f9356adaaacc203b9c2592d7dc7bddd26a6456cc4578930b6596009e"
+  }
 }

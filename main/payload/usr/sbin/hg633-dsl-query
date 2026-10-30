@@ -3,6 +3,8 @@
 unset LD_LIBRARY_PATH LD_PRELOAD
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
+# The vendor debug owner is shared by diagnostic and PHY clients.
+test ! -d /tmp/hg633-snr-operation || { echo DSL_QUERY_BUSY_SNR_CHANGE >&2;exit 75; }
 case "$*" in
  'is-dev-ready'|'version'|'get-dsl-status'|'get-dsl-stats'|'get-dsl-stats-sht'|'get-profile'|'get-bitswap'|'get-sra'|'get-pm'|'get-layer2-mode'|'get-ptm-stats'|'get-atm-total-stats'|'get-dfe-info'|'eth-status'|'resource-info'|'get-psd'|'get-atm-bond'|'get-ptm-bond'|'print-l2mode'|'get-sos us'|'get-sos ds'|'get-hs-tone A43'|'get-hs-tone B43'|'get-hs-tone V43') ;;
  'get-conn '[0-7]|'get-atm-ch-stats '[0-7]) ;;
