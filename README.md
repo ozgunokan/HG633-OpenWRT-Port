@@ -1,6 +1,6 @@
 # Huawei HG633 OpenWRT Port
 
-Huawei HG633 için OpenWrt Backfire 10.03.1 / vendor Linux 2.6.30 tabanlı geliştirme deposu. Güncel upstream OpenWrt hedefi değildir. Son doğrulanan çekirdek **#49 SMP PREEMPT**, kullanıcı alanı kaynak anlık görüntüsü **2026-10-26**.
+Huawei HG633 için OpenWrt Backfire 10.03.1 / vendor Linux 2.6.30 tabanlı geliştirme deposu. Güncel upstream OpenWrt hedefi değildir. Son doğrulanan çekirdek **#49 SMP PREEMPT**, kullanıcı alanı kaynak anlık görüntüsü **2026-10-30**.
 
 ## Nereden başlamalı?
 
@@ -55,6 +55,6 @@ LAN3 şimdilik ayrı tutuluyor. Normal LAN'a katılması sonraki geliştirme ad�
 
 Ethernet PPPoE + VLAN 35, çift bant Wi-Fi, kalıcı DATA, LuCI güncelleme/ayar yönetimi, RPS ve FQ-CoDel SQM kullanılıyor. LAN4 ölçümleri SQM kapalı yaklaşık 92 Mbps; SQM 90/45 açık yaklaşık 84/42 Mbps. Bunlar bu cihaz/hat üzerindeki ölçümlerdir.
 
-DSL gerçek hatta ShowTime, PPP kimlik doğrulama ve IP alma aşamalarını geçti. **DSL üzerinden internet erişimi ve saha testi bağlantı temizliği henüz tamamlanmadı.** Ayrıntılar [durum belgesinde](docs/STATUS.md).
+DSL VDSL/PTM VLAN35 now passed public DNS and certificate-verified HTTPS, real Wi-Fi client NAT, saved LuCI PPPoE settings and automatic reconnect after reboot (2026-10-30). ADSL and fresh DATA installation remain unverified. See [DSL WAN setup and limits](docs/DSL-WAN.md).
 
 Kaynak dosyalarının mevcut lisans/telif bildirimleri korunur. Üçüncü taraf bileşenler için ilgili dizindeki lisans geçerlidir; tüm ağacı tek lisans altında yeniden lisansladığımız anlamına gelmez.
