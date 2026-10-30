@@ -1,0 +1,200 @@
+{
+  "date": "2026-10-31",
+  "device": "HG633",
+  "firmware": "1.02.39",
+  "DSP": "G3_01.52.09",
+  "scope": "Margin offset and showtime monitoring; one reversible known raw6 repeat; no offset/monitor writes",
+  "GET49": {
+    "operation": 0,
+    "parameter": 49,
+    "response_bytes": 5,
+    "live_hex": "0000000000",
+    "value": 0,
+    "monitor_enable": 0,
+    "timeout_config": 0,
+    "consumer": "0x600f2478",
+    "consumer_destinations": [
+      "0x604d8f50",
+      "0x604d8f51",
+      "0x602bd52e"
+    ],
+    "value_and_timeout_low8_used": true,
+    "monitor_consumer": "0x602959c8",
+    "interpretation": "enable/threshold/timed state intervention; not another proven training-target setter",
+    "runtime_timeout_default_byte": 255,
+    "config_runtime_timeout_same": false,
+    "setter_executed": false
+  },
+  "offset_reporting": {
+    "init_function": "0x60122e7c",
+    "report_function": "0x601e9ba4",
+    "offset_flag_DSP": "0x602be834",
+    "line0_offset_bytes_DSP": "0x602be850",
+    "offset_signed8_instruction": "0x601ea4d0: 00bb23 = sext a11,a11,7",
+    "reported_DS_store": "0x601ea4d8",
+    "report_branch": "integerized margin minus signed offset plus2; conditional near-target normalization",
+    "exact_external_physical_margin_calibrated": false,
+    "initializer_field_is_not_proven_instantaneous_external_measurement": true,
+    "SEXT_reference": "https://raw.githubusercontent.com/qemu/qemu/master/target/xtensa/core-dc233c/xtensa-modules.c.inc",
+    "SEXT_reference_SHA256": "c258f098905b38d11e7bf8362901ea8336087ec6216002297d904efa235c882f",
+    "phases": {
+      "original0": {
+        "runtime_training_raw": 0,
+        "sync_kbps": [
+          64748,
+          15353
+        ],
+        "reported_DS_tenths_db": 79,
+        "offset_flag": 1,
+        "offset_bytes_hex": "0a0a090900000000",
+        "offset_signed_bytes": [
+          10,
+          10,
+          9,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        "related_initialization_margin_tenths_db": 90,
+        "bound_float": 8.0,
+        "arithmetic_from_initialization_field": {
+          "seed_minus_signed_offset_plus2": 82,
+          "after_near_target_normalization": 80
+        },
+        "showtime_monitor_enable": 0,
+        "showtime_runtime_timeout_byte": 255,
+        "DS_CRC": 3,
+        "DS_FEC": 27,
+        "showtime_seconds": 11821
+      },
+      "trial6": {
+        "runtime_training_raw": 6,
+        "sync_kbps": [
+          72424,
+          15353
+        ],
+        "reported_DS_tenths_db": 80,
+        "offset_flag": 1,
+        "offset_bytes_hex": "f5f6f5f500000000",
+        "offset_signed_bytes": [
+          -11,
+          -10,
+          -11,
+          -11,
+          0,
+          0,
+          0,
+          0
+        ],
+        "related_initialization_margin_tenths_db": 69,
+        "bound_float": 8.0,
+        "arithmetic_from_initialization_field": {
+          "seed_minus_signed_offset_plus2": 82,
+          "after_near_target_normalization": 80
+        },
+        "showtime_monitor_enable": 0,
+        "showtime_runtime_timeout_byte": 255,
+        "DS_CRC": 0,
+        "DS_FEC": 0,
+        "showtime_seconds": 61
+      },
+      "restored0": {
+        "runtime_training_raw": 0,
+        "sync_kbps": [
+          64845,
+          15353
+        ],
+        "reported_DS_tenths_db": 80,
+        "offset_flag": 1,
+        "offset_bytes_hex": "0909090900000000",
+        "offset_signed_bytes": [
+          9,
+          9,
+          9,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        "related_initialization_margin_tenths_db": 89,
+        "bound_float": 8.0,
+        "arithmetic_from_initialization_field": {
+          "seed_minus_signed_offset_plus2": 82,
+          "after_near_target_normalization": 80
+        },
+        "showtime_monitor_enable": 0,
+        "showtime_runtime_timeout_byte": 255,
+        "DS_CRC": 0,
+        "DS_FEC": 0,
+        "showtime_seconds": 7
+      }
+    },
+    "normalization_explanation": "Static arithmetic and reversible co-change strongly support why reported8.0 stays near configured bound; full instantaneous float source was not live-read.",
+    "baseline_old_line_pre_retrain_reported_tenths_db": 80,
+    "arithmetic_limit": "Uses related initialization field, not live pre-subtraction float; first baseline sample reported79, a later old-line sample80. Not an exact reconstruction of every instantaneous report."
+  },
+  "separate_small_offset_branch": {
+    "function": "0x602843b0",
+    "mode_gate": [
+      3,
+      5
+    ],
+    "matched_mode_names": [
+      "ADSL2",
+      "ADSL2+"
+    ],
+    "different_mode6_name": "VDSL2",
+    "special_range_tenths_db": [
+      54,
+      59
+    ],
+    "not_a_generic_offset_setter": true,
+    "applies_to_live_VDSL_proven": false
+  },
+  "transfer_checks": {
+    "download_20MB_Bps": [
+      7965290,
+      8079978
+    ],
+    "upload_5MB_Bps": 1703783,
+    "all_HTTP200": true,
+    "all_curl_exit0": true
+  },
+  "readonly_tool": {
+    "source": "tools/dsl-research/phy-readonly.c",
+    "source_SHA256": "d59c40e5dbfa38e18024be46ad8654556f5fea9359cd0601a43577eb219968da",
+    "default_GET48_frame": "2374722300000030000000005137",
+    "showtime_GET49_frame": "2374722300000031000000005137",
+    "both_native_frame_selftests": "passed",
+    "native_strict_build": "passed",
+    "ARM_static_strict_build": "passed",
+    "GET48_live": "01010000",
+    "GET49_live": "0000000000",
+    "SET_path_added": false
+  },
+  "final": {
+    "PHY": "01010000",
+    "runtime_training_raw": 0,
+    "sync_kbps": [
+      64845,
+      15353
+    ],
+    "reported_SNR_db": [
+      8.0,
+      15.4
+    ],
+    "WAN": "CONNECTED",
+    "DSL_ping": [
+      2,
+      2
+    ],
+    "whole_device_reboot": false,
+    "temporary_probes_removed": true,
+    "memory_node_removed": true,
+    "temporary_Lenovo_route_removed": true,
+    "permanent_SNR_control_added": false
+  }
+}

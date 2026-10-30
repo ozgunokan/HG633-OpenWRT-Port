@@ -114,7 +114,7 @@ of the DSP field's physical meaning and the earlier raw9 restart.
 ## Replication with real DSL-bound HTTPS traffic
 
 The isolated runtime-field trials were repeated with fixed raw values 1, 2, 8
-and then 6, each from original0 and followed by verified original0 restoration
+and then 6, each from original 0 and followed by verified original 0 restoration
 and a normal retrain. The same boot survived all four trials. The matched-code
 guard and 150-second automatic restoration remained active. The normal PHY
 configuration stayed 01010000. Each trial observed 59 seconds of ShowTime and
@@ -221,3 +221,77 @@ without a device reboot. Final state was 64748/15353 kbps, 8.0/15.5 dB, CONNECTE
 and 2/2 DSL-bound ping. Temporary executables, memory node and management route
 were removed. Second-router SQM remains disabled as requested. No production
 SNR setter or persistent tuning was introduced.
+
+## 2026-10-31: offset reporting and showtime-monitor distinction
+
+The read-only DSP probe now also accepts --showtime (fixed GET49) and
+--selftest-showtime (prints its frame without opening a socket). The original
+no-argument GET48 and --selftest behavior is preserved. No arbitrary parameter
+or SET path was added. Both native frame tests and strict native/static ARM
+builds passed. Live GET49 returned 0000000000: value 0, monitor disabled, timeout 0;
+GET48 still returned 01010000. No showtime setter was executed.
+
+Static tracing found the showtime setter's consumer at 0x600f2478. It copies an
+enable byte, a threshold byte, and a timeout byte; the latter two use the low 8
+bits of their configured 16-bit fields. A consumer at 0x602959c8 skips work when
+disabled, otherwise compares a margin, increments a counter and enters a state
+intervention path after the timeout. This is evidence of threshold monitoring,
+not a second qualified training-target control. Live monitor-enable was 0; its
+runtime timeout byte was 255 even though the configuration getter returned 0.
+A configuration mirror must not be assumed identical to runtime defaults.
+
+### Active calibration changes explain the apparently unchanged display
+
+The calibration flag at DSP 0x602be834 was 1. The line0 offset bytes starting at
+0x602be850 changed during one bounded repeat of the previously tested runtime 6.
+No calibration flag/offset or monitor value was written by the research tools.
+
+| Phase | Related initialization field | First signed offset byte | Reported DS | Sync kbps |
+| --- | ---: | ---: | ---: | ---: |
+| Original 0 | 90 | +10 | 79, then 80 before retrain | 64748 |
+| Runtime 6 after retrain | 69 | -11 | 80 | 72424 |
+| Original 0 restored/retrained | 89 | +9 | 80 | 64845 |
+
+The full first four offset bytes were 10,10,9,9; then -11,-10,-11,-11; then 9,9,9,9.
+The bound float stayed 8.0. At0x601ea4d0 the previously unsupported instruction
+00bb23 is SEXT of an 8-bit value, not an unsigned offset. This encoding and its
+7-bit sign position were cross-checked against the official
+[QEMU Xtensa ISA definition](https://raw.githubusercontent.com/qemu/qemu/master/target/xtensa/core-dc233c/xtensa-modules.c.inc).
+The report path integerizes a margin, subtracts that signed byte, adds 2, and has
+a nearby comparison that normalizes a result strictly between target and
+target+5 to the target. Using the observed initialization fields as the input gives these explanatory
+examples (not a reconstruction of every instantaneous floating-point sample):
+
+- 90-(+10)+2=82, then80;
+- 69-(-11)+2=82, then80;
+- 89-(+9)+2=82, then80.
+
+This static arithmetic and reversible co-change strongly support why reported
+8.0 dB can remain near the negotiated bound while training behavior and speed
+change. The initialization field is NOT independently proven to be an
+instantaneous external physical measurement. The complete live floating-point
+source immediately before subtraction was not sampled. Thus this does not yet
+justify presenting69 as a calibrated instantaneous 6.9 dB measurement, nor does
+it establish a universal Training_margin dB scale. It does establish that using
+only the final reported margin to judge the knob's effect is insufficient.
+The baseline also reported 7.9 at one sample, so the display is not literally
+frozen at 8.0 in all conditions.
+
+A different offset print at 0x602843b0 is guarded by modes 3/5, whose diagnostic
+labels are ADSL2/ADSL2+; mode 6 is VDSL2. Its narrow 54..59 correction must not be
+mistaken for a generic user offset setter or assumed active on this VDSL line.
+The shared calibration flag being 1 alone is not proof of every branch executing.
+
+The repeated raw6 trial reached 72424/15353 kbps. Two 20 MB HTTPS downloads measured
+63.72/64.64 Mbps and a 5 MB upload 13.63 Mbps. At 61 seconds of ShowTime downstream
+CRC/FEC were 0/0; inherited upstream CRC/FEC remained 11/682. This is short-term
+validation, not long-term stability qualification. The original 0 baseline had
+11821 seconds of ShowTime with 3 downstream CRC and 27 FEC; that observation
+qualifies only the unchanged default session, not the boosted margin setting.
+
+After restoration, normal PHY configuration was 01010000, sync 64845/15353 kbps,
+reported margins 8.0/15.4 dB, PPP CONNECTED and DSL-bound ping 2/2. The same device
+boot survived this trial. Temporary executables, memory node and owned Lenovo
+route were removed. No firmware flash, saved WAN modification, offset/monitor
+write or persistent SNR tuning was performed. Sanitized evidence is in
+[the margin-path report](../tests/reports/dsl-margin-paths-20261031.json).
