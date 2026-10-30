@@ -45,8 +45,9 @@ and SNR 8.0/15.5 dB in the same boot. PPP initially received PAP rejections;
 restarting only its existing saved-profile client restored CONNECTED and 2/2
 DSL-bound ping. Saved and active credentials matched; none were changed.
 This narrows the fault but does not establish why the raw9 trial restarted.
-Further writes are deferred until the restart is understood. No production
-payload, driver, kernel, bootloader, factory data or saved WAN settings changed.
+Later explicitly authorized, smaller and isolated trials are described below. The
+raw9 restart mechanism remains unresolved. No production payload, driver, kernel,
+bootloader, factory data or saved WAN settings changed.
 
 ## Static check
 
@@ -58,3 +59,54 @@ Only run the no-argument probe on this matched firmware and an idle debug channe
 The optional Xtensa MINU encoding used to examine the training consumer can be
 checked against the [QEMU Xtensa ISA definitions](https://github.com/qemu/qemu/blob/master/target/xtensa/core-dc233c/xtensa-modules.c.inc).
 A raw field clamp alone does not establish its effective physical units.
+
+## Follow-up: setvnmargin and isolated runtime field
+
+The matched DSP image contains a setvnmargin handler that reads/writes one signed
+byte and prints `Current Vn Margin = %d dB`. A code-fingerprinted reserved-RAM
+alias confirmed its live default was 10. An authorized bounded equivalent state
+write changed 10 to 9 and restored 10; the console command itself was not invoked.
+No immediate rate/SNR change was observed. A retrain reached 64748/15353 kbps,
+SNR 8.0/15.5 dB, compared with 65062/15353 before and 64981/15353 after restoration.
+The VN byte was not sampled throughout that retrain, so persistence during
+training is unverified. This trial does not establish that setvnmargin is a
+working target-SNR control, nor that all values are ineffective.
+
+A smaller full-PHY trial at raw Training_margin=1 reached 76795/15353 kbps,
+versus about 65 Mbps before and 65086/15353 after restoration. It did not reboot.
+Unlike the earlier raw9 tool, this tool also released the debug-owner socket
+immediately after SET, so the cause of the earlier restart cannot be isolated
+from this comparison. A same-value full-PHY SET at 0 transiently changed reported
+SNR to 4.8 dB without a rate change; the full setter has a reporting or runtime
+side effect and cannot alone isolate the margin field.
+
+To remove that confound, a separate guarded tool changed only the 16-bit runtime
+Training_margin field from 0 to 1, leaving the normal PHY configuration at
+01010000. The runtime value was read back as 1 at every retrain poll. Results:
+
+| Phase | Downstream kbps | Upstream kbps | Settled SNR dB |
+| --- | ---: | ---: | --- |
+| Original runtime 0 | approximately 65000 | 15353 | 8.0 / 15.5 |
+| Isolated runtime 1 | 76795 | 15353 | 8.0 / 15.5 |
+| Restored runtime 0, retrained | 64775 | 15353 | 8.0 / 15.5 |
+
+The runtime-1 observation lasted only 33 seconds of ShowTime. Downstream CRC,
+FEC and errored seconds were zero at its end; inherited upstream CRC/FEC counters
+were 1/58. This is short-term synchronization evidence, not a stability or
+throughput qualification. No controlled download was performed during this
+isolated trial. The earlier runner labeled AFTER_TRAFFIC is only a timed
+snapshot, not evidence of a traffic generator. Its first variant aborted on an
+overly short PPP-shutdown guard and must not be counted as a negative DSL result.
+
+The original runtime 0 was read-back verified and retrained successfully. PPP
+was closed gracefully before each DSL cut and restarted using the unchanged
+saved profile after ShowTime. Final state: CONNECTED, 64775/15353 kbps, SNR
+8.0/15.5 dB and 2/2 DSL-bound ping, without reboot during these follow-ups.
+Temporary research executables and the private memory node were removed.
+
+All writes were temporary, fixed-address, matched-code guarded and independently
+restored. The raw value 1 has NOT been established as 1 dB, and the unchanged
+reported SNR means a target-SNR adjustment is still unproven. No production SNR
+slider, boot-time patch or persistent tuning was added. Further work requires
+repeatability, controlled data traffic, longer error observation and clarification
+of the DSP field's physical meaning and the earlier raw9 restart.

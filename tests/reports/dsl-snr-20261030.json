@@ -68,5 +68,90 @@
     "host_GET_frame_selftest": "passed",
     "GET_frame_hex": "2374722300000030000000005137"
   },
-  "further_live_margin_writes": "not performed after unexpected restart"
+  "further_live_margin_writes": "explicitly authorized smaller full-PHY and isolated reserved-runtime trials; original restored",
+  "followup": {
+    "setvnmargin": {
+      "console_invoked": false,
+      "equivalent_signed_byte_write": [
+        10,
+        9,
+        10
+      ],
+      "immediate_effect_observed": false,
+      "trial_sync_kbps": [
+        64748,
+        15353
+      ],
+      "trial_snr_db": [
+        8.0,
+        15.5
+      ],
+      "value_persistence_through_retrain_verified": false,
+      "working_target_snr_control_proven": false
+    },
+    "full_PHY_raw1": {
+      "trial_sync_kbps": [
+        76795,
+        15353
+      ],
+      "restored_sync_kbps": [
+        65086,
+        15353
+      ],
+      "reboot": false,
+      "confounds": [
+        "socket released immediately unlike raw9 tool",
+        "same-value full setter changed reported SNR transiently"
+      ]
+    },
+    "isolated_runtime_raw1": {
+      "normal_PHY_hex_unchanged": "01010000",
+      "runtime_sequence": [
+        0,
+        1,
+        0
+      ],
+      "trial_value_verified_each_retrain_poll": true,
+      "trial_sync_kbps": [
+        76795,
+        15353
+      ],
+      "restored_sync_kbps": [
+        64775,
+        15353
+      ],
+      "settled_trial_snr_db": [
+        8.0,
+        15.5
+      ],
+      "observation_showtime_seconds": 33,
+      "trial_downstream_crc": 0,
+      "trial_downstream_fec": 0,
+      "trial_downstream_es": 0,
+      "controlled_download_during_trial": false,
+      "long_term_stability_qualified": false,
+      "raw1_means_1db_verified": false,
+      "original_runtime_restore_readback_verified": true,
+      "reboot": false
+    },
+    "first_runtime_runner": "aborted before trial retrain because PPP shutdown guard too short; not a negative DSL result",
+    "final": {
+      "WAN": "CONNECTED",
+      "sync_kbps": [
+        64775,
+        15353
+      ],
+      "snr_db": [
+        8.0,
+        15.5
+      ],
+      "DSL_bound_ping": [
+        2,
+        2
+      ],
+      "original_PHY_hex": "01010000",
+      "temporary_executables_removed": true,
+      "memory_node_removed": true
+    }
+  }
 }
