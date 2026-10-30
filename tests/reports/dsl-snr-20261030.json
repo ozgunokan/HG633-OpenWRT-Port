@@ -153,5 +153,225 @@
       "temporary_executables_removed": true,
       "memory_node_removed": true
     }
+  },
+  "training_margin_replication": {
+    "temporary_runtime_values": {
+      "1": {
+        "sync_kbps": [
+          76795,
+          15353
+        ],
+        "attainable_downstream_kbps": 97504,
+        "reported_snr_db": [
+          8.0,
+          15.5
+        ],
+        "showtime_observation_seconds": 59,
+        "downstream_counters": {
+          "crc": 0,
+          "fec": 0,
+          "es": 0
+        },
+        "upstream_counters_before": {
+          "crc": 1,
+          "fec": 58
+        },
+        "upstream_counters_end": {
+          "crc": 1,
+          "fec": 58
+        },
+        "HTTPS_sample": {
+          "bytes": 20000000,
+          "HTTP": 200,
+          "Bps": 5146627,
+          "exit": 0,
+          "path": "Lenovo shop Wi-Fi -> second router -> HG633 DSL; phone USB excluded"
+        },
+        "restored_sync_kbps": [
+          64822,
+          15353
+        ],
+        "runtime_original0_restore_verified": true,
+        "normal_PHY_config_unchanged": true,
+        "reboot_observed": false,
+        "final_WAN": "CONNECTED",
+        "final_DSL_ping": [
+          2,
+          2
+        ]
+      },
+      "2": {
+        "sync_kbps": [
+          76795,
+          15353
+        ],
+        "attainable_downstream_kbps": 94920,
+        "reported_snr_db": [
+          8.0,
+          15.5
+        ],
+        "showtime_observation_seconds": 59,
+        "downstream_counters": {
+          "crc": 0,
+          "fec": 3,
+          "es": 0
+        },
+        "upstream_counters_before": {
+          "crc": 1,
+          "fec": 58
+        },
+        "upstream_counters_end": {
+          "crc": 1,
+          "fec": 58
+        },
+        "HTTPS_sample": {
+          "bytes": 20000000,
+          "HTTP": 200,
+          "Bps": 5151150,
+          "exit": 0,
+          "path": "Lenovo shop Wi-Fi -> second router -> HG633 DSL; phone USB excluded"
+        },
+        "restored_sync_kbps": [
+          65016,
+          15353
+        ],
+        "runtime_original0_restore_verified": true,
+        "normal_PHY_config_unchanged": true,
+        "reboot_observed": false,
+        "final_WAN": "CONNECTED",
+        "final_DSL_ping": [
+          2,
+          2
+        ]
+      },
+      "6": {
+        "sync_kbps": [
+          72428,
+          15353
+        ],
+        "attainable_downstream_kbps": 80340,
+        "reported_snr_db": [
+          8.0,
+          15.4
+        ],
+        "showtime_observation_seconds": 59,
+        "downstream_counters": {
+          "crc": 0,
+          "fec": 1,
+          "es": 0
+        },
+        "upstream_counters_before": {
+          "crc": 1,
+          "fec": 58
+        },
+        "upstream_counters_end": {
+          "crc": 3,
+          "fec": 193
+        },
+        "HTTPS_sample": {
+          "bytes": 20000000,
+          "HTTP": 200,
+          "Bps": 5127345,
+          "exit": 0,
+          "path": "Lenovo shop Wi-Fi -> second router -> HG633 DSL; phone USB excluded"
+        },
+        "restored_sync_kbps": [
+          65012,
+          15353
+        ],
+        "runtime_original0_restore_verified": true,
+        "normal_PHY_config_unchanged": true,
+        "reboot_observed": false,
+        "final_WAN": "CONNECTED",
+        "final_DSL_ping": [
+          2,
+          2
+        ]
+      },
+      "8": {
+        "sync_kbps": [
+          65074,
+          15353
+        ],
+        "attainable_downstream_kbps": 72764,
+        "reported_snr_db": [
+          8.0,
+          15.5
+        ],
+        "showtime_observation_seconds": 59,
+        "downstream_counters": {
+          "crc": 0,
+          "fec": 0,
+          "es": 0
+        },
+        "upstream_counters_before": {
+          "crc": 1,
+          "fec": 58
+        },
+        "upstream_counters_end": {
+          "crc": 1,
+          "fec": 58
+        },
+        "HTTPS_sample": {
+          "bytes": 20000000,
+          "HTTP": 200,
+          "Bps": 5143196,
+          "exit": 0,
+          "path": "Lenovo shop Wi-Fi -> second router -> HG633 DSL; phone USB excluded"
+        },
+        "restored_sync_kbps": [
+          65078,
+          15353
+        ],
+        "runtime_original0_restore_verified": true,
+        "normal_PHY_config_unchanged": true,
+        "reboot_observed": false,
+        "final_WAN": "CONNECTED",
+        "final_DSL_ping": [
+          2,
+          2
+        ]
+      }
+    },
+    "baseline_HTTPS_Bps": 5148748,
+    "baseline_HTTPS_bytes": 20000000,
+    "extra_raw6_HTTPS_Bps": 5169607,
+    "Lenovo_wifi_link_Mbps": 866.7,
+    "HG633_saved_SQM_kbps": {
+      "download": 90000,
+      "upload": 45000
+    },
+    "CPU0_download_sample": {
+      "total_ticks_delta": 301,
+      "idle_ticks_delta": 21,
+      "softirq_ticks_delta": 264,
+      "interpretation": "CPU0 near busy during sample; possible forwarding bottleneck, not proven sole cause"
+    },
+    "PTM_traffic_confirmed": true,
+    "throughput_gain_demonstrated": false,
+    "graded_sync_response_demonstrated": true,
+    "physical_dB_units_independently_verified": false,
+    "long_term_stability_qualified": false,
+    "persistent_configuration_changed": false,
+    "reboots_during_replication": 0,
+    "final_health": {
+      "sync_kbps": [
+        65012,
+        15353
+      ],
+      "SNR_db": [
+        8.0,
+        15.4
+      ],
+      "WAN": "CONNECTED",
+      "DSL_ping": [
+        2,
+        2
+      ],
+      "original_PHY_hex": "01010000",
+      "temporary_probes_removed": true,
+      "temporary_memory_node_removed": true,
+      "owned_Lenovo_host_route_removed": true
+    }
   }
 }

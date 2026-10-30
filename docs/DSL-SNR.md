@@ -110,3 +110,47 @@ reported SNR means a target-SNR adjustment is still unproven. No production SNR
 slider, boot-time patch or persistent tuning was added. Further work requires
 repeatability, controlled data traffic, longer error observation and clarification
 of the DSP field's physical meaning and the earlier raw9 restart.
+
+## Replication with real DSL-bound HTTPS traffic
+
+The isolated runtime-field trials were repeated with fixed raw values 1, 2, 8
+and then 6, each from original0 and followed by verified original0 restoration
+and a normal retrain. The same boot survived all four trials. The matched-code
+guard and 150-second automatic restoration remained active. The normal PHY
+configuration stayed 01010000. Each trial observed 59 seconds of ShowTime and
+automatically completed one 20 MB HTTPS download through the DSL path.
+
+| Runtime raw | Downstream sync kbps | Attainable kbps | Downstream CRC / FEC at end |
+| --- | ---: | ---: | --- |
+| 1 | 76795 | 97504 | 0 / 0 |
+| 2 | 76795 | 94920 | 0 / 3 |
+| 6 | 72428 | 80340 | 0 / 1 |
+| 8 | 65074 | 72764 | 0 / 0 |
+
+Upstream sync stayed 15353 kbps. Value 8 closely reproduced the approximately
+65 Mbps default0 result, while 6 gave an intermediate rate. Thus the response
+is graded, not simply a zero/nonzero switch. This supports a training-margin
+interpretation; it does not independently establish calibrated dB units. The
+reported downstream SNR remained 8.0 dB in every case and must not be relabeled
+as the written value. The attainable-rate figure is also a vendor estimate.
+
+The raw6 trial's upstream CRC counter rose 1 to 3 and FEC 58 to 193; downstream
+CRC stayed 0 and FEC reached 1. The other trials ended at inherited upstream
+CRC/FEC 1/58. These short windows are not long-term stability evidence, and the
+upstream counter window remains distinct from the modem's current session.
+
+Every 20 MB transfer returned HTTP200 and curl exit0. Baseline and all trial
+samples clustered around 41 Mbps, so faster negotiated sync has NOT yet produced
+a demonstrated throughput gain. Lenovo's Wi-Fi link was 866.7 Mbps; HG633 saved
+SQM rates were 90000/45000 kbps. A simultaneous raw6 download sample found CPU0
+busy for 280 of 301 ticks, including 264 softirq ticks; this suggests a possible
+forwarding bottleneck but does not isolate its cause. No queue, offload, wireless,
+firewall or WAN-profile settings were changed to improve the benchmark.
+
+After the last trial original runtime0 was read-back verified, the line
+retrained to 65012/15353 kbps, PPP returned CONNECTED and DSL-bound ping succeeded
+2/2. Temporary probes, memory node and Lenovo management route were removed
+after final checks. No firmware update, production SNR control, persistent tuning
+or requested whole-device reboot was involved. Further qualification needs an
+independent actual-margin measurement, longer error monitoring, a throughput
+path without the observed ceiling, and a robust supported setter/startup lifecycle.
