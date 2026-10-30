@@ -196,5 +196,66 @@
     "memory_node_removed": true,
     "temporary_Lenovo_route_removed": true,
     "permanent_SNR_control_added": false
+  },
+  "additional_target_and_test_paths": {
+    "scope": "Static analysis plus one read-only baseline snapshot; no retrain or tuning write in this follow-up",
+    "live_original0_flags": {
+      "diagnostic_mode": 6,
+      "diagnostic_mode_label": "VDSL2",
+      "TR100": 0,
+      "BT_margin_CRC": 0,
+      "case_1c": 0,
+      "case_1e": 0,
+      "Training_margin_runtime_raw": 0,
+      "reported_DS_margin_raw": 80,
+      "offset_flag": 1,
+      "offset_bytes": "0909090900000000",
+      "PHY_or_firmware_modified": false
+    },
+    "test_flag_paths": {
+      "TR100_DSP": "0x604e2c16",
+      "BT_margin_CRC_DSP": "0x604e2c1a",
+      "training_consumer_DSP": "0x600f1a60",
+      "direct_Training_consumer_write_to_these_flags_found": false,
+      "absence_during_raw6_retrain_proven": false,
+      "note": "Separate addresses and gate paths; a baseline0 snapshot does not establish every subsequent algorithmic effect during another margin trial."
+    },
+    "VDSL_received_margin_fields": {
+      "function": "0x6023070c",
+      "context_addend": "0x1cf60",
+      "TARSNRMds_input_offset": "0x10aa",
+      "TARSNRMds_mask_bits": 9,
+      "TARSNRMds_destination_offset": "0x1082",
+      "MINSNRMds_input_offset": "0x10ac",
+      "MINSNRMds_destination_offset": "0x1084",
+      "MAXSNRMds_input_offset": "0x10ae",
+      "MAXSNRMds_destination_offset": "0x1086",
+      "MAXSNRMds_constant_write": {
+        "instruction": "0x6023081c: movi a15,0x1e0; 0x60230822: s16i a15,a2,134 after addmi+0x1000",
+        "raw": 480,
+        "physical_dB_interpretation_verified": false
+      },
+      "local_user_target_SET_proven": false,
+      "interpretation": "Parameter/message decoder and local policy override; not an independently verified user-facing target-margin setter"
+    },
+    "search_limits": {
+      "raw_pattern_hits_are_not_symbolic_address_proofs": true,
+      "indirect_and_copied_structure_Training_reads_not_exhaustively_resolved": true,
+      "new_working_target_control_found": false
+    },
+    "final": {
+      "sync_kbps": [
+        64845,
+        15353
+      ],
+      "state": "ShowTime",
+      "WAN": "CONNECTED",
+      "DSL_ping": [
+        2,
+        2
+      ],
+      "temporary_reader_and_node_removed": true,
+      "owned_route_removed": true
+    }
   }
 }

@@ -295,3 +295,34 @@ boot survived this trial. Temporary executables, memory node and owned Lenovo
 route were removed. No firmware flash, saved WAN modification, offset/monitor
 write or persistent SNR tuning was performed. Sanitized evidence is in
 [the margin-path report](../tests/reports/dsl-margin-paths-20261031.json).
+
+### Further target/test-path checks on 2026-10-31
+
+A later read-only baseline snapshot confirmed diagnostic mode 6 (VDSL2), runtime
+Training_margin 0, TR100 flag 0 at DSP 0x604e2c16, BT Margin CRC flag 0 at 0x604e2c1a,
+and two related case bytes 0. The calibration offset flag remained 1 and its first
+four offset bytes were 9/9/9/9. No test flag, margin or line state was written.
+Separate flag destinations and setter consumers do not establish that every
+indirect algorithmic interaction is absent: these flags were not sampled during
+the earlier raw6 retrain, so do not claim that live condition was proven too.
+
+The VDSL margin-field decoder at 0x6023070c forms a context+0x1cf60 pointer and
+extracts nine bits from offsets 0x10aa,0x10ac and0x10ae into fields 0x1082,0x1084
+and0x1086. Adjacent log labels identify TARSNRMds, MINSNRMds and MAXSNRMds.
+After copying MAXSNRMds, instructions at 0x6023081c..0x60230822 overwrite its
+stored value with raw 0x1e0 (480). This demonstrates a local firmware policy
+write to the maximum-margin field. Its exact physical encoding and live effect
+are unqualified; do not call 480 an adjustable 48 dB target or confuse the maximum
+limit with TARSNRMds. The decoder is not evidence of a local user target SET API.
+
+The TR100/BT code contains explicit test gates, constants and compatibility
+cases. No new generally usable target-margin control was qualified from them.
+Searching byte patterns for offset 96 also produced many stack/table/other-struct
+loads: decoding an instruction does not prove it addresses Training_margin.
+The complete indirect/copy path that consumes that field remains unresolved;
+no claim of exhaustive absence or generic control support is justified.
+
+The read-only follow-up left the line at 64845/15353 kbps, ShowTime and PPP
+CONNECTED with 2/2 DSL-bound ping. The temporary reader, memory node and owned
+Lenovo route were removed. Reviewed production payloads and firmware images
+were unchanged.
