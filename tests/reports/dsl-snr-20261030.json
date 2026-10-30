@@ -373,5 +373,153 @@
       "temporary_memory_node_removed": true,
       "owned_Lenovo_host_route_removed": true
     }
+  },
+  "SQM_off_speed_and_display": {
+    "second_router_SQM": "disabled at owner request before these tests",
+    "prior_second_router_limits_kbps": [
+      45000,
+      12000
+    ],
+    "HG633_SQM_unchanged": true,
+    "baseline_original0_download_20MB_Bps": [
+      7089654,
+      6895044
+    ],
+    "measurements": {
+      "raw6": {
+        "sync_kbps": [
+          72703,
+          15353
+        ],
+        "download_20MB_Bps": [
+          8136544,
+          8124763
+        ],
+        "download_Mbps": [
+          65.092,
+          64.998
+        ],
+        "DS_CRC": 0,
+        "DS_FEC": 0,
+        "downstream_reported_margin_raw": 80,
+        "upstream_reported_margin_raw": -512,
+        "upstream_report_valid": false,
+        "showtime_seconds": 60,
+        "original0_restored_verified": true,
+        "WAN_recovered": "CONNECTED",
+        "whole_device_reboot": false
+      },
+      "raw1": {
+        "sync_kbps": [
+          76795,
+          15353
+        ],
+        "download_20MB_Bps": [
+          8573641,
+          8231702
+        ],
+        "download_Mbps": [
+          68.589,
+          65.854
+        ],
+        "DS_CRC": 0,
+        "DS_FEC": 0,
+        "downstream_reported_margin_raw": 80,
+        "upstream_reported_margin_raw": 155,
+        "upstream_report_valid": true,
+        "showtime_seconds": 58,
+        "original0_restored_verified": true,
+        "WAN_recovered": "CONNECTED",
+        "whole_device_reboot": false
+      },
+      "raw6_diagnostic": {
+        "sync_kbps": [
+          72183,
+          15353
+        ],
+        "download_20MB_Bps": [
+          7884029,
+          7909846
+        ],
+        "download_Mbps": [
+          63.072,
+          63.279
+        ],
+        "DS_CRC": 0,
+        "DS_FEC": 3,
+        "downstream_reported_margin_raw": 80,
+        "upstream_reported_margin_raw": -512,
+        "upstream_report_valid": false,
+        "showtime_seconds": 58,
+        "original0_restored_verified": true,
+        "WAN_recovered": "CONNECTED",
+        "whole_device_reboot": false,
+        "vendor_average_raw": {
+          "DS": 80,
+          "US": -512
+        },
+        "upload_5MB_Bps": 1671843
+      }
+    },
+    "original0_upload_5MB_Bps": 1661198,
+    "HTTP_samples": "all listed samples200, exact payload bytes and curl exit0; phone USB excluded",
+    "rejected_larger_sample": {
+      "bytes_requested": 100000000,
+      "HTTP": 403,
+      "counted_as_success": false
+    },
+    "fresh_HTTP_UI_at_raw6": {
+      "downstream": "72703 kbps",
+      "SNR_down": "8.0",
+      "unit": "dB",
+      "cache_age_seconds": 2.66
+    },
+    "exact_status_UI_at_raw1": {
+      "driver_DS_margin": 80,
+      "UI_down": "8.0",
+      "unit": "dB",
+      "sync_kbps": 76795
+    },
+    "vendor_average_printer_scale": {
+      "DS_signed16_DSP": "0x602d293c",
+      "US_signed16_DSP": "0x602d29fc",
+      "printer": "0x600f7694",
+      "divide_by": 10.0,
+      "float_division_helper": "0x602b4f50",
+      "trial6_DS_raw": 80,
+      "trial6_DS_dB": 8.0,
+      "unavailable_sentinel": -512,
+      "UI_scale_verified": true,
+      "Training_margin_dB_units_independently_verified": false
+    },
+    "readonly_probe": {
+      "source": "tools/dsl-research/average-margin-readonly.c",
+      "source_sha256": "138d722fbb152b3c426ccdc60cfbc121e08d3b2916dfc2429c154d0a9ae51cf6",
+      "native_strict_build": "passed",
+      "ARM_static_strict_build": "passed",
+      "live_original0_guard_and_read": "passed",
+      "SET_or_memory_writes": false
+    },
+    "throughput_increase_demonstrated": true,
+    "long_term_stability_qualified": false,
+    "final": {
+      "runtime_training_raw": 0,
+      "sync_kbps": [
+        64748,
+        15353
+      ],
+      "SNR_db": [
+        8.0,
+        15.5
+      ],
+      "WAN": "CONNECTED",
+      "DSL_ping": [
+        2,
+        2
+      ],
+      "temporary_probes_and_node_removed": true,
+      "owned_Lenovo_route_removed": true,
+      "production_SNR_control_added": false
+    }
   }
 }

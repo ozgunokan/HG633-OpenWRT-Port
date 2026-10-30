@@ -147,10 +147,77 @@ busy for 280 of 301 ticks, including 264 softirq ticks; this suggests a possible
 forwarding bottleneck but does not isolate its cause. No queue, offload, wireless,
 firewall or WAN-profile settings were changed to improve the benchmark.
 
-After the last trial original runtime0 was read-back verified, the line
+After the last trial original runtime 0 was read-back verified, the line
 retrained to 65012/15353 kbps, PPP returned CONNECTED and DSL-bound ping succeeded
 2/2. Temporary probes, memory node and Lenovo management route were removed
 after final checks. No firmware update, production SNR control, persistent tuning
 or requested whole-device reboot was involved. Further qualification needs an
 independent actual-margin measurement, longer error monitoring, a throughput
 path without the observed ceiling, and a robust supported setter/startup lifecycle.
+
+## Second-router SQM removed: real speed and display qualification
+
+The owner identified SQM on the downstream OpenWrt router. Its saved limits were
+45000/12000 kbps. At the owner's request that queue was stopped and its enabled
+flag persisted as 0, preserving its other settings. NSS shaping qdiscs disappeared;
+the HG633's own SQM and all WAN settings stayed unchanged. The earlier approximately
+41 Mbps ceiling disappeared, so CPU activity alone did not establish its cause.
+
+Two 20 MB HTTPS downloads per phase were forced over shop Wi-Fi and the HG633 DSL
+path, excluding phone USB. All listed samples returned HTTP200, exact byte counts
+and curl exit0. A larger 100 MB request returned 403 and is excluded, not treated
+as successful throughput evidence; the helper now fails on HTTP errors.
+
+| Runtime field | Sync Mbps | Actual 20 MB download Mbps |
+| --- | ---: | --- |
+| Original 0 | 65.0 | 55.16, 56.72 |
+| 6 | 72.70 | 65.09,65.00 |
+| 1 | 76.80 | 68.59,65.85 |
+| 6, diagnostic repeat | 72.18 | 63.07,63.28 |
+
+The actual transfer gain is now demonstrated in short samples. A separate 5 MB
+zero-filled HTTPS upload measured 13.29 Mbps at original 0 and 13.37 Mbps during the
+diagnostic raw6 repeat. The transient upload file and its per-host route were
+removed in finally blocks. These short transfers do not establish sustained
+maximum throughput or long-term line stability.
+
+Downstream CRC/FEC at approximately one minute were 0/0 for the first raw6 and
+raw1 trials, and 0/3 for the diagnostic raw6 repeat. Some upstream diagnostic
+fields remained unavailable (-512) during the short raw6 windows, even while
+bidirectional HTTPS worked; early zero upstream counters must not be interpreted
+as proof of zero errors. The settled raw1 inherited upstream counters were 11 CRC
+and 681 FEC, unchanged from that trial's baseline. Counter window semantics and
+longer observation remain necessary for a stability assessment.
+
+### The display conversion is corroborated; Training_margin units remain distinct
+
+A fresh authenticated LuCI snapshot during raw6 showed 72703 kbps and SNR 8.0 dB,
+with cache age 2.66 seconds. During raw1, the UI's pure transformation was also
+checked against the exact same status sample: driver 80 became 8.0 dB at 76795 kbps.
+This rules out a stale browser/UI conversion as the explanation for that value.
+
+The matched vendor Average SNR Margin printer at 0x600f7694 reads signed 16-bit
+line 0 fields at DSP 0x602d293c (DS) and 0x602d29fc (US). Its recognized load/dataflow
+and software floating-point division helper 0x602b4f50 convert by 10.0 before the
+%3.1f output. A separate guarded read-only RAM probe observed DS 80 both at
+original runtime 0 and during raw6: the vendor diagnostic also corresponds to
+8.0 dB. The display's 0.1 dB conversion is therefore corroborated; changing its
+text to 6.0 solely because runtime 6 was written would misrepresent the source.
+This does not independently calibrate Training_margin's physical units or prove
+that the reported margin is an external measurement of the modified target.
+
+The reviewable probe is
+[average-margin-readonly.c](../tools/dsl-research/average-margin-readonly.c).
+It opens only the operator-owned private /tmp/hg633-snr-mem node read-only, checks
+48 exact bytes of the matched diagnostic code, and reads three fixed fields in
+reserved DSP RAM. It has no SET, write mapping, arbitrary-address option, firmware
+packaging or boot integration. Native and static ARM strict C11 builds passed;
+the reviewed probe also passed the matched live read at original 0. Unavailable
+-512 fields are printed as Unavailable, not as -51.2 dB. Do not run against an
+unmatched firmware or infer generic support for another board/firmware version.
+
+All three SQM-off trial sequences restored runtime 0, retrained and recovered PPP
+without a device reboot. Final state was 64748/15353 kbps, 8.0/15.5 dB, CONNECTED
+and 2/2 DSL-bound ping. Temporary executables, memory node and management route
+were removed. Second-router SQM remains disabled as requested. No production
+SNR setter or persistent tuning was introduced.
