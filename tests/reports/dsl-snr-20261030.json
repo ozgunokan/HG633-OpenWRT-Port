@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-30",
+  "device": "HG633",
+  "firmware": "1.02.39",
+  "dsp": "G3_01.52.09",
+  "transport": {
+    "host": "AF_NETLINK SOCK_RAW protocol 21",
+    "DSP_magic": "#tr#",
+    "DSP_debug_GET_type": 0,
+    "DSP_debug_SET_type": 1,
+    "parameter": 48,
+    "response_type": 2,
+    "PHY_bytes": 4,
+    "request_header_bytes": 14
+  },
+  "readonly_live_test": "passed",
+  "original_PHY_hex": "01010000",
+  "original_training_margin_raw": 0,
+  "bounded_trial_training_margin_raw": 9,
+  "trial_readback_PHY_hex": "01010009",
+  "other_PHY_bytes_preserved": true,
+  "trial_line_retrain_requested": true,
+  "reboot_observed_after_retrain": true,
+  "reboot_cause": "Uncommanded restart during raw9 retrain; owner confirms no power/reset action. Exact mechanism not established.",
+  "trial_retrain_result": "unqualified; RAM evidence lost across reboot",
+  "post_reboot_PHY_hex": "01010000",
+  "post_reboot_sync_kbps": {
+    "downstream": 64864,
+    "upstream": 15353
+  },
+  "post_reboot_SNR_db": {
+    "downstream": 8.0,
+    "upstream": 15.4
+  },
+  "post_reboot_WAN": "CONNECTED",
+  "post_reboot_ping": {
+    "sent": 2,
+    "received": 2
+  },
+  "production_source_changed": false,
+  "persistent_SNR_setting_added": false,
+  "NAND_or_firmware_write": false,
+  "physical_unit_verified": false,
+  "setvnmargin_console_command_executed": false,
+  "owner_confirmed_no_power_or_reset_intervention": true,
+  "control_retrain_original_margin": {
+    "result": "ShowTime without reboot",
+    "sync_kbps": {
+      "downstream": 65062,
+      "upstream": 15353
+    },
+    "SNR_db": {
+      "downstream": 8.0,
+      "upstream": 15.5
+    },
+    "PPPoE_reconnect": "initial PAP rejection after retrain; recovered by restarting only the saved-profile PPP client",
+    "saved_active_credentials_match": true,
+    "final_WAN": "CONNECTED",
+    "final_ping": {
+      "sent": 2,
+      "received": 2,
+      "average_ms": 7.029
+    }
+  },
+  "static_tests": {
+    "host_c11_strict_build": "passed",
+    "ARM_static_c11_strict_build": "passed",
+    "host_GET_frame_selftest": "passed",
+    "GET_frame_hex": "2374722300000030000000005137"
+  },
+  "further_live_margin_writes": "not performed after unexpected restart"
+}
