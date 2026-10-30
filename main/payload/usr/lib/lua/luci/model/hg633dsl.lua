@@ -63,16 +63,21 @@ function parse(reports)
   use(id,key);g.rows[#g.rows+1]={label=label,value=clean(get(id,key),line),important=important or false,unit=unit or '',source=id..': '..key}
  end
  local function pair(g,label,id,ds,us,important,line,unit)
-  use(id,ds);use(id,us);g.rows[#g.rows+1]={label=label,down=clean(get(id,ds),line),up=clean(get(id,us),line),important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
+  local function display(key)
+   local v=clean(get(id,key),line);local n=tonumber(v)
+   if unit=='dB' then return n and string.format('%.1f',n/10) or 'Unavailable' end
+   return v
+  end
+  use(id,ds);use(id,us);g.rows[#g.rows+1]={label=label,down=display(ds),up=display(us),important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
  end
  local g=group('1. Connection and line quality','Downstream is DSLAM to router; upstream is router to DSLAM. Physical readings require ShowTime.')
  row(g,'DSL line state','status','state',true)
  row(g,'DSL modulation and annex','status','mode',true,true)
- pair(g,'Current sync rate','status','Downstream current rate','Upstream current rate',true,true,'vendor raw')
- pair(g,'Attainable rate','status','Downstream max rate','Upstream max rate',true,true,'vendor raw')
- pair(g,'SNR margin','status','Downstream SNR margin','Upstream SNR margin',true,true,'vendor raw')
- pair(g,'Line attenuation','status','Downstream attenuation','Upstream attenuation',true,true,'vendor raw')
- pair(g,'Signal attenuation','status','Downstream SignalAttn','Upstream SignalAttn',false,true,'vendor raw')
+ pair(g,'Current sync rate','status','Downstream current rate','Upstream current rate',true,true,'kbps')
+ pair(g,'Attainable rate','status','Downstream max rate','Upstream max rate',true,true,'kbps')
+ pair(g,'SNR margin','status','Downstream SNR margin','Upstream SNR margin',true,true,'dB')
+ pair(g,'Line attenuation','status','Downstream attenuation','Upstream attenuation',true,true,'dB')
+ pair(g,'Signal attenuation','status','Downstream SignalAttn','Upstream SignalAttn',false,true,'dB')
  pair(g,'Transmit power','status','Downstream power','Upstream power',false,true,'vendor raw')
  row(g,'Data path','status','data path',false,true)
  row(g,'DSL power state','status','power state')
@@ -167,8 +172,8 @@ function snapshot()
  elseif not d.ready then d.line_state=d.collected==0 and 'Reading DSL processor' or 'Firmware not ready';d.showtime=false end
  return d
 end
--- Compact dashboard view. Never infer distance, synchronization time or units
--- from undocumented vendor counters such as TotalStart/STStart.
+-- Compact dashboard view. STStart advances in seconds during ShowTime on the
+-- qualified firmware. Distance is a user-requested attenuation heuristic, not a measurement.
 function overview_from_snapshot(d)
  local reports=d.reports or {};local byid={}
  for _,r in ipairs(reports) do byid[r.command]=r.text end
@@ -178,7 +183,21 @@ function overview_from_snapshot(d)
   s=trim(s or '');if s=='' or s:lower()=='unknown' or s:lower()=='unknow' then return 'Unavailable' end;return s
  end
  local function rate(key)
-  local n=tonumber(status[key]);return active and n and n>0 and n<4294967295 and tostring(n)..' (raw)' or 'Unavailable'
+  local n=tonumber(status[key]);return active and n and n>0 and n<4294967295 and string.format('%.0f kbps',n) or 'Unavailable'
+ end
+ local attenuation=tonumber(status['Downstream attenuation'])
+ local mode=(status.mode or ''):lower();local low,high
+ if mode:find('vdsl',1,true) then low,high=25,30
+ elseif mode:find('adsl',1,true) or mode:find('g.dmt',1,true) or mode:find('g.lite',1,true) then low,high=70,80 end
+ local distance='Unavailable'
+ if active and low and attenuation and attenuation>0 and attenuation<1023 then
+  distance=string.format('Approx. %.0f-%.0f m',attenuation/10*low,attenuation/10*high)
+ end
+ local seconds=tonumber(status.STStart);local total=tonumber(status.TotalStart)
+ local duration='Unavailable'
+ if active and seconds and total and seconds>=0 and seconds<=total and total<4294967295 then
+  seconds=math.floor(seconds)
+  duration=string.format('%dd %02dh %02dm %02ds',math.floor(seconds/86400),math.floor(seconds/3600)%24,math.floor(seconds/60)%60,seconds%60)
  end
  local peer=value(status.AtucVendor)
  if not active or peer=='00000000' or peer=='ffffffff' then peer='Unavailable'
@@ -190,7 +209,7 @@ function overview_from_snapshot(d)
   state=d.line_state or 'Unavailable',firmware=value(version['Firmware version']),dsp=value(version['DSP version']),
   mode=active and value(status.mode) or 'Unavailable',profile=active and value(byid['get-profile']) or 'Unavailable',
   downstream=rate('Downstream current rate'),upstream=rate('Upstream current rate'),peer=peer,
-  distance='Not reported',sync_duration='Not reported',rate_scale_verified=false,
+  distance=distance,sync_duration=duration,rate_scale_verified=true,distance_estimated=true,
   collected=d.collected or 0,cache_age=d.cache_age or 0,refreshing=d.refreshing or false}
 end
 function overview() return overview_from_snapshot(snapshot()) end

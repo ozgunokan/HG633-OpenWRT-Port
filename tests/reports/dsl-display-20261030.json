@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-30",
+  "pure_display_fixtures": 27,
+  "target_lua_fixtures": "passed",
+  "live_luci_pages": [
+    "status/overview",
+    "status/dsl"
+  ],
+  "live_json_display_verified": true,
+  "observed_downstream_kbps": 66522,
+  "observed_upstream_kbps": 15353,
+  "observed_downstream_snr_db": 8.0,
+  "observed_downstream_attenuation_db": 6.7,
+  "estimated_distance_m": [
+    168,
+    201
+  ],
+  "synchronization_counter": "STStart advancing seconds during ShowTime",
+  "network_restart": false,
+  "device_flash": false,
+  "adsl_forwarding_qualified": false
+}

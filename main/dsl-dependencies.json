@@ -3,14 +3,20 @@
   "files": {
     "usr/sbin/hg633-dsl-query": "3b7d51cf3991dba09f292f5d08698e7387551535d4debd6780a1239c5e6577e1",
     "usr/sbin/hg633-dsl-status": "8d20d955af19f5c0a2fefcd61eeced343b092f232435e9ad2953926f78f74310",
-    "usr/lib/lua/luci/model/hg633dsl.lua": "738f1a947e2f0da60ea27401c004caede6d7b88e575afde7c7ca5c933446f9c5",
+    "usr/lib/lua/luci/model/hg633dsl.lua": "2070942e3a698ea4a86ca04cf9b6d72c7cf36f06ccb63c3031fc71613844cb16",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "29932384d0172ca1bdc2a20b0c00001d8a14e0771b4d42d47915c39d80df4a89",
-    "usr/lib/lua/luci/view/hg633/dsl.htm": "87c5d4c4e00ab748c4fc4f56f671ca18bcd71a367a3c3ce0eddcdffa9f65c3a3",
+    "usr/lib/lua/luci/view/hg633/dsl.htm": "34ee10dd974f34987991817f73113fe0baf49c84f80a7b7dd2e8024921601014",
     "usr/lib/lua/luci/controller/hg633.lua": "648834204add8676467cbe4569587aa5ffedaa963abdc46ba16757543dcc602b",
-    "usr/lib/lua/luci/view/hg633/overview.htm": "ebc82b60a47c3d9c3e22da48f6dfbc36df103611f319523d0faa3a6a78510379",
+    "usr/lib/lua/luci/view/hg633/overview.htm": "0ce38e7c0900e2543ef23b3feb6cb45f2ec261b0a3dce6e123964b00f5d8e9fe",
     "v/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8"
   },
   "query_count": 39,
   "scalar_units_independently_verified": false,
-  "real_DSL_sync_tested": false
+  "real_DSL_sync_tested": true,
+  "display_conventions": {
+    "sync_and_attainable_rate": "kbps",
+    "scalar_snr_margin_and_attenuation": "tenths of dB divided by 10",
+    "synchronization_duration": "STStart seconds; observed on qualified firmware",
+    "line_distance": "approximate user-requested attenuation heuristic; not a measurement"
+  }
 }

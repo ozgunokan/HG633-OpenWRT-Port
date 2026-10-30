@@ -9,7 +9,7 @@
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "c5821bdf36c742f6d4bbac5657051adae41402373de717876b469f76d638c9f2",
     "usr/lib/lua/luci/controller/hg633.lua": "648834204add8676467cbe4569587aa5ffedaa963abdc46ba16757543dcc602b",
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "d8561e6c7efd0db1514b054c141e4fb0a0108b640e9dae59f281dd6a8aaf4682",
-    "usr/lib/lua/luci/view/hg633/overview.htm": "ebc82b60a47c3d9c3e22da48f6dfbc36df103611f319523d0faa3a6a78510379",
+    "usr/lib/lua/luci/view/hg633/overview.htm": "0ce38e7c0900e2543ef23b3feb6cb45f2ec261b0a3dce6e123964b00f5d8e9fe",
     "usr/lib/lua/luci/model/hg633offload.lua": "fef369f89a1b0b20602be00b1cb73c4c6a81d1c987ab27acb9d536a8d6b5379e",
     "usr/sbin/hg633-wan-apply": "08208be4141efde0043ec5861b8c58ba6166bef9fc8f6dcd21ac8bc33e92e1e0",
     "usr/sbin/hg633-leds": "883730f505fb1aceb2456d0e06a709a7cf251dfae7aa9876994c5a4aae73ed5d",
