@@ -70,6 +70,7 @@ local function wan_live()
   sys.exec(command);local value=field(sys.exec(command),'data')
   physical=value~=nil and value~=65535 and math.floor(value/4)%2==1
  end
+ if c.uplink=='dsl' then physical=require('luci.model.hg633dslwan').line()=='ShowTime' end
  local on=policy.internet({enabled=c.enabled=='1',state=state,link=physical,up=up(dev),ip=address,lease_ip=lease_ip,default_route=route})
  return on,'device='..dev..' state='..state..' link='..tostring(physical)..' ip='..tostring(address or '')..' lease_match='..tostring(address~=nil and address==lease_ip)..' default_route='..tostring(route)
 end
@@ -99,6 +100,7 @@ local function refresh()
  local radio,wlan_reason=policy.safe(wlan_live)
  local delegated=dsl_owned()
  local states={power=true,dsl=false,internet=internet,wlan=radio,lan=lastlinks,usb=policy.safe(usb)}
+ local wc=wanmodel.read();if wc.uplink=='dsl' and not delegated then local line=require('luci.model.hg633dslwan').line();states.dsl=line=='ShowTime' or ((line=='Training' or line=='Hankshake' or line=='Handshake' or line=='NoSignal') and tick%2==0) end
  local rows={'HG633_FRONT_PANEL_LED_STATE','DSL_FIELD_OWNER_V1'}
  for _,name in ipairs(order) do
   local ok,result=pcall(policy.drive,name,states[name],delegated,levels,function(n,on) led(n,on,true) end,reconcile)

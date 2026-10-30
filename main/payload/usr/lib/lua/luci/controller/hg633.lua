@@ -18,6 +18,7 @@ function snapshot()
  local wan=require "luci.model.hg633wan"
  local link=require "luci.model.hg633wanlink"
  local cfg=wan.read(fs.access(wan.active.."/network") and wan.active or nil)
+ data.wan_uplink=cfg.uplink or "ethernet"
  data.wan_protocol=cfg.protocol
  data.wan_device=link.logical(cfg)
  data.wan_lower_device=link.lower(cfg)

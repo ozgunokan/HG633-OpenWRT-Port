@@ -44,7 +44,7 @@
  function render(d){
   renderDSL(d.dsl,d.wan_device);
   text('wan-protocol',({'pppoe':'PPPoE','static':'Static address','dhcp':'DHCP client'})[d.wan_protocol]||'Unknown');
-  text('wan-device','LAN1 / '+(d.wan_device||'eth0.2')+(d.wan_vlan?' (VLAN '+d.wan_vlan+')':''));
+  text('wan-device',(d.wan_uplink==='dsl'?'DSL / ':'LAN1 / ')+(d.wan_device||'eth0.2')+(d.wan_vlan?' (VLAN '+d.wan_vlan+')':''));
   var t=d.temperature;text('temperature',t&&t.available&&typeof t.celsius==='number'?t.celsius.toFixed(1)+' \u00b0C':'Unavailable');
   text('kernel',d.kernel);text('load',d.load);var sec=Math.floor(d.uptime);text('uptime',Math.floor(sec/86400)+'d '+Math.floor(sec%86400/3600)+'h '+Math.floor(sec%3600/60)+'m');
   text('wan-ip',d.wanip);badge('wan-badge',d.wan==='CONNECTED'?'PPPoE connected':d.wan==='STATIC'?'Static address':d.wan==='BOUND'?'Lease obtained':d.wan==='CONNECTING'?'Connecting':d.wan==='STOPPED'?'Disabled':d.wan==='FAILED'?'Connection failed':'Waiting for lease',['BOUND','STATIC','CONNECTED'].indexOf(d.wan)>=0);badge('wifi-badge',d.wifi==='READY'?'Enabled':d.wifi==='DISABLED'?'Disabled':d.wifi==='CAC'?'Radar check':'Unavailable',d.wifi==='READY');

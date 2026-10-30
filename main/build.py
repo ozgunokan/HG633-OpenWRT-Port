@@ -146,7 +146,7 @@ if sqm_deps.exists():
 zapret_deps=kit/'zapret-dependencies.json'
 for _path,_digest in json.loads((kit/'factory-wifi-dependencies.json').read_text())['source_files'].items():
  assert hashlib.sha256((kit/_path).read_bytes()).hexdigest()==_digest, _path
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json','factory-wifi-dependencies.json','login-layout-dependencies.json','usb-automount-dependencies.json','reset-button-dependencies.json'):
+for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json','factory-wifi-dependencies.json','login-layout-dependencies.json','usb-automount-dependencies.json','reset-button-dependencies.json','dsl-wan-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path

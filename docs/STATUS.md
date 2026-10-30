@@ -87,3 +87,7 @@ Planned scope:
 - Example acceptance case: assign LAN3 as WAN with VLAN 35, without assuming the currently proven LAN1 PPPoE path automatically qualifies another port.
 
 Keep the current LAN3 management role until this deferred work is taken up after DSL. This item records future work only.
+
+## 2026-10-30: normal VDSL PPPoE WAN
+
+Qualified VDSL/PTM VLAN35 PPPoE Internet with the scoped CFE DSL CPU rule, including a real Wi-Fi HTTPS client, LAN DNS and automatic reconnect after reboot. LuCI WAN now offers Ethernet or DSL/VDSL with the existing PPPoE/password/VLAN fields. [Scope and remaining limits](DSL-WAN.md). Configurable Ethernet roles/VLAN matrix/interfaces remain deferred.

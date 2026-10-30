@@ -7,7 +7,13 @@ local mode=arg and arg[1]
 if mode=="--ppp-event" then m.ppp_event(arg[2]);os.exit(0) end
 if mode=="--ppp-watch" then m.ppp_watch(arg[2],arg[3]);os.exit(0) end
 if mode=="--dhcp-event" then m.event(arg[2]);os.exit(0) end
-if mode=="--boot" then m.program(m.read());print("HG633_WAN_CONFIGURED");os.exit(0) end
+if mode=="--boot" then
+ if m.read().uplink=="dsl" then
+  assert(sys.call("lua /usr/sbin/hg633-wan-apply --dsl-boot >/tmp/hg633-dsl-wan-boot.log 2>&1 </dev/null &")==0)
+ else m.program(m.read()) end
+ print("HG633_WAN_CONFIGURED");os.exit(0)
+end
+if mode=="--dsl-boot" then m.program(m.read());os.exit(0) end
 local id=fs.readfile(m.workdir.."/id");assert(id and fs.access(m.workdir.."/lock"),"Invalid WAN transaction")
 local old=m.read();local cfg=m.read(m.workdir)
 m.state("APPLYING");require("nixio").nanosleep(1,0)

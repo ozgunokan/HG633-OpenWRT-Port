@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-30",
+  "board": "HG633",
+  "kernel": "#49 Linux 2.6.30",
+  "qualified_transport": "VDSL2 PTM VLAN35 PPPoE",
+  "baseline": "PAP/IPCP succeeds but public IPv4 probes time out",
+  "mac_alignment_only_restored_internet": false,
+  "scoped_cpu_delivery_rule": {
+    "ingress_bitmap": 1,
+    "match": "DSL destination MAC plus ingress",
+    "forwarding": "normal CPU service",
+    "router_dns_response": true,
+    "router_http_response": true,
+    "router_https_status": 200,
+    "router_certificate_verified": true
+  },
+  "real_wifi_client": {
+    "host": "Windows client via HG633 Wi-Fi",
+    "phone_internet_excluded_for_test_destination": true,
+    "https_response": 301,
+    "curl_exit": 0,
+    "temporary_client_route_removed": true
+  },
+  "normal_wan": {
+    "luci_form_rendered": true,
+    "source_selection": "Ethernet or DSL/VDSL PTM",
+    "pppoe_fields_and_vlan": true,
+    "transaction": "COMMITTED",
+    "normal_pppoe_wan_default_route_and_nat": true,
+    "wifi_client_https": true,
+    "wifi_client_dns": true,
+    "saved_profile_survived_reboot": true,
+    "automatic_dsl_boot_connected": true,
+    "no_usb_field_command_at_boot": true,
+    "read_only_validation_checks": 17
+  },
+  "cleanup": {
+    "temporary_test_rules_removed": true,
+    "raw_records_private": true
+  },
+  "limits": [
+    "ADSL/ATM and PPPoA not enabled",
+    "Physical Ethernet client on this DSL line not independently tested",
+    "VLAN topology changes require disabling WAN and rebooting before creating another mapping",
+    "Power-cut recovery and fresh DATA installation not newly qualified",
+    "DSL hardware offload not qualified; CPU forwarding used",
+    "Long-duration DSL soak and DSL-specific SQM rates remain follow-up work"
+  ]
+}

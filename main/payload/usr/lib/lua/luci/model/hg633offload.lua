@@ -109,7 +109,7 @@ local function candidate(ignore_features)
   assert(require('luci.model.hg633zapret').read().enabled=='0','Zapret needs the netfilter packet path')
  end
  local w=require('luci.model.hg633wan').read();local c=lan.read()
- assert(w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Only the qualified Ethernet PPPoE/VLAN35 path is enabled')
+ assert(w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Only the qualified Ethernet PPPoE/VLAN35 path is enabled')
  assert(read('/tmp/hg633-routing/wan.state'):match('^CONNECTED'),'WAN is not connected')
  local lower=read('/tmp/hg633-wan-lowerdev'):gsub('%s+$','');assert(lower=='eth0.2.35','WAN lower device changed')
  local ip=sys.exec('ifconfig pppoe-wan'):match('inet addr:([%d%.]+)');assert(lan.ipnum(ip),'WAN address missing')
@@ -186,7 +186,7 @@ function configure(c)
  assert(validate(c));if c.mode=='hardware' then
   assert(require('luci.model.hg633sqm').read().enabled=='0','Disable SQM before selecting hardware offloading')
   assert(require('luci.model.hg633zapret').read().enabled=='0','Disable Zapret before selecting hardware offloading')
-  local w=require('luci.model.hg633wan').read();assert(w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Hardware mode requires Ethernet PPPoE with VLAN 35')
+  local w=require('luci.model.hg633wan').read();assert(w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Hardware mode requires Ethernet PPPoE with VLAN 35')
  end;fence('Acceleration policy changed');app.mkdir(configdir);app.atomic(configdir..'/offload',encode(c));refresh();return snapshot()
 end
 function before_change(reason)

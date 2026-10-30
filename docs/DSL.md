@@ -34,3 +34,7 @@ Field v8 ABI and all available target selftests now pass. Old BusyBox ash return
 
 ## Physical Internet/WLAN LED mapping correction - 2026-10-27
 A WAN cable removal extinguished the LED labelled WLAN. An isolated GPIO79 blink was then physically identified as WLAN by the user. Corrected the front-panel mapping to Internet=GPIO88, WLAN=GPIO79, both active-low. Prior software labels were reversed; the pre-DSL photo fault is separate from the field watcher coexistence issue. Device service and companion policy, production source/hash records, LED regression fixtures and USB field diagnostic labels are kept consistent. Other LED pins and all WAN/Wi-Fi settings unchanged. Actual WAN-disconnect physical follow-up remains pending.
+
+## Normal VDSL WAN qualified ? 2026-10-30
+
+The new [DSL WAN path](DSL-WAN.md) passed public DNS/verified HTTPS, real Wi-Fi-client NAT, saved LuCI PPPoE/VLAN35 setup and automatic reboot reconnect. Historical v2?v8 notes above describe earlier evidence and do not imply those old field scripts contain the new CPU delivery rule. Fresh DATA installation remains unverified.

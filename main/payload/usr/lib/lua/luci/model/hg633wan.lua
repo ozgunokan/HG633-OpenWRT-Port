@@ -6,8 +6,8 @@ local link=require "luci.model.hg633wanlink"
 configdir="/etc/hg633/wan-config"
 active="/tmp/hg633-wan-active"
 workdir="/tmp/hg633-wan-apply"
-local fields={"enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu"}
-function defaults() return {enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492"} end
+local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu"}
+function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492"} end
 function read(dir)
  local u=require("luci.model.uci").cursor(dir or configdir);local t=u:get_all("network","wan");local c=defaults()
  if t then for _,k in ipairs(fields) do c[k]=t[k] or c[k] end end
@@ -60,7 +60,11 @@ function leasevalid(ip,mask,gateway)
  return true
 end
 function validate(c)
+ if c.uplink==nil then c.uplink="ethernet" end;if c.dsl_mode==nil then c.dsl_mode="vdsl" end
  for _,k in ipairs(fields) do if type(c[k])~="string" then return nil,"Missing WAN field." end end
+ if c.uplink~="ethernet" and c.uplink~="dsl" then return nil,"Choose Ethernet or DSL uplink." end
+ if c.dsl_mode~="vdsl" then return nil,"This build qualifies VDSL/PTM only; ADSL is not enabled." end
+ if c.uplink=="dsl" and c.protocol~="pppoe" then return nil,"DSL currently requires PPPoE." end
  if c.enabled~="0" and c.enabled~="1" then return nil,"Invalid WAN state." end
  if c.protocol~="dhcp" and c.protocol~="static" and c.protocol~="pppoe" then return nil,"Choose DHCP, static IPv4 or PPPoE." end
  if c.vlan~="" and (not c.vlan:match("^%d+$") or tostring(tonumber(c.vlan))~=c.vlan or tonumber(c.vlan)<1 or tonumber(c.vlan)>4094) then return nil,"VLAN ID must be 1 to 4094, or empty for untagged." end
@@ -174,13 +178,13 @@ function program(c)
  link.ensure(c)
  fs.mkdir(active,700);local id=sys.uniqueid(16);local olddev=link.logical()
  if c.enabled=="1" and c.protocol=="pppoe" then
-  lan.atomic("/tmp/hg633-routing/ppp.check",pppoptions(c,id):gsub("nic%-eth0%.2%.%d+","nic-eth0.2"))
+  lan.atomic("/tmp/hg633-routing/ppp.check",pppoptions(c,id):gsub("nic%-eth0%.2%.%d+","nic-eth0.2"):gsub("nic%-dsl_wan%.%d+","nic-eth0.2"):gsub("nic%-dsl_wan","nic-eth0.2"))
   local checked=sys.call("/usr/sbin/pppd file /tmp/hg633-routing/ppp.check dryrun >/dev/null 2>&1")==0
   fs.unlink("/tmp/hg633-routing/ppp.check");assert(checked,"PPPoE option validation failed")
  end
  lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)
  run("ifconfig eth0.2 0.0.0.0 up")
- local lower=link.configure(c);link.capture(c.enabled=="1" and c.protocol=="pppoe")
+ local lower=link.configure(c);link.capture(c.uplink~="dsl" and c.enabled=="1" and c.protocol=="pppoe")
  fs.unlink("/tmp/hg633-routing/wan.lease");fs.unlink("/tmp/hg633-routing/wan-up-since")
  write(active.."/network",c);resolver(dnslist(c.dns));firewall_sync()
  if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\n");return end

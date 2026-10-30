@@ -7,11 +7,11 @@ local function atomic(p,s)
  local f=assert(require("nixio").open(p..".new","w",600));assert(f:writeall(s));f:close();assert(fs.rename(p..".new",p))
 end
 function valid(dev)
- if dev=="eth0.2" or dev=="pppoe-wan" then return true end
- local v=type(dev)=="string" and dev:match("^eth0%.2%.(%d+)$")
+ if dev=="eth0.2" or dev=="dsl_wan" or dev=="pppoe-wan" then return true end
+ local v=type(dev)=="string" and (dev:match("^eth0%.2%.(%d+)$") or dev:match("^dsl_wan%.(%d+)$"))
  return v and tostring(tonumber(v))==v and tonumber(v)>=1 and tonumber(v)<=4094 or false
 end
-function lower(c) return c.vlan and c.vlan~="" and "eth0.2."..c.vlan or "eth0.2" end
+function lower(c) local p=c.uplink=="dsl" and "dsl_wan" or "eth0.2";return c.vlan and c.vlan~="" and p.."."..c.vlan or p end
 function logical(c) if c then return c.protocol=="pppoe" and "pppoe-wan" or lower(c) end;local d=fs.readfile("/tmp/hg633-wan-l3dev");return valid(d) and d or "eth0.2" end
 function devices()
  local out,seen={},{}
@@ -22,12 +22,13 @@ end
 function address() return sys.exec("ifconfig "..q(logical()).." 2>/dev/null"):match("inet addr:([%d%.]+)") or "" end
 function capabilities()
  return {pppoe=fs.access("/usr/sbin/pppd") and fs.access("/usr/lib/pppd/2.4.4/rp-pppoe.so") and fs.access("/lib/modules/hg633_pppox.ko") and fs.access("/lib/modules/hg633_pppoe.ko") or false,
-  vlan=fs.access("/lib/modules/hg633_8021q.ko") or false,dsl=false}
+  vlan=fs.access("/lib/modules/hg633_8021q.ko") or false,dsl=fs.access("/usr/share/hg633-dsl-runtime/prepare.sh") and true or false}
 end
 local function load(name,path)
  local modules="\n"..(fs.readfile("/proc/modules") or "");if not modules:find("\n"..name.." ",1,true) then run("insmod "..path) end
 end
 function ensure(c)
+ if c.uplink=="dsl" and c.enabled=="1" then require("luci.model.hg633dslwan").ensure(c) end
  local caps=capabilities()
  if c.protocol=="pppoe" then
   assert(caps.pppoe,"PPPoE modules are missing")
@@ -52,6 +53,12 @@ local function waitdev(dev,present)
 end
 function configure(c)
  require('luci.model.hg633offload').before_change('WAN VLAN/device changed')
+ if c.uplink=="dsl" then
+  local want=lower(c)
+  if c.enabled=="1" then want=require("luci.model.hg633dslwan").prepare(c) else require("luci.model.hg633dslwan").pause() end
+  atomic("/tmp/hg633-wan-lowerdev",want);atomic("/tmp/hg633-wan-l3dev",logical(c));return want
+ end
+ if fs.access("/tmp/hg633-dsl-wan/state.json") then require("luci.model.hg633dslwan").pause() end
  local want=lower(c);local owned=fs.readfile("/tmp/hg633-wan-owned-vlan")
  -- CFE strips incoming VLAN headers before delivering to Linux. A software
  -- 8021q child therefore misses PADO/session replies. Use the stock CFE child

@@ -32,6 +32,12 @@
       "reason": "native binary; matching local build/input required"
     },
     {
+      "path": "main/payload/lib/modules/hg633-zapret/xt_NFQUEUE.ko",
+      "bytes": 2936,
+      "sha256": "ef5d0c4e49f3421997a004817213645ab7204919b773a50be24558075b72b2b6",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
       "path": "main/payload/lib/modules/hg633-zapret/xt_connbytes.ko",
       "bytes": 3652,
       "sha256": "7a99ee53e2aa8965a0bbe404cff464634439a1a55469edc81a5ee54b857af4c7",
@@ -50,16 +56,16 @@
       "reason": "native binary; matching local build/input required"
     },
     {
-      "path": "main/payload/lib/modules/hg633-zapret/xt_NFQUEUE.ko",
-      "bytes": 2936,
-      "sha256": "ef5d0c4e49f3421997a004817213645ab7204919b773a50be24558075b72b2b6",
-      "reason": "native binary; matching local build/input required"
-    },
-    {
       "path": "main/payload/lib/modules/hg633_8021q.ko",
       "bytes": 25576,
       "sha256": "5aad2d678d6b3dc6ef505ca2be143e4b2f7607658eb07706e2a9277f92b5e40e",
       "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/lib/modules/hg633_factory_ro.ko",
+      "bytes": 4904,
+      "sha256": "bbb99172f22c8eed7f35c371f6781adb14f0dc8d9864c5d65854d95cdef7984d",
+      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     },
     {
       "path": "main/payload/lib/modules/hg633_offload_lifecycle.ko",
@@ -308,6 +314,18 @@
       "reason": "native binary; matching local build/input required"
     },
     {
+      "path": "main/payload/usr/lib/iptables/libxt_NFQUEUE.so",
+      "bytes": 6764,
+      "sha256": "61b2ebd0cd78d61d755390dd2e451207c3fb0b48ea3197f797cc0b25e97ccf4b",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/lib/iptables/libxt_TCPMSS.so",
+      "bytes": 3242,
+      "sha256": "05121bb547cffc12ffc53cee03b4448bf8d8ae0b648ab1a32615093835c930c4",
+      "reason": "native binary; matching local build/input required"
+    },
+    {
       "path": "main/payload/usr/lib/iptables/libxt_connbytes.so",
       "bytes": 6656,
       "sha256": "6c530c073ae77a08ab497e4addd0e97b1d08f30be5a32616af31261b94ee6f54",
@@ -323,18 +341,6 @@
       "path": "main/payload/usr/lib/iptables/libxt_mark.so",
       "bytes": 6824,
       "sha256": "f6b60669a7174dac17f0ed6ef533fcb3ce045cba6691e016a57fd6ad6f6bdc19",
-      "reason": "native binary; matching local build/input required"
-    },
-    {
-      "path": "main/payload/usr/lib/iptables/libxt_NFQUEUE.so",
-      "bytes": 6764,
-      "sha256": "61b2ebd0cd78d61d755390dd2e451207c3fb0b48ea3197f797cc0b25e97ccf4b",
-      "reason": "native binary; matching local build/input required"
-    },
-    {
-      "path": "main/payload/usr/lib/iptables/libxt_TCPMSS.so",
-      "bytes": 3242,
-      "sha256": "05121bb547cffc12ffc53cee03b4448bf8d8ae0b648ab1a32615093835c930c4",
       "reason": "native binary; matching local build/input required"
     },
     {
@@ -354,6 +360,12 @@
       "bytes": 29856,
       "sha256": "bb6b44018b99997e51c2fe2c57bd7b1556fe5bab33745538ab6887deac7bd790",
       "reason": "native binary; matching local build/input required"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-factory-key",
+      "bytes": 3004,
+      "sha256": "ab47bdd03c2ac91600f85924f57793ddbcaed0d78173b7708ab9f1c3a75a8426",
+      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     },
     {
       "path": "main/payload/usr/sbin/hg633-ifb",
@@ -380,6 +392,438 @@
       "reason": "native binary; matching local build/input required"
     },
     {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/bin/hi_cli",
+      "bytes": 309,
+      "sha256": "ce6e9d164f8c6eceb2ee3479af05a7c32ea7e43e8951505d2049ee2c5b36ccc8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/cli/api/ecs/chip/set_chip_attr",
+      "bytes": 608,
+      "sha256": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/cli/api/intf/add",
+      "bytes": 1798,
+      "sha256": "7acf8cae76126a2c5aaf3e26c678ae6534fd5857d6839f40416a001d83bf3875",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/cli/api/intf/addroot",
+      "bytes": 1011,
+      "sha256": "44b2731f863e5cd177e1dcf4d4899f0bb1f227a080151d6eaa932c3d2d4edd40",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/cli/api/intf/delete",
+      "bytes": 230,
+      "sha256": "205c77fd50a5fb443c2bee6cdce6536e88cea79227a1587c9385236d1c91b092",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/bounded",
+      "bytes": 5908,
+      "sha256": "3daaa1c442a0ebf89b30ac12e59b15a9fc708f5f8a80ccf3808831d2e9be7292",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/ca-certificates.crt",
+      "bytes": 200116,
+      "sha256": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/dsl-netprobe",
+      "bytes": 590220,
+      "sha256": "79b9d9e331fa2a3827e2671b798be690a2a99ae4e32ce114b5006beca93d91dd",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/hg633_dsl_compat.ko",
+      "bytes": 3816,
+      "sha256": "cf9423e01dcfd49420934226e31d65aeca0bb4e69fd79c9326e4609ed36d5401",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/ipcdrv.ko",
+      "bytes": 18114,
+      "sha256": "422723d194c399cf70d2d5c18fde6a1bfa85f2eaf3468f7759a58cbe67ec6902",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/kernel-id.txt",
+      "bytes": 153,
+      "sha256": "2a7fb0217a2be08c194136f5c72d179ad596ab28dee6ee64a3787d00d7fc2eca",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libatserversdk.so",
+      "bytes": 35617,
+      "sha256": "831ae6c8f3d2dd8eef48db02012df6218a8963255799008d4f607e87af57eaae",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libatshared.so",
+      "bytes": 69497,
+      "sha256": "88da3b4ef90eea39e0316652f562aef4717d239d42ab5d6e7250737a0e55165d",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libavcodec.so.52",
+      "bytes": 565793,
+      "sha256": "c79e56b920823b6d3fe83682031dd95d586736ff3f9926b876975aa7dd65b28a",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libavformat.so.52",
+      "bytes": 367033,
+      "sha256": "01d5fca006da2bc5e8c0917803315a97f86510e25e95bb7bf7525907676b9b39",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libavutil.so.49",
+      "bytes": 133641,
+      "sha256": "798d93f559d32469a958ac9fd8f2b1b4ca259e07e8087d497510399a18b60c26",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libbhalapi.so",
+      "bytes": 71521,
+      "sha256": "2bb03369a771b1f73584817269c0efea5fba24f68b0ab94ef3e4ba56e2bea783",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libc.so.0",
+      "bytes": 418033,
+      "sha256": "0b79610b0479cf91a2935bcfe2a2144519c3631c5bc3c7c1d8772552b14c9673",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcfmapi.so",
+      "bytes": 237941,
+      "sha256": "f47d831e597c1ca8c2ec7a09f53f7136eee08b94bf653b80a185af1cea069d7f",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcrypt-0.9.32.1-git.so",
+      "bytes": 33593,
+      "sha256": "a66acd05365a798eb7e7071e877753fbcc9a856221912132922afc18b36fcd8f",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcrypt.so.0",
+      "bytes": 33593,
+      "sha256": "a66acd05365a798eb7e7071e877753fbcc9a856221912132922afc18b36fcd8f",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcups.so.2",
+      "bytes": 402857,
+      "sha256": "837ebe8216076c5c636fbf74ddc4f4f9a5be67a3fc614fd0472ca8b111697c69",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcupsmime.so.1",
+      "bytes": 165921,
+      "sha256": "2eee7305a2fa2c7777e4d02a183bbf53df33130fdb97ca76ac54cca4e7ea1528",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcyassl.so.5",
+      "bytes": 241249,
+      "sha256": "0218c481972f2e8ee512771ad2aef8956c0a9012e3c73b8c14f80a82f878b606",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libcyassl.so.5.0.5",
+      "bytes": 241249,
+      "sha256": "0218c481972f2e8ee512771ad2aef8956c0a9012e3c73b8c14f80a82f878b606",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libdhcpsstack.so",
+      "bytes": 34385,
+      "sha256": "b31c84fedcdc6276adb98c8cc238e6dcba65615c36d2d6b4927973603dc8c47b",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libdl-0.9.32.1-git.so",
+      "bytes": 66941,
+      "sha256": "9c7df9cbbd4dc091ed030819c3d364481d40e1a6ec0ad9c053705f569c004570",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libdl.so.0",
+      "bytes": 66941,
+      "sha256": "9c7df9cbbd4dc091ed030819c3d364481d40e1a6ec0ad9c053705f569c004570",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libdlnaapi.so",
+      "bytes": 68741,
+      "sha256": "799b49da43ed43cd6af06fe989277db6d6cacf0445864e91fb1cfa29d85aa19b",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libdmsapi.so",
+      "bytes": 36005,
+      "sha256": "f677b0e694f803b97b863c66657844c8f86e479d2f987022851e025c79ac0d5e",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libgcc_s.so.1",
+      "bytes": 70909,
+      "sha256": "5c5002d8a639e341915affa173270e27a826bb106fcc5681a6b029fec16cebd6",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libgplutil.so",
+      "bytes": 101781,
+      "sha256": "42188d995e5b7dbcbc2c8957e8b34d441ff59ad1e5c0355e4c9a24af15fdbbe0",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libhttpapi.so",
+      "bytes": 73005,
+      "sha256": "25154ddecb6be5ff1f2038b9cd8336375e1fadb0025f307e83a5cdb44fa4b572",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libiconv.so.2",
+      "bytes": 296661,
+      "sha256": "5c2521c5d5a06ef5663d127df115540d1f9ca8170b7cefe8da81f3bc2951e718",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libiconv.so.2.5.0",
+      "bytes": 296661,
+      "sha256": "5c2521c5d5a06ef5663d127df115540d1f9ca8170b7cefe8da81f3bc2951e718",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libiupnp.so",
+      "bytes": 205673,
+      "sha256": "efb3569691e112a894adbbfe4fb2b819a55eae46ad4a1cdf021fe9fd63566d0a",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libixml.so",
+      "bytes": 70041,
+      "sha256": "1ed240013778653ae1dfc3565b51f717b2f897c44b3dbdc1afe6f5e83fc75632",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/liblgplutil.so",
+      "bytes": 34029,
+      "sha256": "51248268bb83ae876a54d90417a1cf03b1f84a401955dfe217da8cab455f6e38",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/liblua.so",
+      "bytes": 168973,
+      "sha256": "e1ed4f9e8f6220eeb77f0c912553a5a4b8a059a44b0cf39fa14a3f983625b8fc",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libm-0.9.32.1-git.so",
+      "bytes": 68277,
+      "sha256": "5e12c86717dc7f193b990d532a00443aa940270e29798dd6999754e64104eee8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libm.so.0",
+      "bytes": 68277,
+      "sha256": "5e12c86717dc7f193b990d532a00443aa940270e29798dd6999754e64104eee8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libmdbcore.so",
+      "bytes": 70173,
+      "sha256": "95d90a11af35855cb15bf82b0ca1012a1e53783499393ad6350584d8bc9fcf68",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libmini_upnp.so",
+      "bytes": 36424,
+      "sha256": "4be0b2e8f8dd01618c7b28b35e8fc9748c56a187e9908ed7cb8e9fc73b2be712",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libmsgapi.so",
+      "bytes": 534741,
+      "sha256": "a71d55dc99f291a8512ac04352285cc7127fe10f6eabc0bd5db7cf0159a88f72",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libnsl-0.9.32.1-git.so",
+      "bytes": 33449,
+      "sha256": "25f46d4b046661fe7dd24449b9d1739994cc826d78b8f8c895fa710849fcc315",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libnsl.so.0",
+      "bytes": 33449,
+      "sha256": "25f46d4b046661fe7dd24449b9d1739994cc826d78b8f8c895fa710849fcc315",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libntfs-3g.so.84",
+      "bytes": 532489,
+      "sha256": "a450d26f9733715143c4aa9cfa7b3f9ed5b0000b6fa4f30d9087e5b88ec2cd9a",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/liboamsdk.so",
+      "bytes": 35245,
+      "sha256": "967eebd0ccc74249a8213330244f0ad62f5b1ee2976c1e494f6bafb5e1f3783b",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libpthread-0.9.32.1-git.so",
+      "bytes": 171049,
+      "sha256": "65c1d951872171d2261c500ef1dd7dc8897dc4f0a262feabb9a82019fb64f2f8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libpthread.so.0",
+      "bytes": 171049,
+      "sha256": "65c1d951872171d2261c500ef1dd7dc8897dc4f0a262feabb9a82019fb64f2f8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libresolv-0.9.32.1-git.so",
+      "bytes": 33409,
+      "sha256": "4aa57435eefa5432278548158cc188035a8a322849b565e844e5b1be2051ab19",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libresolv.so.0",
+      "bytes": 33409,
+      "sha256": "4aa57435eefa5432278548158cc188035a8a322849b565e844e5b1be2051ab19",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/librestcore.so",
+      "bytes": 36709,
+      "sha256": "f2bd935ef1b2f0eb6a0b4af5f1f9e6f92f82812b23673d4ce4ce83e8ff55db02",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/librt-0.9.32.1-git.so",
+      "bytes": 100093,
+      "sha256": "d2498b2408485dc8c8e3e4e76a24b9e8515345a685e30b84a11efc5955bb8fd8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/librt.so.0",
+      "bytes": 100093,
+      "sha256": "d2498b2408485dc8c8e3e4e76a24b9e8515345a685e30b84a11efc5955bb8fd8",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libsqlite.so",
+      "bytes": 562917,
+      "sha256": "94c81f7da9fd9d42d4b046a3965cd2b26e74736d49a73d02e9c4d36ceaf58dcd",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libstuncapir.so",
+      "bytes": 34589,
+      "sha256": "8923f32bc7345f3c021b9d20ac2c9bd4df5be422c630c733956b0daf10ee439f",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libthreadutil.so",
+      "bytes": 35229,
+      "sha256": "b8bcc81f9dd667b2168501cb9593f502b28557dcc7ad9643b8d6e2390148f212",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libtriapi.so",
+      "bytes": 69901,
+      "sha256": "390327ebe7044d1e00f93ceaebf674a249adcc34d5d2ad3c006ff3dea7c6b5d9",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libuClibc-0.9.32.1-git.so",
+      "bytes": 418033,
+      "sha256": "0b79610b0479cf91a2935bcfe2a2144519c3631c5bc3c7c1d8772552b14c9673",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libupnpcommon.so",
+      "bytes": 35041,
+      "sha256": "0d09227e72cc4943946ded8987dc5f61612b7800ddfc032e99654d18750b8b15",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libutil-0.9.32.1-git.so",
+      "bytes": 33797,
+      "sha256": "e0b7a01aacf804a29dd4fd2056cb401c1c6864b183ae792cfb88d1b9594b0c0c",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libutil.so.0",
+      "bytes": 33797,
+      "sha256": "e0b7a01aacf804a29dd4fd2056cb401c1c6864b183ae792cfb88d1b9594b0c0c",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libxmlapi.so",
+      "bytes": 35461,
+      "sha256": "86e88b3481d1013f717df97978b97507e5ffe1be33710ce26c9f1e5e7428a452",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libz.so",
+      "bytes": 100793,
+      "sha256": "64e1a67ca9a6088c51e939457762a3286dc97cc41c401d8f6dac478a157415ba",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/lib/libz.so.1",
+      "bytes": 100793,
+      "sha256": "64e1a67ca9a6088c51e939457762a3286dc97cc41c401d8f6dac478a157415ba",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/read-secret",
+      "bytes": 2388,
+      "sha256": "d958a5477ba3c43f3296cd8888c2aeba97da94cb17bd435b5ead011d3b95fe8f",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/tri_ctl.ko",
+      "bytes": 5110,
+      "sha256": "004cb0c7e66149b96c7758540e2911943afbb3edd8fb4cf52315de9a793bcbd5",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/tri_image.bin",
+      "bytes": 1370197,
+      "sha256": "44464dc918399a571a663f0bc015a0a664c5af949d197e762b9e5ca59f252c28",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/triboot",
+      "bytes": 24388,
+      "sha256": "b9c3e8272077a8e32ee04e21b3c92abe193028f20e91eec7074e07514486a3af",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/tricmd",
+      "bytes": 54424,
+      "sha256": "139053860d4ef3141c1f351b4d9d4987bc3dff526ae681118e4a554fea56ab13",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-dsl-runtime/payload/xtmcmd",
+      "bytes": 29057,
+      "sha256": "af6fd286a398625cab0a1e167c733bff5e46522e93a1df6fb77f313441ba288b",
+      "reason": "Matching local DSL runtime input; vendor/native files are not published"
+    },
+    {
       "path": "main/payload/usr/share/hg633-routing/wifi-rf.json",
       "bytes": 5046,
       "sha256": "18282c79bbcc23477a0526c2fdc66f89e0bee0e691cd2e1fd8268b41a680caa8",
@@ -396,18 +840,6 @@
       "bytes": 1088,
       "sha256": "66de29a2d6f17b1cf75b3ef98bbf89eab7f733a489fdd0ecedc48c2e7d983ba7",
       "reason": "native binary; matching local build/input required"
-    },
-    {
-      "path": "main/payload/lib/modules/hg633_factory_ro.ko",
-      "bytes": 4904,
-      "sha256": "bbb99172f22c8eed7f35c371f6781adb14f0dc8d9864c5d65854d95cdef7984d",
-      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
-    },
-    {
-      "path": "main/payload/usr/sbin/hg633-factory-key",
-      "bytes": 3004,
-      "sha256": "ab47bdd03c2ac91600f85924f57793ddbcaed0d78173b7708ab9f1c3a75a8426",
-      "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     }
   ]
 }
