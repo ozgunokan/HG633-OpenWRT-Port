@@ -257,5 +257,177 @@
       "temporary_reader_and_node_removed": true,
       "owned_route_removed": true
     }
+  },
+  "runtime4_repeat": {
+    "scope": "Bounded runtime-only 0 -> 4 -> 0; flags sampled during boosted ShowTime; saved configuration unchanged",
+    "baseline": {
+      "sync_kbps": [
+        64845,
+        15353
+      ],
+      "initialization_field": 89,
+      "offset_hex": "09090909",
+      "reported_DS_tenths_db": 80
+    },
+    "trial": {
+      "Training_margin_raw": 4,
+      "sync_kbps": [
+        76795,
+        15353
+      ],
+      "initialization_field": 58,
+      "offset_hex": "eae2e1f2",
+      "offset_signed": [
+        -22,
+        -30,
+        -31,
+        -14
+      ],
+      "bound_float": 8.0,
+      "reported_DS_tenths_db": 80,
+      "mode": 6,
+      "TR100": 0,
+      "BT_margin_CRC": 0,
+      "case_1c": 0,
+      "case_1e": 0,
+      "ShowTime_seconds": 59,
+      "DS_CRC": 1,
+      "DS_FEC": 8,
+      "DS_ES": 1,
+      "US_CRC_inherited": 11,
+      "US_FEC_inherited": 682
+    },
+    "transfers": {
+      "download_20MB_Bps": [
+        8207465,
+        8455790
+      ],
+      "upload_5MB_Bps": 1592920,
+      "HTTP": [
+        200,
+        200,
+        200
+      ],
+      "curl_exits": [
+        0,
+        0,
+        0
+      ]
+    },
+    "restored": {
+      "Training_margin_raw": 0,
+      "PHY": "01010000",
+      "sync_kbps": [
+        64977,
+        15353
+      ],
+      "reported_SNR_db": [
+        8.0,
+        15.6
+      ],
+      "initialization_field": 90,
+      "offset_hex": "0a0a0a0a",
+      "WAN": "CONNECTED",
+      "DSL_ping": [
+        2,
+        2
+      ],
+      "boot_unchanged": true,
+      "temporary_tools_node_and_route_removed": true
+    },
+    "long_term_stability_qualified": false
+  },
+  "exact_training_reader": {
+    "function": "0x601be4a0",
+    "line0_field": "0x602d2380",
+    "alias_base": "0x602d236c",
+    "alias_addend": 4,
+    "load_offset": "0x10",
+    "zero_test": "0x601be636..0x601be639",
+    "zero_path": {
+      "context_addend": "0x41bf0",
+      "field_offset": "0x1082",
+      "integer_to_double": "0x602b74a0",
+      "double_divide": "0x602b5910",
+      "divisor_IEEE754": "4024000000000000",
+      "narrow_to_float": "0x602b5cc8"
+    },
+    "nonzero_path": {
+      "integer_to_float": "0x602b73cc",
+      "additional_division": false,
+      "local_result_slot": "stack+0x2c"
+    },
+    "later_local_comparison_constant": 6.0,
+    "direct_CALL8_sites": [
+      "0x601c1993",
+      "0x601c1be9",
+      "0x601c1ce7"
+    ],
+    "proves": "An exact reader and an auto/numerical override distinction in this consumer",
+    "active_VDSL_execution_proven": false,
+    "generic_physical_target_db_scale_qualified": false,
+    "live_readonly": {
+      "runtime_training_raw": 0,
+      "reported_DS_tenths_samples": [
+        80,
+        79
+      ],
+      "reported_US_tenths_db": 155,
+      "PMS_context_address": "0x60322052",
+      "PMS_target_min_max": [
+        0,
+        0,
+        0
+      ],
+      "hypothetical_VDSL_root_addends": [
+        0,
+        320
+      ],
+      "hypothetical_target_addresses": [
+        "0x602fd3c2",
+        "0x602fd502"
+      ],
+      "hypothetical_target_min_max": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "hypothetical_contexts_validated": false,
+      "code_guards": "both matched",
+      "retrain_or_tuning_write": false,
+      "temporary_tools_node_route_removed": true
+    },
+    "readonly_source": "tools/dsl-research/margin-context-readonly.c",
+    "source_SHA256": "fb210ff82d77244aa0e419d7454712f69ce3ee5918e766ec09ac566738137aa3",
+    "native_strict_build": "passed",
+    "ARM_static_strict_build": "passed",
+    "limitations": [
+      "Reader context +0x41bf0 is not established as the VDSL parser context +0x1cf60",
+      "All-zero context words can be unused, different or transient; cause unresolved",
+      "Live VDSL target pointer and full indirect/copy consumer remain unresolved"
+    ]
+  },
+  "offline_decoder_followup": {
+    "source": "https://raw.githubusercontent.com/qemu/qemu/master/target/xtensa/core-dc233c/xtensa-modules.c.inc",
+    "downloaded_ISA_SHA256": "c258f098905b38d11e7bf8362901ea8336087ec6216002297d904efa235c882f",
+    "newly_decoded": [
+      "entry",
+      "call8",
+      "callx8",
+      "retw.n",
+      "minu",
+      "sext"
+    ],
+    "known_setter_MINU_limit": 31,
+    "scope": "Analysis-only; not a complete matching-core emulator or a reachable-code proof",
+    "source_pin_not_a_dependency": true,
+    "vendored_tables_native_binary_and_proprietary_image_published": false
   }
 }

@@ -326,3 +326,73 @@ The read-only follow-up left the line at 64845/15353 kbps, ShowTime and PPP
 CONNECTED with 2/2 DSL-bound ping. The temporary reader, memory node and owned
 Lenovo route were removed. Reviewed production payloads and firmware images
 were unchanged.
+
+
+### Runtime 4 repeat and an exact field reader on 2026-10-31
+
+A bounded runtime-only 0 -> 4 -> 0 trial reproduced the throughput gain while
+also sampling the separate test flags during the boosted session. No saved PHY
+configuration, calibration offset, monitor flag or firmware image was changed.
+
+| Phase | Sync down/up kbps | Initialization field | First signed offset | Reported DS dB |
+| --- | ---: | ---: | ---: | ---: |
+| Original 0 | 64845/15353 | 89 | +9 | 8.0 |
+| Runtime 4 | 76795/15353 | 58 | -22 | 8.0 |
+| Original 0 restored | 64977/15353 | 90 | +10 | 8.0 |
+
+During runtime 4, TR100, BT Margin CRC and both related case bytes were all 0;
+mode was 6/VDSL2. Thus the observed gain did not require those test flags to be
+set in that sampled session. This does not exclude every indirect interaction.
+The first four offset bytes were -22/-30/-31/-14. The negotiated-bound-related
+float stayed 8.0. The earlier reporting explanation remains consistent:
+58-(-22)+2=82, normalized to80, subject to the previously stated instantaneous
+sample limitation.
+
+Two successful 20 MB HTTPS downloads measured 65.66 and 67.65 Mbps; a successful
+5 MB HTTPS upload measured12.74 Mbps. At59 seconds of ShowTime downstream CRC,
+FEC and ES were1/8/1; inherited upstream CRC/FEC remained11/682. These short
+samples establish a real throughput change, not long-term stability. After
+restoration, PHY was01010000, runtime Training_margin0, PPP CONNECTED and
+DSL-bound ping2/2; the boot identity was unchanged. Temporary tools, the private
+memory node and the owned Lenovo route were removed.
+
+The offline LX106 decoder omitted windowed and several arithmetic instructions.
+An analysis-only harness using the official QEMU DC233C ISA tables decoded
+ENTRY, CALL8/CALLX8, RETW, MINU and SEXT. Linear decoding needs function-boundary
+resynchronization and raw-data/literal-pool hits are not control-flow proofs.
+A small symbolic scan was used only to find candidates; the important function
+was then decoded again from its exact entry. The harness, bulk disassembly and
+proprietary DSP image are not part of the source release.
+
+One exact reader of Training_margin was located at0x601be4a0. It computes a
+per-line pointer from0x602d236c, adds4 and reads offset0x10, i.e. the same line0
+field0x602d2380 written by the previously identified setter. At0x601be636..639
+it selects two paths:
+
+- Runtime0: load a context field at offset0x1082, convert unsigned integer to
+  double, divide by double10.0 (0x4024000000000000), narrow to float.
+- Nonzero runtime: convert that unsigned integer directly to float through
+  0x602b73cc and store it in the same local slot at stack+0x2c.
+
+The local value later participates in comparisons against6.0 in the parameter
+search. This proves a numerical auto/override distinction in this consumer;
+it does NOT by itself prove this is the active VDSL target-setting path or
+that every raw value is an externally calibrated physical target in dB.
+Direct CALL8 sites include0x601c1993,0x601c1be9 and0x601c1ce7.
+
+A strict native/ARM build and live read of the new fixed-address read-only tool
+matched both code fingerprints. Runtime Training_margin was0 and reported DS
+margin was80 (later79). The0x60322052 context target/min/max words were all0.
+Two explicitly hypothetical VDSL context roots, using base0x602df3e0 plus
+0 or0x140, addend0x1cf60 and field offset0x1082, also read0/0/0. These are NOT
+validated active VDSL context addresses. The values may belong to unused,
+different or transient contexts; zero does not establish which explanation is
+correct. In particular, do not equate the0x41bf0 context used by this reader
+with the0x1cf60 context in the separately identified VDSL parser. The latter's
+actual live pointer and the complete VDSL consumption path remain unresolved.
+
+[margin-context-readonly.c](../tools/dsl-research/margin-context-readonly.c)
+contains no SET, write mapping, arbitrary-address option or startup integration.
+It prints the hypothetical roots explicitly as candidates. The live follow-up
+did not retrain or modify the line. No permanent SNR control or display
+substitution was added on the strength of these incomplete context results.
