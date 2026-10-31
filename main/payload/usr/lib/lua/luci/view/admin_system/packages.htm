@@ -178,7 +178,7 @@ end
 					</tr>
 					<% local empty = true; opkg.list_all(querypat or letterpat, function(n, v, d) empty = false %>
 					<tr class="cbi-section-table-row cbi-rowstyle-<%=rowstyle()%>">
-						<td style="text-align:left; width:10%"><% if installed[n] then %><button type="button" class="cbi-button" disabled="disabled" aria-disabled="true" style="opacity:.55;cursor:default"><%:Installed%></button><% else %><a onclick="return window.confirm('<%:Install%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;install=<%=luci.util.pcdata(n)%>"><%:Install%></a><% end %></td>
+						<td style="text-align:left; width:10%"><% if installed[n] then %><span class="installed-status" aria-disabled="true" style="opacity:.65"><%:Installed%></span><% else %><a onclick="return window.confirm('<%:Install%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;install=<%=luci.util.pcdata(n)%>"><%:Install%></a><% end %></td>
 						<td style="text-align:left"><%=luci.util.pcdata(n)%></td>
 						<td style="text-align:left"><%=luci.util.pcdata(v)%></td>
 						<td style="text-align:left"><%=luci.util.pcdata(d)%></td>

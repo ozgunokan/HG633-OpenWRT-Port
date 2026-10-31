@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-31",
+  "installed_package_count": 59,
+  "available_row_count": 59,
+  "every_installed_package_present_in_available": true,
+  "installed_labels_plain_text_without_background_button_link_or_click_handler": true,
+  "all_eight_HG633_components_recorded_by_real_opkg": true,
+  "existing_payload_files_verified_before_and_after_registration": 197,
+  "registration_dry_run_and_original_ownership_offline_test": "passed",
+  "installed_versions_match_real_inventory": true,
+  "uninstalled_feed_packages_keep_install_action": true,
+  "default_All_tab_and_search_verified": true,
+  "update_lists_button_visible": true,
+  "matching_existing_component_IPKs_recorded_by_standard_opkg": 8,
+  "package_removal_performed": false,
+  "network_restart_or_reboot_performed": false
+}

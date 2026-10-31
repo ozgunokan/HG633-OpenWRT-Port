@@ -3,7 +3,7 @@
   "files": {
     "usr/lib/lua/luci/model/hg633opkg.lua": "1f59995e72aa12d80c5e67c4ddc8f0433851067f5889796bc08f414c818b8858",
     "usr/lib/lua/luci/controller/admin/system.lua": "53fe14172ca4cac72516c2595b1e8528261386b2042d8814fb720c998be05d19",
-    "usr/lib/lua/luci/view/admin_system/packages.htm": "69710ca82f5bd70782e983220d6a2bef770681f2698e97c181d159ef7a04b3ee",
+    "usr/lib/lua/luci/view/admin_system/packages.htm": "96f1fc4fe8f2d4dcc18367eb95b5bb4e0fd3edf9e934108c5e49050c9df36b4d",
     "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
     "usr/share/hg633-packages/policy.json": "b46c8002254b0a93c6cb9a856dd4d781cdbfec610be221143b5a2cbe110da654",
     "usr/share/hg633-packages/core-abi": "d905852a3ce7d7da8e963a215ed18b00bc6332b9e5cc31782b7d2036738b98ff",
@@ -16,7 +16,9 @@
   "source_files": {
     "native/software-fetch.c": "b4cc1e31f8352a76d0de46033ea01664e7a6bc8ae0726054d56d11990702cbbc",
     "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
-    "application-package.py": "d8df4b49348cf36485f9759e9314d978df16ddc10cf4485a46f6cb15fc966b1e"
+    "application-package.py": "d8df4b49348cf36485f9759e9314d978df16ddc10cf4485a46f6cb15fc966b1e",
+    "opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
+    "opkg-catalog.json": "b30e80a5070551ba10296d9866fe9c096f974775b59b92d051568e1b95806e7a"
   },
   "public_repository": "https://github.com/ozgunokan/HG633-Packages",
   "personal_RF_excluded": true,

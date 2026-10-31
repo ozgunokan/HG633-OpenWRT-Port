@@ -82,6 +82,12 @@ if payload.exists():
   member.mode=0o755 if name.startswith(('usr/sbin/','sbin/','usr/libexec/hg633-')) or name.endswith('.sh') or name=='opt/zapret/nfq/nfqws' else 0o644
   data=path.read_bytes();member.size=len(data);entries[name]=(member,data)
 
+# The image already contains the exact audited package payload. Seed matching
+# opkg records so integrated components do not appear as uninstalled after setup.
+_catalog=json.loads((kit/'opkg-catalog.json').read_bytes())
+_seed=runpy.run_path(str(kit/'opkg-seed.py'))
+assert _seed['seed'](entries,_catalog,(kit/'kernel-id.txt').read_text())==8
+
 required=['usr/lib/lua/luci/model/hg633wifi.lua','usr/lib/lua/luci/model/hg633wificaps.lua',
  'usr/lib/lua/luci/controller/hg633wifi.lua','usr/lib/lua/luci/controller/hg633.lua',
  'usr/lib/lua/luci/view/hg633/wifi-settings.htm','usr/lib/lua/luci/view/hg633/overview.htm',

@@ -54,3 +54,7 @@ Taban: `HUAWEI HG633 Open source software package/linux/2.6.30`.
 
 ## Consolidated Ubuntu workspace - 2026-10-27
 All current HG633 trees are under `~/hg633/`. Repository: `~/hg633/HG633-OpenWRT-Port`; production: `~/hg633/hg633-main-current`. Maintained script defaults were rebased; historical reference patches keep their original bytes. See [factory/workspace verification](FACTORY-WIFI.md).
+
+
+## Component package inventory in images
+Before `main/build.py`, regenerate the audited IPK feed for changed payload files and promote the matching published catalog to `main/opkg-catalog.json` (and the production counterpart). Preserve unchanged package versions with `tools/build-opkg-feed.py --previous`. Refresh the catalog/source dependency hashes. The image builder verifies bytes, sizes and modes before seeding standard opkg records; stale package metadata stops the build. This does not remove the existing private/native inputs or qualify a generic fresh DATA installer.
