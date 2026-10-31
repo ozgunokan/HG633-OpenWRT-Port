@@ -4,7 +4,7 @@ Does not publish, sign, configure opkg, or install anything. Only reviewed sourc
 bytes and explicitly pinned local native binaries are accepted.
 """
 from pathlib import Path
-import argparse,hashlib,json,re,runpy,shutil,struct
+import argparse,hashlib,json,re,runpy,shutil,struct,time
 
 def build(package,repo,output):
  allowed=runpy.run_path(str(repo/'main/application-package.py'))['allowed']
@@ -31,7 +31,7 @@ def build(package,repo,output):
  assert pos==len(b),'Trailing or truncated payload'
  output.mkdir(parents=True,exist_ok=True);filename=m['release']+'.hgu'
  shutil.copyfile(package,output/filename)
- catalog={'schema':1,'trust':'unsigned-candidate','board':m['board'],'kernel':m['kernel'],'packages':[{'id':'hg633-applications','name':'HG633 applications','version':m['release'],'filename':filename,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'description':'Reviewed HG633 application bundle; device settings, calibration and boot excluded.'}]}
+ catalog={'schema':1,'generation':int(time.time()),'board':m['board'],'kernel':m['kernel'],'packages':[{'id':'hg633-applications','name':'HG633 applications','version':m['release'],'filename':filename,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'description':'Reviewed HG633 application bundle; device settings, calibration and boot excluded.'}]}
  (output/'catalog.unsigned.json').write_bytes((json.dumps(catalog,indent=2)+'\n').encode())
  report={'status':'CANDIDATE_NOT_SIGNED_NOT_PUBLISHED','release':m['release'],'reviewed_source_files':text,'pinned_native_files':native,'payload_files':len(seen),'protected_paths_excluded':True,'payload_hashes_verified':True,'device_configuration_changed':False}
  (output/'review.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());return report

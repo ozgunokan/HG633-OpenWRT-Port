@@ -24,8 +24,24 @@ Preparation found `usr/share/hg633-routing/wifi-rf.json` in the pre-existing app
 
 The catalogue validator distinguishes actual embedded private-key blocks from generic PEM parser marker strings in statically linked TLS code. Every payload hash is checked. Native hash pinning is not a substitute for appropriate license notices before publication.
 
-## Remaining decisions and implementation
+## Live implementation
 
-The source repository is private. GitHub release assets in a private repository require authenticated read access; public assets can be read without a token ([GitHub documentation](https://docs.github.com/en/rest/releases/assets)). The owner has been asked whether to keep sources private and use a separate public package repository, or keep packages private too. No repository visibility was changed, no personal Git credential was copied to the router and no artifact was published.
+The owner created the public distribution repository at https://github.com/ozgunokan/HG633-Packages. Source maintenance remains in the separate private source repository. The public feed contains signed versioned catalog metadata, the public verification key, checksums and Release assets for the application bundle and corresponding native source materials. Personal firmware, signing private keys, RF calibration and device/account settings are not published.
 
-After choosing access: add signed catalog verification and bounded verified-TLS fetching; configure the permitted feed; implement the Software catalog UI with installed/available version, compatibility and real check/install actions; reuse package staging and rollback where applicable. Preserve manual application-update access. The current Software page has not yet been replaced and online package checking/installing is not implemented by this preparation commit.
+System > Software now displays only the maintained HG633 application bundle. Check for updates is a real authenticated POST that queues a bounded worker. The native ARM helper uses the existing pinned static curl/Mbed TLS stack with CA/hostname verification, HTTPS-only redirects, size limits and fixed GitHub destinations. The client verifies an RSA2048/SHA256 catalog signature against a compiled public key, validates its strict metadata/board/kernel identity, and rejects a generation older than the highest already accepted. Package download separately checks exact byte length and SHA256.
+
+Download & review prepares the verified package with the existing ownership/space/path/hash checks and redirects to Application updates. It does not install or restart the router. Applying the prepared application update uses the pre-existing reboot/confirmation/rollback workflow. Tests stopped at preparation and cancelled it; installation and post-install boot of this new release were not performed. Cancelled previews return Software to READY; abandoned worker locks are recovered without releasing a prepared updater's own lock. Manual upload/rollback access remains available.
+
+The old opkg download/install form is no longer routed by the Software page, including its historical configuration subpage. No unrelated modern feed was added. This first version is one managed application bundle, not independent upgrades for all inherited opkg packages or kernel modules. The displayed installed release is the updater's recorded release; maintenance file copies do not create a completed package-install record.
+
+## Validation and reproducibility
+
+- Fourteen catalog schema fixtures and receiver-side private-input rejection passed on the device's Lua 5.1.
+- The actual ARM helper accepted a correctly signed fixture and rejected changed catalog bytes on the router.
+- The same ARM binary fetched and verified the public catalog/package under QEMU/fakeroot with real HTTPS.
+- Authenticated device HTTP tests verified the new page, JavaScript syntax, GET/bad-CSRF refusal, signed compatible catalog, full package download/preparation and cancellation.
+- Browser visual inspection verified the source/available-release/compatibility fields and enabled review button. No package was applied.
+
+The initial live test was interrupted by an external power disconnection. The owner confirmed this; no agent reboot/apply command was sent. The test was repeated after power recovery and succeeded. This is separate from any claim about a software-triggered restart.
+
+`tools/build-software-fetch.py` requires the matching local static libraries produced by `components/doh-stage/build-engine.py` and the documented ARM musl compiler; it does not download or guess a new toolchain. Signing uses the private build-host key outside Git; only `main/native/software-feed-key.h` is public. Back up that private key securely. Package publication must run the reviewed-byte/native-pin catalog audit before signing and publishing. Never put a GitHub account token in the router or generated public files.

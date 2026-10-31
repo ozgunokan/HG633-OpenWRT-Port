@@ -846,6 +846,12 @@
       "bytes": 38060,
       "sha256": "7abb83271453d77269da5b59b2ff8ca0b5309093f2b0ab368d632bf95c88378b",
       "reason": "native binary; build main/native/dsl-phy.c with the documented local ARM musl compiler; not published"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-software-fetch",
+      "bytes": 1055072,
+      "sha256": "8edd5c95e0d33fe1f11e9f899b21d9edbe174cc183a8743058e80208f8edc8cc",
+      "reason": "native binary; matching static TLS build/input required; source in main/native/software-fetch.c"
     }
   ]
 }

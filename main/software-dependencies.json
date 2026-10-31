@@ -1,0 +1,21 @@
+{
+  "scope": "signed HG633-only software catalog, bounded TLS fetch and existing staged application updater",
+  "files": {
+    "usr/lib/lua/luci/model/hg633software.lua": "e200cbc6a722a27dbe03f0c862be8cd0895f8df39ab9ff20cca5a75fa83cad8c",
+    "usr/lib/lua/luci/controller/hg633software.lua": "2ed47cb06435551d1842bd92b804e3ab38056647aeae1ecd657da978045da222",
+    "usr/lib/lua/luci/view/hg633/software.htm": "c75e0bdae46bcb09915bbb6da6c8353cb0b6fe7caad15708839a4e554612856a",
+    "usr/sbin/hg633-software": "11bc5d985280f7915d87a03f9586a43446093648c206076242db6ef88b131bc0",
+    "usr/sbin/hg633-software-fetch": "8edd5c95e0d33fe1f11e9f899b21d9edbe174cc183a8743058e80208f8edc8cc",
+    "usr/lib/lua/luci/model/hg633upgrade.lua": "de5021b18a07d227c643d0d47b4c75c99e49834ed6ff34a5461b070f3c7c2781",
+    "usr/lib/lua/luci/controller/admin/system.lua": "c365f9d4501361e3702e4b7df20f4c52f2363f930e5930699850f5e60b86dceb",
+    "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe"
+  },
+  "source_files": {
+    "native/software-fetch.c": "14e8f9362814ebd9a48e646d048d80d6b5f44cde364531e8db59deaaa74e963b",
+    "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
+    "application-package.py": "ed816926fa3bfe0ed53cee6faf4694ec9c366ebc4a5f31b9a6aef2c8a72dfcc4"
+  },
+  "public_repository": "https://github.com/ozgunokan/HG633-Packages",
+  "personal_RF_excluded": true,
+  "package_installation_reboots_via_existing_updater": true
+}

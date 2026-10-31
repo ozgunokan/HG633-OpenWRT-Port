@@ -117,6 +117,7 @@ required += ['usr/sbin/hg633-leds','usr/sbin/hg633-leds-start']
 required += ['usr/lib/lua/luci/view/hg633/password-toggle.htm']
 required += ['usr/lib/lua/luci/model/hg633firmware.lua','usr/lib/lua/luci/controller/hg633firmware.lua','usr/lib/lua/luci/view/hg633/firmware.htm','usr/sbin/hg633-firmware','usr/sbin/hg633-main-flash']
 required += ['usr/sbin/hg633-snr-apply','usr/sbin/hg633-snr','usr/sbin/hg633-dsl-phy','usr/lib/lua/luci/model/hg633snr.lua','usr/lib/lua/luci/model/hg633dsl.lua','usr/lib/lua/luci/controller/hg633dsl.lua','usr/lib/lua/luci/view/hg633/dsl.htm','usr/sbin/hg633-dsl-query','usr/sbin/hg633-dsl-status']
+required += ['usr/lib/lua/luci/model/hg633software.lua', 'usr/lib/lua/luci/controller/hg633software.lua', 'usr/lib/lua/luci/view/hg633/software.htm', 'usr/sbin/hg633-software', 'usr/sbin/hg633-software-fetch']
 required += ['usr/lib/lua/luci/model/hg633rf.lua','usr/share/hg633-routing/wifi-rf.json']
 required += ['usr/lib/lua/luci/model/hg633factory.lua', 'usr/sbin/hg633-factory-key', 'usr/sbin/hg633-wifi-start', 'lib/modules/hg633_factory_ro.ko']
 required += ['www/luci-static/hg633-modern/login.css']
@@ -146,7 +147,7 @@ if sqm_deps.exists():
 zapret_deps=kit/'zapret-dependencies.json'
 for _path,_digest in json.loads((kit/'factory-wifi-dependencies.json').read_text())['source_files'].items():
  assert hashlib.sha256((kit/_path).read_bytes()).hexdigest()==_digest, _path
-for dependency in ('wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json','factory-wifi-dependencies.json','login-layout-dependencies.json','usb-automount-dependencies.json','reset-button-dependencies.json','dsl-wan-dependencies.json'):
+for dependency in ('software-dependencies.json','wifi-rf-dependencies.json','wifi-performance-dependencies.json','themes-dependencies.json','logging-dependencies.json','led-state-dependencies.json','pending-settings-dependencies.json','action-layout-dependencies.json','wifi-dfs-diagnostics-dependencies.json','factory-wifi-dependencies.json','login-layout-dependencies.json','usb-automount-dependencies.json','reset-button-dependencies.json','dsl-wan-dependencies.json'):
  if (kit/dependency).exists():
   for path,digest in json.loads((kit/dependency).read_text())['files'].items():
    assert path in entries and hashlib.sha256(entries[path][1]).hexdigest()==digest,path

@@ -12,7 +12,7 @@ def build(source,out,release,kernel):
  for f in sorted(source.rglob('*')):
   p=f.relative_to(source).as_posix()
   if not f.is_file() or not allowed(p):continue
-  assert not f.is_symlink();data=f.read_bytes();assert len(data)<=(2097152 if p=="usr/libexec/hg633-doh-engine" else 1048576)
+  assert not f.is_symlink();data=f.read_bytes();assert len(data)<=(2097152 if p in ("usr/libexec/hg633-doh-engine","usr/sbin/hg633-software-fetch") else 1048576)
   files.append(dict(path=p,size=len(data),mode=493 if p.startswith(('usr/sbin/','usr/libexec/hg633-')) or p.endswith('.sh') else 420,sha256=hashlib.sha256(data).hexdigest()));blobs.append(data)
  assert 0<len(files)<=256 and sum(map(len,blobs))<=8388608
  assert re.fullmatch(r'[A-Za-z0-9_.-]{1,64}',release)

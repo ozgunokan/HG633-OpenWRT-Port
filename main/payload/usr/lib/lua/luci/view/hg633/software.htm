@@ -1,0 +1,44 @@
+<%+header%>
+<div class="dashboard-page software-page">
+ <div class="dashboard-head"><div><h2>Software</h2><p class="page-subtitle">HG633 package repository</p></div><span class="badge" id="software-state">Reading</span></div>
+ <section class="dashboard-card">
+  <div class="card-head"><h3>Package source</h3><a href="https://github.com/ozgunokan/HG633-Packages" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a></div>
+  <p>Only packages prepared for this HG633 firmware are listed here. Device settings and Wi-Fi calibration are preserved.</p>
+  <div class="software-source"><span>ozgunokan / HG633-Packages</span><button type="button" id="software-check">Check for updates</button></div>
+  <p class="software-message" id="software-message" role="status">Reading package information...</p>
+ </section>
+ <section class="dashboard-card software-package">
+  <div class="card-head"><h3>HG633 applications</h3><span class="badge" id="software-version-state">Installed</span></div>
+  <p>Web interface, DSL tools and maintained HG633 application components.</p>
+  <dl class="software-details"><div><dt>Installed release</dt><dd id="software-installed">Reading</dd></div><div><dt>Repository release</dt><dd id="software-available">Not checked</dd></div><div><dt>Package size</dt><dd id="software-size">-</dd></div><div><dt>Compatibility</dt><dd id="software-compatible">Not checked</dd></div></dl>
+  <div class="software-actions"><a class="cbi-button" href="<%=luci.dispatcher.build_url('admin','system','applications')%>">Manual update / rollback</a><button type="button" id="software-prepare" disabled>Download &amp; review</button></div>
+  <p class="software-hint">Downloading does not install the update. Review and apply it on the Application updates page. Installation restarts the router and includes a timed confirmation with rollback.</p>
+ </section>
+</div>
+<style>
+.software-page .dashboard-card{margin-bottom:22px}.software-page p{font-size:12px;line-height:1.8;color:#718299}.software-source,.software-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.software-source{justify-content:space-between;margin-top:20px}.software-source>span{font-size:12px;overflow-wrap:anywhere}.software-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:25px 0}.software-details dt{font-size:11px;color:#8291a3;margin-bottom:7px}.software-details dd{margin:0;font-size:13px;overflow-wrap:anywhere}.software-page .software-message{margin:15px 0 0;overflow-wrap:anywhere}.software-page .software-message.error{color:#bc4545}.software-page .software-hint{margin-top:18px}.software-page button:disabled{opacity:.5;cursor:default}@media(max-width:600px){.software-details{grid-template-columns:1fr}.software-source{align-items:stretch;flex-direction:column}.software-actions{justify-content:flex-end}.software-page .dashboard-head{gap:10px}}
+</style>
+<script>
+(function(){'use strict';
+ var base='<%=luci.dispatcher.build_url("admin")%>',token='<%=luci.dispatcher.context.urltoken.stok%>',updates='<%=luci.dispatcher.build_url("admin","system","applications")%>',busy=false,current=null,automatic=false;
+ function el(id){return document.getElementById(id)}
+ function text(id,v){el(id).textContent=v}
+ function message(v,error){text('software-message',v);el('software-message').className='software-message'+(error?' error':'')}
+ function render(d){
+  current=d;var active=d.state==='CHECKING'||d.state==='DOWNLOADING',p=d.catalog&&d.catalog.packages[0];
+  text('software-state',active?(d.state==='CHECKING'?'Checking':'Downloading'):d.state==='FAILED'?'Check failed':d.catalog?'Verified source':'Ready');
+  text('software-installed',d.installed);text('software-available',p?p.version:'Not checked');text('software-size',p?(p.bytes/1024/1024).toFixed(2)+' MiB':'-');
+  text('software-compatible',p?(d.compatible?'Matches this device and kernel':'Requires a different firmware build'):'Not checked');
+  text('software-version-state',p&&p.version===d.installed?'Up to date':p?'Release available':'Installed');
+  el('software-check').disabled=busy||active;el('software-prepare').disabled=busy||active||!p||!d.compatible||p.version===d.installed||['IDLE','COMMITTED','ROLLED_BACK'].indexOf(d.update.state)<0;
+  if(d.state==='PREPARED'){window.location.assign(updates);return}
+  if(d.error)message(d.error,true);else if(active)message(d.state==='CHECKING'?'Checking the signed HG633 catalog...':'Downloading and verifying the package...');else if(p)message('Catalog signature verified. '+(d.compatible?'Package matches this firmware.':'No compatible update can be installed.'));else message('Check the repository for compatible HG633 releases.');
+ }
+ function action(op){if(busy)return;busy=true;el('software-check').disabled=true;el('software-prepare').disabled=true;
+  fetch(base+'/hg633_software_action',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'token='+encodeURIComponent(token)+'&action='+op}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error(d.error||'Could not start package operation');return d})}).then(function(){return refresh()}).catch(function(e){message(e.message,true)}).finally(function(){busy=false;if(current)render(current)});
+ }
+ function refresh(){return fetch(base+'/hg633_software_status',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Sign in again to read package status');return r.json()}).then(function(d){render(d);if(!automatic){automatic=true;if(!d.catalog&&d.state==='IDLE')action('check')}}).catch(function(e){message(e.message,true)})}
+ el('software-check').onclick=function(){action('check')};el('software-prepare').onclick=function(){action('prepare')};refresh();setInterval(refresh,2500);
+})();
+</script>
+<%+footer%>

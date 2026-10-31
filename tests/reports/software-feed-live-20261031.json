@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-31",
+  "public_catalog_signature_and_tls_verified_on_device": true,
+  "catalog_compatible": true,
+  "package_download_hash_and_staging_verified": true,
+  "staged_update_cancelled": true,
+  "new_software_page_rendered": true,
+  "javascript_syntax": "passed",
+  "csrf_and_get_action_rejected": true,
+  "native_signature_and_tamper_rejection": "passed",
+  "catalog_lua_checks": 14,
+  "package_installation_performed": false,
+  "rebooted": false,
+  "owner_confirmed_external_power_cycle_interrupted_initial_attempt": true,
+  "successful_test_after_power_recovery": true,
+  "agent_reboot_command_sent": false,
+  "visual_browser_check": "passed",
+  "preview_cancellation_returns_to_ready": true,
+  "catalog_version_after_refresh": "hg633-apps-b40303536def",
+  "qemu_same_arm_binary_https_catalog_and_package": "passed",
+  "package_apply_and_post_install_boot": "not tested"
+}

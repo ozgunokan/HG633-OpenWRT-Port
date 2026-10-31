@@ -1,0 +1,5 @@
+#!/usr/bin/lua
+local mode=arg[1]
+if mode~='check' and mode~='prepare' then io.stderr:write('Usage: hg633-software check|prepare\n');os.exit(64)end
+local ok,err=require('luci.model.hg633software').run(mode)
+if not ok then io.stderr:write(tostring(err)..'\n');os.exit(1)end

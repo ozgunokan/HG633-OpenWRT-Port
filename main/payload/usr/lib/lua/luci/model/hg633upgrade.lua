@@ -77,7 +77,7 @@ function manifestcheck(m)
  for i,f in ipairs(m.files) do
   exactkeys(f,{path=true,size=true,sha256=true,mode=true})
   assert(allowed(f.path) and not seen[f.path],"Protected, duplicate or invalid application path")
-  assert(type(f.size)=="number" and f.size==math.floor(f.size) and f.size>=0 and f.size<=(f.path=="usr/libexec/hg633-doh-engine" and 2097152 or 1048576),"Invalid file size")
+  assert(type(f.size)=="number" and f.size==math.floor(f.size) and f.size>=0 and f.size<=((f.path=="usr/libexec/hg633-doh-engine" or f.path=="usr/sbin/hg633-software-fetch") and 2097152 or 1048576),"Invalid file size")
   assert(type(f.sha256)=="string" and #f.sha256==64 and f.sha256:match("^[0-9a-f]+$"),"Invalid file hash")
   assert(f.mode==420 or f.mode==493,"Invalid file permissions")
   local expected=f.path:match("^usr/libexec/hg633%-") or f.path:match("^usr/sbin/") or f.path:match("%.sh$")

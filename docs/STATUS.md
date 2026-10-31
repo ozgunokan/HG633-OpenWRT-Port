@@ -1,39 +1,39 @@
-# Durum — 2026-10-27
+# Durum â€” 2026-10-27
 
-| Özellik | Durum / sınır |
+| Ã–zellik | Durum / sÄ±nÄ±r |
 | --- | --- |
-| Kalıcı DATA | UBI/gluebi üzerinde JFFS2; MAIN bootstrap ayrı |
-| Ethernet WAN | DHCP/static/PPPoE, VLAN 35 gerçek ONT üzerinde doğrulandı |
-| LAN/DHCP | LAN2/LAN4/Wi-Fi; LAN3 ayrı kurtarma bağlantısı |
-| Wi-Fi | 2.4/5 GHz, orijinal karta ait RF profili, ülke/güç/güvenlik/kanal genişliği UI |
-| RPS | #49 üzerinde mevcut; mod 3 kontrollü testlerde kullanıldı |
-| SQM | FQ-CoDel backport, HTB/IFB; günlük profil 90/45 Mbps |
-| Donanım NAT | Kısıtlı LAN4 IPv4 TCP / Ethernet PPPoE VLAN 35 yolunda kontrollü testler; tüm arayüz/protokoller için genel offload iddiası yok |
-| Software flow offload | Bu eski kernelde desteklenmiyor; RPS ile aynı özellik değil |
-| Offload politikası | Automatic/Hardware/Disabled; Software desteklenmiyorsa seçilemez. SQM/Zapret ile uyumluluk korumaları var |
-| Zapret | NAT sonrası eşleşen çift yönlü akışlarla autohostlist, öğrenme ve strateji UI; her site/operatör için garanti yok |
-| DoH | TLS doğrulamalı motor, LAN cache ve DNS yönlendirmesi |
-| LuCI | Interfaces/Wi-Fi/firewall/SQM/DSL, light/dark/auto tema, loglar, administration/NTP ve güncelleme/ayar yönetimi |
-| LED | Internet gerçek WAN IP+rota+fiziksel linke; WLAN açık ve UP radyo durumuna bağlı. DSL/USB/Power korunuyor |
-| Save / Save & Apply | 12 ayar bölümü için ortak RAM taslağı, sağ üst değişiklik listesi, Discard ve bağlantı sonrası otomatik onay; hata/ulaşılamama geri alması korunur |
-| Loglar | RAM'de 128 KiB syslog ring; kernel/system görünümü, arama/yenileme/indirme |
-| Sıcaklık | Ham değerin Fahrenheit kabul edilmesiyle °C gösterimi; sensör birimi kalibre/doğrulanmış değil |
-| DSL | Gerçek VDSL hatta ShowTime, PPP/PAP ve IPCP adres alımı başarılı; IP internet erişimi henüz kanıtlanmadı |
+| KalÄ±cÄ± DATA | UBI/gluebi Ã¼zerinde JFFS2; MAIN bootstrap ayrÄ± |
+| Ethernet WAN | DHCP/static/PPPoE, VLAN 35 gerÃ§ek ONT Ã¼zerinde doÄŸrulandÄ± |
+| LAN/DHCP | LAN2/LAN4/Wi-Fi; LAN3 ayrÄ± kurtarma baÄŸlantÄ±sÄ± |
+| Wi-Fi | 2.4/5 GHz, orijinal karta ait RF profili, Ã¼lke/gÃ¼Ã§/gÃ¼venlik/kanal geniÅŸliÄŸi UI |
+| RPS | #49 Ã¼zerinde mevcut; mod 3 kontrollÃ¼ testlerde kullanÄ±ldÄ± |
+| SQM | FQ-CoDel backport, HTB/IFB; gÃ¼nlÃ¼k profil 90/45 Mbps |
+| DonanÄ±m NAT | KÄ±sÄ±tlÄ± LAN4 IPv4 TCP / Ethernet PPPoE VLAN 35 yolunda kontrollÃ¼ testler; tÃ¼m arayÃ¼z/protokoller iÃ§in genel offload iddiasÄ± yok |
+| Software flow offload | Bu eski kernelde desteklenmiyor; RPS ile aynÄ± Ã¶zellik deÄŸil |
+| Offload politikasÄ± | Automatic/Hardware/Disabled; Software desteklenmiyorsa seÃ§ilemez. SQM/Zapret ile uyumluluk korumalarÄ± var |
+| Zapret | NAT sonrasÄ± eÅŸleÅŸen Ã§ift yÃ¶nlÃ¼ akÄ±ÅŸlarla autohostlist, Ã¶ÄŸrenme ve strateji UI; her site/operatÃ¶r iÃ§in garanti yok |
+| DoH | TLS doÄŸrulamalÄ± motor, LAN cache ve DNS yÃ¶nlendirmesi |
+| LuCI | Interfaces/Wi-Fi/firewall/SQM/DSL, light/dark/auto tema, loglar, administration/NTP ve gÃ¼ncelleme/ayar yÃ¶netimi |
+| LED | Internet gerÃ§ek WAN IP+rota+fiziksel linke; WLAN aÃ§Ä±k ve UP radyo durumuna baÄŸlÄ±. DSL/USB/Power korunuyor |
+| Save / Save & Apply | 12 ayar bÃ¶lÃ¼mÃ¼ iÃ§in ortak RAM taslaÄŸÄ±, saÄŸ Ã¼st deÄŸiÅŸiklik listesi, Discard ve baÄŸlantÄ± sonrasÄ± otomatik onay; hata/ulaÅŸÄ±lamama geri almasÄ± korunur |
+| Loglar | RAM'de 128 KiB syslog ring; kernel/system gÃ¶rÃ¼nÃ¼mÃ¼, arama/yenileme/indirme |
+| SÄ±caklÄ±k | Ham deÄŸerin Fahrenheit kabul edilmesiyle Â°C gÃ¶sterimi; sensÃ¶r birimi kalibre/doÄŸrulanmÄ±ÅŸ deÄŸil |
+| DSL | GerÃ§ek VDSL hatta ShowTime, PPP/PAP ve IPCP adres alÄ±mÄ± baÅŸarÄ±lÄ±; IP internet eriÅŸimi henÃ¼z kanÄ±tlanmadÄ± |
 
-## Ölçümler
+## Ã–lÃ§Ã¼mler
 
-LAN4 PPPoE: SQM kapalı 92.47/55.08 Mbps; SQM 90/45 açık 84.43/42.31 Mbps. SQM+Zapret+DoH birlikte üç ölçüm: 80.47/42.30, 83.93/42.51, 84.19/42.51 Mbps. Uzak Wi-Fi testinde orijinal 5 GHz RF profiliyle 93.1/54.3 Mbps görüldü. Farklı ortamda tekrarlanmalıdır; hız/ısı garantisi değildir.
+LAN4 PPPoE: SQM kapalÄ± 92.47/55.08 Mbps; SQM 90/45 aÃ§Ä±k 84.43/42.31 Mbps. SQM+Zapret+DoH birlikte Ã¼Ã§ Ã¶lÃ§Ã¼m: 80.47/42.30, 83.93/42.51, 84.19/42.51 Mbps. Uzak Wi-Fi testinde orijinal 5 GHz RF profiliyle 93.1/54.3 Mbps gÃ¶rÃ¼ldÃ¼. FarklÄ± ortamda tekrarlanmalÄ±dÄ±r; hÄ±z/Ä±sÄ± garantisi deÄŸildir.
 
-## Kalan işler
+## Kalan iÅŸler
 
-1. DSL: gerçek hatta TCP/HTTP testi ve çift yönlü capture ile IP veri yolunu tamamlamak.
-2. DSL saha betiğindeki açık ad/sahiplik kontrollü v2 temizlemeyi gerçek hatta doğrulamak; fixture testleri geçti, saha sonucu bekleniyor.
-3. Genel ilk kurulum ve temiz makineden yeniden derleme akışını tamamlamak; kişisel base snapshot bağımlılığını kaldırmak.
-4. Donanım NAT kapsamını/yeniden bağlantı ve uzun süreli kararlılığı genişletmek; SQM/Zapret güvenlik geçişlerini korumak.
-5. Geliştirme bitince LAN3'ü normal LAN'a katma ve kurtarma erişimini yeniden tasarlama.
-6. LED fiziksel geçişleri, soğuk açılış, yedek/restore, tema ve servis matrisini sürüm adayıyla yeniden doğrulamak.
+1. DSL: gerÃ§ek hatta TCP/HTTP testi ve Ã§ift yÃ¶nlÃ¼ capture ile IP veri yolunu tamamlamak.
+2. DSL saha betiÄŸindeki aÃ§Ä±k ad/sahiplik kontrollÃ¼ v2 temizlemeyi gerÃ§ek hatta doÄŸrulamak; fixture testleri geÃ§ti, saha sonucu bekleniyor.
+3. Genel ilk kurulum ve temiz makineden yeniden derleme akÄ±ÅŸÄ±nÄ± tamamlamak; kiÅŸisel base snapshot baÄŸÄ±mlÄ±lÄ±ÄŸÄ±nÄ± kaldÄ±rmak.
+4. DonanÄ±m NAT kapsamÄ±nÄ±/yeniden baÄŸlantÄ± ve uzun sÃ¼reli kararlÄ±lÄ±ÄŸÄ± geniÅŸletmek; SQM/Zapret gÃ¼venlik geÃ§iÅŸlerini korumak.
+5. GeliÅŸtirme bitince LAN3'Ã¼ normal LAN'a katma ve kurtarma eriÅŸimini yeniden tasarlama.
+6. LED fiziksel geÃ§iÅŸleri, soÄŸuk aÃ§Ä±lÄ±ÅŸ, yedek/restore, tema ve servis matrisini sÃ¼rÃ¼m adayÄ±yla yeniden doÄŸrulamak.
 
-Saha ve kullanıcı testleri ile statik kaynak testleri ayrı tutulur. Bir UI seçeneğinin görünmesi donanım desteğinin kanıtı değildir.
+Saha ve kullanÄ±cÄ± testleri ile statik kaynak testleri ayrÄ± tutulur. Bir UI seÃ§eneÄŸinin gÃ¶rÃ¼nmesi donanÄ±m desteÄŸinin kanÄ±tÄ± deÄŸildir.
 
 
 ## Wi-Fi profile and DFS diagnostics - 2026-10-27
@@ -97,3 +97,9 @@ Qualified VDSL/PTM VLAN35 PPPoE Internet with the scoped CFE DSL CPU rule, inclu
 Temporary LAN4/VDSL VLAN35 bridging returned matching ISP PPPoE discovery replies. Bridge management TCP access remains unresolved, so downstream PPP authentication and internet were not tested and no production bridge option is enabled. Automatic rollback and the restored routed internet path were verified. See [bridge research](DSL-BRIDGE-RESEARCH.md).
 
 Bridge VLAN requirement: support untagged and tagged downstream output with a separate ISP-facing DSL VLAN. Tagged forwarding and VLAN translation remain unqualified; see [planned VLAN behavior](DSL-BRIDGE-RESEARCH.md#requested-bridge-vlan-behavior).
+
+
+## HG633 Software repository - 2026-10-31
+System > Software uses the signed public HG633-Packages catalog and the matching application bundle. Live TLS/signature/download/preparation/cancel and browser checks passed; no package apply or agent reboot was performed. See [software feed](SOFTWARE-FEED.md).
+
+First-install RF follow-up: automatically recover and bind each other HG633 board to its own factory RF calibration before first radio initialization. This is not implemented/qualified. The label-password reader is separate. Existing personal firmware is not a generic installer; shared updates preserve the device RF profile.
