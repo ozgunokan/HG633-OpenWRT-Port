@@ -95,3 +95,5 @@ Qualified VDSL/PTM VLAN35 PPPoE Internet with the scoped CFE DSL CPU rule, inclu
 
 ## DSL bridge research ? 2026-10-31
 Temporary LAN4/VDSL VLAN35 bridging returned matching ISP PPPoE discovery replies. Bridge management TCP access remains unresolved, so downstream PPP authentication and internet were not tested and no production bridge option is enabled. Automatic rollback and the restored routed internet path were verified. See [bridge research](DSL-BRIDGE-RESEARCH.md).
+
+Bridge VLAN requirement: support untagged and tagged downstream output with a separate ISP-facing DSL VLAN. Tagged forwarding and VLAN translation remain unqualified; see [planned VLAN behavior](DSL-BRIDGE-RESEARCH.md#requested-bridge-vlan-behavior).

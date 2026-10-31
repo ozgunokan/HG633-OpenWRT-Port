@@ -35,3 +35,20 @@ cc -D_DEFAULT_SOURCE -std=c99 -Wall -Wextra -Werror tests/dsl/pppoe-discovery.c 
 ```
 
 The refactored reviewed probe is covered by ten reply-validation checks. The live PADO observations used its earlier private equivalent; they do not claim a deployment of the refactored source. No generated binary is committed.
+
+## Requested bridge VLAN behavior
+
+The owner requested a tagged bridge output as well as the untagged output used in the discovery trial. This is an implementation requirement, not an enabled or hardware-qualified setting.
+
+Keep the ISP-facing DSL VLAN separate from the downstream LAN presentation:
+
+| Setting | Planned behavior |
+| --- | --- |
+| DSL VLAN ID | ISP service VLAN; preserve the configured service (35 on the tested line). |
+| Bridge output port | Explicitly selected and removed from the ordinary LAN bridge while active. LAN4 is the only port exercised so far. |
+| Output tagging | Untagged or tagged; make the selection visible in the saved changes summary. |
+| Output VLAN ID | Required for tagged output, canonical integer 1 through 4094; ignored and cleared for untagged output. |
+
+Examples: DSL VLAN35 to untagged LAN4 means downstream PPPoE runs on the bare WAN port. DSL VLAN35 to tagged VLAN35 on LAN4 means downstream PPPoE runs on its WAN VLAN35 interface. The provider VLAN must be applied exactly once; do not inadvertently produce stacked VLAN35 tags. A different downstream VLAN ID is a translation requirement and must remain unavailable until separately qualified, rather than being inferred from the untagged result.
+
+The tagged path must be tested in both directions, including discovery/session traffic, untagged isolation, rollback and reboot reconstruction. The vendor CFE can strip ingress tags before Linux sees packets (see `hg633wanlink.lua`), so creating a software 802.1Q child alone is not evidence that tagged bridging works. Do not expose an operational tagged selector until its CFE mapping and management/recovery path pass hardware checks. No switch-wide VLAN editor is implied by this request.
