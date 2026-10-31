@@ -1,0 +1,8 @@
+#!/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec /usr/bin/lua - "$@" <<'HG633_SNR_APPLY_LUA'
+local ok,result=pcall(require('luci.model.hg633snr').runtask,arg[1])
+if not ok then io.stderr:write(tostring(result),'\n');os.exit(1) end
+os.exit(result and 0 or 1)
+HG633_SNR_APPLY_LUA

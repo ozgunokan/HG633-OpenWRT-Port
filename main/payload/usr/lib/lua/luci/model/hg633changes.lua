@@ -4,8 +4,8 @@ local nx=require 'nixio'
 local codec=require 'luci.model.hg633upgradejson'
 local function now() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
 root='/tmp/hg633-pending-changes'
-order={'system','time','theme','sqm','zapret','doh','firewall','offload','admin','wan','wifi','lan'}
-labels={admin='SSH access',system='System identity',time='Time zone and NTP',theme='Theme',sqm='SQM QoS',zapret='Zapret',doh='DNS over HTTPS',firewall='Firewall rules',offload='Acceleration policy',wan='WAN',wifi='Wi-Fi',lan='LAN and DHCP'}
+order={'system','time','theme','sqm','zapret','doh','firewall','offload','admin','wan','snr','wifi','lan'}
+labels={admin='SSH access',system='System identity',time='Time zone and NTP',theme='Theme',sqm='SQM QoS',zapret='Zapret',doh='DNS over HTTPS',firewall='Firewall rules',offload='Acceleration policy',wan='WAN',snr='DSL training margin',wifi='Wi-Fi',lan='LAN and DHCP'}
 local function mkdir() if not fs.access(root) then assert(fs.mkdir(root,700),'Cannot create pending directory') end;assert(fs.chmod(root,700)) end
 local function atomic(path,data)
  local f=assert(nx.open(path..'.new','w',600));assert(f:writeall(data));assert(f:sync());f:close();assert(fs.rename(path..'.new',path))
@@ -59,7 +59,7 @@ end
 function begin(owner)
  return locked(function()
   if fs.access(root..'/apply.lock') then
-   assert(now()-(tonumber(fs.readfile(root..'/touched')) or 0)>120 and not fs.access('/tmp/hg633-network-change.lock'),'An apply is already running; keep its window open or retry after recovery')
+   assert(now()-(tonumber(fs.readfile(root..'/touched')) or 0)>120 and not fs.access('/tmp/hg633-network-change.lock') and not fs.access('/tmp/hg633-snr-operation') and not fs.access('/tmp/hg633-snr-web/lock'),'An apply is already running; keep its window open or retry after recovery')
   else assert(fs.mkdir(root..'/apply.lock',700)) end
   atomic(root..'/owner',owner);atomic(root..'/touched',tostring(now()))
   return list()

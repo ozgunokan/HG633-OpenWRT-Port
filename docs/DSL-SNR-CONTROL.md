@@ -2,12 +2,14 @@
 
 The matching HG633 1.02.39 / G3_01.52.09 now has a persistent, root-only training
 control using the vendor PHY API. It does not patch reserved DSP RAM or firmware.
-The initial qualified choices are `auto` (raw0) and training target `6`.
-Other values are rejected, including experimental values from earlier research.
+The selectable range is `auto` (raw0) or canonical integers `1` through `10`.
+Other values and noncanonical input are rejected. Live line/throughput qualification
+was performed with6; exposing1..10 does not qualify every target on every line.
 
 ```
 hg633-snr status
 hg633-snr set 6
+hg633-snr set 10
 hg633-snr set auto
 ```
 
@@ -20,7 +22,7 @@ runtime target and WAN session and reports a rollback failure explicitly.
 An OS crash or forced process kill is not an atomic cross-device transaction.
 
 The saved setting is `/etc/hg633/dsl-snr/target`. The existing DSL WAN startup path
-applies a saved6 after runtime preparation and before its first line enable.
+applies the saved nonzero target after runtime preparation and before its first line enable.
 Default installations without this file retain automatic mode. Runtime application,
 saved6, and idempotent startup application were checked on the device. A full
 power-cycle with this new hook has NOT been performed; no reboot was needed to
@@ -91,3 +93,28 @@ Install that local output into the PRIVATE production payload as
 local inputs are still required; this does not create a generic fresh-install
 image. The application package includes these application files; it does not
 include the user's saved target file, WAN account data, RF data or SSH keys.
+
+
+## Browser control added on 2026-10-31
+
+Status -> DSL Statistics now contains a Training margin target card. Its list
+contains Auto plus1..10, with the allowed range shown below. Saved target and
+active target update from the authenticated status API. The separately reported
+physical/normalized SNR table remains driver-sourced.
+
+Save stages only the target in the existing pending-changes queue. Save & Apply
+and the upper-right pending dialog use an asynchronous worker and poll its
+operation ID until COMMITTED or explicit failure. Applying does not hold the
+initial HTTP request open. The buttons are grouped at the right. Normal query
+collection is excluded during target changes, and another pending apply cannot
+steal the global lock while the SNR operation is running.
+
+The native target parser/BE16 codec passed all0..10 and invalid-input fixtures.
+61 mocked Lua checks cover range, lifecycle rollback and asynchronous success/
+failure. Live authenticated HTTP checks passed page rendering, JavaScript syntax,
+CSRF rejection, invalid-range rejection, Save10 while active6, discard of that
+owned fixture, and asynchronous same-target6 completion. The queue response was
+0.392 seconds. An explicit JSON Content-Length fixes an initial incomplete
+chunked response from the historical HTTP server. The browser visibly showed
+saved6, active6, all11 choices and adjacent Save/Save & Apply buttons. This UI
+follow-up did not request a different live target or a DSL retrain.

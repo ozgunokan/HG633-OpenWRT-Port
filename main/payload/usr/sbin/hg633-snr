@@ -7,7 +7,7 @@ local cmd=arg[1] or 'status'
 local ok,result=pcall(function()
  if cmd=='status' and not arg[2] then return m.status() end
  if cmd=='set' and arg[2] and not arg[3] then return m.set(arg[2]=='auto' and '0' or arg[2]) end
- error('Usage: hg633-snr status | hg633-snr set auto | hg633-snr set 6')
+ error('Usage: hg633-snr status | hg633-snr set auto | hg633-snr set 1..10')
 end)
 if not ok then io.stderr:write(tostring(result),'\n');os.exit(1) end
 io.write(require('luci.hg633json').encode(result),'\n')

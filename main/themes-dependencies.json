@@ -5,7 +5,7 @@
     "usr/lib/lua/luci/controller/hg633theme.lua": "e44803fb92b77d8fb13ba454f2eed1baabb9644c8bf2264510617bd8d87e1aaa",
     "usr/lib/lua/luci/model/hg633settings.lua": "7cb3f2cab922ff22a3862f3148da4da562381365d5617f48340c3cd1549c3c7e",
     "usr/lib/lua/luci/view/hg633/themes.htm": "2c1179f40ba3e09f713908ebe76c4be6e3a5531180523f6940daa8bfe7c6e8e7",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ee4e8638085fa0360cdb73073a7106f3b19e892ccec3f3b2e6cc40a4fc6a8f3c",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea074c0ca5c474344014c1cf52fbb104b7c986727593084823eb1e3c81bbe36f",
     "www/luci-static/hg633-modern/dark.css": "a9daecebc6431d32097eb8726605e263bf624abb679865028325f620758b970a",
     "etc/hg633/theme-config/theme": "00be490dace2ce959d7af6676ed67f78d1f9c8a58174447b1d6d96168f386166"
   },

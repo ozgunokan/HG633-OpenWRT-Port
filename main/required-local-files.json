@@ -844,7 +844,7 @@
     {
       "path": "main/payload/usr/sbin/hg633-dsl-phy",
       "bytes": 38060,
-      "sha256": "aefe90cd0bdc987bae651f7b22131ec5d1797ee040d04243d624f211e2d65ca4",
+      "sha256": "7abb83271453d77269da5b59b2ff8ca0b5309093f2b0ab368d632bf95c88378b",
       "reason": "native binary; build main/native/dsl-phy.c with the documented local ARM musl compiler; not published"
     }
   ]

@@ -19,7 +19,7 @@ local function phy(value)
  assert(raw and (not value or raw==value),'SNR PHY readback mismatch')
  return raw
 end
-function validate(v) return v=='0' or v=='6' end
+function validate(v) return type(v)=='string' and (v:match('^[0-9]$')~=nil or v=='10') end
 function saved()
  local v=fs.readfile(dir..'/target')
  if not v then return '0' end
@@ -65,7 +65,7 @@ local function resync(value,cfg)
  error('SNR change: DSL sync timeout')
 end
 function set(value)
- assert(validate(value),'Supported targets: auto (0) or training 6')
+ assert(validate(value),'Select Auto (0) or an integer from 1 to 10')
  local cfg=require('luci.model.hg633wan').read()
  assert(cfg.uplink=='dsl' and cfg.dsl_mode=='vdsl' and cfg.protocol=='pppoe' and cfg.enabled=='1','Active VDSL PPPoE profile required')
  assert(not fs.access('/tmp/hg633-dsl-field/monitor.pid'),'Stop the field test before changing SNR')
@@ -87,4 +87,47 @@ function set(value)
   if not restored then result=tostring(result)..'; ROLLBACK FAILED: '..tostring(why) end
  end
  fs.rmdir(lock);assert(ok,result);return result
+end
+
+-- Browser changes are queued so a full DSL retrain never holds an HTTP request.
+local web='/tmp/hg633-snr-web'
+local codec=require 'luci.model.hg633upgradejson'
+local function webread()
+ local text=fs.readfile(web..'/state.json');if not text then return nil end
+ local d=codec.decode(text);assert(type(d)=='table' and type(d.id)=='string' and d.id:match('^%x+$') and #d.id==32 and validate(d.target),'Invalid SNR operation state')
+ return d
+end
+local function webwrite(d) lan.atomic(web..'/state.json',codec.encode(d)) end
+function webstatus()
+ local ok,s=pcall(status)
+ if not ok then s={saved=saved(),runtime=fs.access(lock) and 'changing' or 'Unavailable'} end
+ local q=webread()
+ s.id=q and q.id or '';s.state=q and q.state or 'IDLE';s.error=q and q.error or nil
+ s.settings=require('luci.model.hg633changes').config('snr',{target=s.saved})
+ return s
+end
+function queue(value)
+ assert(validate(value),'Select Auto or an integer from 1 to 10')
+ assert(fs.access('/usr/sbin/hg633-snr-apply'),'SNR worker is not installed')
+ assert(fs.mkdir(web,'700') or fs.access(web),'Cannot create SNR operation directory')
+ assert(fs.mkdir(web..'/lock','700'),'An SNR change is already running')
+ local ok,d=pcall(function()
+  local q={id=sys.uniqueid(16),target=value,state='QUEUED'}
+  assert(q.id:match('^%x+$') and #q.id==32,'Invalid operation ID')
+  webwrite(q)
+  assert(sys.call('PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/sbin/hg633-snr-apply '..lan.quote(q.id)..' >'..web..'/worker.log 2>&1 </dev/null &')==0,'Cannot start SNR worker')
+  return {id=q.id,state=q.state}
+ end)
+ if not ok then fs.rmdir(web..'/lock');error(d) end
+ return d
+end
+function runtask(id)
+ assert(type(id)=='string' and id:match('^%x+$') and #id==32,'Invalid operation ID')
+ local q=assert(webread());assert(q.id==id and q.state=='QUEUED','SNR operation changed')
+ q.state='APPLYING';webwrite(q)
+ local ok,result=pcall(set,q.target)
+ q.state=ok and 'COMMITTED' or (tostring(result):find('ROLLBACK FAILED',1,true) and 'RECOVERY_FAILED' or 'FAILED_ROLLED_BACK')
+ q.error=not ok and tostring(result) or nil
+ webwrite(q);fs.rmdir(web..'/lock')
+ return ok
 end
