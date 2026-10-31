@@ -42,3 +42,9 @@ Run `lua tests/dsl/overview-cache.lua` (Lua 5.1) and `node tests/dsl/overview-lo
 
 ## UAS interpretation
 UAS is copied from vendor cumulative totals, not measured PPP/Internet downtime. A read-only investigation confirmed the original CLI field mapping, unchanged UAS during continuous ShowTime and an upstream total larger than router uptime. Its vendor epoch remains unresolved. See [UAS investigation](DSL-UAS-COUNTERS.md).
+
+
+## Optional signal attenuation
+The Signal attenuation row uses the vendor Downstream/Upstream SignalAttn fields. The live firmware returned the unsupported sentinel 1023 in both directions while synchronized. The row is now omitted when both directions lack a valid reading; valid nonnegative readings, including zero, remain visible in dB with the existing divide-by-ten convention. If only one direction is valid, that reading is shown and the other remains Unavailable. No line-attenuation value is substituted. The original raw report stays available in diagnostics. This applies on each collection, so the row can return if the firmware later supplies a supported measurement.
+
+Run `lua tests/dsl/signal-attenuation.lua`; the fixtures cover missing/unknown/sentinel/negative readings, valid zero and one-sided values, non-ShowTime states, unchanged line attenuation, and consumed fields not reappearing as generic rows. No line configuration is changed.

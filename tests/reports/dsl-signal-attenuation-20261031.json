@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-31",
+  "live_raw_signal_attenuation": {
+    "downstream": 1023,
+    "upstream": 1023
+  },
+  "unsupported_optional_row_hidden_in_authenticated_status": true,
+  "line_attenuation_retained": true,
+  "valid_values_return_automatically": true,
+  "new_lua_fixture_checks": 47,
+  "existing_display_fixture_checks": 27,
+  "production_build": "passed",
+  "dsl_state": "ShowTime",
+  "wan_state": "CONNECTED",
+  "line_configuration_changed": false,
+  "rebooted": false
+}

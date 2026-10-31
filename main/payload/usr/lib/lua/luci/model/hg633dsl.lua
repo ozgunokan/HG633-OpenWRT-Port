@@ -62,13 +62,16 @@ function parse(reports)
  local function row(g,label,id,key,important,line,unit)
   use(id,key);g.rows[#g.rows+1]={label=label,value=clean(get(id,key),line),important=important or false,unit=unit or '',source=id..': '..key}
  end
- local function pair(g,label,id,ds,us,important,line,unit)
+ local function pair(g,label,id,ds,us,important,line,unit,optional)
   local function display(key)
    local v=clean(get(id,key),line);local n=tonumber(v)
+   if optional and (not n or n~=n or n<0 or n>=1023) then return 'Unavailable' end
    if unit=='dB' then return n and string.format('%.1f',n/10) or 'Unavailable' end
    return v
   end
-  use(id,ds);use(id,us);g.rows[#g.rows+1]={label=label,down=display(ds),up=display(us),important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
+  use(id,ds);use(id,us);local down,up=display(ds),display(us)
+  if optional and down=='Unavailable' and up=='Unavailable' then return end
+  g.rows[#g.rows+1]={label=label,down=down,up=up,important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
  end
  local g=group('1. Connection and line quality','Downstream is DSLAM to router; upstream is router to DSLAM. Physical readings require ShowTime.')
  row(g,'DSL line state','status','state',true)
@@ -77,7 +80,7 @@ function parse(reports)
  pair(g,'Attainable rate','status','Downstream max rate','Upstream max rate',true,true,'kbps')
  pair(g,'SNR margin','status','Downstream SNR margin','Upstream SNR margin',true,true,'dB')
  pair(g,'Line attenuation','status','Downstream attenuation','Upstream attenuation',true,true,'dB')
- pair(g,'Signal attenuation','status','Downstream SignalAttn','Upstream SignalAttn',false,true,'dB')
+ pair(g,'Signal attenuation','status','Downstream SignalAttn','Upstream SignalAttn',false,true,'dB',true)
  pair(g,'Transmit power','status','Downstream power','Upstream power',false,true,'vendor raw')
  row(g,'Data path','status','data path',false,true)
  row(g,'DSL power state','status','power state')
