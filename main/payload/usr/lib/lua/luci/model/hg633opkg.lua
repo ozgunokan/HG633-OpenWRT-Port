@@ -103,10 +103,18 @@ end
 function remove(id)return original.remove(id)end
 function overlay_root()return original.overlay_root()end
 function list_installed(pattern,callback)return original.list_installed(pattern,callback)end
+function installed_set()
+ local installed={};original.list_installed(nil,function(name)installed[name]=true end);return installed
+end
 function list_all(pattern,callback)
- local ok,c=pcall(loadcatalog);if not ok then return end
- local available={};for _,p in ipairs(c.packages)do available[p.id]=true end
- return original.list_all(pattern,function(name,version,description)if available[name]then callback(name,version,description)end end)
+ local rows={}
+ original.list_all(pattern,function(name,version,description)rows[name]={version=version,description=description}end)
+ original.list_installed(pattern,function(name,version,description)
+  local row=rows[name] or {};row.version=version
+  if description and description~=''then row.description=description end;rows[name]=row
+ end)
+ local names={};for name in pairs(rows)do names[#names+1]=name end;table.sort(names)
+ for _,name in ipairs(names)do local row=rows[name];callback(name,row.version,row.description or '')end
 end
 function upgrade()
  local ok,c=pcall(loadcatalog);if not ok then return 1,'','Update package lists first.\n'end

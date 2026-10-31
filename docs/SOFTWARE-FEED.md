@@ -1,6 +1,6 @@
 # HG633 Software feed
 
-System > Software retains the original Backfire/OpenWrt `admin_system/packages` template: Actions, Configuration, Installed packages, Available packages, alphabet navigation and filtering. Update lists refreshes the repository index and selects Available packages. The default available letter is H so HG633 entries are visible. The former custom cards and single bundle are no longer routed. Update lists remains visible at the top right even when the existing list is fresh; it submits the normal form and remains available after updating.
+System > Software retains the original Backfire/OpenWrt `admin_system/packages` template: Actions, Configuration, Installed packages, Available packages, alphabet navigation and filtering. Update lists refreshes the repository index and selects Available packages. Available defaults to All; the alphabet tabs and search remain available. The former custom cards and single bundle are no longer routed. Update lists remains visible at the top right even when the existing list is fresh; it submits the normal form and remains available after updating.
 
 The public repository is https://github.com/ozgunokan/HG633-Packages. Its current standard opkg index is `v3/Packages.gz`; each of eight actual `.ipk` archives has its own version and Release asset:
 
@@ -17,7 +17,7 @@ There are 197 unique regular payload files with disjoint component ownership. `t
 
 ## Original UI, verified downloads
 
-The controller uses `hg633opkg` for update/install actions; the stock template uses its filtered list callback. Installed packages remain the genuine opkg database. Available packages are restricted to the verified HG633 feed, rather than treating inherited installed-only records as remotely available packages. There are no invented installed versions or fake package registrations.
+The controller uses `hg633opkg` for update/install actions; the stock template uses its filtered list callback. Installed packages remain the genuine opkg database. Available packages combine the verified HG633 feed with every real installed inventory entry, deduplicated and sorted. Installed rows show their actual installed version and a disabled Installed button without a link/click handler. Installed-only records are visible as installed, not advertised as remotely downloadable IPK archives. There are no invented installed versions or fake package registrations.
 
 The old opkg/wget lacks the required current HTTPS transport. The existing small ARM TLS helper verifies CA/hostname, fixed GitHub destinations, HTTPS redirects, exact size and SHA256. Catalogs are RSA2048/SHA256 signed with a pinned public key. The adapter checks the exact persistent board/kernel identity and monotonic catalog generation, then writes the standard `/var/opkg-lists/hg633` index. It downloads only the selected IPK and missing dependencies before invoking real opkg. A satisfied installed dependency is retained, rather than forcing an unrelated component update. The manual URL field accepts exact URLs/filenames from the signed feed; unverified arbitrary URLs are refused.
 
@@ -30,7 +30,7 @@ IPK installation uses normal opkg ownership/dependency records. Packages contain
 - Original ARM opkg under QEMU installed all eight IPKs into a disposable root; all 197 file bytes were read back and compared. Removing SQM preserved all other component files.
 - ARM Lua passed 214 catalog/ownership/dependency/privacy cases, including a regression that preserves optional `readfile` byte limits in the test wrapper.
 - The actual ARM TLS helper fetched the public signed catalog and all eight IPKs using real HTTPS and exact hashes; changed catalog bytes were rejected.
-- Authenticated live HTTP verified the original template, Update lists, eight Available rows, search filtering and the retained Installed tab. No IPK was installed/removed on the real router; no network service restart or UI-deployment reboot was performed.
+- Authenticated live HTTP verified the original template, Update lists, eight Available rows, search filtering and the retained Installed tab. A follow-up live check verified all 51 installed packages in the 59-row Available list, disabled Installed actions, matching installed versions, All navigation and search. No IPK was installed/removed on the real router; no network service restart or UI-deployment reboot was performed.
 - The classic template preserves LF source bytes required by this old LuCI template parser. Windows CRLF conversion was caught and corrected during live rendering checks.
 
 During earlier component-HGU test development, a test-only filesystem wrapper dropped the optional read-length argument. `uniqueid` consequently attempted to read an unbounded `/dev/urandom`, reproducing memory exhaustion under QEMU and coinciding with a real device restart. No reboot command was issued, but the test likely caused the interruption. That target transaction helper is no longer used; transaction tests are kept off the live router. The production feed adapter does not monkey-patch filesystem APIs. No v2 component-HGU feed was published.

@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-31",
+  "installed_package_count": 51,
+  "available_row_count": 59,
+  "every_installed_package_present_in_available": true,
+  "installed_rows_disabled_without_link_or_click_handler": true,
+  "installed_versions_match_real_inventory": true,
+  "uninstalled_feed_packages_keep_install_action": true,
+  "default_All_tab_and_search_verified": true,
+  "update_lists_button_visible": true,
+  "package_install_or_removal_performed": false,
+  "network_restart_or_reboot_performed": false
+}

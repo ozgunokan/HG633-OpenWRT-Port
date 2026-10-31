@@ -60,8 +60,8 @@ function action_packages()
 	local display = luci.http.formvalue("display") or "installed"
 
 	-- Letter
-	local letter = string.byte(luci.http.formvalue("letter") or "H", 1)
-	letter = (letter == 35 or (letter >= 65 and letter <= 90)) and letter or 65
+	local letter = string.byte(luci.http.formvalue("letter") or "*", 1)
+	letter = (letter == 42 or letter == 35 or (letter >= 65 and letter <= 90)) and letter or 42
 
 	-- Search query
 	local query = luci.http.formvalue("query")
