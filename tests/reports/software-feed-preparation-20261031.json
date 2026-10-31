@@ -1,0 +1,19 @@
+{
+  "status": "CANDIDATE_NOT_SIGNED_NOT_PUBLISHED",
+  "release": "hg633-apps-bacee4e5a78e",
+  "reviewed_source_files": 136,
+  "pinned_native_files": 7,
+  "payload_files": 143,
+  "protected_paths_excluded": true,
+  "payload_hashes_verified": true,
+  "device_configuration_changed": false,
+  "date": "2026-10-31",
+  "synthetic_package_privacy_regression": "passed",
+  "isolated_target_receiver_privacy_check": "passed",
+  "normal_opkg_feed_changed": false,
+  "software_page_replaced": false,
+  "online_update_enabled": false,
+  "public_or_private_distribution": "awaiting owner choice",
+  "native_binaries_committed": false,
+  "personal_firmware_published": false
+}

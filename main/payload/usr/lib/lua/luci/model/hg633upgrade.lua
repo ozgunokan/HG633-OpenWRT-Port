@@ -29,6 +29,7 @@ function allowed(p)
  if p:sub(-1)=="/" then return false end
  -- Recovery, updater, authentication, personal settings, boot and NAND code
  -- cannot be replaced by an application update.
+ if p=="usr/share/hg633-routing/wifi-rf.json" then return false end -- Device-specific calibration is never an application update.
  if p:find("upgrade",1,true) or p:find("firmware",1,true) or p:find("hg633-main-flash",1,true) or p:find("hg633-sha256",1,true) then return false end
  return p=="usr/libexec/hg633-doh-engine" or p=="usr/libexec/hg633-haveged" or p=="usr/share/hg633-doh/ca-certificates.crt"
   or p:match("^usr/lib/lua/luci/controller/hg633[%w_%-]*%.lua$")~=nil
