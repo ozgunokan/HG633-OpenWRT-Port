@@ -1,5 +1,6 @@
 {
   "date": "2026-10-31",
+  "update_lists_button_visible_before_and_after_fresh_list_update": true,
   "stock_OpenWrt_Software_template_restored": true,
   "actions_configuration_installed_available_present": true,
   "update_lists_verified_public_catalog_and_refreshed_real_opkg_index": true,

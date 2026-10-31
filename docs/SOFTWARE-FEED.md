@@ -1,6 +1,6 @@
 # HG633 Software feed
 
-System > Software retains the original Backfire/OpenWrt `admin_system/packages` template: Actions, Configuration, Installed packages, Available packages, alphabet navigation and filtering. Update lists refreshes the repository index and selects Available packages. The default available letter is H so HG633 entries are visible. The former custom cards and single bundle are no longer routed.
+System > Software retains the original Backfire/OpenWrt `admin_system/packages` template: Actions, Configuration, Installed packages, Available packages, alphabet navigation and filtering. Update lists refreshes the repository index and selects Available packages. The default available letter is H so HG633 entries are visible. The former custom cards and single bundle are no longer routed. Update lists remains visible at the top right even when the existing list is fresh; it submits the normal form and remains available after updating.
 
 The public repository is https://github.com/ozgunokan/HG633-Packages. Its current standard opkg index is `v3/Packages.gz`; each of eight actual `.ipk` archives has its own version and Release asset:
 

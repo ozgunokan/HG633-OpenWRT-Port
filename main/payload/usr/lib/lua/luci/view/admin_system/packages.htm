@@ -80,16 +80,16 @@ end
 				</div>
 				<% end %>
 
-				<% if no_lists or old_lists then %>
-				<div class="cbi-value">
+				<div class="cbi-value" style="display:flex;align-items:center;justify-content:space-between;gap:1em">
+					<span>
 					<% if old_lists then %>
 						<%:Package lists are older than 24 hours%>
-					<% else %>
+					<% elseif no_lists then %>
 						<%:No package lists available%>
 					<% end %>
-					<input type="button" onclick="location.href='?update=1'" href="#" class="cbi-button cbi-button-apply" style="margin-left:3em" value="<%:Update lists%>" />
+					</span>
+					<input type="submit" name="update" class="cbi-button cbi-button-apply" value="<%:Update lists%>" />
 				</div>
-				<% end %>
 
 				<div class="cbi-value cbi-value-last">
 					<%:Free space%>: <strong><%=(100-used_perc)%>%</strong> (<strong><%=wa.byte_format(free_byte)%></strong>)

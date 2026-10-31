@@ -3,7 +3,7 @@
   "files": {
     "usr/lib/lua/luci/model/hg633opkg.lua": "53c2a11fdbaea6ce6c9dcd6a793252b9009d817609fa705792b359eaf8ea726b",
     "usr/lib/lua/luci/controller/admin/system.lua": "34a8aedd934f8258df3a4e0ed4b5205fa5c0ffcc0f4981265fa1542b8a8a5186",
-    "usr/lib/lua/luci/view/admin_system/packages.htm": "03cc28b7d3799dcabc5a9bf8478d1f13e877b645a13414220b317afeb5afeded",
+    "usr/lib/lua/luci/view/admin_system/packages.htm": "703923c3923736f496d17e3b241719b8804155b70a00824a51add625604b25bd",
     "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
     "usr/share/hg633-packages/policy.json": "b46c8002254b0a93c6cb9a856dd4d781cdbfec610be221143b5a2cbe110da654",
     "usr/share/hg633-packages/core-abi": "d905852a3ce7d7da8e963a215ed18b00bc6332b9e5cc31782b7d2036738b98ff",
