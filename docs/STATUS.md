@@ -91,3 +91,7 @@ Keep the current LAN3 management role until this deferred work is taken up after
 ## 2026-10-30: normal VDSL PPPoE WAN
 
 Qualified VDSL/PTM VLAN35 PPPoE Internet with the scoped CFE DSL CPU rule, including a real Wi-Fi HTTPS client, LAN DNS and automatic reconnect after reboot. LuCI WAN now offers Ethernet or DSL/VDSL with the existing PPPoE/password/VLAN fields. [Scope and remaining limits](DSL-WAN.md). Configurable Ethernet roles/VLAN matrix/interfaces remain deferred.
+
+
+## DSL bridge research ? 2026-10-31
+Temporary LAN4/VDSL VLAN35 bridging returned matching ISP PPPoE discovery replies. Bridge management TCP access remains unresolved, so downstream PPP authentication and internet were not tested and no production bridge option is enabled. Automatic rollback and the restored routed internet path were verified. See [bridge research](DSL-BRIDGE-RESEARCH.md).

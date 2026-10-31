@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-31",
+  "scope": "temporary VDSL/PTM VLAN35 to physical LAN4 research",
+  "production_bridge_enabled": false,
+  "baseline_pado": false,
+  "temporary_trials_pado_attempt": [
+    1,
+    1
+  ],
+  "received_frame_bytes": 83,
+  "bridge_icmp": true,
+  "bridge_ssh": false,
+  "downstream_ppp_authentication": "not attempted; management qualification failed",
+  "watchdog_rollback": "completed; original DSL PPP and downstream internet verified",
+  "final_public_ping": {
+    "sent": 3,
+    "received": 3,
+    "rtt_ms_min": 6.415,
+    "rtt_ms_max": 7.891
+  },
+  "persistent_configuration_changed": false,
+  "rebooted": false,
+  "raw_logs_published": false,
+  "static_validation": {
+    "reply_fixture_checks": 10,
+    "host_compile": "cc -D_DEFAULT_SOURCE -std=c99 -Wall -Wextra -Werror",
+    "source_check_errors": 0
+  },
+  "source_sha256": {
+    "tools/dsl-research/pppoe-discovery.c": "35866404879b083485db2827a7bdc8303235d5a00a9470c16f6dd8c7d703636a",
+    "tests/dsl/pppoe-discovery.c": "01518dcec861930da2abf09849f01b791f198c77a2407bab4221bda297ffe050"
+  }
+}
