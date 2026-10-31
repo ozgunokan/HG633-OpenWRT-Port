@@ -1,47 +1,42 @@
-# HG633 software catalog preparation
+# HG633 Software feed
 
-## Observed starting point
+System > Software retains the original Backfire/OpenWrt `admin_system/packages` template: Actions, Configuration, Installed packages, Available packages, alphabet navigation and filtering. Update lists refreshes the repository index and selects Available packages. The default available letter is H so HG633 entries are visible. The former custom cards and single bundle are no longer routed.
 
-The legacy Software page delegates to opkg 0.1.8. The device uses the old Backfire 10.03.1 kirkwood feed URL and retains an inherited opkg inventory. Maintained HG633 functionality is also installed outside that inventory through the bounded HG633 application format. An empty/download-failing package list is therefore not proof that every OpenWrt package is incompatible, and the inherited package list is not a complete inventory of the maintained implementation.
+The public repository is https://github.com/ozgunokan/HG633-Packages. Its current standard opkg index is `v3/Packages.gz`; each of eight actual `.ipk` archives has its own version and Release asset:
 
-Package compatibility depends on target ABI, userspace dependencies and, especially for kernel modules, the exact matching kernel. Do not replace the old feed with an unrelated modern architecture or claim its packages were qualified.
+- hg633-core: LuCI/theme, shared management and the feed adapter
+- hg633-network: network/firewall services
+- hg633-wifi: Wi-Fi and the read-only factory-key reader
+- hg633-dsl: DSL/SNR and DSL WAN integration
+- hg633-sqm: SQM tools and matching scheduler modules
+- hg633-zapret: DPI engine, immutable fake packets and matching queue modules
+- hg633-doh: DNS-over-HTTPS resolver and certificates
+- hg633-system: logs, clock, sensors, LEDs/buttons and USB services
 
-## Prepared candidate, not an enabled feed
+There are 197 unique regular payload files with disjoint component ownership. `tools/build-opkg-feed.py` audits source bytes and native pins through the ownership producer before generating real Debian-ar IPKs, control/data tar archives and Packages metadata. Explicit parent-directory entries are required by this old opkg. Unchanged component content retains its version when rebuilding with `--previous`; new versions are monotonic epoch/content identifiers. Settings, factory RF, learned host lists, signing keys, proprietary DSP firmware and complete personal firmware are excluded.
 
-`tools/build-app-catalog.py` validates an existing HG633AP1 application bundle against the reviewed text-source bytes and native SHA256 pins in `main/required-local-files.json`. It emits a local `catalog.unsigned.json`, a copied application asset and a non-sensitive review summary. It neither signs nor publishes them and changes no device/opkg configuration. Unsigned output must not be treated as a trusted remote update catalog.
+## Original UI, verified downloads
 
-The first candidate represents one real maintained application bundle (143 files: 136 reviewed source files and seven explicitly pinned native files). Those are payload files, not 143 independently installable packages. Additional individually installable components need actual package boundaries, ownership/dependency handling and runtime validation; do not invent package entries or installed versions from the legacy opkg database.
+The controller uses `hg633opkg` for update/install actions; the stock template uses its filtered list callback. Installed packages remain the genuine opkg database. Available packages are restricted to the verified HG633 feed, rather than treating inherited installed-only records as remotely available packages. There are no invented installed versions or fake package registrations.
 
-```sh
-python3 tools/build-app-catalog.py --package /path/to/applications-current.hgu --output /private/staging/hg633-feed
-python3 tests/package-privacy.py
-lua tests/update-privacy.lua
-```
+The old opkg/wget lacks the required current HTTPS transport. The existing small ARM TLS helper verifies CA/hostname, fixed GitHub destinations, HTTPS redirects, exact size and SHA256. Catalogs are RSA2048/SHA256 signed with a pinned public key. The adapter checks the exact persistent board/kernel identity and monotonic catalog generation, then writes the standard `/var/opkg-lists/hg633` index. It downloads only the selected IPK and missing dependencies before invoking real opkg. A satisfied installed dependency is retained, rather than forcing an unrelated component update. The manual URL field accepts exact URLs/filenames from the signed feed; unverified arbitrary URLs are refused.
 
-## Private calibration exclusion
+The existing opkg build defaults to the inherited `kirkwood` architecture name. Explicit `arm` registration is added for these locally compiled ARM packages while retaining the inherited architecture for existing inventory. This does not qualify any unrelated ARM/OpenWrt feed; the exact board/kernel guard still applies. The old feed configuration is backed up locally before replacement. No GitHub credential is stored on the router.
 
-Preparation found `usr/share/hg633-routing/wifi-rf.json` in the pre-existing application bundle. This is board-specific input and cannot be distributed as a shared application artifact. The application builder and receiver allowlists now explicitly reject it. The running device's RF profile is unchanged. Full personal firmware/root images remain private and must not be published as feed assets. These source changes do not imply a live replacement of the protected updater module.
+IPK installation uses normal opkg ownership/dependency records. Packages contain no post-install service restart or automatic reboot scripts. Running long-lived services may need a separately requested reload/reboot after an update. IPKs do not have the former bundle's reboot/confirmation rollback transaction; manual HG633 Application updates retain their separate existing workflow. Do not describe opkg remove as an automatic rollback.
 
-The catalogue validator distinguishes actual embedded private-key blocks from generic PEM parser marker strings in statically linked TLS code. Every payload hash is checked. Native hash pinning is not a substitute for appropriate license notices before publication.
+## Validation
 
-## Live implementation
+- Original ARM opkg under QEMU installed all eight IPKs into a disposable root; all 197 file bytes were read back and compared. Removing SQM preserved all other component files.
+- ARM Lua passed 214 catalog/ownership/dependency/privacy cases, including a regression that preserves optional `readfile` byte limits in the test wrapper.
+- The actual ARM TLS helper fetched the public signed catalog and all eight IPKs using real HTTPS and exact hashes; changed catalog bytes were rejected.
+- Authenticated live HTTP verified the original template, Update lists, eight Available rows, search filtering and the retained Installed tab. No IPK was installed/removed on the real router; no network service restart or UI-deployment reboot was performed.
+- The classic template preserves LF source bytes required by this old LuCI template parser. Windows CRLF conversion was caught and corrected during live rendering checks.
 
-The owner created the public distribution repository at https://github.com/ozgunokan/HG633-Packages. Source maintenance remains in the separate private source repository. The public feed contains signed versioned catalog metadata, the public verification key, checksums and Release assets for the application bundle and corresponding native source materials. Personal firmware, signing private keys, RF calibration and device/account settings are not published.
+During earlier component-HGU test development, a test-only filesystem wrapper dropped the optional read-length argument. `uniqueid` consequently attempted to read an unbounded `/dev/urandom`, reproducing memory exhaustion under QEMU and coinciding with a real device restart. No reboot command was issued, but the test likely caused the interruption. That target transaction helper is no longer used; transaction tests are kept off the live router. The production feed adapter does not monkey-patch filesystem APIs. No v2 component-HGU feed was published.
 
-System > Software now displays only the maintained HG633 application bundle. Check for updates is a real authenticated POST that queues a bounded worker. The native ARM helper uses the existing pinned static curl/Mbed TLS stack with CA/hostname verification, HTTPS-only redirects, size limits and fixed GitHub destinations. The client verifies an RSA2048/SHA256 catalog signature against a compiled public key, validates its strict metadata/board/kernel identity, and rejects a generation older than the highest already accepted. Package download separately checks exact byte length and SHA256.
+## Source distribution and remaining limits
 
-Download & review prepares the verified package with the existing ownership/space/path/hash checks and redirects to Application updates. It does not install or restart the router. Applying the prepared application update uses the pre-existing reboot/confirmation/rollback workflow. Tests stopped at preparation and cancelled it; installation and post-install boot of this new release were not performed. Cancelled previews return Software to READY; abandoned worker locks are recovered without releasing a prepared updater's own lock. Manual upload/rollback access remains available.
+Corresponding native/TLS sources, known matching Linux baseline plus reviewed module/build overlays and Zapret source materials accompany public Releases. Every new archive member was checked against reviewed or known upstream source bytes; the embedded historical native archive was verified identical to its existing public Release. Personal inputs and proprietary DSP firmware are excluded.
 
-The old opkg download/install form is no longer routed by the Software page, including its historical configuration subpage. No unrelated modern feed was added. This first version is one managed application bundle, not independent upgrades for all inherited opkg packages or kernel modules. The displayed installed release is the updater's recorded release; maintenance file copies do not create a completed package-install record.
-
-## Validation and reproducibility
-
-- Fourteen catalog schema fixtures and receiver-side private-input rejection passed on the device's Lua 5.1.
-- The actual ARM helper accepted a correctly signed fixture and rejected changed catalog bytes on the router.
-- The same ARM binary fetched and verified the public catalog/package under QEMU/fakeroot with real HTTPS.
-- Authenticated device HTTP tests verified the new page, JavaScript syntax, GET/bad-CSRF refusal, signed compatible catalog, full package download/preparation and cancellation.
-- Browser visual inspection verified the source/available-release/compatibility fields and enabled review button. No package was applied.
-
-The initial live test was interrupted by an external power disconnection. The owner confirmed this; no agent reboot/apply command was sent. The test was repeated after power recovery and succeeded. This is separate from any claim about a software-triggered restart.
-
-`tools/build-software-fetch.py` requires the matching local static libraries produced by `components/doh-stage/build-engine.py` and the documented ARM musl compiler; it does not download or guess a new toolchain. Signing uses the private build-host key outside Git; only `main/native/software-feed-key.h` is public. Back up that private key securely. Package publication must run the reviewed-byte/native-pin catalog audit before signing and publishing. Never put a GitHub account token in the router or generated public files.
+The public feed supplies maintained components for an already compatible firmware. It is not a generic fresh installer or a promise that arbitrary OpenWrt packages work. Automatic per-board RF recovery before first radio initialization remains pending; factory-label password extraction is a separate feature. Source-only clones still require their documented native/local inputs.

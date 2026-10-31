@@ -100,6 +100,6 @@ Bridge VLAN requirement: support untagged and tagged downstream output with a se
 
 
 ## HG633 Software repository - 2026-10-31
-System > Software uses the signed public HG633-Packages catalog and the matching application bundle. Live TLS/signature/download/preparation/cancel and browser checks passed; no package apply or agent reboot was performed. See [software feed](SOFTWARE-FEED.md).
+System > Software retains the original OpenWrt Actions/Configuration and Installed/Available package interface. The signed v3 feed supplies eight real, individually versioned IPKs. Original ARM opkg installation/readback/independent removal passed in an offline root; live Update lists shows all eight Available rows. No IPK was installed on the real router. See [software feed](SOFTWARE-FEED.md), including the earlier test-wrapper memory incident and remaining RF first-install limit.
 
 First-install RF follow-up: automatically recover and bind each other HG633 board to its own factory RF calibration before first radio initialization. This is not implemented/qualified. The label-password reader is separate. Existing personal firmware is not a generic installer; shared updates preserve the device RF profile.

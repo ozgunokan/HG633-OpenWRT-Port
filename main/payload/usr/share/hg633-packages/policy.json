@@ -1,0 +1,471 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "id": "hg633-core",
+      "name": "LuCI & shared services",
+      "description": "LuCI theme, management interface, settings and signed package manager.",
+      "requires": {},
+      "provides": {
+        "hg633-core": "hg633-api-1"
+      }
+    },
+    {
+      "id": "hg633-network",
+      "name": "Network & Firewall",
+      "description": "WAN, LAN, firewall, MSS, offload and network diagnostics.",
+      "requires": {
+        "hg633-core": "hg633-api-1"
+      },
+      "provides": {
+        "hg633-network": "hg633-network-api-1"
+      }
+    },
+    {
+      "id": "hg633-wifi",
+      "name": "Wi-Fi",
+      "description": "Radio configuration and factory-key reader; personal RF calibration is preserved.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    },
+    {
+      "id": "hg633-dsl",
+      "name": "DSL & SNR",
+      "description": "DSL statistics, SNR controls and DSL WAN integration; vendor DSP firmware remains in the base image.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    },
+    {
+      "id": "hg633-sqm",
+      "name": "SQM QoS",
+      "description": "SQM interface, traffic-control tools and matching scheduler modules.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    },
+    {
+      "id": "hg633-zapret",
+      "name": "Zapret",
+      "description": "DPI service, interface, engine, immutable fake packets and matching queue modules.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    },
+    {
+      "id": "hg633-doh",
+      "name": "DNS over HTTPS",
+      "description": "Encrypted DNS interface, resolver engine, entropy helper and certificate bundle.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    },
+    {
+      "id": "hg633-system",
+      "name": "System tools",
+      "description": "Logs, clock/NTP, temperature, LEDs, buttons and USB tools.",
+      "requires": {
+        "hg633-core": "hg633-api-1",
+        "hg633-network": "hg633-network-api-1"
+      },
+      "provides": {}
+    }
+  ],
+  "default": "hg633-core",
+  "rules": [
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/share/hg633%-packages/network%-abi$"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^usr/share/hg633%-routing/zapret%-"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/share/hg633%-routing/temperature%-"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^opt/zapret/"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/model/hg633wifi[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/controller/hg633wifi[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/model/hg633factory[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/controller/hg633factory[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/model/hg633rf[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/controller/hg633rf[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/lib/lua/luci/model/hg633dsl[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/lib/lua/luci/controller/hg633dsl[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/lib/lua/luci/model/hg633snr[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/lib/lua/luci/controller/hg633snr[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/lib/lua/luci/model/hg633sqm[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/lib/lua/luci/controller/hg633sqm[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^usr/lib/lua/luci/model/hg633zapret[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^usr/lib/lua/luci/controller/hg633zapret[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/lib/lua/luci/model/hg633doh[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/lib/lua/luci/controller/hg633doh[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/model/hg633firewall[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/controller/hg633firewall[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/model/hg633interfaces[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/controller/hg633interfaces[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/model/hg633lan[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/controller/hg633lan[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/model/hg633wan[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/controller/hg633wan[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/model/hg633offload[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/controller/hg633offload[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633button[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633button[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633led[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633led[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633logs[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633logs[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633temperature[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633temperature[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633time[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633time[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/model/hg633usb[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/controller/hg633usb[%w_%-]*%.lua$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/sbin/hg633%-wifi[%w_%-]*$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/sbin/hg633%-factory[%w_%-]*$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/sbin/hg633%-dsl[%w_%-]*$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/sbin/hg633%-snr[%w_%-]*$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/sbin/hg633%-sqm[%w_%-]*$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/sbin/hg633%-tc[%w_%-]*$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/sbin/hg633%-ifb[%w_%-]*$"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^usr/sbin/hg633%-zapret[%w_%-]*$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/sbin/hg633%-doh[%w_%-]*$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/sbin/hg633%-dns%-check[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-firewall[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-lan[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-wan[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-offload[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-mss[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-routing[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-netstatus[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-nettest[%w_%-]*$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/sbin/hg633%-rps[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-button[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-leds[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-logging[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-temperature[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-time[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-ntp[%w_%-]*$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/sbin/hg633%-usb[%w_%-]*$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/view/hg633/wireless%.htm$"
+    },
+    {
+      "package": "hg633-wifi",
+      "pattern": "^usr/lib/lua/luci/view/hg633/wifi%-settings%.htm$"
+    },
+    {
+      "package": "hg633-dsl",
+      "pattern": "^usr/lib/lua/luci/view/hg633/dsl%.htm$"
+    },
+    {
+      "package": "hg633-sqm",
+      "pattern": "^usr/lib/lua/luci/view/hg633/sqm%.htm$"
+    },
+    {
+      "package": "hg633-zapret",
+      "pattern": "^usr/lib/lua/luci/view/hg633/zapret%.htm$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/lib/lua/luci/view/hg633/dns%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/devices%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/diagnostics%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/firewall%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/firewall%-settings%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/interfaces%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/lan%-settings%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/network%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/network%-globals%.htm$"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/lib/lua/luci/view/hg633/wan%-settings%.htm$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/view/hg633/logs%.htm$"
+    },
+    {
+      "package": "hg633-system",
+      "pattern": "^usr/lib/lua/luci/view/hg633/time%.htm$"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/libexec/hg633%-doh%-engine"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/libexec/hg633%-haveged"
+    },
+    {
+      "package": "hg633-doh",
+      "pattern": "^usr/share/hg633%-doh/"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/share/hg633%-offload/"
+    },
+    {
+      "package": "hg633-network",
+      "pattern": "^usr/share/hg633%-routing/"
+    }
+  ],
+  "modules": {
+    "hg633-sqm": [
+      "lib/modules/act_mirred.ko",
+      "lib/modules/cls_u32.ko",
+      "lib/modules/ifb.ko",
+      "lib/modules/sch_fq_codel.ko",
+      "lib/modules/sch_htb.ko",
+      "lib/modules/sch_ingress.ko",
+      "lib/modules/sch_sfq.ko"
+    ],
+    "hg633-zapret": [
+      "lib/modules/hg633-zapret/hg633_zapret_mark.ko",
+      "lib/modules/hg633-zapret/nfnetlink.ko",
+      "lib/modules/hg633-zapret/nfnetlink_queue.ko",
+      "lib/modules/hg633-zapret/xt_connbytes.ko",
+      "lib/modules/hg633-zapret/xt_mark.ko",
+      "lib/modules/hg633-zapret/xt_multiport.ko",
+      "lib/modules/hg633-zapret/xt_NFQUEUE.ko"
+    ],
+    "hg633-wifi": [
+      "lib/modules/hg633_factory_ro.ko"
+    ]
+  }
+}

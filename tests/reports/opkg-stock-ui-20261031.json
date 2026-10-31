@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-31",
+  "stock_OpenWrt_Software_template_restored": true,
+  "actions_configuration_installed_available_present": true,
+  "update_lists_verified_public_catalog_and_refreshed_real_opkg_index": true,
+  "individual_available_IPK_packages": 8,
+  "available_filter_test": "passed",
+  "real_installed_opkg_inventory_retained": true,
+  "card_UI_and_single_bundle_removed": true,
+  "ARM_native_HTTPS_signature_hash_downloads": 8,
+  "ARM_opkg_offline_install_readback_remove": "passed; 197 owned files",
+  "catalog_ARM_Lua_checks": 214,
+  "live_package_installation_performed": false,
+  "network_service_restart_performed": false,
+  "reboot_for_UI_deployment": false
+}

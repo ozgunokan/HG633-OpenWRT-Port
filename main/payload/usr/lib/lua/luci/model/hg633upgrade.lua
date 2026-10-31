@@ -29,6 +29,7 @@ function allowed(p)
  if p:sub(-1)=="/" then return false end
  -- Recovery, updater, authentication, personal settings, boot and NAND code
  -- cannot be replaced by an application update.
+ if p=='usr/lib/lua/luci/view/admin_system/packages.htm' or p=='usr/share/hg633-packages/policy.json' or p=='usr/share/hg633-packages/core-abi' or p=='usr/share/hg633-packages/network-abi' or p=='opt/zapret/nfq/nfqws' or p:match('^opt/zapret/files/fake/[%w_.%-]+%.bin$') then return true end
  if p=="usr/share/hg633-routing/wifi-rf.json" then return false end -- Device-specific calibration is never an application update.
  if p:find("upgrade",1,true) or p:find("firmware",1,true) or p:find("hg633-main-flash",1,true) or p:find("hg633-sha256",1,true) then return false end
  return p=="usr/libexec/hg633-doh-engine" or p=="usr/libexec/hg633-haveged" or p=="usr/share/hg633-doh/ca-certificates.crt"

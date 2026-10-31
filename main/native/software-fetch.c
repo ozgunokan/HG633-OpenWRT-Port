@@ -10,7 +10,7 @@
 #include <string.h>
 #include <errno.h>
 #include "software-feed-key.h"
-#define BASE "https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/v1/"
+#define BASE "https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/v3/"
 struct sink {FILE *file;unsigned char *mem;size_t used,max;mbedtls_sha256_context *sha;};
 static size_t write_data(char *p,size_t a,size_t b,void *opaque){
  struct sink *s=opaque;if(a && b>((size_t)-1)/a)return 0;size_t n=a*b;if(n>s->max-s->used)return 0;
@@ -48,10 +48,19 @@ static int catalog(const char *path){
  FILE*f=create(path);if(!f){perror("create");return -1;}int ok=fwrite(data,1,a.used,f)==a.used && fflush(f)==0 && fsync(fileno(f))==0;int closed=fclose(f);if(!ok||closed){unlink(path);return -1;}return 0;
 }
 static int package(const char *name,const char *expected,const char *size,const char *path){
- const char *prefix="hg633-apps-";size_t n=strlen(name);if(n!=27||strncmp(name,prefix,11)||strcmp(name+23,".hgu"))return -1;
- char id[13];memcpy(id,name+11,12);id[12]=0;if(!hex(id,12)||!hex(expected,64))return -1;
+ const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system"};
+ size_t n=strlen(name);int valid=0;char tag[100]={0};
+ for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);i++){
+  char prefix[48];snprintf(prefix,sizeof(prefix),"hg633-%s_1.",names[i]);size_t k=strlen(prefix);
+  if(n==k+31&&!strncmp(name,prefix,k)&&name[k+10]=='.'&&!strcmp(name+k+23,"_arm.ipk")){
+   char id[13];memcpy(id,name+k+11,12);id[12]=0;int digits=1;
+   for(size_t j=0;j<10;j++)if(name[k+j]<'0'||name[k+j]>'9')digits=0;
+   if(digits&&hex(id,12)){valid=1;snprintf(tag,sizeof(tag),"hg633-%s-1.%.*s",names[i],23,name+k);break;}
+  }
+ }
+ if(!valid||!hex(expected,64))return -1;
  char *end;errno=0;unsigned long limit=strtoul(size,&end,10);if(errno||!*size||*end||limit<12||limit>8650764)return -1;
- char url[256];snprintf(url,sizeof(url),"https://github.com/ozgunokan/HG633-Packages/releases/download/apps-%s/%s",id,name);
+ char url[256];snprintf(url,sizeof(url),"https://github.com/ozgunokan/HG633-Packages/releases/download/%s/%s",tag,name);
  FILE*f=create(path);if(!f)return -1;mbedtls_sha256_context sha;mbedtls_sha256_init(&sha);int rc=mbedtls_sha256_starts(&sha,0);
  struct sink s={f,NULL,0,limit,&sha};if(!rc)rc=fetch(url,&s);unsigned char hash[32]={0};if(!rc)rc=mbedtls_sha256_finish(&sha,hash);mbedtls_sha256_free(&sha);
  char actual[65];for(int i=0;i<32;i++)snprintf(actual+i*2,3,"%02x",hash[i]);
