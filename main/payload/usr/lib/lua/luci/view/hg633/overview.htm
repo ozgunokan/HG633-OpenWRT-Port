@@ -25,6 +25,9 @@
 <script>
 (function(){
  var endpoint=<% luci.http.write_json(luci.dispatcher.build_url("admin","hg633_status")) %>;
+ var dslEndpoint=<% luci.http.write_json(luci.dispatcher.build_url("admin","hg633_dsl_overview")) %>;
+ var initialDSL=<% luci.http.write(require('luci.hg633json').encode(require('luci.model.hg633dsl').overview())) %>;
+ var dslWan=<% luci.http.write_json(require('luci.model.hg633wanlink').logical()) %>;
  function text(id,value){document.getElementById(id).textContent=value;}
  function el(tag,cls,value){var n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;}
  function clear(id){var n=document.getElementById(id);while(n.firstChild)n.removeChild(n.firstChild);return n;}
@@ -42,7 +45,7 @@
   text('dsl-wan-context','Current Internet WAN device: '+(wanDevice||'Unavailable')+'. Distance is a rough estimate from downstream attenuation (VDSL: 25-30 m/dB; ADSL: 70-80 m/dB). Cable gauge and frequency affect the estimate.');
  }
  function render(d){
-  renderDSL(d.dsl,d.wan_device);
+  dslWan=d.wan_device||dslWan;
   text('wan-protocol',({'pppoe':'PPPoE','static':'Static address','dhcp':'DHCP client'})[d.wan_protocol]||'Unknown');
   text('wan-device',(d.wan_uplink==='dsl'?'DSL / ':'LAN1 / ')+(d.wan_device||'eth0.2')+(d.wan_vlan?' (VLAN '+d.wan_vlan+')':''));
   var t=d.temperature;text('temperature',t&&t.available&&typeof t.celsius==='number'?t.celsius.toFixed(1)+' \u00b0C':'Unavailable');
@@ -54,6 +57,11 @@
   var leases=clear('leases');d.leases.forEach(function(l){var row=el('tr');[l.name,l.ip,l.mac].forEach(function(v){row.appendChild(el('td','',v));});leases.appendChild(row);});if(!d.leases.length){var row=el('tr'),td=el('td','empty-state','No DHCP leases yet');td.colSpan=3;row.appendChild(td);leases.appendChild(row);}text('lease-count',d.leases.length+(d.leases.length===1?' device':' devices'));
   text('live-label','Updated '+new Date().toLocaleTimeString());document.getElementById('dashboard-error').hidden=true;
  }
+ renderDSL(initialDSL,dslWan);
+ function pollDSL(){var x=new XMLHttpRequest();x.open('GET',dslEndpoint,true);x.timeout=5000;
+  x.onload=function(){var delay=5000;try{if(x.status!==200)throw Error();var d=JSON.parse(x.responseText);dslWan=d.wan_device||dslWan;renderDSL(d.dsl,dslWan);if(d.dsl.refreshing)delay=1500;}catch(e){}setTimeout(pollDSL,delay);};
+  x.onerror=x.ontimeout=function(){setTimeout(pollDSL,5000);};x.send(null);
+ }pollDSL();
  function poll(){var x=new XMLHttpRequest();x.open('GET',endpoint,true);x.timeout=12000;x.onload=function(){try{if(x.status!==200)throw Error();render(JSON.parse(x.responseText));}catch(e){document.getElementById('dashboard-error').hidden=false;}setTimeout(poll,5000);};x.onerror=x.ontimeout=function(){document.getElementById('dashboard-error').hidden=false;setTimeout(poll,10000);};x.send(null);}poll();
 })();
 </script><%+footer%>

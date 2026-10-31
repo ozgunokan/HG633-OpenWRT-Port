@@ -2,6 +2,7 @@ module('luci.controller.hg633dsl',package.seeall)
 function index()
  entry({'admin','status','dsl'},call('page'),_('DSL Statistics'),8).leaf=true
  entry({'admin','hg633_dsl_status'},call('status')).leaf=true
+ entry({'admin','hg633_dsl_overview'},call('overview')).leaf=true
  entry({'admin','hg633_snr_status'},call('snrstatus')).leaf=true
  entry({'admin','hg633_snr_apply'},call('snrapply')).leaf=true
 end
@@ -19,6 +20,9 @@ local function json(v,code)
  local body=require('luci.hg633json').encode(v)
  luci.http.header('Cache-Control','no-store');luci.http.prepare_content('application/json');luci.http.header('Content-Length',tostring(#body))
  luci.http.write(body)
+end
+function overview()
+ json({dsl=require('luci.model.hg633dsl').overview(),wan_device=require('luci.model.hg633wanlink').logical()})
 end
 function snrstatus()
  local c=require('luci.dispatcher').context

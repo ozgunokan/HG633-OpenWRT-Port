@@ -27,3 +27,14 @@ does not establish a universal 25-30 m/dB VDSL conversion.
 Run `lua5.1 tests/dsl/display-fixtures.lua` from the repository root. These pure
 fixtures cover units, duration, technology selection, sentinel/missing values,
 negative SNR, inactive lines and stale samples. They perform no network changes.
+
+
+## Dashboard loading - 2026-10-31
+
+The overview card now renders the last valid cached sample in the initial page and polls a separate compact authenticated JSON endpoint. Port MDIO and Wi-Fi queries in the full dashboard no longer delay the DSL card. Both dashboard JSON endpoints send an explicit Content-Length for the historical HTTP server.
+
+The collector queries line status, firmware/DSP version and profile first, atomically publishes `overview.json`, and then collects the detailed counters. The compact cache uses the start of that measurement batch as its monotonic timestamp. It rejects another boot or future timestamps and marks samples stale after 45 seconds; collection refresh remains 15 seconds. It does not use a stale sample as proof of current synchronization. Detailed statistics keep their full snapshot and existing collection lock/time budget. No additional concurrent driver query path is introduced.
+
+Live authenticated HTTP/1.1 checks after deployment returned complete DSL JSON in 0.286 seconds and full dashboard JSON in 0.481 seconds through the remote SSH route. An authenticated overview page check completed in 0.312 seconds. These are individual post-change observations, not a timing guarantee or measured before/after speedup. The isolated lifecycle tests verify that compact publication precedes slow detailed queries, cache reads issue no synchronous driver query, and driver removal, boot changes, future timestamps and stale samples are handled. A DOM fixture verifies the DSL card updates while the general dashboard request is still pending.
+
+Run `lua tests/dsl/overview-cache.lua` (Lua 5.1) and `node tests/dsl/overview-loading.js` from the repository root. Existing display fixtures remain applicable. The device stayed connected, SNR target 6 was preserved, and no reboot or DSL configuration change was performed.

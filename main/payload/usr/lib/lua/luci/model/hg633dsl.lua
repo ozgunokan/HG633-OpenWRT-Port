@@ -14,9 +14,9 @@ function loaded()
 end
 -- These are read APIs, not the stock reset/clear/configuration commands.
 queries={
- {'status','get-dsl-status','Line status'}, {'totals','get-dsl-stats','Cumulative DSL counters'},
- {'showtime','get-dsl-stats-sht','Showtime counters'}, {'version','version','Firmware and DSP'},
- {'profile','get-profile','Active profile'}, {'layer2','get-layer2-mode','Layer 2 mode'},
+ {'status','get-dsl-status','Line status'}, {'version','version','Firmware and DSP'},
+ {'profile','get-profile','Active profile'}, {'totals','get-dsl-stats','Cumulative DSL counters'},
+ {'showtime','get-dsl-stats-sht','Showtime counters'}, {'layer2','get-layer2-mode','Layer 2 mode'},
  {'bitswap','get-bitswap','Bit swap'}, {'sra','get-sra','Seamless rate adaptation'},
  {'pm','get-pm','Power management'}, {'sos_ds','get-sos ds','Downstream SOS'},
  {'sos_us','get-sos us','Upstream SOS'}, {'ptm','get-ptm-stats','PTM counters'},
@@ -138,15 +138,27 @@ end
 function collect()
  if not loaded() or not acquire() then return false end
  local ok,err=pcall(function()
-  local start=up();local reports={};local failures=0
+  local start=up();local reports={};local failures=0;local published=false
+  local function publish()
+   local d=parse(reports);d.available=true;d.ready=true;d.uptime=start;d.collected=os.time()
+   local o=overview_from_snapshot(d);o.boot=trim(read('/proc/sys/kernel/random/boot_id'));o.uptime=start
+   assert(fs.writefile(runtime..'/overview.json.new',encode(o)))
+   assert(fs.rename(runtime..'/overview.json.new',runtime..'/overview.json'));published=true
+  end
   local ready=sys.exec('/usr/sbin/hg633-dsl-query is-dev-ready 2>&1')
   if ready:match('Yes:%s*0') then
    for _,q in ipairs(queries) do
     if up()-start>20 or failures>=2 then break end
     local text=sys.exec('/usr/sbin/hg633-dsl-query '..q[2]..' 2>&1'):sub(1,16384)
     reports[q[1]]=text
+    if q[1]=='profile' then publish() end
     if text:find('DSL_QUERY_TIMEOUT',1,true) or text:find('Wait receive response error',1,true) then failures=failures+1 else failures=0 end
    end
+  end
+  if not published then
+   local d=parse(reports);d.available=true;d.ready=ready:match('Yes:%s*0')~=nil;d.uptime=start;d.collected=os.time()
+   local o=overview_from_snapshot(d);o.boot=trim(read('/proc/sys/kernel/random/boot_id'));o.uptime=start
+   assert(fs.writefile(runtime..'/overview.json.new',encode(o)));assert(fs.rename(runtime..'/overview.json.new',runtime..'/overview.json'))
   end
   local d=parse(reports);d.available=true;d.ready=ready:match('Yes:%s*0')~=nil;d.ready_report=ready
   d.collected=os.time();d.uptime=up();d.started=start;d.boot=trim(read('/proc/sys/kernel/random/boot_id'))
@@ -212,4 +224,17 @@ function overview_from_snapshot(d)
   distance=distance,sync_duration=duration,rate_scale_verified=true,distance_estimated=true,
   collected=d.collected or 0,cache_age=d.cache_age or 0,refreshing=d.refreshing or false}
 end
-function overview() return overview_from_snapshot(snapshot()) end
+function overview()
+ local now=up();local boot=trim(read('/proc/sys/kernel/random/boot_id'))
+ local ok,o=pcall(json.decode,read(runtime..'/overview.json'))
+ if not ok or type(o)~='table' or o.boot~=boot or type(o.uptime)~='number' or o.uptime>now or type(o.collected)~='number' then
+  return overview_from_snapshot(snapshot())
+ end
+ o.cache_age=math.max(0,now-o.uptime);o.stale=o.cache_age>45
+ local available=loaded();o.available=available
+ if not available then o.state='Driver not loaded';o.ready=false;o.synchronized=false
+ elseif o.stale then o.synchronized=false end
+ if available and o.cache_age>15 then sys.call('/usr/sbin/hg633-dsl-status --collect >/dev/null 2>&1 </dev/null &') end
+ o.refreshing=fs.access(runtime..'/lock') and true or false
+ return o
+end

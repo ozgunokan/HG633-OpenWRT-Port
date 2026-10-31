@@ -45,5 +45,6 @@ function snapshot()
   local expiry,mac,ip,name=line:match("^(%d+)%s+(%S+)%s+(%S+)%s+(%S+)")
   if ip then data.leases[#data.leases+1]={ip=ip,mac=mac,name=name=="*" and "Unknown device" or name} end
  end
- luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.write_json(data)
+ local body=require("luci.hg633json").encode(data)
+ luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.header("Content-Length",tostring(#body));luci.http.write(body)
 end
