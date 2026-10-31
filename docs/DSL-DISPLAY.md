@@ -38,3 +38,7 @@ The collector queries line status, firmware/DSP version and profile first, atomi
 Live authenticated HTTP/1.1 checks after deployment returned complete DSL JSON in 0.286 seconds and full dashboard JSON in 0.481 seconds through the remote SSH route. An authenticated overview page check completed in 0.312 seconds. These are individual post-change observations, not a timing guarantee or measured before/after speedup. The isolated lifecycle tests verify that compact publication precedes slow detailed queries, cache reads issue no synchronous driver query, and driver removal, boot changes, future timestamps and stale samples are handled. A DOM fixture verifies the DSL card updates while the general dashboard request is still pending.
 
 Run `lua tests/dsl/overview-cache.lua` (Lua 5.1) and `node tests/dsl/overview-loading.js` from the repository root. Existing display fixtures remain applicable. The device stayed connected, SNR target 6 was preserved, and no reboot or DSL configuration change was performed.
+
+
+## UAS interpretation
+UAS is copied from vendor cumulative totals, not measured PPP/Internet downtime. A read-only investigation confirmed the original CLI field mapping, unchanged UAS during continuous ShowTime and an upstream total larger than router uptime. Its vendor epoch remains unresolved. See [UAS investigation](DSL-UAS-COUNTERS.md).

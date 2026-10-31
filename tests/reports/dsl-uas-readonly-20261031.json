@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-31",
+  "scope": "read-only UAS provenance and live deltas",
+  "production_source_changed": false,
+  "ui_mapping": {
+    "downstream": "get-dsl-stats:DSTotalUAS",
+    "upstream": "get-dsl-stats:USTotalUAS"
+  },
+  "vendor_buffer_offsets_bytes": {
+    "downstream": 88,
+    "upstream": 92
+  },
+  "samples": 3,
+  "snapshot_span_seconds_approx": 42,
+  "uas_unchanged": {
+    "downstream": 1088,
+    "upstream": 212403
+  },
+  "uas_delta": {
+    "downstream": 0,
+    "upstream": 0
+  },
+  "STStart_delta_seconds": 38,
+  "TotalStart_delta_seconds": 38,
+  "same_boot": true,
+  "all_line_states": "ShowTime",
+  "all_wan_states": "CONNECTED",
+  "ses_delta": {
+    "downstream": 0,
+    "upstream": 0
+  },
+  "upstream_total_exceeds_router_uptime": true,
+  "vendor_epoch_and_far_end_origin": "not established",
+  "current_showtime_uas_exposed": false,
+  "counter_reset": false,
+  "line_reset_or_retrain": false,
+  "settings_changed": false,
+  "raw_client_logs_published": false
+}
