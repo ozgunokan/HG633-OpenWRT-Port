@@ -3,7 +3,7 @@
   "files": {
     "usr/sbin/hg633-dsl-query": "fc44af3a712d4d88b99fc2f2030fe910666b7bce25af5c33a56dc34d982b3a7d",
     "usr/sbin/hg633-dsl-status": "8d20d955af19f5c0a2fefcd61eeced343b092f232435e9ad2953926f78f74310",
-    "usr/lib/lua/luci/model/hg633dsl.lua": "3addf441641c8d0c4516ab3fc6063f4405b6aac3ec4505101f61bb0a0a20a0a2",
+    "usr/lib/lua/luci/model/hg633dsl.lua": "0e00bbb179263bc12162e741cfc4166afe9554c5b0360381a5f7a7ff3b699dd0",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "usr/lib/lua/luci/view/hg633/dsl.htm": "2cf335e7ff0312469a68eaf5d16f9ea107bdec339b75ba198dd5ecf41927703c",
     "usr/lib/lua/luci/controller/hg633.lua": "7d06b9e567d1a431b796bf7c7c5017c4a856191a26446884060f3bb5b297c364",
