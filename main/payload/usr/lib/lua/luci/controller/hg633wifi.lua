@@ -38,6 +38,7 @@ function apply()
  end
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
  if require('luci.model.hg633changes').capture('wifi',cfg,m.read()) then return end
+ if not pcall(require('luci.model.hg633rf').provision) then json({error="Factory RF data is unavailable; current Wi-Fi settings were preserved."},503);return end
  fs.mkdir(m.workdir,700);fs.chmod(m.workdir,700)
  if not fs.mkdir(m.workdir.."/lock",700) then json({error="A Wi-Fi update is already in progress."},409);return end
  if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(m.workdir.."/lock");json({error="Another network update is in progress."},409);return end

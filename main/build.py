@@ -17,6 +17,8 @@ def retained(name):
  # Temporary session authorization, backups, previous keys and test state
  # belong outside a fresh installation. The persistent password/host key and
  # confirmed Wi-Fi settings remain private inputs to this personal release.
+ if name in ('dev/hg633_factory_ro','dev/hg633_rf_ro') or name.startswith(('tmp/hg633-factory-provision','tmp/hg633-rf-review')): return False
+ if name=='usr/share/hg633-routing/wifi-rf.json' or name=='etc/hg633/wifi-rf' or name.startswith('etc/hg633/wifi-rf/') or name=='tmp/hg633-rf' or name.startswith('tmp/hg633-rf/'): return False
  if name=='etc/hg633/update' or name.startswith('etc/hg633/update/'): return False
  if name=='etc/hg633/firmware-update' or name.startswith('etc/hg633/firmware-update/'): return False
  if name=='etc/hg633/offload-qualification' or name.startswith('etc/hg633/offload-qualification/'): return False
@@ -124,7 +126,7 @@ required += ['usr/lib/lua/luci/view/hg633/password-toggle.htm']
 required += ['usr/lib/lua/luci/model/hg633firmware.lua','usr/lib/lua/luci/controller/hg633firmware.lua','usr/lib/lua/luci/view/hg633/firmware.htm','usr/sbin/hg633-firmware','usr/sbin/hg633-main-flash']
 required += ['usr/sbin/hg633-snr-apply','usr/sbin/hg633-snr','usr/sbin/hg633-dsl-phy','usr/lib/lua/luci/model/hg633snr.lua','usr/lib/lua/luci/model/hg633dsl.lua','usr/lib/lua/luci/controller/hg633dsl.lua','usr/lib/lua/luci/view/hg633/dsl.htm','usr/sbin/hg633-dsl-query','usr/sbin/hg633-dsl-status']
 required += ['usr/lib/lua/luci/model/hg633opkg.lua', 'usr/lib/lua/luci/view/admin_system/packages.htm', 'usr/sbin/hg633-software-fetch', 'usr/lib/lua/luci/model/hg633packages.lua', 'usr/share/hg633-packages/policy.json', 'usr/share/hg633-packages/core-abi', 'usr/share/hg633-packages/network-abi']
-required += ['usr/lib/lua/luci/model/hg633rf.lua','usr/share/hg633-routing/wifi-rf.json']
+required += ['usr/lib/lua/luci/model/hg633rf.lua','usr/sbin/hg633-factory-rf']
 required += ['usr/lib/lua/luci/model/hg633factory.lua', 'usr/sbin/hg633-factory-key', 'usr/sbin/hg633-wifi-start', 'lib/modules/hg633_factory_ro.ko']
 required += ['www/luci-static/hg633-modern/login.css']
 assert all(p in entries for p in required)

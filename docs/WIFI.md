@@ -17,3 +17,7 @@ Validation: 16 deterministic no-hardware Lua cases; 8 synthetic private seed che
 
 ## Automatic label provisioning implemented - 2026-10-27
 The earlier unimplemented note is superseded: live factory-page recovery now matches the owner label. Fresh-seed guarded adoption and preservation/error paths pass synthetic tests; actual fresh DATA install remains unverified. See [factory key notes](FACTORY-WIFI.md).
+
+
+## Automatic own-board RF - 2026-11-02
+Radio startup and settings apply now preflight the current board's factory RF source. No personal RF profile is shipped in the seed or shared package; copied DATA profiles are recovered again on the next boot. Factory key provisioning remains separately guarded. See [factory recovery](FACTORY-WIFI.md) for matching layout and validation limits.

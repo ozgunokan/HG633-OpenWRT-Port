@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-02",
+  "host_synthetic_decoder_cases": 55,
+  "ARM_synthetic_decoder_cases": 55,
+  "mocked_cache_clone_and_failure_cases": 21,
+  "RF_failure_before_radio_commands": "passed",
+  "original_stock_ARM_expander_nonuniform_synthetic_tables": 10,
+  "old_private_backup_matches_decoder": "both radios",
+  "live_current_board_factory_fields_matched": 21,
+  "live_active_RAM_MIB_profiles_matched": 2,
+  "common_label_and_RF_loader_cleanup": "passed",
+  "factory_program_erase_efuse_or_radio_restart_requested": false,
+  "private_profiles_in_images_or_shared_packages": false,
+  "second_physical_board_or_fresh_DATA_boot_tested": false,
+  "supported_layout": "matching HG633 128MiB NAND, 2KiB pages, 128KiB erase blocks; no offset guessing",
+  "real_ARM_opkg_install_readback_and_independent_remove": "passed",
+  "disjoint_package_files": 198,
+  "original_label_provision_regression_cases": 7,
+  "live_signed_wifi_package": "1.1793604080.7ee7671fa90b",
+  "live_own_profile_DATA_provision_and_cache": "passed",
+  "live_saved_settings_unchanged": true,
+  "private_production_build_without_legacy_RF_input": "passed"
+}

@@ -11,14 +11,14 @@
     "usr/sbin/hg633-software-fetch": "093509d893fae7646346fa99be112ce20e9e70e3f28f858cadb7a2d1250d884d",
     "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
     "etc/opkg.conf": "cbe47a9fb548642612b2a69014e842c1d4f27da4058c281269b24749e0edbd25",
-    "usr/lib/lua/luci/model/hg633upgrade.lua": "a56c8d4a11c5a57d952a610bdbbfd23859b9d0b2661ef31b61df87f4fa5b4ebe"
+    "usr/lib/lua/luci/model/hg633upgrade.lua": "de36b6dad4dc937336e6c3d0bfddf38f83cc2b08641d0f6a41f718f5fd4730c0"
   },
   "source_files": {
     "native/software-fetch.c": "b4cc1e31f8352a76d0de46033ea01664e7a6bc8ae0726054d56d11990702cbbc",
     "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
-    "application-package.py": "d8df4b49348cf36485f9759e9314d978df16ddc10cf4485a46f6cb15fc966b1e",
+    "application-package.py": "04d908e55fdf1ed626240624db7604ea371b789a9b9606009c0db842cc66fecd",
     "opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
-    "opkg-catalog.json": "75d8646e73dfc917792eab81cd6f63bca45d5e5fad36ec581b125e5b78d87315"
+    "opkg-catalog.json": "fc83408a9dfcb6ddd9ab6a1a40b3516b7851dc3cbf074d12327a26505625d0e5"
   },
   "public_repository": "https://github.com/ozgunokan/HG633-Packages",
   "personal_RF_excluded": true,

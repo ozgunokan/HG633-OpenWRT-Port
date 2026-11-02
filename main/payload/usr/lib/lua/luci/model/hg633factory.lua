@@ -5,26 +5,33 @@ local wifi=require 'luci.model.hg633wifi'
 root='' -- isolated filesystem tests only
 local function base() return root..'/etc/hg633/wifi-config' end
 local function unlink(p) if fs.access(p) then assert(fs.unlink(p)) end end
-function read_source()
+local function recover(kind)
  assert(root=='','Hardware access forbidden in filesystem fixtures')
- local dir='/tmp/hg633-factory-provision';local node='/dev/hg633_factory_ro'
- assert(not fs.access(node) and not fs.access('/sys/module/hg633_factory_ro'),'Factory reader busy')
+ assert(kind=='key' or kind=='rf','Invalid factory reader')
+ local dir='/tmp/hg633-factory-provision'
+ local nodes={'/dev/hg633_factory_ro','/dev/hg633_rf_ro'}
+ assert(not fs.access(nodes[1]) and not fs.access(nodes[2]) and not fs.access('/sys/module/hg633_factory_ro'),'Factory reader busy')
  assert(fs.mkdir(dir,700),'Factory recovery already in progress')
- local loaded,node_created=false,false
- local ok,key=pcall(function()
-  assert(sys.call('insmod /lib/modules/hg633_factory_ro.ko >/dev/null 2>&1')==0,'Factory reader unavailable');loaded=true
-  local minor=(fs.readfile('/proc/misc') or ''):match('(%d+)%s+hg633_factory_ro')
+ local loaded=false
+ local ok,value=pcall(function()
+  assert(sys.call('/sbin/insmod /lib/modules/hg633_factory_ro.ko >/dev/null 2>&1')==0,'Factory reader unavailable');loaded=true
+  local name=kind=='key' and 'hg633_factory_ro' or 'hg633_rf_ro'
+  local node='/dev/'..name
+  local minor=(fs.readfile('/proc/misc') or ''):match('(%d+)%s+'..name..'%s')
   assert(minor and tonumber(minor)>0 and tonumber(minor)<256,'Factory reader node unavailable')
-  local created=sys.call('umask 077; mknod '..node..' c 10 '..minor..' && chmod 400 '..node)==0;node_created=fs.access(node) and true or false
-  assert(created,'Factory node failed')
-  assert(sys.call('/usr/sbin/hg633-factory-key --recover '..dir..'/key >/dev/null 2>&1')==0,'Factory fields rejected')
-  return assert(fs.readfile(dir..'/key'),'Factory key unavailable')
+  assert(sys.call('umask 077; mknod '..node..' c 10 '..minor..' && chmod 400 '..node)==0,'Factory node failed')
+  local program=kind=='key' and 'hg633-factory-key' or 'hg633-factory-rf'
+  assert(sys.call('/usr/sbin/'..program..' --recover '..dir..'/result >/dev/null 2>&1')==0,'Factory fields rejected')
+  local data=assert(fs.readfile(dir..'/result',8193),'Factory output unavailable');assert(#data<=8192,'Factory output too large');return data
  end)
- unlink(dir..'/key');if node_created then unlink(node) end
- local unloaded=not loaded or sys.call('rmmod hg633_factory_ro >/dev/null 2>&1')==0
+ unlink(dir..'/result');if loaded then for _,node in ipairs(nodes)do unlink(node)end end
+ local unloaded=not loaded or sys.call('/sbin/rmmod hg633_factory_ro >/dev/null 2>&1')==0
  fs.rmdir(dir);assert(ok and unloaded,'Factory recovery failed; configuration preserved')
- return key
+ return value
 end
+function read_source()return recover('key')end
+function read_rf_source()return recover('rf')end
+
 function provision()
  local dir=base();local request=dir..'/factory.request';local seed=dir..'/wifi.factory-seed'
  if not fs.access(request) then return true,'PRESERVED_EXISTING' end

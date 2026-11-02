@@ -221,6 +221,7 @@ function configure(dev,r)
 end
 function program(cfg)
  assert(validate(cfg))
+ require('luci.model.hg633rf').provision() -- before driver load or bringing any radio down
  if not fs.access("/sys/class/net/wl0") then exec("insmod /vendor/modules/rtl8192cd.ko") end
  for _,dev in ipairs({"wl0","wl1"}) do exec("ifconfig "..dev.." down") end
  local summary={}

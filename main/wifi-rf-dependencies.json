@@ -1,19 +1,20 @@
 {
   "files": {
-    "usr/lib/lua/luci/model/hg633rf.lua": "ead184b0f7a6a29f1c9ba8fe891a9698ab57e977f377ea44734e83ffd69fdca2",
-    "usr/lib/lua/luci/model/hg633wifi.lua": "fdc3bdebeee111e9bb63e9e4b0209f16f1b21b78ac7dbb07a576f14f0b5def78",
-    "usr/share/hg633-routing/wifi-rf.json": "18282c79bbcc23477a0526c2fdc66f89e0bee0e691cd2e1fd8268b41a680caa8"
+    "usr/lib/lua/luci/model/hg633rf.lua": "6a81b9f64749b780bba9723d2e7b6566868e27b7c568cbaee859da5ac2ad4bdb",
+    "usr/lib/lua/luci/model/hg633factory.lua": "ed63dc68a3bbb57e22a48cb9ad9214b0bf05bcfaff1c957347c100cec08bcd62",
+    "usr/lib/lua/luci/model/hg633wifi.lua": "86441395cec999860ff3eba025aee0ba6ff9df17a55a3dd62973d506a47e99a2",
+    "usr/lib/lua/luci/controller/hg633wifi.lua": "5999016cb1a9149f0f546c4a8befbcd5df42d0d24fac98228ba97c557a8249c9",
+    "usr/sbin/hg633-wifi-start": "b4962f408322f6dd2379ce38911264d98b9384fb1793313a9ed3222de46ca74a",
+    "usr/sbin/hg633-factory-rf": "5b16bf1eefed2d2127684a4fa8e25651f3bf76a646645d32c8d78a579fffbc77",
+    "lib/modules/hg633_factory_ro.ko": "d5aa2e2d1d5e3738262c335774220c11a9379f850fcf27ca0a1c8614e59a8f63"
   },
   "factory_profile_radios": [
     "wl0",
     "wl1"
   ],
-  "source": "own-board CRC verified full NAND backup",
-  "factory_flash_or_efuse_written": false,
-  "original_ARM_expander_matched": true,
-  "5GHz_user_farthest_location_Mbps": {
-    "down": 93.1,
-    "up": 54.3
-  },
-  "readback_after_radio_up": true
+  "source": "same physical board, shared-master read-only factory wlanrf window on each boot",
+  "private_profile_path": "/etc/hg633/wifi-rf/profile.json",
+  "profile_copied_into_images_or_public_packages": false,
+  "factory_partition_program_erase_or_efuse_requested": false,
+  "supported_geometry": "HG633 matched kernel, 128 MiB NAND, 2 KiB pages, 128 KiB erase blocks; unknown layout fails closed"
 }

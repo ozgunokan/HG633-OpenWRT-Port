@@ -63,8 +63,8 @@
     },
     {
       "path": "main/payload/lib/modules/hg633_factory_ro.ko",
-      "bytes": 4904,
-      "sha256": "bbb99172f22c8eed7f35c371f6781adb14f0dc8d9864c5d65854d95cdef7984d",
+      "bytes": 6080,
+      "sha256": "d5aa2e2d1d5e3738262c335774220c11a9379f850fcf27ca0a1c8614e59a8f63",
       "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     },
     {
@@ -824,12 +824,6 @@
       "reason": "Matching local DSL runtime input; vendor/native files are not published"
     },
     {
-      "path": "main/payload/usr/share/hg633-routing/wifi-rf.json",
-      "bytes": 5046,
-      "sha256": "18282c79bbcc23477a0526c2fdc66f89e0bee0e691cd2e1fd8268b41a680caa8",
-      "reason": "board-specific RF input"
-    },
-    {
       "path": "main/payload/v/cli/api/ecs/chip/set_chip_attr",
       "bytes": 608,
       "sha256": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
@@ -852,6 +846,12 @@
       "bytes": 1059168,
       "sha256": "093509d893fae7646346fa99be112ce20e9e70e3f28f858cadb7a2d1250d884d",
       "reason": "native binary; matching static TLS build/input required; source in main/native/software-fetch.c"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-factory-rf",
+      "reason": "native binary omitted from source Git; build components/factory-wifi/factory_rf.c with the documented ARM musl toolchain; no private calibration embedded",
+      "bytes": 37488,
+      "sha256": "5b16bf1eefed2d2127684a4fa8e25651f3bf76a646645d32c8d78a579fffbc77"
     }
   ]
 }

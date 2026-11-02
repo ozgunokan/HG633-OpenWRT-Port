@@ -10,6 +10,7 @@ for f in root.rglob('*'):
  if secret.search(data):errors.append('Credential marker: '+r)
  if data.startswith(b'\x7fELF'):errors.append('Unexpected native binary: '+r)
  if f.name in ('authorized_keys','known_hosts','shadow','passwd','host_rsa','wifi-rf.json'):errors.append('Private input path: '+r)
+ if '/etc/hg633/wifi-rf/'in '/'+r or f.name=='legacy-own-board-wifi-rf.json':errors.append('Private RF recovery output: '+r)
  if r.startswith('main/payload/') and f.suffix in ('.js','.css','.htm'):
   try:
    decoded=data.decode('utf8')
