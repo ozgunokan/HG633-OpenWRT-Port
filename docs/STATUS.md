@@ -107,3 +107,6 @@ Per-board RF follow-up implemented on 2026-11-02: read the current board through
 
 ## SNR training target range - 2026-11-02
 Extended the selectable software target to Auto and canonical 1..45 across UI, API, saved settings, CLI and native parser/baseline guard. Host/ARM parser/BE16 tests and 138 mocked lifecycle checks passed, including saved-45 startup and rollback to 45. Installed the matching DSL IPK without retraining; live HTML shows 46 options, rejects invalid values and retains saved/runtime 6. Targets 30/40/45 have not been live-line qualified; requested target and reported SNR remain distinct. See [SNR control](DSL-SNR-CONTROL.md).
+
+## IPv6 feasibility - 2026-11-02
+Read-only inspection confirmed IPv6 is disabled in the matching kernel and absent on the live device. PPP userspace has IPv6 option strings, but IPv6 tools, firewall and WAN/LAN lifecycle are not integrated. Current kernel lacks built-in symbols required by a normal modular IPv6 build. An isolated kernel/userspace candidate and later allowed hardware transition are needed; ISP IPv6 service is unverified. No live configuration change, module load, PPP reconnect or reboot was performed. See [IPv6 research](IPV6-RESEARCH.md).
