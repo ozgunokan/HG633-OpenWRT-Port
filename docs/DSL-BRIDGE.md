@@ -30,3 +30,6 @@ Historical discovery-only results: [earlier bridge research](DSL-BRIDGE-RESEARCH
 The bridge module is named `hg633wanbridge.lua` so existing signed-feed ownership rules already classify it as network code. No policy migration is needed to validate the new catalog on an older installation.
 
 The installed signed core/network/DSL packages passed 97 live file hash checks. Authenticated HTTP tests exercised Save-only staging, summary fields, bridge commit, acknowledgement and return to connected routed PPP on the final package files. An unrelated pending SNR draft was preserved and not applied. Windows and Ubuntu private builds produced identical application and firmware hashes; neither personal image was published or flashed. [Package checks](../tests/reports/dsl-bridge-packages-20261103.json), [HTTP checks](../tests/reports/dsl-bridge-http-20261103.json).
+
+
+WAN UI clarification: selecting DSL bridge shows a dedicated information panel before applying, identifying LAN4 as the bridge output, LAN4-to-router-WAN wiring, downstream PPPoE/VLAN setup, downstream Internet services and retained HG633 management DHCP. The uplink subtitle has an explicit DOM target so protocol changes can update it and toggle the bridge fields without an exception.

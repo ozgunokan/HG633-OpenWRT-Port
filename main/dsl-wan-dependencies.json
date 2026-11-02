@@ -8,7 +8,7 @@
     "usr/lib/lua/luci/controller/hg633wan.lua": "72d3c3f6d86d506fb1f64f5a29ba741cb66f275673f1b93e4d58478d51fd0f43",
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "c5821bdf36c742f6d4bbac5657051adae41402373de717876b469f76d638c9f2",
     "usr/lib/lua/luci/controller/hg633.lua": "7d06b9e567d1a431b796bf7c7c5017c4a856191a26446884060f3bb5b297c364",
-    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "c783e394ab6a534ed78ce7dabce7f5a3f64146d6ebbfc81d6b8d894668635f91",
+    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "a34fb6641c6775f0b436681c7812a4061c128861755b3145b11ec16ddae47d2b",
     "usr/lib/lua/luci/view/hg633/overview.htm": "128da6ce5ebb2a7ccf9f98965775fb0846beb9a13b68d504c7f0c539c77a6f82",
     "usr/lib/lua/luci/model/hg633offload.lua": "fef369f89a1b0b20602be00b1cb73c4c6a81d1c987ab27acb9d536a8d6b5379e",
     "usr/sbin/hg633-wan-apply": "08208be4141efde0043ec5861b8c58ba6166bef9fc8f6dcd21ac8bc33e92e1e0",

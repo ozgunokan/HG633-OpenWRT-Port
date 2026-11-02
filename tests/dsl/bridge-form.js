@@ -1,0 +1,35 @@
+// Execute WAN form initialization and protocol switches without networking.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : fs.readFileSync(0, 'utf8');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+const elements = new Map(ids.map(id => [id, {value: '', hidden: false, parentNode: {}, elements: [], options: []}]));
+const get = id => { assert(elements.has(id), `Missing DOM target: ${id}`); return elements.get(id); };
+get('wan-uplink').value = 'dsl';
+get('wan-protocol').value = 'pppoe';
+get('wan-protocol').options = ['dhcp','pppoe','bridge','static'].map(value => ({value}));
+get('wan-bridge_tagged').value = '0';
+class XHR { open() {} setRequestHeader() {} send() {} }
+const context = vm.createContext({document: {getElementById: get}, XMLHttpRequest: XHR, setInterval() {}, HG633Changes: {handles() {return false;}}});
+const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.includes("form=document.getElementById('wan-form')"));
+assert.equal(scripts.length, 1);
+vm.runInContext(scripts[0].replace(/<%[\s\S]*?%>/g, 'null'), context);
+assert.equal(get('wan-bridge-fields').hidden, true);
+get('wan-protocol').value = 'bridge'; get('wan-protocol').onchange();
+assert.equal(get('wan-bridge-fields').hidden, false);
+assert.match(get('wan-uplink-label').textContent, /LAN4/);
+assert.equal(get('wan-ppp-fields').hidden, true);
+assert.equal(get('wan-dns').parentNode.hidden, true);
+assert.equal(get('wan-bridge-vid-field').hidden, true);
+get('wan-bridge_tagged').value = '1'; get('wan-bridge_tagged').onchange();
+assert.equal(get('wan-bridge-vid-field').hidden, false);
+get('wan-protocol').value = 'pppoe'; get('wan-protocol').onchange();
+assert.equal(get('wan-bridge-fields').hidden, true);
+assert.equal(get('wan-ppp-fields').hidden, false);
+get('wan-uplink').value = 'ethernet'; get('wan-protocol').value = 'bridge'; get('wan-uplink').onchange();
+assert.equal(get('wan-protocol').value, 'dhcp');
+assert.equal(get('wan-bridge-fields').hidden, true);
+assert.equal(get('wan-protocol').options.find(o => o.value === 'bridge').disabled, true);
+assert.match(html, /LAN4 is the DSL bridge port/);
+console.log('WAN_FORM_INITIALIZATION_BRIDGE_TAGGING_AND_RETURN_PASSED');

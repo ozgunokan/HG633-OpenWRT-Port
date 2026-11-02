@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-03",
+  "change": "WAN bridge information panel and missing uplink subtitle DOM target",
+  "bridge_panel_content": [
+    "LAN4 to downstream WAN wiring",
+    "PPPoE and tagged/untagged downstream setup",
+    "downstream Internet NAT DHCP Zapret SQM responsibilities",
+    "HG633 management DHCP retained",
+    "management clients do not gain Internet via bridge",
+    "LAN4 restored on return to routed mode"
+  ],
+  "strict_DOM_form_initialization_protocol_switches": "passed",
+  "live_authenticated_rendered_form_execution": "passed",
+  "native_ARM_LuCI_template_compile": "passed",
+  "real_ARM_opkg_install_readback": "passed",
+  "live_network_package": "1.1793660036.449cda866638",
+  "live_package_file_hashes": "passed",
+  "WAN_WiFi_SNR_pending_SNR_and_boot_unchanged": true,
+  "bridge_or_PPPoE_apply_in_this_UI_check": false,
+  "package_repository_commit": "9494b6ef8576e26bcfd63f0e9f0df1dc1575f8fb"
+}
