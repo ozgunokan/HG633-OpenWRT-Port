@@ -124,3 +124,10 @@ follow-up did not request a different live target or a DSL retrain.
 The UI, Lua validation/saved settings, CLI and native canonical parser now accept Auto (0) and integers 1..45. The native baseline guard also accepts 45 so switching back from a high target and rollback are possible. Unknown values above 45 and malformed/noncanonical inputs remain rejected. Trellis/LOS bytes, transport framing, restart verification and rollback behavior are unchanged.
 
 The target is a requested vendor training control, not a promise that the separately reported physical SNR will equal it. High reported margins on other modems do not qualify high target settings on this PHY. Targets above the previously tested range have not been line-qualified; this change must not be described as a successful live 30/40/45 test. The current line target is not changed by deployment.
+
+
+## Owner field confirmation - 2026-11-03
+
+The owner reports setting the training target to 20 on the live DSL line. The separately displayed SNR margin rose to approximately 20 dB and the synchronization speed decreased. This is a positive owner-observed field result for target20, beyond the earlier target6 tests; the control changes the physical training outcome rather than only the selected UI value.
+
+This observation was supplied by the owner, not independently captured by this agent. Exact before/after rates, direction-specific margins, retrain duration and error/soak measurements were not supplied. It does not qualify targets30/40/45 or guarantee exact target-to-reported-margin equality on other lines. The earlier deployment report records its historical unchanged6 state and is not the current user-selected target.

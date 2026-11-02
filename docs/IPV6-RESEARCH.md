@@ -21,3 +21,10 @@ IPv6 is not implemented or enabled in the maintained image. No production config
 6. Qualify ISP IPv6CP acceptance, usable IPv6 address/default route and any delegated prefix, followed by router and LAN-client DNS/TCP/HTTPS, MTU, renewal and reconnect tests. Whether this subscriber/service receives native IPv6 remains unknown. Do not infer ISP rejection from the current stack being absent. Alternative ISP provisioning models must be assessed if PD is not offered.
 
 References: [OpenWrt IPv6 configuration](https://openwrt.org/docs/guide-user/network/ipv6/configuration) describes PPP IPv6 enablement, DHCPv6-PD and downstream configuration. [Linux IPv6 module documentation](https://cdn.kernel.org/doc/html/latest/networking/ipv6.html) is general background; actual compatibility conclusions above come from the matching local 2.6.30 source/config/exports rather than current-kernel assumptions.
+
+
+## Owner provisioning update and next test - 2026-11-03
+
+The owner reports that the ISP has now activated IPv6 on the home service. The next planned HG633 test uses Internet supplied through Ethernet WAN at home. This supersedes the earlier lack of subscriber provisioning information; actual HG633 IPv6 negotiation, addressing, prefix delegation and client connectivity remain untested.
+
+DSL feature work is considered complete by the owner for the current scope, including the owner-observed SNR20 result. Continue IPv6 with the separate kernel/userspace candidate described above, first identifying the Ethernet WAN provisioning method actually in use. Preserve the working IPv4 route and a recovery path during integration. This planning update performs no device access, installation, reconnect or reboot and does not enable IPv6 by itself.

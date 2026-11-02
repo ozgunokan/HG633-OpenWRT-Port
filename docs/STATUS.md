@@ -115,3 +115,10 @@ Read-only inspection confirmed IPv6 is disabled in the matching kernel and absen
 ## VDSL/PTM bridge implementation - 2026-11-03
 
 LAN4 bridge is available through WAN settings with untagged or tagged output and separate provider/output VLANs. Actual WAN-model tests passed downstream PPP/IP, public DNS, HTTP and certificate-verified HTTPS for provider35/output35 and provider35/output100; untagged and downstream client forwarding also passed. Wi-Fi management and return to routed PPP were verified. No bridge-mode reboot qualification or ADSL/ATM claim is made. This supersedes the discovery-only bridge status above. See [bridge mode](DSL-BRIDGE.md).
+
+
+## Owner DSL completion and IPv6 plan - 2026-11-03
+
+The owner confirmed that training target20 raised the displayed SNR margin to about20 dB and reduced sync speed. This is owner-observed line evidence, without agent-captured before/after counters; targets30/40/45 remain unqualified. DSL work is complete for the owner's current scope. See [SNR field confirmation](DSL-SNR-CONTROL.md#owner-field-confirmation---2026-11-03).
+
+The owner reports ISP IPv6 active on the home service. Next work is HG633 IPv6 integration and qualification with an Ethernet WAN uplink at home. IPv6 remains absent from the current maintained kernel/image; no new device change was made for this note. See [IPv6 next test](IPV6-RESEARCH.md#owner-provisioning-update-and-next-test---2026-11-03).

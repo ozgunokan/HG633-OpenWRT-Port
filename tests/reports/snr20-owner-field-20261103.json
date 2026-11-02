@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-03",
+  "evidence_source": "owner report in conversation",
+  "agent_independent_measurement": false,
+  "training_target_selected": 20,
+  "reported_displayed_SNR_margin_dB_approx": 20,
+  "reported_sync_speed_change": "decreased",
+  "exact_before_after_rates_supplied": false,
+  "high_targets_30_40_45_qualified": false,
+  "owner_current_DSL_scope": "complete",
+  "ISP_home_IPv6_activation": "owner reports active",
+  "next_test_uplink": "Ethernet WAN at home",
+  "HG633_IPv6_implemented_or_qualified": false,
+  "device_changes_in_this_update": false
+}
