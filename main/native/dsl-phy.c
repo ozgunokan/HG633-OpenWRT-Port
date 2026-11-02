@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-/* HG633 fixed PHY API: parameter 48 PHY_CONFIG, bounded choices: automatic0 or training1..10.
+/* HG633 fixed PHY API: parameter 48 PHY_CONFIG, bounded choices: automatic0 or training1..45.
  * No arbitrary parameter, memory address, persistent config or firmware write.
  * Existing Trellis/LOS bytes are preserved. The lifecycle caller disables DSL
  * before writing, retrains and verifies Internet, and rolls back on failure.
@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <signal.h>
 #include <time.h>
+#define MAX_TRAINING_TARGET 45
 struct nladdr {uint16_t family,pad;uint32_t pid,groups;};
 struct nlhead {uint32_t len;uint16_t type,flags;uint32_t seq,pid;};
 _Static_assert(sizeof(struct nlhead)==16,"netlink header");
@@ -59,9 +60,14 @@ static void show(const char *label,const unsigned char *p){
  printf("%s trellis=%u los_monitor=%u training_margin_raw=%u bytes=%02x%02x%02x%02x\n",label,p[0],p[1],rd16(p+2),p[0],p[1],p[2],p[3]);fflush(stdout);
 }
 static int target_value(const char *s){
- if(s[0]>='0'&&s[0]<='9'&&s[1]==0)return s[0]-'0';
- if(s[0]=='1'&&s[1]=='0'&&s[2]==0)return 10;
- return -1;
+ if(s[0]=='0')return s[1]==0?0:-1;
+ if(s[0]<'1'||s[0]>'9')return -1;
+ unsigned value=0;
+ for(unsigned i=0;s[i];i++){
+  if(i>=2||s[i]<'0'||s[i]>'9')return -1;
+  value=value*10+(unsigned)(s[i]-'0');
+ }
+ return value<=MAX_TRAINING_TARGET?(int)value:-1;
 }
 int main(int argc,char **argv){
  int target=argc==3?target_value(argv[2]):-1;
@@ -73,7 +79,7 @@ int main(int argc,char **argv){
  if(exchange(0,original)){unregister_fd();return 1;}
  show("PHY_CONFIG",original);
  if(!write){unregister_fd();return 0;}
- if(original[0]>1 || original[1]>1 || rd16(original+2)>10){puts("PHY_UNQUALIFIED_BASELINE_NO_WRITE");unregister_fd();return 2;}
+ if(original[0]>1 || original[1]>1 || rd16(original+2)>MAX_TRAINING_TARGET){puts("PHY_UNQUALIFIED_BASELINE_NO_WRITE");unregister_fd();return 2;}
  memcpy(next,original,4);be16(next+2,(unsigned)target);
  if(!memcmp(next,original,4)){puts("PHY_UNCHANGED");unregister_fd();return 0;}
  if(!exchange(next,0) && !exchange(0,check) && !memcmp(next,check,4)){

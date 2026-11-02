@@ -2,9 +2,9 @@
 
 The matching HG633 1.02.39 / G3_01.52.09 now has a persistent, root-only training
 control using the vendor PHY API. It does not patch reserved DSP RAM or firmware.
-The selectable range is `auto` (raw0) or canonical integers `1` through `10`.
+The selectable range is `auto` (raw0) or canonical integers `1` through `45`.
 Other values and noncanonical input are rejected. Live line/throughput qualification
-was performed with6; exposing1..10 does not qualify every target on every line.
+was performed with6; the wider 1..45 software range does not qualify every target on every line. The PHY field is BE16; representability and readback do not prove successful training at a high target.
 
 ```
 hg633-snr status
@@ -98,7 +98,7 @@ include the user's saved target file, WAN account data, RF data or SSH keys.
 ## Browser control added on 2026-10-31
 
 Status -> DSL Statistics now contains a Training margin target card. Its list
-contains Auto plus1..10, with the allowed range shown below. Saved target and
+contains Auto plus1..45, with the allowed range shown below. Saved target and
 active target update from the authenticated status API. The separately reported
 physical/normalized SNR table remains driver-sourced.
 
@@ -118,3 +118,9 @@ owned fixture, and asynchronous same-target6 completion. The queue response was
 chunked response from the historical HTTP server. The browser visibly showed
 saved6, active6, all11 choices and adjacent Save/Save & Apply buttons. This UI
 follow-up did not request a different live target or a DSL retrain.
+
+
+## Software range extension - 2026-11-02
+The UI, Lua validation/saved settings, CLI and native canonical parser now accept Auto (0) and integers 1..45. The native baseline guard also accepts 45 so switching back from a high target and rollback are possible. Unknown values above 45 and malformed/noncanonical inputs remain rejected. Trellis/LOS bytes, transport framing, restart verification and rollback behavior are unchanged.
+
+The target is a requested vendor training control, not a promise that the separately reported physical SNR will equal it. High reported margins on other modems do not qualify high target settings on this PHY. Targets above the previously tested range have not been line-qualified; this change must not be described as a successful live 30/40/45 test. The current line target is not changed by deployment.

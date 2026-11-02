@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-02",
+  "selectable_target": "Auto (0), canonical integers 1..45",
+  "native_host_and_ARM_parser_BE16_and_preserved_flag_tests": "passed",
+  "ARM_Lua_mock_checks": 138,
+  "startup_saved_45_and_failed_change_rollback_to_45": "passed",
+  "actual_ARM_nonroot_and_invalid_input_no_IO_guards": "passed",
+  "live_target_change_or_retrain_requested": false,
+  "high_targets_30_40_45_line_qualification": "not performed",
+  "units_note": "requested vendor training target remains distinct from separately reported SNR margin",
+  "live_UI_options_count": 46,
+  "live_UI_Auto_and_1_through_45_verified": true,
+  "live_invalid_input_rejected_before_queue": true,
+  "live_saved_target_unchanged": "6",
+  "live_runtime_target_unchanged": "6",
+  "DSL_package_updated_via_opkg": true
+}

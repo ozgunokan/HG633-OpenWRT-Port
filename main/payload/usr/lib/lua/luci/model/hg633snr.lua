@@ -19,7 +19,10 @@ local function phy(value)
  assert(raw and (not value or raw==value),'SNR PHY readback mismatch')
  return raw
 end
-function validate(v) return type(v)=='string' and (v:match('^[0-9]$')~=nil or v=='10') end
+function validate(v)
+ if type(v)~='string' or not v:match('^%d%d?$') then return false end
+ local n=tonumber(v);return n>=0 and n<=45 and tostring(n)==v
+end
 function saved()
  local v=fs.readfile(dir..'/target')
  if not v then return '0' end
@@ -65,7 +68,7 @@ local function resync(value,cfg)
  error('SNR change: DSL sync timeout')
 end
 function set(value)
- assert(validate(value),'Select Auto (0) or an integer from 1 to 10')
+ assert(validate(value),'Select Auto (0) or an integer from 1 to 45')
  local cfg=require('luci.model.hg633wan').read()
  assert(cfg.uplink=='dsl' and cfg.dsl_mode=='vdsl' and cfg.protocol=='pppoe' and cfg.enabled=='1','Active VDSL PPPoE profile required')
  assert(not fs.access('/tmp/hg633-dsl-field/monitor.pid'),'Stop the field test before changing SNR')
@@ -107,7 +110,7 @@ function webstatus()
  return s
 end
 function queue(value)
- assert(validate(value),'Select Auto or an integer from 1 to 10')
+ assert(validate(value),'Select Auto or an integer from 1 to 45')
  assert(fs.access('/usr/sbin/hg633-snr-apply'),'SNR worker is not installed')
  assert(fs.mkdir(web,'700') or fs.access(web),'Cannot create SNR operation directory')
  assert(fs.mkdir(web..'/lock','700'),'An SNR change is already running')

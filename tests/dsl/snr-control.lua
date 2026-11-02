@@ -39,7 +39,7 @@ local function load() dofile(source);return package.loaded['luci.model.hg633snr'
 local checks=0
 local function check(v) assert(v);checks=checks+1 end
 reset();local m=load()
-for _,v in ipairs({'11','-1','06','6;id','','6.0','00','1e1','10.0',' 1','1 '}) do check(not pcall(m.set,v)) end
+for _,v in ipairs({'46','99','100','-1','06','6;id','','6.0','00','1e1','10.0',' 1','1 '}) do check(not pcall(m.set,v)) end
 check(#calls==0);m.startup();check(#calls==0)
 files['/etc/hg633/dsl-snr/target']='6\n';m.startup();check(raw=='6')
 reset();m=load();local r=m.set('6');check(r.saved=='6' and raw=='6');check(files['/etc/hg633/dsl-snr/target']=='6\n');check(not locked)
@@ -47,9 +47,12 @@ r=m.set('0');check(r.saved=='0' and raw=='0');check(files['/etc/hg633/dsl-snr/ta
 reset();m=load();fail_new=true;check(not pcall(m.set,'6'));check(raw=='0');check(files['/etc/hg633/dsl-snr/target']==nil);check(not locked)
 reset();m=load();mode='ethernet';check(not pcall(m.set,'6'));check(#calls==0)
 reset();m=load();locked=true;check(not pcall(m.set,'6'));check(#calls==0)
-reset();m=load();raw='11';check(not pcall(m.set,'6'));check(raw=='11' and files['/etc/hg633/dsl-snr/target']==nil)
-for i=0,10 do reset();m=load();local v=tostring(i);check(m.validate(v));local result=m.set(v);check(result.saved==v and raw==v) end
+reset();m=load();raw='46';check(not pcall(m.set,'6'));check(raw=='46' and files['/etc/hg633/dsl-snr/target']==nil)
+for i=0,45 do reset();m=load();local v=tostring(i);check(m.validate(v));local result=m.set(v);check(result.saved==v and raw==v) end
 reset();m=load();local q=m.queue('10');check(q.state=='QUEUED' and webLocked);check(not pcall(m.queue,'1'));check(m.runtask(q.id));check(raw=='10' and not webLocked);check(m.webstatus().state=='COMMITTED')
 reset();m=load();q=m.queue('6');fail_new=true;check(not m.runtask(q.id));check(raw=='0' and not webLocked);check(m.webstatus().state=='FAILED_ROLLED_BACK')
-reset();m=load();check(not pcall(m.queue,'11'));check(not webLocked)
+reset();m=load();check(not pcall(m.queue,'46'));check(not webLocked)
+reset();m=load();files['/etc/hg633/dsl-snr/target']='45\n';m.startup();check(raw=='45')
+reset();m=load();raw='45';fail_new=true;check(not pcall(m.set,'6'));check(raw=='45' and not locked)
+reset();m=load();q=m.queue('45');check(m.runtask(q.id));check(raw=='45' and not webLocked)
 print('SNR_LIFECYCLE_MOCK_CHECKS_PASSED='..checks)

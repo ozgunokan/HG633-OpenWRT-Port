@@ -87,12 +87,12 @@
     "usr/share/hg633-dsl-runtime/cli/api/intf/addroot": "44b2731f863e5cd177e1dcf4d4899f0bb1f227a080151d6eaa932c3d2d4edd40",
     "usr/share/hg633-dsl-runtime/cli/api/intf/delete": "205c77fd50a5fb443c2bee6cdce6536e88cea79227a1587c9385236d1c91b092",
     "usr/share/hg633-dsl-runtime/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8",
-    "usr/lib/lua/luci/model/hg633snr.lua": "61ac03b5d173bacc5cd6265e6838583a87a2f7164d48696a5689e09006f4a67f",
-    "usr/sbin/hg633-snr": "4e60208dcd0688befab7c4abb6355dfc3a2f949713d67efebc2e9f6b8d9202e5",
-    "usr/sbin/hg633-dsl-phy": "7abb83271453d77269da5b59b2ff8ca0b5309093f2b0ab368d632bf95c88378b",
+    "usr/lib/lua/luci/model/hg633snr.lua": "a0ea63291e10ed57d2307ebf3fa246b401ff8d20de8ee155d7a346d9b0f62157",
+    "usr/sbin/hg633-snr": "5831917efd2a663e028e39ee43963ae79a8c548f7f2da5976e9ff663af345c7b",
+    "usr/sbin/hg633-dsl-phy": "c847f52695097d8a70e485bb1081c2439bca880087e73f64ea58e7b4aba5314a",
     "usr/lib/lua/luci/model/hg633changes.lua": "83f85f70232014f56b47b2c1ae8f18f7919b2ba59412ffdc2ded33d1b51707c8",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
-    "usr/lib/lua/luci/view/hg633/dsl.htm": "2cf335e7ff0312469a68eaf5d16f9ea107bdec339b75ba198dd5ecf41927703c",
+    "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea074c0ca5c474344014c1cf52fbb104b7c986727593084823eb1e3c81bbe36f",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
     "www/luci-static/hg633-modern/changes.js": "75dded53b5688f05dc7fceb609d8158e408652b810fdf48a77778bbd2b49c3dd"
@@ -104,6 +104,6 @@
   "same_boot_vlan_change": "requires reboot; root teardown/recreation not qualified",
   "native_inputs": "matching local field runtime; binaries omitted from public sources",
   "source_files": {
-    "native/dsl-phy.c": "a99166bcfa643fee7e00321226db803139ad82440b1340bbc225e317d6a479bb"
+    "native/dsl-phy.c": "61d1fa6e163c1334fe0e759b8db3a984f47266e0c819a270ad75b2561a092dc2"
   }
 }
