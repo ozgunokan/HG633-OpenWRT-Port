@@ -1,5 +1,6 @@
 -- VDSL/PTM PPPoE lower-device lifecycle. Existing Ethernet WAN stays the default.
 module('luci.model.hg633dslwan',package.seeall)
+bridge_supported=true
 local fs=require 'nixio.fs'
 local nx=require 'nixio'
 local sys=require 'luci.sys'
@@ -30,7 +31,7 @@ local function own(s)
 end
 function lower(c) return c.vlan~='' and 'dsl_wan.'..c.vlan or 'dsl_wan' end
 function ensure(c)
- assert(c.protocol=='pppoe' and c.dsl_mode=='vdsl','DSL currently supports VDSL/PTM PPPoE')
+ assert((c.protocol=='pppoe'or c.protocol=='bridge')and c.dsl_mode=='vdsl','DSL currently supports VDSL/PTM PPPoE')
  assert(fs.access(base..'/prepare.sh') and fs.access(base..'/payload/bounded'),'DSL runtime is not installed')
  local s=state()
  if s then assert(s.boot==boot() and s.lower==lower(c) and own(s),'DSL topology changed; reboot before changing its VLAN')

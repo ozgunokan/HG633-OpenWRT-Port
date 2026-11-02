@@ -29,3 +29,6 @@ WAN/LAN/Wi-Fi fiziksel bağlantı koparma veya tam reboot testi bu değişiklikt
 
 ## Görünüm düzeltmesi — 2026-10-27
 Save/Save & Apply ve yanlarındaki Reset/Cancel, sağda aynı düğme grubu içinde 8 px aralıkla tutulur. Wi-Fi uygulama metnindeki bozuk karakterler kaldırıldı; dış JavaScript durum metinleri ASCII kullanır. Derleme/kaynak kontrolü artık dış JS/CSS kodlama bozulmalarını da reddeder. 72 görünüm / 78 düğme grubu, üç genişlik ve açık/koyu tema kontrolü geçti; uygulama metni testte sahte transport ile gösterildi, gerçek ayarlara POST gönderilmedi. Test: tests/reports/action-layout-20261027.json.
+
+
+2026-11-03: WAN bridge drafts include protocol, output tagging and output VID in the existing pending summary. Final signed-package HTTP tests verified Save-only, apply/commit and routed rollback while preserving an unrelated SNR draft. No extra user confirmation step was added. See [bridge checks](DSL-BRIDGE.md).

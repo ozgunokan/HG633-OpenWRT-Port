@@ -2,13 +2,13 @@
   "format": 1,
   "scope": "VDSL PTM PPPoE WAN via DSL ingress0 destination-MAC CPU delivery; Ethernet remains default",
   "files": {
-    "usr/lib/lua/luci/model/hg633dslwan.lua": "3b291a5769bb8d9481b66bf5c5c866a1748109e877678b0eb7c24e19ecb4e75b",
-    "usr/lib/lua/luci/model/hg633wan.lua": "05ab569ed0698aad297318e34ba5edd62654cd4a4735d959f2384c87e0e2cda7",
-    "usr/lib/lua/luci/model/hg633wanlink.lua": "f06893cf5bdd8170d816b1f658ee5fba05078710a67dd8b9081c90fda63d7f9f",
-    "usr/lib/lua/luci/controller/hg633wan.lua": "740f124817f8632018a6523122ed132d176fbdb8d12a6542c70d3568ba46204a",
+    "usr/lib/lua/luci/model/hg633dslwan.lua": "8bdee46b0d2d6c5c973e2b288c58a452ed5bbc1efb6febee6fd86673ccdfedeb",
+    "usr/lib/lua/luci/model/hg633wan.lua": "7cfa5ba99a599bd6043ff6532bc82d2299607eefd1a8b4c22476bc580f363326",
+    "usr/lib/lua/luci/model/hg633wanlink.lua": "736d0562606137a64a34358d58dfe63d0d7d830a80b20760626f5918c020a0c9",
+    "usr/lib/lua/luci/controller/hg633wan.lua": "72d3c3f6d86d506fb1f64f5a29ba741cb66f275673f1b93e4d58478d51fd0f43",
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "c5821bdf36c742f6d4bbac5657051adae41402373de717876b469f76d638c9f2",
     "usr/lib/lua/luci/controller/hg633.lua": "7d06b9e567d1a431b796bf7c7c5017c4a856191a26446884060f3bb5b297c364",
-    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "d8561e6c7efd0db1514b054c141e4fb0a0108b640e9dae59f281dd6a8aaf4682",
+    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "c783e394ab6a534ed78ce7dabce7f5a3f64146d6ebbfc81d6b8d894668635f91",
     "usr/lib/lua/luci/view/hg633/overview.htm": "128da6ce5ebb2a7ccf9f98965775fb0846beb9a13b68d504c7f0c539c77a6f82",
     "usr/lib/lua/luci/model/hg633offload.lua": "fef369f89a1b0b20602be00b1cb73c4c6a81d1c987ab27acb9d536a8d6b5379e",
     "usr/sbin/hg633-wan-apply": "08208be4141efde0043ec5861b8c58ba6166bef9fc8f6dcd21ac8bc33e92e1e0",
@@ -95,7 +95,7 @@
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea074c0ca5c474344014c1cf52fbb104b7c986727593084823eb1e3c81bbe36f",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
-    "www/luci-static/hg633-modern/changes.js": "75dded53b5688f05dc7fceb609d8158e408652b810fdf48a77778bbd2b49c3dd"
+    "www/luci-static/hg633-modern/changes.js": "e9c1ea6c09fee71e2f4f3c5796d91d7e1f1c338247ac8ee854647b356f58d11a"
   },
   "real_line_router_https_verified": true,
   "real_wifi_client_https_via_temporary_dsl_nat_verified": true,

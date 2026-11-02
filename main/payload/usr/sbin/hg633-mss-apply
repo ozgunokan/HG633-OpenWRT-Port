@@ -5,7 +5,9 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 wan=$1
 network=$2
-case "$wan" in pppoe-wan|eth0.2) ;; eth0.2.*) vlan=${wan#eth0.2.};case "$vlan" in ''|*[!0-9]*) exit 2;; esac;[ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ];; *) exit 2;; esac
+case "$wan" in br-dsl)
+ if grep -q '^iptable_mangle ' /proc/modules && iptables -t mangle -L HG633_MSS -n >/dev/null 2>&1;then iptables -t mangle -F HG633_MSS;fi
+ echo HG633_MSS_BYPASSED_TRANSPARENT_BRIDGE;exit 0;; pppoe-wan|eth0.2) ;; eth0.2.*) vlan=${wan#eth0.2.};case "$vlan" in ''|*[!0-9]*) exit 2;; esac;[ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ];; *) exit 2;; esac
 case "$network" in ''|*[!0-9./]*|*/*/*) exit 2;; */*) ;; *) exit 2;; esac
 # Application-only updates cannot install kernel modules. An older seed keeps
 # its working forwarding policy until these matching dependencies are installed.

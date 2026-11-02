@@ -90,6 +90,7 @@ function compile(c,bank,lc,wi,dev)
  local base,_,prefix=lan.subnet(lc);local network=lan.ipstr(base).."/"..prefix
  local names={input="HG633_FW_"..bank.."_IN",forward="HG633_FW_"..bank.."_FWD",dnat="HG633_FW_"..bank.."_DNAT"}
  local lines={};local function add(table,chain,rule) lines[#lines+1]={table=table,chain=chain,rule=rule:gsub("eth0%.2",dev)} end
+ if dev=="br-dsl"then add("filter",names.input,"-j DROP");add("filter",names.forward,"-j DROP");return names,lines,network end
  add("filter",names.input,"-p udp --sport 67 --dport 68 -j ACCEPT")
  add("filter",names.input,"-s "..network.." -j DROP")
  add("filter",names.input,"-m state --state INVALID -j DROP")
@@ -179,7 +180,7 @@ local function engine(c)
  end
  run("iptables -t nat -I PREROUTING 1 -i "..dev.." -j "..names.dnat)
  run("iptables -t nat -F HG633_NAT")
- run("iptables -t nat -A HG633_NAT -s "..network.." -o "..dev.." -j MASQUERADE")
+ if dev~="br-dsl"then run("iptables -t nat -A HG633_NAT -s "..network.." -o "..dev.." -j MASQUERADE")end
  -- Clamp SYN/SYN-ACK to the routed path MTU before releasing LAN/WAN traffic.
  -- This prevents 1500-byte TCP replies being fragmented on PPPoE (MTU 1492).
  run("/usr/sbin/hg633-mss-apply "..dev.." "..network)

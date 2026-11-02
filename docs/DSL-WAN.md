@@ -27,3 +27,6 @@ The old v8 USB PPP test does not gain the CPU rule automatically. Use the normal
 See [the sanitized report](../tests/reports/dsl-wan-20261030.json) and [read-only device checks](../tests/dsl/wan-validation.lua). The controlled field comparisons and normal-WAN reboot test are hardware evidence; source hashes/syntax checks alone are not.
 
 Wi-Fi HTTPS and LAN DNS passed. Physical Ethernet-client traffic on this DSL line, a long soak, ADSL/ATM, PPPoA, DSL hardware offload, power-cut recovery and fresh DATA installation remain unqualified. DSL uses the CPU/netfilter path, retaining the SQM/Zapret integration; choose SQM rates for the actual DSL bottleneck instead of blindly reusing the Ethernet 90/45 profile. Raw logs, credentials, client traces and generated personal images remain private.
+
+
+VDSL/PTM bridge is now available as a separate protocol; see [LAN4 bridge and VLAN output](DSL-BRIDGE.md). Routed PPPoE remains available with its existing account and provider-VLAN settings.

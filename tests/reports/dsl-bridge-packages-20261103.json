@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-03",
+  "signed_catalog_native_verification": true,
+  "catalog_accepted_by_previous_ownership_policy_checks": 216,
+  "real_ARM_opkg_list_install_readback_independent_remove": true,
+  "disjoint_package_files": 199,
+  "live_updated_packages": {
+    "hg633-core": "1.1793658959.bc793a16ae8f",
+    "hg633-network": "1.1793658959.b71a51bec441",
+    "hg633-dsl": "1.1793658959.b659e6700ebe"
+  },
+  "live_installed_file_SHA256_checks": 97,
+  "saved_WAN_WiFi_SNR_and_pending_SNR_draft_preserved": true,
+  "Windows_Ubuntu_private_builds_identical": true,
+  "private_application_release": "hg633-apps-8a855e1720b8",
+  "private_application_sha256": "0975a6cc9c0acf213ee3b1ff10fef626ebf610e9ee613812d39c8d99e982fc84",
+  "flashed": false,
+  "rebooted": false,
+  "generated_personal_firmware_published": false,
+  "package_repository_commit": "516003ef6e898a3925c25dff27eda3f7e5e7a501"
+}

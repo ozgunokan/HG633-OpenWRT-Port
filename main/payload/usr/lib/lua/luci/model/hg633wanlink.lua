@@ -7,12 +7,12 @@ local function atomic(p,s)
  local f=assert(require("nixio").open(p..".new","w",600));assert(f:writeall(s));f:close();assert(fs.rename(p..".new",p))
 end
 function valid(dev)
- if dev=="eth0.2" or dev=="dsl_wan" or dev=="pppoe-wan" then return true end
+ if dev=="eth0.2" or dev=="dsl_wan" or dev=="pppoe-wan" or dev=="br-dsl" then return true end
  local v=type(dev)=="string" and (dev:match("^eth0%.2%.(%d+)$") or dev:match("^dsl_wan%.(%d+)$"))
  return v and tostring(tonumber(v))==v and tonumber(v)>=1 and tonumber(v)<=4094 or false
 end
 function lower(c) local p=c.uplink=="dsl" and "dsl_wan" or "eth0.2";return c.vlan and c.vlan~="" and p.."."..c.vlan or p end
-function logical(c) if c then return c.protocol=="pppoe" and "pppoe-wan" or lower(c) end;local d=fs.readfile("/tmp/hg633-wan-l3dev");return valid(d) and d or "eth0.2" end
+function logical(c) if c and c.protocol=="bridge"then return "br-dsl"end;if c then return c.protocol=="pppoe" and "pppoe-wan" or lower(c) end;local d=fs.readfile("/tmp/hg633-wan-l3dev");return valid(d) and d or "eth0.2" end
 function devices()
  local out,seen={},{}
  local function add(d) if valid(d) and not seen[d] then out[#out+1]=d;seen[d]=true end end

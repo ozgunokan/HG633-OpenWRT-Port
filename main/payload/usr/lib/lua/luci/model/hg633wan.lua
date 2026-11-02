@@ -6,8 +6,8 @@ local link=require "luci.model.hg633wanlink"
 configdir="/etc/hg633/wan-config"
 active="/tmp/hg633-wan-active"
 workdir="/tmp/hg633-wan-apply"
-local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu"}
-function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492"} end
+local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu","bridge_port","bridge_tagged","bridge_vid"}
+function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492",bridge_port="lan4",bridge_tagged="0",bridge_vid=""} end
 function read(dir)
  local u=require("luci.model.uci").cursor(dir or configdir);local t=u:get_all("network","wan");local c=defaults()
  if t then for _,k in ipairs(fields) do c[k]=t[k] or c[k] end end
@@ -61,12 +61,15 @@ function leasevalid(ip,mask,gateway)
 end
 function validate(c)
  if c.uplink==nil then c.uplink="ethernet" end;if c.dsl_mode==nil then c.dsl_mode="vdsl" end
+ for _,k in ipairs({"bridge_port","bridge_tagged","bridge_vid"})do if c[k]==nil then c[k]=defaults()[k]end end
+ local bv,be=require("luci.model.hg633wanbridge").validate(c);if not bv then return nil,be end
+ if c.protocol=="bridge"then local ok,d=pcall(require,"luci.model.hg633dslwan");if not ok or not d.bridge_supported then return nil,"Update the matching DSL component before selecting bridge mode."end end
  for _,k in ipairs(fields) do if type(c[k])~="string" then return nil,"Missing WAN field." end end
  if c.uplink~="ethernet" and c.uplink~="dsl" then return nil,"Choose Ethernet or DSL uplink." end
  if c.dsl_mode~="vdsl" then return nil,"This build qualifies VDSL/PTM only; ADSL is not enabled." end
- if c.uplink=="dsl" and c.protocol~="pppoe" then return nil,"DSL currently requires PPPoE." end
+ if c.uplink=="dsl" and c.protocol~="pppoe" and c.protocol~="bridge" then return nil,"DSL requires PPPoE or bridge mode." end
  if c.enabled~="0" and c.enabled~="1" then return nil,"Invalid WAN state." end
- if c.protocol~="dhcp" and c.protocol~="static" and c.protocol~="pppoe" then return nil,"Choose DHCP, static IPv4 or PPPoE." end
+ if c.protocol~="dhcp" and c.protocol~="static" and c.protocol~="pppoe" and c.protocol~="bridge" then return nil,"Choose DHCP, static IPv4, PPPoE or DSL bridge." end
  if c.vlan~="" and (not c.vlan:match("^%d+$") or tostring(tonumber(c.vlan))~=c.vlan or tonumber(c.vlan)<1 or tonumber(c.vlan)>4094) then return nil,"VLAN ID must be 1 to 4094, or empty for untagged." end
  if not textvalue(c.username,128) or not textvalue(c.password,256) or not textvalue(c.service,64) then return nil,"PPP account/service fields contain unsupported control characters or are too long." end
  if not c.mtu:match("^%d+$") or tostring(tonumber(c.mtu))~=c.mtu or tonumber(c.mtu)<1280 or tonumber(c.mtu)>1492 then return nil,"PPPoE MTU must be 1280 to 1492." end
@@ -176,6 +179,7 @@ function program(c)
  assert(not fs.access("/sys/class/net/eth0.2/brport"),"WAN is still bridged")
  -- Load and validate capabilities before disturbing the current protocol.
  link.ensure(c)
+ if c.protocol=="bridge" and c.enabled=="1" then require("luci.model.hg633wanbridge").preflight(c)end
  fs.mkdir(active,700);local id=sys.uniqueid(16);local olddev=link.logical()
  if c.enabled=="1" and c.protocol=="pppoe" then
   lan.atomic("/tmp/hg633-routing/ppp.check",pppoptions(c,id):gsub("nic%-eth0%.2%.%d+","nic-eth0.2"):gsub("nic%-dsl_wan%.%d+","nic-eth0.2"):gsub("nic%-dsl_wan","nic-eth0.2"))
@@ -183,12 +187,16 @@ function program(c)
   fs.unlink("/tmp/hg633-routing/ppp.check");assert(checked,"PPPoE option validation failed")
  end
  lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)
+ require("luci.model.hg633wanbridge").stop()
  run("ifconfig eth0.2 0.0.0.0 up")
  local lower=link.configure(c);link.capture(c.uplink~="dsl" and c.enabled=="1" and c.protocol=="pppoe")
  fs.unlink("/tmp/hg633-routing/wan.lease");fs.unlink("/tmp/hg633-routing/wan-up-since")
- write(active.."/network",c);resolver(dnslist(c.dns));firewall_sync()
+ write(active.."/network",c);resolver(dnslist(c.dns))
+ if c.enabled=="1"and c.protocol=="bridge"then require("luci.model.hg633wanbridge").start(c,lower)end
+ firewall_sync()
  if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\n");return end
- if c.protocol=="static" then lease(c.ip,c.netmask,c.gateway,dnslist(c.dns),"0","STATIC")
+ if c.protocol=="bridge"then lan.atomic("/tmp/hg633-routing/wan.state","BRIDGED\n");sqm_refresh();return
+ elseif c.protocol=="static" then lease(c.ip,c.netmask,c.gateway,dnslist(c.dns),"0","STATIC")
  elseif c.protocol=="pppoe" then
   assert(not fs.access("/sys/class/net/pppoe-wan"),"PPP interface still owned by another process")
   lan.atomic("/tmp/hg633-routing/wan.state","CONNECTING\n");lan.atomic("/tmp/hg633-routing/ppp.options",pppoptions(c,id));lan.atomic("/tmp/hg633-routing/wan-ppp.log","");lan.atomic("/tmp/hg633-routing/ppp-supervisor.log","")

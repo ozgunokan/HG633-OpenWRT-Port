@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-03",
+  "VDSL_PTM": true,
+  "provider_VID": 35,
+  "untagged_LAN4": {
+    "PPP_IPCP": true,
+    "ping": true,
+    "DNS": true,
+    "HTTP": true,
+    "verified_HTTPS": true,
+    "downstream_LAN_client_DNS_and_HTTPS": true
+  },
+  "actual_WAN_model_tagged_output": {
+    "35": [
+      "PPP_IPCP",
+      "ping",
+      "DNS",
+      "HTTP",
+      "verified_HTTPS"
+    ],
+    "100": [
+      "PPP_IPCP",
+      "ping",
+      "DNS",
+      "HTTP",
+      "verified_HTTPS"
+    ]
+  },
+  "two_ordinary_CPU_ingress_rules_required": true,
+  "stock_port_tag_attributes_preserved": true,
+  "both_bridge_ports_forwarding_verified": true,
+  "independent_WiFi_management": true,
+  "automatic_routed_rollback_connected": true,
+  "mocked_lifecycle_checks": 41,
+  "mocked_WAN_validation_checks": 21,
+  "native_LuCI_template_compile": true,
+  "flashed": false,
+  "rebooted": false,
+  "SNR_target_changed": false,
+  "bridge_reboot_qualification": false,
+  "ADSL_ATM_qualification": false,
+  "raw_client_records_published": false
+}

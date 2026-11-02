@@ -8,7 +8,7 @@
     "usr/lib/lua/luci/controller/hg633sqm.lua": "7a2a0dfdd1b8f3d6ff7a4d2246ba2c2c12923361ae29d0b6649256933aa0c0fd",
     "usr/lib/lua/luci/controller/hg633theme.lua": "e44803fb92b77d8fb13ba454f2eed1baabb9644c8bf2264510617bd8d87e1aaa",
     "usr/lib/lua/luci/controller/hg633time.lua": "6ae500928cd96bcfa225110a4bd92b58939656170befaad32c6b31f8cb347f9a",
-    "usr/lib/lua/luci/controller/hg633wan.lua": "740f124817f8632018a6523122ed132d176fbdb8d12a6542c70d3568ba46204a",
+    "usr/lib/lua/luci/controller/hg633wan.lua": "72d3c3f6d86d506fb1f64f5a29ba741cb66f275673f1b93e4d58478d51fd0f43",
     "usr/lib/lua/luci/controller/hg633wifi.lua": "5999016cb1a9149f0f546c4a8befbcd5df42d0d24fac98228ba97c557a8249c9",
     "usr/lib/lua/luci/controller/hg633zapret.lua": "8b6f69e6f32269eed83d081dd59a8f58e7fcfbd0d91c1c4af63710848388fbbd",
     "usr/lib/lua/luci/model/hg633changes.lua": "83f85f70232014f56b47b2c1ae8f18f7919b2ba59412ffdc2ded33d1b51707c8",
@@ -21,12 +21,12 @@
     "usr/lib/lua/luci/view/hg633/sqm.htm": "c11cac037d8dc280ad6ea3c45263436d6d99b17e8efb681bdeee52f4489f0ef4",
     "usr/lib/lua/luci/view/hg633/themes.htm": "2c1179f40ba3e09f713908ebe76c4be6e3a5531180523f6940daa8bfe7c6e8e7",
     "usr/lib/lua/luci/view/hg633/time.htm": "4f2397c9686f83b27976de0c8faf8274a3eae64c95f53848ce2b3f9b097721c3",
-    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "d8561e6c7efd0db1514b054c141e4fb0a0108b640e9dae59f281dd6a8aaf4682",
+    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "c783e394ab6a534ed78ce7dabce7f5a3f64146d6ebbfc81d6b8d894668635f91",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "3e10336dec50dad97ab50d03ff23b00fb1d9cb6282ed4e2c9b558c3464a3f6a4",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "45723ed8c4ea1821310fc5d0813f7ff8bb5a36799bd0ad59ae5f95904d8300c6",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea074c0ca5c474344014c1cf52fbb104b7c986727593084823eb1e3c81bbe36f",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
-    "www/luci-static/hg633-modern/changes.js": "75dded53b5688f05dc7fceb609d8158e408652b810fdf48a77778bbd2b49c3dd"
+    "www/luci-static/hg633-modern/changes.js": "e9c1ea6c09fee71e2f4f3c5796d91d7e1f1c338247ac8ee854647b356f58d11a"
   },
   "verification": {
     "feature": "Shared pending settings and automatic authenticated apply confirmation",

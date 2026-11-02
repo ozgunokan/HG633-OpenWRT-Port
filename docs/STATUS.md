@@ -110,3 +110,8 @@ Extended the selectable software target to Auto and canonical 1..45 across UI, A
 
 ## IPv6 feasibility - 2026-11-02
 Read-only inspection confirmed IPv6 is disabled in the matching kernel and absent on the live device. PPP userspace has IPv6 option strings, but IPv6 tools, firewall and WAN/LAN lifecycle are not integrated. Current kernel lacks built-in symbols required by a normal modular IPv6 build. An isolated kernel/userspace candidate and later allowed hardware transition are needed; ISP IPv6 service is unverified. No live configuration change, module load, PPP reconnect or reboot was performed. See [IPv6 research](IPV6-RESEARCH.md).
+
+
+## VDSL/PTM bridge implementation - 2026-11-03
+
+LAN4 bridge is available through WAN settings with untagged or tagged output and separate provider/output VLANs. Actual WAN-model tests passed downstream PPP/IP, public DNS, HTTP and certificate-verified HTTPS for provider35/output35 and provider35/output100; untagged and downstream client forwarding also passed. Wi-Fi management and return to routed PPP were verified. No bridge-mode reboot qualification or ADSL/ATM claim is made. This supersedes the discovery-only bridge status above. See [bridge mode](DSL-BRIDGE.md).

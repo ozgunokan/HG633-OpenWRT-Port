@@ -1,5 +1,7 @@
 # DSL bridge qualification ? 2026-10-31
 
+**Historical report:** superseded by the [implemented and live-tested bridge mode](DSL-BRIDGE.md) on 2026-11-03. The remaining text records the earlier discovery-only state.
+
 This is a research result, not a production bridge mode. No persistent bridge setting or UI selector was enabled.
 
 The physical LAN4 port is `eth0.5`; the currently qualified VDSL/PTM VLAN35 endpoint is `dsl_wan.35`. A temporary Linux bridge between these two endpoints carried a PADI sent by the downstream OpenWrt router and its matching ISP PADO reply. Two trials returned PADO on the first attempt (83-byte received frame). A baseline without the DSL bridge returned no PADO.
