@@ -387,5 +387,19 @@ if 'checks' in nl:
 else:
     summary['netns_lab'] = nl.get('error', 'not run')
 V['summary'] = summary
-(W / 'meta/validation.json').write_text(json.dumps(V, indent=1, default=list) + '\n')
+report_path=Path(os.environ.get('HG633_IPV6_VALIDATION_REPORT',str(W/'meta/validation.json')))
+report_path.write_text(json.dumps(V, indent=1, default=list) + '\n')
 print(json.dumps(summary, indent=1))
+
+# Reports keep known emulator failures explicit; unexpected failures must fail CI.
+failed=bool(summary['parser_failures']) or not summary['elf_static_ok'] or not summary['ip6tables_abi_identical']
+for name,wrappers in summary['static_missing_syscall_wrappers'].items():
+ if not(name in ('radvd','radvdump') and set(wrappers)<={'ppoll'} and static[name].get('hg633_ppoll_compat_linked')):failed=True
+for name,calls in summary['dynamic_missing_syscalls'].items():
+ if not(name in ('radvd','radvdump') and set(calls)<={'ppoll'} and static[name].get('hg633_ppoll_compat_linked')):failed=True
+if '--no-netns' not in sys.argv:
+ if 'checks' not in nl:failed=True
+ else:
+  known={'radvd: exits on SIGTERM (real ppoll path under qemu; see qemu_ppoll_probe)','radvd: final RA on shutdown carries router lifetime 0 (real ppoll path under qemu)'}
+  if any(not c['pass'] and not(QEMU_PPOLL_BUG and c['name'] in known) for c in nl['checks']):failed=True
+if failed:sys.exit('Unexpected IPv6 userspace validation failure; inspect the report')

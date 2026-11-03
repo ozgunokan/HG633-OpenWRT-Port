@@ -3,7 +3,7 @@
   "scope": "Reviewed isolated IPv6 userspace sources/patches/tests; no native binaries",
   "source_files": {
     "tools/ipv6/userspace/build-ipv6-userspace-claude.py": "dd6c1dfdecdc02636df5fa9bf905251a678a1a3e30e0d12c4101e97171176dd8",
-    "tools/ipv6/userspace/test-ipv6-userspace-claude.py": "8d853cfab317ee77b4886dbd5a022dd27641d4f2f06e28fa16449ee748b76efc",
+    "tools/ipv6/userspace/test-ipv6-userspace-claude.py": "fc990edd5bf624ea06cf561815f612883321aed42bb20b857d6971657b4eca2d",
     "tools/ipv6/userspace/netns-lab.py": "68e4653265cd702a2b940851a1a17b01f3fd6a260350456d5c16f5a6f1d4bfe4",
     "tools/ipv6/userspace/dhcpv6-lab-server.py": "3c92a16fb4ab8d2940c6e73f4cd6bb24e3768a157edf1a05b4a194ec160f4410",
     "tools/ipv6/userspace/hg633-ppoll-compat.c": "c98237a5b6ee267ca4ae51541f3638efbecf07fed22f7712d7e4f65b4f6c0263",
