@@ -403,7 +403,9 @@ None of the following has been shown:
   - IPv4 regression.
 - Memory and flash footprint on the device. The five files total about 0.76 MB stripped.
 
-## Files in this folder
+## Original delivery layout (private test records)
+
+The following table describes the original local delivery, not this Git directory. Full validation JSON, build logs and lab captures remain private. The repository contains sources and the sanitized review linked in the next section.
 
 | file | content |
 |---|---|
