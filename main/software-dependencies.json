@@ -18,7 +18,7 @@
     "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
     "application-package.py": "04d908e55fdf1ed626240624db7604ea371b789a9b9606009c0db842cc66fecd",
     "opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
-    "opkg-catalog.json": "31b19c0de0fe702ea4c683b10b1ed27259d51f4e6cbb28db28261ed1f0bcc19b"
+    "opkg-catalog.json": "fed13b3493d603aeea19bb0c2be0cb7a75bd08b40b7f80a6724158e2aefc3837"
   },
   "public_repository": "https://github.com/ozgunokan/HG633-Packages",
   "personal_RF_excluded": true,

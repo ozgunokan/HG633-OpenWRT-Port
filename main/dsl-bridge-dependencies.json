@@ -7,7 +7,7 @@
     "usr/lib/lua/luci/model/hg633dslwan.lua": "8bdee46b0d2d6c5c973e2b288c58a452ed5bbc1efb6febee6fd86673ccdfedeb",
     "usr/lib/lua/luci/model/hg633firewall.lua": "8f87ccd58762d548e776edf41f29113568af3ae3baf5615290aaf6aae4be4db9",
     "usr/lib/lua/luci/controller/hg633wan.lua": "72d3c3f6d86d506fb1f64f5a29ba741cb66f275673f1b93e4d58478d51fd0f43",
-    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "a34fb6641c6775f0b436681c7812a4061c128861755b3145b11ec16ddae47d2b",
+    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "fd88c47fb0e7eaa28876ffa6ce724d53207e26b935135708437d92ddefec762c",
     "usr/sbin/hg633-mss-apply": "cc0a5b18381a089f97fb2346a87313084d936cb077fc678f6031cb21e2e3eb17",
     "www/luci-static/hg633-modern/changes.js": "e9c1ea6c09fee71e2f4f3c5796d91d7e1f1c338247ac8ee854647b356f58d11a",
     "usr/share/hg633-packages/policy.json": "b46c8002254b0a93c6cb9a856dd4d781cdbfec610be221143b5a2cbe110da654",

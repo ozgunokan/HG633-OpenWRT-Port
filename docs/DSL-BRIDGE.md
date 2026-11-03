@@ -2,7 +2,7 @@
 
 Implemented 2026-11-03. In Network > Interfaces > WAN choose DSL / VDSL (PTM), then DSL bridge. LAN4 is the dedicated downstream port. Wi-Fi, LAN2 and LAN3 remain on the management LAN; LAN3 retains its recovery address. The separate configurable switch/port editor remains deferred.
 
-The provider VLAN is independent of LAN output tagging. Untagged output uses the downstream bare WAN port. Tagged output requires the corresponding VLAN interface on the downstream router. Output VID accepts canonical integers 1..4094; untagged mode clears it. The PPPoE account belongs on the downstream router. The modem has no Internet IPv4 lease, default route, NAT or MSS rewriting on `br-dsl`; it is not a routed Internet uplink for its management clients.
+The simplified WAN page displays one DSL VLAN ID (35 on the tested line) and sends untagged output on LAN4. Configure PPPoE on the downstream bare WAN port without a VLAN ID. The backend retains separately tested tagged/translation support, but this page does not expose that advanced presentation. The PPPoE account belongs on the downstream router. The modem has no Internet IPv4 lease, default route, NAT or MSS rewriting on `br-dsl`; it is not a routed Internet uplink for its management clients.
 
 ## Implementation
 
@@ -33,3 +33,10 @@ The installed signed core/network/DSL packages passed 97 live file hash checks. 
 
 
 WAN UI clarification: selecting DSL bridge shows a dedicated information panel before applying, identifying LAN4 as the bridge output, LAN4-to-router-WAN wiring, downstream PPPoE/VLAN setup, downstream Internet services and retained HG633 management DHCP. The uplink subtitle has an explicit DOM target so protocol changes can update it and toggle the bridge fields without an exception.
+
+
+## Simplified bridge page: untagged downstream - 2026-11-03
+
+The owner clarified the intended default: enter provider DSL VLAN35 only on HG633, then use plain PPPoE without a VLAN ID on the downstream router. The WAN page now displays a single DSL VLAN field and always stages untagged LAN4 output (`bridge_tagged=0`, empty output VID) for bridge submissions. It does not expose the separate output-tagging/output-VID controls described in the earlier implementation sections. The information panel explicitly describes tag removal and the downstream bare-WAN PPPoE setup. Backend tagged/translation support and its historical tests remain intact, but this simplified page submits the owner's untagged presentation.
+
+Existing saved/pending runtime settings are not applied or rewritten just by loading the page. A bridge Save/Apply submission selects this untagged presentation. The form fixture executes initialization, switching and actual request serialization, including a previously tagged value being replaced by untagged output while provider VLAN35 is retained.

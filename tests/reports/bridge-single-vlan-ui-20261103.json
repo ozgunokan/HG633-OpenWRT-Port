@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-03",
+  "owner_requested_behavior": "HG633 DSL VLAN35; downstream bare WAN PPPoE without VLAN configuration",
+  "WAN_page_visible_VLAN_fields": 1,
+  "LAN4_output": "untagged",
+  "submitted_provider_VLAN": "35",
+  "submitted_bridge_tagged": "0",
+  "submitted_bridge_VID": "",
+  "local_and_live_rendered_form_submission_fixture": "passed",
+  "native_ARM_LuCI_template_compile": "passed",
+  "real_ARM_opkg_install_readback": "passed",
+  "live_network_package": "1.1793686242.dfb9d3002ba0",
+  "live_installed_package_hashes": "passed",
+  "saved_and_pending_WAN_WiFi_SNR_and_boot_preserved": true,
+  "live_WAN_apply_performed_in_this_UI_update": false,
+  "backend_tagged_and_translation_capability": "retained; not exposed by simplified WAN page",
+  "package_repository_commit": "8827a5e2fdb956bf164f9d7d89a460a6147e4df0"
+}
