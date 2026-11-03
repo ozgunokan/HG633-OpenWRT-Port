@@ -11,3 +11,9 @@ userspace=json.loads((root/'components/ipv6-userspace/source-manifest.json').rea
 for rel,digest in userspace['source_files'].items():
  p=root/rel;assert p.is_file()and hashlib.sha256(p.read_bytes()).hexdigest()==digest,rel
 print('IPV6_USERSPACE_SOURCE_PINS_PASSED='+str(len(userspace['source_files'])))
+
+
+integration=json.loads((root/'components/ipv6-integration/manifest.json').read_bytes())
+for rel,digest in integration['source_files'].items():
+ p=root/rel;assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==digest,rel
+print('IPV6_INTEGRATION_SOURCE_PINS_PASSED='+str(len(integration['source_files'])))

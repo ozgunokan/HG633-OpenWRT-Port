@@ -1,0 +1,3 @@
+#!/bin/sh
+# Publish only; the single worker performs all network mutations.
+exec /usr/bin/lua /usr/sbin/hg633-ipv6 --event "$1" "$2"

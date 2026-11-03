@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "scope": "Isolated IPv6 integration and private #51 candidate; production #49 unchanged",
+  "source_files": {
+    "components/ipv6-integration/engine.lua": "78555564cb0eb598d978cb422dceaed8cc04c81a5d63a17fc8f3bad30ac8d14f",
+    "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
+    "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
+    "components/ipv6-integration/policy.lua": "80f191840c6edc80a2e61d8e522181207bfbbb8bada761e4d6e6487361e27f1e",
+    "components/ipv6-integration/README.md": "48d32dbb861c39826576f6402fb552c56236f3c632ed2b00fa958f66249204f4",
+    "components/ipv6-integration/runtime.lua": "ca47ef7b4225477b108ac8d41619810b430de11b5f4b8d03e3d54a8b4635d3a8",
+    "components/ipv6-integration/service.lua": "baac1ff07828e735232d5847c25745de4422639fbed47fe449a75a5eba00aea2",
+    "kernel/candidates/ipv6-51/review.json": "0af857de07ae71f539d81b47d62aa7bfaeff8a355c40bedb929b2ea4430c729d",
+    "tests/ipv6-form.js": "209249fe1dc6be649fb83b1abc905b61e853e0433dbfec9e91ac2f437b58c6f2",
+    "tests/ipv6-lifecycle.lua": "09dd46372a918f76238cc4a074811e5f37cf09abe8c3124aa2a7d7e3db668f0e",
+    "tests/ipv6-overlay.lua": "b6052c9909672d514800dc5494f4ef939fe4a767a04aae62b90c448f6ad1171e",
+    "tests/ipv6-plan.lua": "d961c77d62789144eaf98a714249fe3062c23ab94b0006d5fe5a62193f3ea6fe",
+    "tests/ipv6-runtime.lua": "2bdec725858d65b79269e4323fafeea5514dbfb60dd211f52fc93fdaac57c3f7",
+    "tools/ipv6/build-external-modules.py": "12cf3e369f0fd7a2b8bf2c993b55edd40c5e406ca1f6317a17cc098c60558a09",
+    "tools/ipv6/complete-private-kernel.py": "2398f1cf6f4d1583a230846771e023f687eb614504ae972383f7911de72f434b",
+    "tools/ipv6/package-integrated-kernel.py": "d82f7bfdea137acb00662958bee569d4dab4d3f7d51728adb3e8edba47ee64ff",
+    "tools/ipv6/prepare-integration-overlay.py": "718cceaf867701341631d869f80b16a8c4dbd85c5c379342679bff071d015a97",
+    "tools/ipv6/stage-private-candidate.py": "7b2f450b040d946a8c1efe31359c4872746f71633b8790afc8282824744f3f98"
+  },
+  "zImage": {
+    "sha256": "ba1b86c48d59efe3d01183c4947dd6f28bf70052a512a7ccf3eecbc77bae015a",
+    "bytes": 3685360
+  },
+  "private_firmware_candidate": {
+    "file": "HG633-IPv6-51-CANDIDATE.bin",
+    "bytes": 9428548,
+    "sha256": "40d39fab233175a5ca8b62a99c76ca87f2f800845518a9a6d01bac808ab277a2",
+    "release": "ipv6-51-candidate",
+    "application_and_module_files": 227,
+    "native_kernel_modules": 29,
+    "boot_bytes": 4194304,
+    "tag_bytes": 131072,
+    "running_settings_DATA_SLAVE_bootloader_excluded": true,
+    "private_recovery_material_may_be_embedded_in_bootstrap": true,
+    "device_flash_performed": false
+  },
+  "hardware_qualified": false,
+  "fresh_source_only_install_build_claimed": false,
+  "private_inputs_required": true
+}

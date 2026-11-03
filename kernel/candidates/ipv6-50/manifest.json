@@ -5,7 +5,7 @@
     "tools/ipv6/resume-kernel.py": "cc133c8d2d664caaaa7e39669235d8453c3700b961021f294bc2bd6e4487aa70",
     "tools/ipv6/audit-layout.py": "f76cd85109f11de49f712bd307da4bca330b555664dd18ea3514c324084d0044",
     "tools/ipv6/package-prebuilt.py": "44a4a410c3d8c36a4c2496ebeaf179a8886be5bc7644525343d927751c35fb60",
-    "tools/ipv6/check-source-pins.py": "8c65996e1905507ca122a43b655b622669402c7322ccbb64e9bf88c3f5edaad7",
+    "tools/ipv6/check-source-pins.py": "54ff4354a97f0e87a948f310a8ba991129716fbf195d1e7d03660b29cd23b098",
     "kernel/candidates/ipv6-50/candidate-source.patch": "82f96f19f069ceac1255ca3251be74cd325bd6aca92dc9c3649237736f2cb948",
     "kernel/candidates/ipv6-50/config-diff-sanitized.txt": "0a09ed88fba96dc7f50427ed8f6ccabb26f66fcd5655fbedc0ace5715d611eba",
     "kernel/candidates/ipv6-50/review.json": "e8b389a02be4dc62bfd36107cc83ae646cf68c4b65a9fabf91becf94907e69e2"

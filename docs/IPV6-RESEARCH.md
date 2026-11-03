@@ -50,3 +50,36 @@ The four required components (plus radvdump diagnostics) now exist as private st
 The ARM2.6.30 syscall table lacks ppoll/pselect6. A radvd-only ppoll compatibility implementation attempts the real syscall and falls back only on ENOSYS, using a bounded poll wait and signal-mask restoration. Long slices return EINTR so radvd recomputes its monotonic timer rather than announcing early. The supplied host-netns results remain36/38, with the two newer-kernel real-ppoll/qemu signal failures retained explicitly; the simulated2.6.30 fallback path sent periodic RAs, stayed idle and handled termination. Real HG633 behavior remains unqualified.
 
 The native tools alone configure no production IPv6 service. PPP/firewall/LAN lifecycle and maintained external module integration remain pending, followed by controlled boot and real ISP/client tests. Hook serialization, full-snapshot reconciliation, prefix/lifetime parsing, RA/default-route handling and deterministic module/revision setup are required. The reviewed import preserves source pins and tests without publishing binaries, private inputs or raw client captures.
+
+
+## Integrated #51 candidate assembled, hardware test pending, 2026-11-04
+
+The maintained external module set, PPP/VLAN modules and IPv6 userspace now have
+an isolated lifecycle integration. #51 replaces the old DATA/UBI modules inside a
+private copy of #50's recovery bootstrap. zImage is3685360 bytes; Module.symvers is
+unchanged from #50. Rebuilding against #51 reproduced the bootstrap module bytes.
+The guarded firmware candidate contains227 application/module files, including29
+native modules, and fits the existing HG633FW1 and MAIN boot/tag limits. CRC,
+protected-tag and extracted-uImage checks passed. No personal image or native
+binary was committed or uploaded. [Review](../kernel/candidates/ipv6-51/review.json),
+[integration source and reproduction](../components/ipv6-integration/README.md).
+
+WAN gains an opt-in Automatic IPv6 selection in the isolated overlay, separate
+IPv6CP hooks, IPv6-only firewall-before-enable ordering, journaled ::1/WAN/LAN
+addresses, DHCPv6-PD and remaining-lifetime handling, userspace RA routes and LAN
+radvd/RDNSS. The single worker owns mutations; short hooks publish full snapshots.
+The existing #49 package validator accepted the candidate manifest without an
+image upload, install or flash. The existing updater path contract was not widened.
+The target Lua tests passed189 assertions (pure parser/policy/lifecycle, mocked OS
+adapter and read-only overlay). IPv6 form serialization and the existing DSL35 to
+untagged-LAN4 form regression also passed. Native argv0/multicall and radvd syntax
+were checked under qemu; these are not HG633 network tests.
+
+The owner confirmed Ethernet-only recovery twice. Production remains #49,
+connected over its existing IPv4 WAN; no settings, SNR, flash or reboot was changed.
+The documented first-kernel RAM boot needs UART/HiBoot. Userspace rollback cannot
+recover an early boot failure, so the private candidate was not deployed. Actual
+boot, opaque vendor/Wi-Fi compatibility, IPv4 regression, IPv6CP, ISP RA/PD/NA,
+LAN SLAAC/DNS/PMTU, lease renewal and reconnect remain unqualified. The public
+#49 package feed was intentionally unchanged. IPv6-specific Zapret/SQM and hardware
+acceleration need their own qualification; this candidate does not claim them.

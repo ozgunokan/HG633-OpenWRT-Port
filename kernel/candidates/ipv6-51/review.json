@@ -1,0 +1,200 @@
+{
+  "date": "2026-11-04",
+  "status": "PRIVATE_CANDIDATE_BUILT_NOT_INSTALLED_NOT_BOOTED",
+  "kernel": {
+    "status": "BUILT_NOT_BOOTED_NOT_FLASHED",
+    "kernel_version": "Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #51 SMP PREEMPT Wed Nov 4 01:29:09 +03 2026",
+    "zImage": {
+      "sha256": "ba1b86c48d59efe3d01183c4947dd6f28bf70052a512a7ccf3eecbc77bae015a",
+      "bytes": 3685360
+    },
+    "Module.symvers_sha256": "a62d8a6e20aac8a1907441ae71a6b0ab08a69d491eb4d0761d83ca024f798d83",
+    "bootstrap_modules": {
+      "hg633_data_ubi.ko": "706c51acca3ecc49dfe33c8f49e0965e70819a0275fe43eead2d6d85abd72b74",
+      "hg633_ubi.ko": "f4dbf599b24eb2aacb377254c602c85f718dffcddeb470183870e3518e261d8b"
+    },
+    "baseline_and_production_inputs_unchanged": true,
+    "contains_private_recovery_inputs": true
+  },
+  "boot_package": {
+    "status": "PRIVATE_BOOT_PACKAGE_BUILT_HARDWARE_QUALIFICATION_REQUIRED",
+    "kernel_build": "#51",
+    "zImage_sha256": "ba1b86c48d59efe3d01183c4947dd6f28bf70052a512a7ccf3eecbc77bae015a",
+    "kernel_rebuilt": false,
+    "existing_MAIN_boot_offset": "0x160000",
+    "existing_MAIN_tag_offset": "0x20000",
+    "boot_allocation_bytes": 4194304,
+    "tag_bytes": 131072,
+    "un_padded_JFFS2_bytes": 3932160,
+    "uImage_header_and_payload_CRC": "passed",
+    "JFFS2_extracted_uImage_byte_identical": true,
+    "vendor_tag_CRC_and_unrelated_fields": "passed",
+    "baseline_candidate_and_production_inputs_unchanged": true,
+    "DATA_SLAVE_bootloader_modified": false,
+    "router_accessed": false,
+    "flashed": false,
+    "hardware_boot_tested": false,
+    "private_artifacts_contain_existing_recovery_bootstrap": true,
+    "files": {
+      "hg633-ipv6-51.uImage": {
+        "bytes": 3685424,
+        "sha256": "f60ddd92f8f7068e33569d4685d0fec54a10c53433dd73155fdfcf481ee67326"
+      },
+      "main-ipv6-rootfs.jffs2": {
+        "bytes": 4194304,
+        "sha256": "78e8356f5274fbed4b5d8579a5a6e261b9bed203e0e7d0bece3654984f17ff8a"
+      },
+      "main-ipv6-tag.bin": {
+        "bytes": 131072,
+        "sha256": "373441b56cae8379197967ef5028de3a0db1b1f41576ee33eae1a3696be4b517"
+      }
+    },
+    "packaging_helper_sources": {
+      "build.py": "9cf8c35bacb76a4023dff6c1b1421fcb6dfabd815afaf021b82906b2c8a7dc1a",
+      "verify_jffs.py": "59cea472d5d675949153824c2559a1bec44a3e1fb0c11866c2d94d52fdbb0087"
+    }
+  },
+  "maintained_external_modules": {
+    "dsl/hg633_dsl_compat.ko": {
+      "bytes": 3820,
+      "sha256": "bd1abbd29dfa80773261e5ca9b0c50419700d4fe30e7d9aa6454870795d15c29"
+    },
+    "zapret/hg633_zapret_mark.ko": {
+      "bytes": 3208,
+      "sha256": "f251f0a6251f071af7b28c9757b8b0f536673e1a9cff7dbb72d6c997617bbfb5"
+    },
+    "zapret/iptable_mangle.ko": {
+      "bytes": 5256,
+      "sha256": "ae2482166b94707846855faa5dab4e8d1a228577c45257606877eb72e8ea98de"
+    },
+    "zapret/nfnetlink.ko": {
+      "bytes": 6160,
+      "sha256": "e55b6d465e9d703f24b5bddb3020d232636ba19bf188008de4dc05a130025bea"
+    },
+    "zapret/nfnetlink_queue.ko": {
+      "bytes": 11252,
+      "sha256": "a603b8db7cac592eaea2315e18bffb7e6ca8738bc3deebea7a50f640f689e42b"
+    },
+    "zapret/xt_NFQUEUE.ko": {
+      "bytes": 2936,
+      "sha256": "ef5d0c4e49f3421997a004817213645ab7204919b773a50be24558075b72b2b6"
+    },
+    "zapret/xt_connbytes.ko": {
+      "bytes": 3652,
+      "sha256": "7a99ee53e2aa8965a0bbe404cff464634439a1a55469edc81a5ee54b857af4c7"
+    },
+    "zapret/xt_mark.ko": {
+      "bytes": 2912,
+      "sha256": "0f9fd9d2ac8fbf9ac09fda96881e43a5d2d77c13734f121af4b4fef75a18f85f"
+    },
+    "zapret/xt_multiport.ko": {
+      "bytes": 4632,
+      "sha256": "cbb32137b3912fdfe5fd4ed40332b805c41c75dfcdd1cc41967eb3a268a0b3e8"
+    },
+    "mss/xt_TCPMSS.ko": {
+      "bytes": 5736,
+      "sha256": "9412b6639af5324a519bb007a710fef6c67d875c715e1ba3adac5209c52af091"
+    },
+    "nand/hg633_data_ubi.ko": {
+      "bytes": 22756,
+      "sha256": "706c51acca3ecc49dfe33c8f49e0965e70819a0275fe43eead2d6d85abd72b74"
+    },
+    "ubi/ubi.ko": {
+      "bytes": 82124,
+      "sha256": "f4dbf599b24eb2aacb377254c602c85f718dffcddeb470183870e3518e261d8b"
+    },
+    "factory/hg633_factory_ro.ko": {
+      "bytes": 5136,
+      "sha256": "087bb0074ab1e586e7c280178bcc04f8aafcbbe3209f5a3261a5cd65711cfbf6"
+    },
+    "lifecycle/hg633_offload_lifecycle.ko": {
+      "bytes": 14508,
+      "sha256": "2ff73a486f0332ddfa96f10b8609a8beb9389b2a7c62ebad282cd3fc7cd9c1b7"
+    }
+  },
+  "maintained_strong_import_closure": true,
+  "source_input_sha256": {
+    "hg633-main-current/development-dsl/compat.c": "aadeca86a72dedc232ae303bcb6f42684763cc3a1ce87c6921724b26161008f1",
+    "hg633-zapret-stage/module/nfnetlink.c": "1889c11c560d99f47da62682df2a490077017e9c544479d20c6d2dbd25e69883",
+    "hg633-zapret-stage/module/nfnetlink_queue.c": "59392c38b69e7cf8086de1742c1faadeeb243bf30d298f4d5a93b6f2facd383f",
+    "hg633-zapret-stage/module/xt_NFQUEUE.c": "e51f6d0cd72c6f55974b3c830ba3b66511801e9bd305071e032487f5203ceaf1",
+    "hg633-zapret-stage/module/xt_connbytes.c": "b8ad5cc9cf9b25cbfa68e4fb2695bc2520e28daefeab17a5239c371e60d6f331",
+    "hg633-zapret-stage/module/xt_mark.c": "4a8d2ab9272342011fdf27a08cc9aa173dc19dc89d748db94ee6c1a6a5c56bc1",
+    "hg633-zapret-stage/module/xt_multiport.c": "2a1b8b2adb5d16b50aff8c990806067b037f21aaf0566a81673be8b33028a18b",
+    "hg633-zapret-stage/module/iptable_mangle.c": "d91a19e2592ce5cc4eef3491fd7a409e63b4dfa7defb01c8d2e6c6b3e6adbb07",
+    "hg633-zapret-stage/module/hg633_zapret_mark.c": "8082508eca911e8207db6434d347d4cdc7549dee3d6168d692f78dbd17d3894f",
+    "hg633-pppoe-mss/mss_target.c": "ecec25153f0074692e4ba302e25d7b81fe519db05497980fe069f827481e9707",
+    "hg633-pppoe-mss/include/linux/netfilter/xt_TCPMSS.h": "db74da24680cb2f5394717bafe8b1e14198d2eccb6ecb75c01c34a514ede1f40",
+    "hg633-storage-integration/nand-module/hi_nand.c": "987b75034652bbfd4b35b3204b690dffb4f0abd2a1572a185b6e09f35659975a",
+    "hg633-storage-integration/nand-module/hi_nand_drv.c": "02a847c770a8a438b2e2abcc5c91136d706b5d651a33ddfc864acd30c09893a3",
+    "hg633-storage-integration/nand-module/hi_nand_bbt.c": "1d7d385f918fec8f10220997a29686e7f100755a64e968ce2530799deea9c6e3",
+    "hg633-storage-integration/nand-module/hi_nand_util.c": "19de343ed7d023513b849f0c74648c68e31f50e6303170f84d5f6f9655379a20",
+    "hg633-storage-integration/nand-module/hi_nand_mtd.c": "b5f08b369fc18ec7d4d23b22c811f6c6574064db4f8f785358c059682a4ed0c5",
+    "hg633-storage-integration/nand-module/hi_nand_check.c": "39ded6aa695e4414cdeecac20f36ec924ee8ce831b5204d9b8b349111ee4d4ed",
+    "hg633-storage-integration/nand-module/hi_nand_drv.h": "932d266180d4a9101e9b3e8bb8c5d10d89770bf35cfcf1944051ab59ab100c53",
+    "hg633-storage-integration/nand-module/hg633_ro_config.h": "b540f4109a1786235d5d115db3c00c9a80a5440f3bfbd2d12d2e27c4c98045af",
+    "hg633-storage-integration/nand-module/hg633_test_guard.h": "80af3525c92f82c1b007bcea9bda4f8c64a1343c031e3b6316cd4393edc80dd3",
+    "hg633-storage-integration/nand-module/Makefile": "62c5ac280256237bb154539dc3b6dbe27333119249df0ab4984f9b936b991f99",
+    "hg633-ubi-stage/ubi/Makefile": "15b0bf0b36fd8c530ef38a9f801ee2171bc13d46a1952d824a615c29d706762a",
+    "hg633-ubi-stage/ubi/build.c": "8ec8fa6a43c7064a4e1d662f538d39efed9d21dbcc8fd17cfceb0b59f746694d",
+    "hg633-ubi-stage/ubi/cdev.c": "a8e7fefd2eda6572383ee9dae78d3e8ec3a0b8db118d6172833b48c2b2cca42e",
+    "hg633-ubi-stage/ubi/debug.c": "ec757b778190a9d980600d0a366bda5108b512c5eb24436ea6dd804237de28be",
+    "hg633-ubi-stage/ubi/debug.h": "53bf965fb5f738424c9cf02e66c28c71511d842d6d707cbbfa2c6f897a7c3133",
+    "hg633-ubi-stage/ubi/eba.c": "561835de96a98ae37f5fc7300cc5e8100c7fee54cb44da140a8b673a2b266f76",
+    "hg633-ubi-stage/ubi/gluebi.c": "b8ba4aff3e2e11de7ab7d705b940ba7345acfe232bf39e0da4c730a336825085",
+    "hg633-ubi-stage/ubi/io.c": "3b08b9605d99285e7e94f8b2b6446171815056a37cd205af9c421fd7a4c30a0b",
+    "hg633-ubi-stage/ubi/kapi.c": "67b15637d5d8032693c4f3e731977c89f5e4b718292278ae31b314634b6f2f3a",
+    "hg633-ubi-stage/ubi/misc.c": "80f06548019376dbb1ef59df16f178b4caa4ed8c825ce3922824f2fbbd843f5b",
+    "hg633-ubi-stage/ubi/scan.c": "6db43a1625df66bc2056800b04e8a4aed988789fe8af2641fc02d8a575d17de9",
+    "hg633-ubi-stage/ubi/scan.h": "109f321dc65a3306b101bb13a5eedde2e56f83d93d4cdda51fd8d2fa076d3867",
+    "hg633-ubi-stage/ubi/ubi-media.h": "0bb4a3f818be7e7b8ff0793f23eaf89b199717bcc437b7142757a2a15add2c9d",
+    "hg633-ubi-stage/ubi/ubi.h": "79db617325db1957e1c816aaa783016b159da73fe0e34dc53424fb11c6840b37",
+    "hg633-ubi-stage/ubi/ubi.mod.c": "307c37e1d2771a9015216e8743c8e3e65373bf5fb46799c823d2d0e4ee66aab3",
+    "hg633-ubi-stage/ubi/upd.c": "561164773027566c95efac259b75e4ba03e82a722c0221383c663922484e78b5",
+    "hg633-ubi-stage/ubi/vmt.c": "95ddbcebfb259a3a122c97fabd88cbdb9dda44fc63aa785473977e04c46c81f8",
+    "hg633-ubi-stage/ubi/vtbl.c": "6c44c242233a606801648aca19e4721c18abcf1f709754b9cea81c3701f20358",
+    "hg633-ubi-stage/ubi/wl.c": "63dec66c1cd5607d4ab70b555c1c880a8cab24ae4a1e8888ed1850f4de2a5349",
+    "HG633-OpenWRT-Port/components/factory-wifi/factory_ro.c": "4cd9937e9b6441ef97e95cf801aa03dda3f5147c01d8099942f0667a11281541",
+    "HG633-OpenWRT-Port/components/factory-wifi/Makefile": "85ac626573a1288f9c22d384e59160fee2cf7e10e3199173a557607b7a349a50",
+    "HG633-OpenWRT-Port/components/offload/lifecycle/native.c": "71556f3054e52d6757b6d59573b3103c109b81ed6db28c10c2214b1f1bccdc13"
+  },
+  "firmware_candidate": {
+    "file": "HG633-IPv6-51-CANDIDATE.bin",
+    "bytes": 9428548,
+    "sha256": "40d39fab233175a5ca8b62a99c76ca87f2f800845518a9a6d01bac808ab277a2",
+    "release": "ipv6-51-candidate",
+    "application_and_module_files": 227,
+    "native_kernel_modules": 29,
+    "boot_bytes": 4194304,
+    "tag_bytes": 131072,
+    "running_settings_DATA_SLAVE_bootloader_excluded": true,
+    "private_recovery_material_may_be_embedded_in_bootstrap": true,
+    "device_flash_performed": false
+  },
+  "source_kernel": "Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #49 SMP PREEMPT Sat Oct 24 21:19:01 +03 2026",
+  "target_kernel": "Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #51 SMP PREEMPT Wed Nov 4 01:29:09 +03 2026",
+  "validation": {
+    "target_Lua_plan_and_policy": 45,
+    "target_Lua_lifecycle": 32,
+    "target_Lua_mocked_OS_adapter": 94,
+    "target_Lua_overlay_readonly": 18,
+    "WAN_form_IPv6_serialization": "passed",
+    "WAN_form_bridge_regression": "passed",
+    "existing_49_firmware_manifestcheck": "passed, manifest only; no firmware upload or staging on device",
+    "staged_native_multicall_argv0_and_radvd_syntax": "passed under qemu; no host network mutations",
+    "pppd_IPv6_options": "dryrun +ipv6 ipv6cp-use-ipaddr with PPPoE plugin accepted; no connection started",
+    "total_target_Lua_assertions": 189
+  },
+  "hardware": {
+    "current_kernel": "#49",
+    "WAN_state": "CONNECTED",
+    "physical_recovery": "Ethernet only, owner confirmed",
+    "flashed": false,
+    "rebooted": false,
+    "IPv6_boot_IPv6CP_ISP_PD_LAN_connectivity_renewal_MTU": "not tested",
+    "opaque_vendor_module_ABI_runtime": "not qualified"
+  },
+  "private_images_or_native_binaries_in_repository": false,
+  "public_49_feed_changed": false,
+  "production_source_payload_changed": false
+}
