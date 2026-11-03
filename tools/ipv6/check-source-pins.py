@@ -6,3 +6,8 @@ m=json.loads((root/'kernel/candidates/ipv6-50/manifest.json').read_bytes())
 for rel,digest in m['source_files'].items():
  p=root/rel;assert p.is_file()and hashlib.sha256(p.read_bytes()).hexdigest()==digest,rel
 print('IPV6_CANDIDATE_SOURCE_PINS_PASSED='+str(len(m['source_files'])))
+
+userspace=json.loads((root/'components/ipv6-userspace/source-manifest.json').read_bytes())
+for rel,digest in userspace['source_files'].items():
+ p=root/rel;assert p.is_file()and hashlib.sha256(p.read_bytes()).hexdigest()==digest,rel
+print('IPV6_USERSPACE_SOURCE_PINS_PASSED='+str(len(userspace['source_files'])))

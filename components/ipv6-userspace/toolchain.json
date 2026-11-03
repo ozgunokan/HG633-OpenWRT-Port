@@ -1,0 +1,21 @@
+{
+  "gcc": "arm-linux-gnueabi-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "gcc_target_defaults": [
+    "-mabi=                      \t\taapcs-linux",
+    "-march=                     \t\tarmv5t",
+    "-marm                       \t\t[enabled]",
+    "-mfloat-abi=                \t\tsoft",
+    "-mfpu=                      \t\tauto",
+    "-mhard-float                \t\t-mfloat-abi=hard",
+    "-msoft-float                \t\t-mfloat-abi=soft",
+    "-mthumb                     \t\t[disabled]",
+    "-mtune=",
+    "Known ARM ABIs (for use with the -mabi= option):",
+    "Known ARM FPUs (for use with the -mfpu= option):",
+    "Known floating-point ABIs (for use with the -mfloat-abi= option):"
+  ],
+  "binutils": "GNU ld (GNU Binutils for Ubuntu) 2.38",
+  "musl_gcc_wrapper": "#!/bin/sh\nexec \"${REALGCC:-arm-linux-gnueabi-gcc}\" \"$@\" -specs \"/home/dragon/hg633/hg633-sqm-review/musl/lib/musl-gcc.specs\"\n",
+  "qemu_arm": "qemu-arm version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "host": "6.8.0-138-generic"
+}

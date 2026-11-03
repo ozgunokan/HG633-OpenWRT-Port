@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "scope": "Reviewed isolated IPv6 userspace sources/patches/tests; no native binaries",
+  "source_files": {
+    "tools/ipv6/userspace/build-ipv6-userspace-claude.py": "dd6c1dfdecdc02636df5fa9bf905251a678a1a3e30e0d12c4101e97171176dd8",
+    "tools/ipv6/userspace/test-ipv6-userspace-claude.py": "8d853cfab317ee77b4886dbd5a022dd27641d4f2f06e28fa16449ee748b76efc",
+    "tools/ipv6/userspace/netns-lab.py": "68e4653265cd702a2b940851a1a17b01f3fd6a260350456d5c16f5a6f1d4bfe4",
+    "tools/ipv6/userspace/dhcpv6-lab-server.py": "3c92a16fb4ab8d2940c6e73f4cd6bb24e3768a157edf1a05b4a194ec160f4410",
+    "tools/ipv6/userspace/hg633-ppoll-compat.c": "c98237a5b6ee267ca4ae51541f3638efbecf07fed22f7712d7e4f65b4f6c0263",
+    "components/ipv6-userspace/source-inputs.json": "cec87b5a748c353e49ff8f7a05b582cf52a8b2cc2311c8cc5704d8d4f7d937c2",
+    "components/ipv6-userspace/toolchain.json": "8e5380877616e975b4862c8077377cbe7e9eb2df8c632ccc35d674d3b720ca5e",
+    "components/ipv6-userspace/manifest.json": "ce1f60e58238f48ed8f2c48398641d7e5653299fe3dbd9c3490915d0f6111838",
+    "components/ipv6-userspace/patches/ip6tables.patch": "e2c06265007ba20e936ecdbe4a6c3353d0a49b8ae22baf9af618cdf22bfad7f2",
+    "components/ipv6-userspace/patches/iproute2.patch": "fe1f4244cdebddd994633dae7c837b1ca4a85cb9b071cf7af21f891f9b54851b",
+    "components/ipv6-userspace/patches/radvd.patch": "4fd5f2c3c65c95bbcbf65d3b2e6af9b2066559955827b5503886fbd173915cd4",
+    "components/ipv6-userspace/README.md": "096e06940685be912ba6621595b0154c7f523673e4fed373bf7eddd7155c3712",
+    "tests/reports/ipv6-userspace-review.json": "c0ba444151a75c3a755e7db72f0edd3c1e7dca4e9a8fb10a733a48fcf0bb2318"
+  }
+}

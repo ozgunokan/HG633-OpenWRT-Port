@@ -1,0 +1,56 @@
+{
+  "odhcp6c": {
+    "upstream": "https://github.com/openwrt/odhcp6c",
+    "commit": "10a52220aec9d45803518d8cc4d63e552484ed61",
+    "tree": "b5fdb135d5cc449c92f54b5f3329e36264a96fdc",
+    "local_mirror": "/home/dragon/hg633/hg633-ipv6-review/sources/odhcp6c",
+    "mirror_head": "10a52220aec9d45803518d8cc4d63e552484ed61",
+    "mirror_worktree_dirty": false
+  },
+  "libubox": {
+    "upstream": "https://github.com/openwrt/libubox",
+    "commit": "a396f38a8568a1d670c240465cd8d24fdfdf6463",
+    "tree": "4edd803366e4d0fa672c64f5af3f11a261f83d7e",
+    "local_mirror": "/home/dragon/hg633/hg633-ipv6-review/sources/libubox",
+    "mirror_head": "a396f38a8568a1d670c240465cd8d24fdfdf6463",
+    "mirror_worktree_dirty": false
+  },
+  "radvd-2.20": {
+    "url": "https://radvd.litech.org/dist/radvd-2.20.tar.xz",
+    "sha256": "25d2960fb977ac35c45a8d85b71db22ed8af325db7dbf4a562fb03eab2848dcd",
+    "archive_bytes": 188720,
+    "local_copy": "/home/dragon/hg633/hg633-ipv6-review/sources/radvd-2.20.tar.xz"
+  },
+  "iptables-1.4.6": {
+    "url": "https://www.netfilter.org/projects/iptables/files/iptables-1.4.6.tar.bz2",
+    "sha256": "6e732798cad62163d6e033aa52e22b771246556a230c0f66cd33fe69e96d72a4",
+    "archive_bytes": 463758,
+    "local_copy": "/home/dragon/hg633/hg633-firewall-build/iptables-1.4.6.tar.bz2"
+  },
+  "iproute2-2.6.29-1": {
+    "url": "https://source.ipfire.org/source-3.x/iproute2-2.6.29-1.tar.bz2",
+    "sha256": "13ffb0ffe5404c9dcc8bed8c692f07d934aa3fd44661df79dd1efbb37f83fb9b",
+    "archive_bytes": 367905,
+    "local_copy": "/home/dragon/hg633/hg633-sqm-review/iproute2-2.6.29-1.tar.bz2"
+  },
+  "pkgconf_host_tool": {
+    "path": "/home/dragon/hg633/hg633-ipv6-review/host/bin/pkgconf",
+    "sha256": "debc2c63c39a84d415eee4fd4e931adb6c4ade455b59b62906e0d8745b759a47",
+    "source": {
+      "url": "https://distfiles.dereferenced.org/pkgconf/pkgconf-2.1.1.tar.xz",
+      "sha256": "3a224f2accf091b77a5781316e27b9ee3ba82c083cc2e539e08940b68a44fec5"
+    }
+  },
+  "musl": {
+    "version": "1.1.24",
+    "libc.a_sha256": "969087d59acb4fc5b0ec5c2cbbd1b525540bbc393134df034c40b02c1f36aa75",
+    "specs_sha256": "eb145301bb49d19434e8ae207fbe08bb26e0307533ad04127390341429c9ebaa",
+    "wrapper": "/home/dragon/hg633/hg633-sqm-review/musl/bin/musl-gcc",
+    "source_sha256": "1370c9a812b2cf2a7d92802510cca0058cc37e66a7bedd70051f0a34015022a3"
+  },
+  "uapi_headers": {
+    "path": "/usr/arm-linux-gnueabi/include",
+    "linux_version_h": "#define LINUX_VERSION_CODE 331539",
+    "package": "linux-libc-dev-armel-cross\t5.15.0-22.22cross3"
+  }
+}

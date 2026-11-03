@@ -1,0 +1,7 @@
+--- a/include/hg633-musl-compat.h
++++ b/include/hg633-musl-compat.h
+@@ -0,0 +1,4 @@
++#include <linux/types.h>
++#ifndef __aligned_u64
++#define __aligned_u64 __u64 __attribute__((aligned(8)))
++#endif

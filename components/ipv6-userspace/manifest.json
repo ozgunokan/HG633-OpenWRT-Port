@@ -1,0 +1,137 @@
+{
+  "ip": {
+    "vm_path": "/home/dragon/hg633/hg633-ipv6-userspace-claude/out/ip",
+    "bytes": 244200,
+    "sha256": "47d3ec88fcde9c135071c0f986dcd49eb0381c0edbacc0863f7c477b6bc48dc6",
+    "unstripped_sha256": "e0bbc16fcdfab1c66029fe48235aa09a0d88c84278e48fee1d99f60f0dac40e7",
+    "file": "ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped",
+    "interp_present": false,
+    "dynamic_section": false,
+    "arm_attributes": [
+      "Tag_CPU_name: \"5T\"",
+      "Tag_CPU_arch: v5T",
+      "Tag_ARM_ISA_use: Yes",
+      "Tag_THUMB_ISA_use: Thumb-2",
+      "Tag_ABI_PCS_wchar_t: 4",
+      "Tag_ABI_FP_rounding: Needed",
+      "Tag_ABI_FP_denormal: Needed",
+      "Tag_ABI_FP_exceptions: Needed",
+      "Tag_ABI_FP_number_model: IEEE 754",
+      "Tag_ABI_align_needed: 8-byte",
+      "Tag_ABI_enum_size: int",
+      "Tag_ABI_optimization_goals: Aggressive Size"
+    ],
+    "flags": [
+      "Flags:                             0x5000200, Version5 EABI, soft-float ABI"
+    ],
+    "static_arm_eabi_ok": true
+  },
+  "ip6tables-multi": {
+    "vm_path": "/home/dragon/hg633/hg633-ipv6-userspace-claude/out/ip6tables-multi",
+    "bytes": 158512,
+    "sha256": "2174695d786e1eddc3eb7a6514bd6a3fda1dd7dc9a6ca7fe03d7a64fd5db4d7f",
+    "unstripped_sha256": "21f2c7c2b61d22b863314026f321ab14a646a77c248fe42f1df2612bdd6ef12c",
+    "file": "ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped",
+    "interp_present": false,
+    "dynamic_section": false,
+    "arm_attributes": [
+      "Tag_CPU_name: \"5T\"",
+      "Tag_CPU_arch: v5T",
+      "Tag_ARM_ISA_use: Yes",
+      "Tag_THUMB_ISA_use: Thumb-2",
+      "Tag_ABI_PCS_wchar_t: 4",
+      "Tag_ABI_FP_rounding: Needed",
+      "Tag_ABI_FP_denormal: Needed",
+      "Tag_ABI_FP_exceptions: Needed",
+      "Tag_ABI_FP_number_model: IEEE 754",
+      "Tag_ABI_align_needed: 8-byte",
+      "Tag_ABI_enum_size: int",
+      "Tag_ABI_optimization_goals: Aggressive Size"
+    ],
+    "flags": [
+      "Flags:                             0x5000200, Version5 EABI, soft-float ABI"
+    ],
+    "static_arm_eabi_ok": true
+  },
+  "odhcp6c": {
+    "vm_path": "/home/dragon/hg633/hg633-ipv6-userspace-claude/out/odhcp6c",
+    "bytes": 124744,
+    "sha256": "8aa2f29333ed3755b32e997dd1f197507255ab16c1633e59a5aa21a4663c8e4f",
+    "unstripped_sha256": "f1ee675fc716477c12ec52f138869ba9e2c1c947368732c1d7639dc755040639",
+    "file": "ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped",
+    "interp_present": false,
+    "dynamic_section": false,
+    "arm_attributes": [
+      "Tag_CPU_name: \"5T\"",
+      "Tag_CPU_arch: v5T",
+      "Tag_ARM_ISA_use: Yes",
+      "Tag_THUMB_ISA_use: Thumb-2",
+      "Tag_ABI_PCS_wchar_t: 4",
+      "Tag_ABI_FP_rounding: Needed",
+      "Tag_ABI_FP_denormal: Needed",
+      "Tag_ABI_FP_exceptions: Needed",
+      "Tag_ABI_FP_number_model: IEEE 754",
+      "Tag_ABI_align_needed: 8-byte",
+      "Tag_ABI_enum_size: int",
+      "Tag_ABI_optimization_goals: Aggressive Size"
+    ],
+    "flags": [
+      "Flags:                             0x5000200, Version5 EABI, soft-float ABI"
+    ],
+    "static_arm_eabi_ok": true
+  },
+  "radvd": {
+    "vm_path": "/home/dragon/hg633/hg633-ipv6-userspace-claude/out/radvd",
+    "bytes": 162072,
+    "sha256": "21638b4f1493b44b2572551902d8cdefef47a5a541ec7367adddad6448c035c4",
+    "unstripped_sha256": "11ccfee4c792d8003013d6255e435fc94d93a23c890c0fa386de96e485b04766",
+    "file": "ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped",
+    "interp_present": false,
+    "dynamic_section": false,
+    "arm_attributes": [
+      "Tag_CPU_name: \"5T\"",
+      "Tag_CPU_arch: v5T",
+      "Tag_ARM_ISA_use: Yes",
+      "Tag_THUMB_ISA_use: Thumb-2",
+      "Tag_ABI_PCS_wchar_t: 4",
+      "Tag_ABI_FP_rounding: Needed",
+      "Tag_ABI_FP_denormal: Needed",
+      "Tag_ABI_FP_exceptions: Needed",
+      "Tag_ABI_FP_number_model: IEEE 754",
+      "Tag_ABI_align_needed: 8-byte",
+      "Tag_ABI_enum_size: int",
+      "Tag_ABI_optimization_goals: Aggressive Size"
+    ],
+    "flags": [
+      "Flags:                             0x5000200, Version5 EABI, soft-float ABI"
+    ],
+    "static_arm_eabi_ok": true
+  },
+  "radvdump": {
+    "vm_path": "/home/dragon/hg633/hg633-ipv6-userspace-claude/out/radvdump",
+    "bytes": 66864,
+    "sha256": "f6b0be5abb94917e503d57b3fa955eb4ec303f85c200d32d11ba248210d1fb2e",
+    "unstripped_sha256": "c9beeae4fd45295b63524f0dba95bef5518dba6c9c56c5d766d2c9a99e6f0f85",
+    "file": "ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped",
+    "interp_present": false,
+    "dynamic_section": false,
+    "arm_attributes": [
+      "Tag_CPU_name: \"5T\"",
+      "Tag_CPU_arch: v5T",
+      "Tag_ARM_ISA_use: Yes",
+      "Tag_THUMB_ISA_use: Thumb-2",
+      "Tag_ABI_PCS_wchar_t: 4",
+      "Tag_ABI_FP_rounding: Needed",
+      "Tag_ABI_FP_denormal: Needed",
+      "Tag_ABI_FP_exceptions: Needed",
+      "Tag_ABI_FP_number_model: IEEE 754",
+      "Tag_ABI_align_needed: 8-byte",
+      "Tag_ABI_enum_size: int",
+      "Tag_ABI_optimization_goals: Aggressive Size"
+    ],
+    "flags": [
+      "Flags:                             0x5000200, Version5 EABI, soft-float ABI"
+    ],
+    "static_arm_eabi_ok": true
+  }
+}

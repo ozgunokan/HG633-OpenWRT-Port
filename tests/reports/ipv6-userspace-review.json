@@ -1,0 +1,75 @@
+{
+  "status": "USERSPACE_BUILD_INPUTS_INDEPENDENTLY_REVIEWED_NOT_HARDWARE_QUALIFIED",
+  "date": "2026-11-04",
+  "required_kernel": "isolated HG633 #50; not booted",
+  "native_private_binaries": {
+    "ip": {
+      "bytes": 244200,
+      "sha256": "47d3ec88fcde9c135071c0f986dcd49eb0381c0edbacc0863f7c477b6bc48dc6",
+      "static_arm_eabi_ok": true
+    },
+    "ip6tables-multi": {
+      "bytes": 158512,
+      "sha256": "2174695d786e1eddc3eb7a6514bd6a3fda1dd7dc9a6ca7fe03d7a64fd5db4d7f",
+      "static_arm_eabi_ok": true
+    },
+    "odhcp6c": {
+      "bytes": 124744,
+      "sha256": "8aa2f29333ed3755b32e997dd1f197507255ab16c1633e59a5aa21a4663c8e4f",
+      "static_arm_eabi_ok": true
+    },
+    "radvd": {
+      "bytes": 162072,
+      "sha256": "21638b4f1493b44b2572551902d8cdefef47a5a541ec7367adddad6448c035c4",
+      "static_arm_eabi_ok": true
+    },
+    "radvdump": {
+      "bytes": 66864,
+      "sha256": "f6b0be5abb94917e503d57b3fa955eb4ec303f85c200d32d11ba248210d1fb2e",
+      "static_arm_eabi_ok": true
+    }
+  },
+  "total_native_bytes": 756392,
+  "independent_native_sha_size_static_ELF_and_radvd_compat_marker": "passed",
+  "independent_parser_config_tests": "50/50 pass",
+  "independent_ip6tables_kernel_ABI_identical": true,
+  "ip6tables_ABI_fields": 27,
+  "original_host_netns": {
+    "host_kernel": "6.8.0-138-generic",
+    "checks": 38,
+    "passed": 36,
+    "failed_check_names": [
+      "radvd: exits on SIGTERM (real ppoll path under qemu; see qemu_ppoll_probe)",
+      "radvd: final RA on shutdown carries router lifetime 0 (real ppoll path under qemu)"
+    ],
+    "failure_explanation": "Real ppoll signal handling under qemu-arm6.2; see preserved source probe. Device fallback requires hardware validation.",
+    "simulated_2_6_30_ppoll": {
+      "fallback_forced": {
+        "ras_seen": 4,
+        "cpu_seconds_per_3s": 0.0,
+        "sigterm_exit_seconds": 0.01,
+        "exit": 0,
+        "final_ra_lifetime0": true
+      },
+      "unpatched_2_6_30_simulation": {
+        "ras_seen": 1,
+        "cpu_seconds_per_3s": 2.98,
+        "sigterm_exit_seconds": null,
+        "exit": -9,
+        "final_ra_lifetime0": false
+      }
+    }
+  },
+  "integration_requirements": [
+    "Use private-directory basename ip and multicall ip6tables entrypoints",
+    "Explicitly load matching IPv6 netfilter modules; negotiate conntrack rev1 as root and avoid unexpected modprobe execution",
+    "Generate numeric hop limit values and known-good RA intervals/MTU; configtest is insufficient for interface setup validation",
+    "Serialize full DHCPv6 hook snapshots and account for interrupted overlapping hooks",
+    "Parse five positional prefix/address fields before optional class/excluded fields",
+    "Install firewall before IPv6 enable and PPP device creation; explicitly initialize existing LAN/loopback and manage route/address expiry",
+    "Test actual kernel boot, socket/options, real firewall replace/save/restore, ISP PD/RA, LAN connectivity, MTU/renewal and IPv4 regression"
+  ],
+  "router_accessed": false,
+  "kernel_or_production_inputs_changed": false,
+  "native_binaries_or_raw_client_logs_published": false
+}

@@ -1,0 +1,29 @@
+--- a/includes.h
++++ b/includes.h
+@@ -26,9 +26,14 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#ifndef __FreeBSD__
++#if !defined(__FreeBSD__) && defined(__has_include)
++/* HG633: libbsd is only needed where libc lacks strlcpy; musl declares it in
++ * <string.h> (_BSD_SOURCE/_GNU_SOURCE). The build uses
++ * -Werror=implicit-function-declaration, so a libc without it still fails. */
++#if __has_include(<bsd/string.h>)
+ #include <bsd/string.h> // strlcpy
+ #endif
++#endif
+ #include <syslog.h>
+ #include <time.h>
+ #include <unistd.h>
+--- a/radvdump.c
++++ b/radvdump.c
+@@ -270,7 +270,7 @@
+ 			secs = ts >> 16;
+ 			fracs = ts & 0xffff;
+ 
+-			printf("\tAdvTimestamp \"%lu secs, %hu fracs\";\n", secs, fracs);
++			printf("\tAdvTimestamp \"%" PRIu64 " secs, %hu fracs\";\n", secs, fracs); /* HG633: 32-bit */
+ 			break;
+ 		}
+ 		case ND_OPT_TARGET_LINKADDR:
