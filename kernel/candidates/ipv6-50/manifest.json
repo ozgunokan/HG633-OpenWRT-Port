@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "scope": "Isolated IPv6 #50 candidate; production #49 overlay remains unchanged",
+  "source_files": {
+    "tools/ipv6/resume-kernel.py": "cc133c8d2d664caaaa7e39669235d8453c3700b961021f294bc2bd6e4487aa70",
+    "tools/ipv6/audit-layout.py": "f76cd85109f11de49f712bd307da4bca330b555664dd18ea3514c324084d0044",
+    "tools/ipv6/package-prebuilt.py": "44a4a410c3d8c36a4c2496ebeaf179a8886be5bc7644525343d927751c35fb60",
+    "tools/ipv6/check-source-pins.py": "ade8a5b0f97394fd100987e231dd6dd5ed70badac9de9299eb935093f2f39393",
+    "kernel/candidates/ipv6-50/candidate-source.patch": "82f96f19f069ceac1255ca3251be74cd325bd6aca92dc9c3649237736f2cb948",
+    "kernel/candidates/ipv6-50/config-diff-sanitized.txt": "0a09ed88fba96dc7f50427ed8f6ccabb26f66fcd5655fbedc0ace5715d611eba",
+    "kernel/candidates/ipv6-50/review.json": "e8b389a02be4dc62bfd36107cc83ae646cf68c4b65a9fabf91becf94907e69e2"
+  },
+  "expected_private_zImage": {
+    "bytes": 3698568,
+    "sha256": "db812950b0e9baa162366ce09a180591326a2b9805e300c9b4d9c7a69eda04ff",
+    "crc32": "58ecd3ea"
+  },
+  "compiled_private_config_sha256": "c0d159dc03efde4ba9d1a52e176cb3254217445556a8a06ad985a4853e69d63c",
+  "requires_documented_matching_local_vendor_and_recovery_inputs": true,
+  "generic_clean_install_image": false
+}

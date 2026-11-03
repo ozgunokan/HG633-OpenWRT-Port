@@ -1,0 +1,268 @@
+{
+  "status": "KERNEL_AND_PRIVATE_BOOT_PACKAGE_VERIFIED_NOT_DEPLOYABLE_MODULES_USERSPACE_AND_HARDWARE_PENDING",
+  "kernel_build": "#50",
+  "zImage": {
+    "bytes": 3698568,
+    "sha256": "db812950b0e9baa162366ce09a180591326a2b9805e300c9b4d9c7a69eda04ff",
+    "crc32": "58ecd3ea"
+  },
+  "exports_removed_vs_baseline": [],
+  "exports_added_vs_baseline": 70,
+  "inet6_hashtables_exports": {
+    "__inet6_hash": true,
+    "__inet6_lookup_established": true,
+    "inet6_lookup_listener": true,
+    "inet6_lookup": true,
+    "inet6_hash_connect": true
+  },
+  "candidate_modules": [
+    {
+      "path": "drivers/net/ifb.ko",
+      "bytes": 6180,
+      "sha256": "557d635fa7541d9cadf6781d8ea9fa50ae44a2038ed8819906da686ed86e35ee",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "drivers/scsi/scsi_wait_scan.ko",
+      "bytes": 2172,
+      "sha256": "3595be5728b157ad8f87ea293159a77c401f39cee8c3a83b0de6e9294026f538",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/ipv6/netfilter/ip6t_REJECT.ko",
+      "bytes": 5172,
+      "sha256": "5e2c01aec7349d3228b8610af2d605d1b4ebe65a74645f62995b9dfbe8ce68d4",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/ipv6/netfilter/ip6table_mangle.ko",
+      "bytes": 5576,
+      "sha256": "36f17726fa6d581d158404cb695d090d271568ef74ac54a2670b18c2727b73be",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/ipv6/netfilter/nf_conntrack_ipv6.ko",
+      "bytes": 15216,
+      "sha256": "d29faa67fdcf3128cf990bf0a77138bf449bce48f8e79d02bf0b91df7d052862",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/netfilter/xt_conntrack.ko",
+      "bytes": 5260,
+      "sha256": "657a12fc1b9913eedb93200f9b50d85f797c92d0337904b3ae2e48c87f124bbe",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/netfilter/xt_hl.ko",
+      "bytes": 3480,
+      "sha256": "ad0fa1aaef57b1635c0ca148aa5373fd8eae90ad8cbc3c1ba196f20ab70d8ebf",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/netfilter/xt_tcpmss_j.ko",
+      "bytes": 5740,
+      "sha256": "c32ae15b620d40b961003a2cbf5d775f2f7bf2e8f4668c57fa1a7b7cb9fdf0f4",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/act_mirred.ko",
+      "bytes": 5628,
+      "sha256": "987578ac0298a3a05614c8d0e68f2e0635a0e650417d3cc562136823e707d0b5",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/cls_u32.ko",
+      "bytes": 8688,
+      "sha256": "d74f53b68bd08c92e01036a7ff0c2fd6fcfa768ae7a9a62115374433888db36b",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/sch_fq_codel.ko",
+      "bytes": 10948,
+      "sha256": "228add94630053226414e6958d75f98f8f20407b0a4d5d7c01c19c2cc7e54f18",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/sch_htb.ko",
+      "bytes": 18636,
+      "sha256": "f77f9e6d83870c9851144d5d82b2534c31beb3f0415c1c1b0d45dc919bf0c169",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/sch_ingress.ko",
+      "bytes": 3540,
+      "sha256": "40230821984a1f19a3b9b9d29e809f8d13ceb1c5d54b8b09058cf87331ff0e8c",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    },
+    {
+      "path": "net/sched/sch_sfq.ko",
+      "bytes": 7628,
+      "sha256": "d6e6c54665482c55d7d3ee0fb6eadb06db39de4bfaef99f6d641e048f2681378",
+      "vermagic": "2.6.30 SMP preempt mod_unload ARMv7 ",
+      "depends": ""
+    }
+  ],
+  "ABI_measured_fields": 99,
+  "ABI_changes": {
+    "inet_sock.sizeof": {
+      "baseline": 488,
+      "IPv6": 496
+    },
+    "inet_sock.daddr": {
+      "baseline": 360,
+      "IPv6": 364
+    },
+    "inet_sock.rcv_saddr": {
+      "baseline": 364,
+      "IPv6": 368
+    },
+    "inet_sock.dport": {
+      "baseline": 368,
+      "IPv6": 372
+    },
+    "inet_sock.num": {
+      "baseline": 370,
+      "IPv6": 374
+    },
+    "inet_sock.saddr": {
+      "baseline": 372,
+      "IPv6": 376
+    },
+    "inet_request_sock.loc_port": {
+      "baseline": 40,
+      "IPv6": 42
+    },
+    "net.sizeof": {
+      "baseline": 560,
+      "IPv6": 780
+    },
+    "net.ipv4": {
+      "baseline": 188,
+      "IPv6": 232
+    },
+    "net.xt": {
+      "baseline": 388,
+      "IPv6": 608
+    },
+    "net.ct": {
+      "baseline": 504,
+      "IPv6": 724
+    },
+    "net.gen": {
+      "baseline": 556,
+      "IPv6": 776
+    },
+    "inet_connection_sock.sizeof": {
+      "baseline": 696,
+      "IPv6": 704
+    },
+    "inet_connection_sock.icsk_accept_queue": {
+      "baseline": 488,
+      "IPv6": 496
+    },
+    "inet_connection_sock.icsk_bind_hash": {
+      "baseline": 512,
+      "IPv6": 520
+    },
+    "inet_connection_sock.icsk_ca_ops": {
+      "baseline": 576,
+      "IPv6": 584
+    },
+    "tcp_sock.sizeof": {
+      "baseline": 1120,
+      "IPv6": 1128
+    },
+    "tcp_sock.tcp_header_len": {
+      "baseline": 696,
+      "IPv6": 704
+    },
+    "tcp_sock.rcv_nxt": {
+      "baseline": 704,
+      "IPv6": 712
+    },
+    "tcp_sock.snd_una": {
+      "baseline": 720,
+      "IPv6": 728
+    },
+    "udp_sock.sizeof": {
+      "baseline": 512,
+      "IPv6": 520
+    },
+    "udp_sock.pending": {
+      "baseline": 488,
+      "IPv6": 496
+    }
+  },
+  "critical_packet_netdev_sock_conntrack_layout_changes": {},
+  "ABI_difference_classification_is_not_vendor_hardware_qualification": true,
+  "independent_review": {
+    "actual_image_sha_size_crc": "passed",
+    "baseline_hashes": "passed",
+    "modules_order_and_all14_module_hashes": "passed",
+    "module_strong_imports_resolve_against_only_candidate_kernel_and14_modules": true,
+    "vermagic": [
+      "2.6.30 SMP preempt mod_unload ARMv7 "
+    ],
+    "router_accessed": false
+  },
+  "private_boot_checks": {
+    "status": "PRIVATE_BOOT_PACKAGE_BUILT_NOT_DEPLOYABLE_EXTERNAL_MODULES_AND_USERSPACE_PENDING",
+    "kernel_build": "#50",
+    "zImage_sha256": "db812950b0e9baa162366ce09a180591326a2b9805e300c9b4d9c7a69eda04ff",
+    "kernel_rebuilt": false,
+    "existing_MAIN_boot_offset": "0x160000",
+    "existing_MAIN_tag_offset": "0x20000",
+    "boot_allocation_bytes": 4194304,
+    "tag_bytes": 131072,
+    "un_padded_JFFS2_bytes": 3932160,
+    "uImage_header_and_payload_CRC": "passed",
+    "JFFS2_extracted_uImage_byte_identical": true,
+    "vendor_tag_CRC_and_unrelated_fields": "passed",
+    "baseline_candidate_and_production_inputs_unchanged": true,
+    "DATA_SLAVE_bootloader_modified": false,
+    "router_accessed": false,
+    "flashed": false,
+    "hardware_boot_tested": false,
+    "private_artifacts_contain_existing_recovery_bootstrap": true,
+    "files": {
+      "hg633-ipv6-50.uImage": {
+        "bytes": 3698632,
+        "sha256": "e0366b177ed98c35db819fba036be29c2979fa1478268a3d23f36cadd7445c54"
+      },
+      "main-ipv6-rootfs.jffs2": {
+        "bytes": 4194304,
+        "sha256": "2e97636704ce48df67a9d452b9451941f8fbcc6a6498c4776f1ee247bb6b507d"
+      },
+      "main-ipv6-tag.bin": {
+        "bytes": 131072,
+        "sha256": "68d482658af22100fa6b565cba175d1f04fce1fcd58d2242cd94206f448c4a4e"
+      }
+    },
+    "packaging_helper_sources": {
+      "build.py": "9cf8c35bacb76a4023dff6c1b1421fcb6dfabd815afaf021b82906b2c8a7dc1a",
+      "verify_jffs.py": "59cea472d5d675949153824c2559a1bec44a3e1fb0c11866c2d94d52fdbb0087"
+    }
+  },
+  "production_kernel_config_changed": false,
+  "generated_personal_firmware_published": false,
+  "required_next_steps": [
+    "Inventory actual deployed modules and rebuild maintained open-source external modules for this candidate; opaque vendor modules need ABI/import review and hardware qualification",
+    "Complete ip6tables, address/route tools, DHCPv6-PD and LAN RA userspace",
+    "Install IPv6 firewall policy before enabling all/default and before PPP creates its device; explicitly initialize existing LAN/loopback IPv6 addresses",
+    "Handle userspace RA/default route and prefix/lifetime renewal under Linux2.6.30 forwarding semantics",
+    "Controlled boot/recovery, IPv4 regression and IPv6 router/client tests"
+  ]
+}

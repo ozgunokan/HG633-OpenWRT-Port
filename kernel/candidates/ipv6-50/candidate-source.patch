@@ -1,0 +1,132 @@
+--- a/lib/Kconfig.rescue-vendor
++++ b/lib/Kconfig.rescue-vendor
+@@ -182,7 +182,9 @@
+ 
+ config PASS_UP_DAD_PACKETS
+ 	bool
+-	default y
++	# IPv6 candidate: vendor CMS DAD reporting hook off;
++	# ordinary Linux DAD (addrconf/ndisc) is unaffected.
++	default n
+ 
+ config ATP_PRSITE
+ 	bool
+--- a/net/bridge/br_forward.c
++++ b/net/bridge/br_forward.c
+@@ -675,7 +675,7 @@
+ #endif
+ 
+ /* BEGIN: Added by h00169677, 2012/5/28   PN:DTS2012060900287 */
+-#ifdef CONFIG_IPV6
++#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
+ #define VLAN_HEAD_LEN 4
+ #define IPV6_HEAD_LEN 40
+ #define NS_TYPE_OFFSET 40
+@@ -771,7 +771,7 @@
+ #endif
+ 
+ 	/* BEGIN: Added by h00169677, 2012/5/28   PN:DTS2012021404606 */
+-#ifdef CONFIG_IPV6
++#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
+ 	if(should_drop_icmpv6ns_pakcet(skb))
+ 	{
+ 		kfree_skb(skb);
+--- a/net/bridge/br_input.c
++++ b/net/bridge/br_input.c
+@@ -58,8 +58,10 @@
+ #include <linux/ipv6.h>
+ #include <net/ipv6.h>
+ extern int	ipv6_get_lladdr(struct net_device *dev,struct in6_addr *addr,unsigned char banned_flags);
++#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
+ static inline int should_drop_ns_fromwan(struct sk_buff *skb);
+ #endif
++#endif
+ /* HG633 LAN profile: optional ATP interface header omitted. */
+ /* END:   Added by h00169677, 2012/6/8 */
+ /**
+@@ -1042,7 +1044,7 @@
+ 
+ 	
+ 	/* BEGIN: Added by h00169677, 2012/6/8   PN:DTS2012052606695 */
+-#ifdef CONFIG_IPV6
++#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
+ 	if (should_drop_ns_fromwan(skb))
+ 	{
+ 		goto drop;
+@@ -1336,7 +1338,7 @@
+ 	return NULL;
+ }
+ /* BEGIN: Added by h00169677, 2012/6/8   PN:DTS2012052606695 */
+-#ifdef CONFIG_IPV6
++#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
+ #define VLAN_HEAD_LEN 4
+ #define IPV6_HEAD_LEN 40
+ #define NS_TYPE_OFFSET 40
+--- a/net/ipv6/addrconf.c
++++ b/net/ipv6/addrconf.c
+@@ -239,7 +239,7 @@
+ #endif
+ 	.proxy_ndp		= 0,
+ 	.accept_source_route	= 0,	/* we do not accept RH0 by default. */
+-	.disable_ipv6		= 0,
++	.disable_ipv6		= 1,
+ 	.accept_dad		= 1,
+ /* start of by d00107688 2009-12-05 支持多播路由 */
+ #ifdef CONFIG_IPV6_MROUTE
+@@ -307,7 +307,7 @@
+ #endif
+ 	.proxy_ndp		= 0,
+ 	.accept_source_route	= 0,	/* we do not accept RH0 by default. */
+-	.disable_ipv6		= 0,
++	.disable_ipv6		= 1,
+ 	.accept_dad		= 1,
+ /* start of by d00107688 2009-12-05 支持多播路由 */
+ #ifdef CONFIG_IPV6_MROUTE
+@@ -1697,7 +1697,7 @@
+ {
+     
+ /* start of by d00107688 2010-02-08 网关维护地址固定设置为 fe80::1 */
+-#ifndef CONFIG_IFCID_CFG
++#if !defined(CONFIG_IFCID_CFG) && defined(ATP_DEFAULT_BRIDGE_NAME) /* HG633 IPv6: ATP naming optional */
+     {
+         struct in6_addr stAddr;
+         struct inet6_dev *pstIdev = NULL; 
+@@ -2788,8 +2788,10 @@
+     int lBridgeKey = 0;
+     memset(acBridgeName, 0, sizeof(acBridgeName));
+     if (idev && idev->dev)
+-#else
++#elif defined(ATP_DEFAULT_BRIDGE_NAME)
+     if (idev && idev->dev && !(strcmp(idev->dev->name, ATP_DEFAULT_BRIDGE_NAME)))
++#else
++    if (0) /* HG633 IPv6: no ATP bridge naming, standard EUI-64 link-local */
+ #endif
+     {
+ #ifdef CONFIG_IFCID_CFG
+@@ -3052,7 +3054,7 @@
+ 
+ 		default:
+ /*BEGIN: add for ipv6 by DHS00169988 */
+-#if 0
++#if !defined(IS_LAN_DEV) /* HG633 IPv6: standard autoconf without ATP role names */
+             addrconf_dev_config(dev);
+ #else
+             if (!IS_LAN_DEV(dev->name))
+--- a/net/ipv6/ndisc.c
++++ b/net/ipv6/ndisc.c
+@@ -1763,6 +1763,7 @@
+ 	struct nd_msg *msg;
+ 
+ /*Begin of  DTS2010093001627. liyang l00168621 modify2010-10-27 .PPPoE路由WAN侧收到NS不回NA但记录邻居缓存  */
++#ifdef CONFIG_SUPPORT_ATP_IPV6_ENABLE /* HG633 IPv6: vendor per-device enable knob */
+     struct inet6_dev *idev = NULL;
+     struct net_device *pstDev = NULL;
+     
+@@ -1788,6 +1789,7 @@
+             }
+         }
+     }
++#endif
+ /*End of  DTS2010093001627. liyang l00168621 modify2010-10-27 */
+ 
+ 	if (!pskb_may_pull(skb, skb->len))

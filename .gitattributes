@@ -1,3 +1,6 @@
 # Production and overlay manifests pin exact bytes, including existing CRLF.
 # New shell sources must be written with LF before hashing, not on checkout.
 * -text
+
+# Preserve vendor patch context bytes; its leading diff space precedes source tabs.
+kernel/candidates/ipv6-50/candidate-source.patch -whitespace
