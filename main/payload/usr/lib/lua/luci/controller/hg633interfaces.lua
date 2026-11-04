@@ -9,16 +9,18 @@ local sys=require "luci.sys"
 local link=require "luci.model.hg633wanlink"
 local function read(p) return fs.readfile(p) or "" end
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
-function dns_view(lease,v6,encrypted)
- local four={};for ip in ((lease or ''):match('\ndns=([^\n]*)') or (lease or ''):match('^dns=([^\n]*)') or ''):gmatch('%S+')do four[#four+1]=ip end
- local six=v6.upstream_dns or {}
+function dns_view(lease,v6,encrypted,manual4,manual6)
+ local four={};local text=manual4 and manual4~='' and manual4 or ((lease or ''):match('\ndns=([^\n]*)') or (lease or ''):match('^dns=([^\n]*)') or '')
+ for ip in text:gmatch('%S+')do four[#four+1]=ip end
+ local out={dns4=four,dns4_label=manual4 and manual4~='' and 'IPv4 DNS (manual)' or 'IPv4 DNS (ISP)',dns6=v6.upstream_dns or {},dns6_label=manual6 and 'IPv6 DNS (manual)' or 'IPv6 DNS (ISP)'}
  if encrypted and encrypted.active and #encrypted.addresses>0 then
-  local label=encrypted.state=='ENCRYPTED' and 'DNS (DoH over IPv'..encrypted.family..')' or 'DNS (DoH reconnecting)'
-  return encrypted.addresses,label,encrypted.addresses,label
+  local key=encrypted.family==6 and 'dns6' or 'dns4'
+  out[key]=encrypted.addresses
+  out[key..'_label']='IPv'..encrypted.family..' DNS (DoH'..(encrypted.state=='ENCRYPTED' and ')' or ' reconnecting)')
  end
- local all={};for _,ip in ipairs(four)do all[#all+1]=ip end;for _,ip in ipairs(six)do all[#all+1]=ip end
- return all,'DNS',#six>0 and six or four,#six>0 and 'IPv6 DNS' or 'DNS (IPv4 upstream)'
+ return out
 end
+
 function data()
  local devices={}
  local links={}
@@ -65,7 +67,6 @@ function data()
   local ok,p=pcall(require,'luci.model.hg633ipv6plan');local a=ok and p.address(address)
   return a and six.compact(a)..'/'..bits or text
  end
- interfaces[1].prefixes=v6.lan and {cidr(v6.lan.prefix)} or {}
  local route=six.default_route(read('/proc/net/ipv6_route'),link.logical())
  interfaces[2].gateway6=route and (route.gateway=='::' and 'Point-to-point' or route.gateway) or nil
  local encrypted
@@ -74,9 +75,12 @@ function data()
   local family=read(doh.runtime..'/engine-family')=='6' and 6 or 4
   encrypted={active=doh.enabled(),state=doh.state(),family=family,addresses=doh.endpoint(doh.read(),family).ips}
  end
- local dns,label,dns6,label6=dns_view(lease,v6,encrypted)
- interfaces[2].dns=dns;interfaces[2].dns_label=label
- local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,dns=dns6,dns_label=label6,prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
+ local dns=dns_view(lease,v6,encrypted,wcfg.dns,wcfg.ipv6_dns_auto=='0')
+ local connected=wcfg.ipv6=='1' and v6.state=='ROUTED' and route~=nil
+ interfaces[1].prefixes=connected and v6.lan and #interfaces[1].ipv6>0 and {cidr(v6.lan.prefix)} or {}
+ interfaces[2].connected6=connected
+ for k,value in pairs(dns)do interfaces[2][k]=value end
+ local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,connected6=connected,dns4=dns.dns4,dns4_label=dns.dns4_label,dns6=dns.dns6,dns6_label=dns.dns6_label,prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
  for _,p in ipairs(v6.delegated_prefixes or {})do w6.prefixes[#w6.prefixes+1]=cidr(p.text) end
  table.insert(interfaces,3,w6)
  return {interfaces=interfaces,devices=devices,forwarding=trim(read("/proc/sys/net/ipv4/ip_forward")),dns=read("/etc/resolv.conf")}

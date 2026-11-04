@@ -4,6 +4,26 @@ function index()
 end
 local function read(p) return require("nixio.fs").readfile(p) or "" end
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+function merge_ipv6_clients(leases,neighbors)
+ local ok,plan=pcall(require,'luci.model.hg633ipv6plan');if not ok then return leases end
+ local six=require'luci.model.hg633wan6';local bymac,seen,extra={},{},{}
+ for _,row in ipairs(leases)do row.ipv6={};bymac[row.mac:lower()]=row;seen[row.mac:lower()]={} end
+ local states={REACHABLE=true,STALE=true,DELAY=true,PROBE=true,PERMANENT=true}
+ local count=0
+ for line in (neighbors or ''):gmatch('[^\n]+')do
+  local addr=line:match('^(%S+)');local mac=line:match('lladdr (%x%x:%x%x:%x%x:%x%x:%x%x:%x%x)');local state=line:match('(%u+)%s*$')
+  local parsed,a=pcall(plan.address,addr or '')
+  if parsed and a and a[1]>0 and a[1]<0xfe80 and mac and tonumber(mac:sub(1,2),16)%2==0 and mac~='00:00:00:00:00:00' and states[state] and count<512 then
+   mac=mac:lower();addr=six.compact(a)
+   if not bymac[mac]then bymac[mac]={name='IPv6 client',ip='',mac=mac,ipv6={}};seen[mac]={};extra[#extra+1]=bymac[mac]end
+   if not seen[mac][addr]then local row=bymac[mac];row.ipv6[#row.ipv6+1]=addr;seen[mac][addr]=true;count=count+1 end
+  end
+ end
+ table.sort(extra,function(a,b)return a.mac<b.mac end)
+ for _,row in ipairs(extra)do leases[#leases+1]=row end
+ for _,row in ipairs(leases)do table.sort(row.ipv6)end
+ return leases
+end
 function snapshot()
  local sys=require "luci.sys"
  local data={ports={},radios={},leases={},kernel=trim(sys.exec("uname -r")),wan=trim(read("/tmp/hg633-routing/wan.state")),wifi=trim(read("/tmp/hg633-wifi/state"))}
@@ -26,15 +46,15 @@ function snapshot()
  data.wanip=link.address();if data.wanip=="" then data.wanip="-" end
  local six=require'luci.model.hg633wan6'
  local v6=type(wan.ipv6_status)=='function' and wan.ipv6_status() or {state='UNSUPPORTED_KERNEL'}
- data.ipv6={state=cfg.ipv6=='1' and v6.state or 'DISABLED',wan_addresses={},lan_addresses={}}
- if cfg.ipv6=='1' then
+ data.ipv6={state=cfg.ipv6=='1' and v6.state or 'DISABLED',connected=cfg.ipv6=='1' and v6.state=='ROUTED' and six.default_route(read('/proc/net/ipv6_route'),data.wan_device)~=nil,wan_addresses={},lan_addresses={}}
+ do
   local addresses=read('/proc/net/if_inet6')
   for _,spec in ipairs({{data.wan_device,data.ipv6.wan_addresses},{'br-lan',data.ipv6.lan_addresses}})do
    for _,a in ipairs(six.kernel_addresses(addresses,spec[1]))do
     if a.scope==0 and not a.linklocal then spec[2][#spec[2]+1]=a.address..'/'..a.prefix end
    end
   end
-  if v6.lan and #data.ipv6.lan_addresses>0 then
+  if data.ipv6.connected and v6.lan and #data.ipv6.lan_addresses>0 then
    local address,bits=v6.lan.prefix:match('^([^/]+)/(%d+)$')
    local parsed=address and require'luci.model.hg633ipv6plan'.address(address)
    data.ipv6.lan_prefix=parsed and six.compact(parsed)..'/'..bits or nil
@@ -61,6 +81,9 @@ function snapshot()
   local expiry,mac,ip,name=line:match("^(%d+)%s+(%S+)%s+(%S+)%s+(%S+)")
   if ip then data.leases[#data.leases+1]={ip=ip,mac=mac,name=name=="*" and "Unknown device" or name} end
  end
+ local neighbors=''
+ if fs.readlink('/tmp/hg633-ipv6/ip')=='/usr/sbin/hg633-ipv6-ip' then neighbors=sys.exec('/tmp/hg633-ipv6/ip -6 neigh show dev br-lan 2>/dev/null')end
+ data.leases=merge_ipv6_clients(data.leases,neighbors)
  local body=require("luci.hg633json").encode(data)
  luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.header("Content-Length",tostring(#body));luci.http.write(body)
 end

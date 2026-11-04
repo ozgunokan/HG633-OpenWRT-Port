@@ -17,8 +17,14 @@ assert.equal(ids['dsl-downstream'].textContent,'67000 kbps');assert.equal(timers
 fast.status=500;fast.responseText='invalid';fast.onload();assert.equal(ids['dsl-downstream'].textContent,'67000 kbps');assert.equal(timers[1].delay,5000);
 console.log('DSL_OVERVIEW_INDEPENDENT_RENDER_PASSED');
 
-const dashboard={wan_protocol:'pppoe',wan_device:'pppoe-wan',wan:'CONNECTED',wanip:'192.0.2.1',uptime:100,kernel:'2.6.30',load:'0 0 0',memory:{total:1,free:1},storage:{total:1,used:0},ports:[],radios:[],leases:[],ipv6:{state:'ROUTED',wan_addresses:['2001:db8:1::2/64'],lan_addresses:['2001:db8:2::1/64'],lan_prefix:'2001:db8:2::/64'}};
+const dashboard={wan_protocol:'pppoe',wan_device:'pppoe-wan',wan:'CONNECTED',wanip:'192.0.2.1',uptime:100,kernel:'2.6.30',load:'0 0 0',memory:{total:1,free:1},storage:{total:1,used:0},ports:[],radios:[],leases:[],ipv6:{state:'ROUTED',connected:true,wan_addresses:['2001:db8:1::2/64'],lan_addresses:['2001:db8:2::1/64'],lan_prefix:'2001:db8:2::/64'}};
 slow.status=200;slow.responseText=JSON.stringify(dashboard);slow.onload();
 assert.equal(ids['ipv6-state'].textContent,'Connected');assert.equal(ids['wan-ipv6'].textContent,'2001:db8:1::2/64');assert.equal(ids['lan-ipv6'].textContent,'2001:db8:2::1/64');assert.equal(ids['lan-prefix6'].textContent,'2001:db8:2::/64');
 dashboard.ipv6={state:'DISABLED'};slow.responseText=JSON.stringify(dashboard);slow.onload();assert.equal(ids['ipv6-state'].textContent,'Disabled');assert.equal(ids['wan-ipv6'].textContent,'Not assigned');assert.equal(ids['lan-prefix6'].textContent,'Not delegated');
 console.log('OVERVIEW_IPV6_ADDRESSES_PREFIX_AND_DISABLED_STATE_PASSED');
+
+assert.equal(ids['ipv6-state-row'].hidden,true);assert.equal(ids['wan-ipv6-row'].hidden,true);assert.equal(ids['lan-ipv6-row'].hidden,true);
+dashboard.ipv6={state:'WAITING_FOR_PREFIX',connected:false,wan_addresses:['2001:db8:1::2/64'],lan_addresses:['fd12:3456::1/64']};dashboard.leases=[{name:'client',ip:'192.0.2.10',mac:'02:00:00:00:00:01',ipv6:['fd12:3456::2','2001:db8:2::2']}];slow.responseText=JSON.stringify(dashboard);slow.onload();
+assert.equal(ids['ipv6-state-row'].hidden,true);assert.equal(ids['wan-ipv6-row'].hidden,true);assert.equal(ids['lan-ipv6-row'].hidden,false);assert.equal(ids['lease-ipv6-header'].hidden,false);assert.equal(ids.leases.children[0].children[2].textContent,'fd12:3456::2\n2001:db8:2::2');
+dashboard.leases=[];slow.responseText=JSON.stringify(dashboard);slow.onload();assert.equal(ids['lease-ipv6-header'].hidden,true);assert.equal(ids['lease-title'].textContent,'Active DHCP leases');
+console.log('OVERVIEW_IPV6_VISIBILITY_LOCAL_LAN_AND_CLIENT_TABLE_PASSED');

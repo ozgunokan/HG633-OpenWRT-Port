@@ -205,3 +205,19 @@ LAN3 now joins br-lan; its former recovery address is a shared bridge alias.
 Interfaces no longer exposes a dedicated Management record. Existing IPv6 RA
 and DHCP services remain on br-lan. See `docs/LAN3.md` and
 `tests/reports/lan3-20261104.json` for live evidence and physical-test limits.
+
+### Conditional IPv6 and client status
+
+Overview and Interfaces hide WAN IPv6 data and the WAN6 card when the owned
+status is not ROUTED or the current IPv6 default route is missing. Local LAN
+ULA/global addresses remain visible when present. IPv4/IPv6 DNS have separate
+rows identifying ISP, manual or active DoH endpoints; an encrypted IPv6 upstream
+does not erase the configured/learned IPv4 DNS display.
+
+The client table merges observed br-lan IPv6 neighbors by MAC with DHCPv4 rows
+and also includes IPv6-only neighbors. These are detected addresses, not DHCPv6
+leases. Failed/incomplete/link-local/multicast entries are excluded and duplicate
+addresses are canonicalized. No scan or active probe is run by the UI; clients
+appear after traffic and can disappear when the neighbor cache expires. The
+IPv6 column is hidden when empty. See `tests/reports/status-clients-20261104.json`,
+`tests/overview-ipv6-clients.lua`, `tests/interfaces-dns.lua` and the render tests.

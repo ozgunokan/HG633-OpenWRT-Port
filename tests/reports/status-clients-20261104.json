@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-04",
+  "scope": "Conditional IPv6 status, separate DNS families and observed IPv6 client addresses",
+  "visibility": {
+    "WAN6_card_and_WAN_IPv6_rows_hidden_without_connectivity": true,
+    "local_LAN_global_or_ULA_addresses_remain_visible": true,
+    "empty_or_inactive_IPv6_rows_hidden_on_initial_HTML": true,
+    "client_IPv6_column_hidden_without_observed_IPv6_clients": true,
+    "WAN_IPv6_requires_ROUTED_and_current_default_route": true
+  },
+  "DNS": {
+    "IPv4_and_IPv6_separate_rows": true,
+    "ISP_manual_and_active_DoH_sources_labeled": true,
+    "DoH_over_IPv6_retains_available_manual_or_ISP_IPv4_DNS_row": true,
+    "no_resolver_settings_changed": true
+  },
+  "clients": {
+    "source": "Read-only br-lan NDP cache; not DHCPv6 leases",
+    "match_key": "MAC address, case-insensitive",
+    "deduplicate_canonical_IPv6": true,
+    "ULA_and_IPv6_only_clients_supported": true,
+    "failed_incomplete_linklocal_and_multicast_entries_excluded": true,
+    "active_probe_or_scan_performed_by_UI": false,
+    "live_MAC_matched_IPv6_clients_observed": 1,
+    "cache_limit": "Only currently observed neighbors; addresses may disappear after cache expiry; traffic repopulates them"
+  },
+  "verification": {
+    "JavaScript_online_offline_reconnect_and_local_LAN_render_passed": true,
+    "JavaScript_IPv6_client_column_and_no_client_state_passed": true,
+    "Lua_DNS_family_and_MAC_merge_fixtures_passed": true,
+    "live_authenticated_HTTP_API_and_four_changed_file_hashes_passed": true,
+    "PPP_DHCPv6_RA_Zapret_bridge_MAC_and_boot_unchanged": true,
+    "live_IPv6_UDP_TCP_DNS_and_verified_HTTPS_passed": true,
+    "actual_ISP_disconnect_or_IPv6_disable_test": false
+  },
+  "core_version": "1.1793807836.5f4ab87c4d89",
+  "network_version": "1.1793807836.fb32218a516d",
+  "packages_repository_commit": "dfa94223cf483e1c147908acccecd7d59a1d1a4b",
+  "other_six_packages_and_original_49_catalog_unchanged": true,
+  "flash_reboot_or_network_configuration_change": false,
+  "private_candidate_sha256": "d352199203aea4c069a286e0953bf52a2a3a25f9b347baf5ea6056d7e0717aba"
+}
