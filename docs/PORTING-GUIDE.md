@@ -1,51 +1,35 @@
-# Başka cihazlara portlama: HG633 yöntemi
+# Genel modem/router firmware geliştirme ve portlama rehberi
 
-Bu belge, yeni bir modem/router üzerinde çalışacak mühendise veya yapay zekâya verilecek çalışma yönergesidir. **Yöntem taşınır; HG633 imajı, sürücüleri, flash adresleri ve kart ayarları başka modele taşınmaz.** İlk teslimat firmware değil, cihazın kanıta dayalı uyumluluk raporu olmalıdır.
+Bu yönerge **herhangi bir marka/modelle** çalışacak mühendise veya yapay zekâya verilebilir. Belirli kernel sürümü, CPU mimarisi, üretici SDK'sı, kullanıcı alanı veya flash düzeni varsaymaz. İlk görev doğru teknik yolu seçmektir; her yeni cihaz sıfırdan portlama gerektirmez.
 
-Yanına [kopyalanabilir AI başlangıç talimatını](AI-PORTING-PROMPT.md) da ekle. Yeni cihazın marka/model/donanım revizyonunu ve mevcut dosyalarını o talimatta doldur.
+Yeni sohbette [AI başlangıç talimatını](AI-PORTING-PROMPT.md) kullan; bu rehberi de ekle. Model, donanım revizyonu ve istenen özellikler her projede yeniden doldurulur.
 
-## 1. HG633'te gerçekte ne yaptık?
+## 1. Önce işin türünü belirle
 
-Güncel, genel bir OpenWrt çekirdeğini seçip stok `.ko` dosyalarını içine atmadık. **Huawei'nin HG633 için yayımladığı Linux 2.6.30 vendor ağacını temel aldık, gerekli yamalarla yeniden derledik ve donanıma uygun sürücü/ABI düzenini koruyarak OpenWrt Backfire kullanıcı alanını bunun üzerinde çalıştırdık.** Stok firmware'in derlenmiş kernel dosyasını değiştirmeden kullanmakla bu işlem aynı değildir.
-
-```text
-Cihazın mevcut bootloader'ı ve fabrika verileri
-              ↓
-HG633 vendor Linux 2.6.30 + incelenmiş yamalar
-              ↓
-Uyumlu vendor sürücüleri / firmware verileri + yeniden derlenen modüller
-              ↓
-Kurtarma/initramfs → kalıcı DATA kullanıcı alanı
-              ↓
-BusyBox / OpenWrt Backfire / LuCI + bizim servis entegrasyonlarımız
-```
-
-| Katman | HG633'te kullanılan yaklaşım | Yeni cihazda yapılacak |
+| Cihazın durumu | Yapılacak iş | Kernel/sürücü yaklaşımı |
 | --- | --- | --- |
-| Donanım/boot | Vendor açılış ve flash düzeni korundu | Kendi kartında tespit et |
-| Kernel | Huawei GPL `linux/2.6.30`, SD56xx platformu; config'te `sd5610`, ARMv7 EABI | Aynı kaynak/SoC ailesini varsayma |
-| Kernel geliştirme | Bakım #49; sonra IPv6 için #52. Bunlar proje derleme numaralarıdır | Config ve ABI değişimini ayrı adayda değerlendir |
-| Sürücüler | Eşleşen vendor bileşenleri korundu; kaynaklı ek modüller hedef kernelle derlendi | Her sürücünün kaynağını ve bağımlılığını ayrı envanterle |
-| Kullanıcı alanı | Backfire 10.03.1, LuCI ve özel yönetim servisleri | libc/ELF/işletim sistemi API uyumuna göre seç |
-| Depolama | HG633'e özel RAM bootstrap ve UBI/JFFS2 DATA entegrasyonu | Kendi NAND/NOR/eMMC düzenini ölç |
-| Dağıtım | Genel sysupgrade olmayan, kontrollü HG633FW1 bakım paketi; ayrı temiz DATA kökü | Yeni cihazın kurulum/güncelleme formatını ayrıca tasarla |
+| Tam kart/revizyon zaten OpenWrt destekli | Hazır desteği kullanma veya özelleştirilmiş firmware | Uyumlu OpenWrt sürümünün target/subtarget/device profilini kullan |
+| SoC destekli, kart henüz tanımlı değil | Yeni kart desteği | DTS/board, portlar, kalibrasyon ve image recipe ekle |
+| SoC/platform desteklenmiyor | Yeni platform portu | Boot, timer, interrupt, clock, flash, Ethernet gibi temel desteği geliştir |
+| Gerekli işlev yalnız vendor kernel/kapalı sürücüyle çalışıyor | Vendor SDK/kernel tabanlı alternatif | Eşleşen vendor kaynak/config/ABI ve uyumlu kullanıcı alanını değerlendir |
+| Yalnız arayüz veya servis isteniyor | Paket/uygulama geliştirme | Önce kernel değiştirmeden mevcut sistem üzerinde çöz |
 
-Vendor GPL paketi bütün kapalı bileşenleri içermiyordu. Belgelenmiş yerel native/uyumluluk girdileri hâlâ gerekiyor; **yalnız Git klonuyla eksiksiz temiz makine derlemesi doğrulanmış değil.** Kaynaklı kod, kapalı binary ve yerel zorunlu girdiler birbirinden açıkça ayrılır.
+İlk rapor bu satırlardan hangisinin seçildiğini kanıtlarıyla belirtmelidir. **Vendor kernel yolu bir seçenektir; genel varsayılan değildir.** Aynı şekilde destekli bir cihazda kernel uyarlamasını ve sürücü yazımını baştan yapmak gerekmez.
 
-Kernel neden eski kaldı? Bu projede donanımı çalıştıran vendor sürücüleri ve özel arayüzler o kernel ailesine bağlıydı. Sırf yeni sürüm numarası için bu bağımlılıklar yok sayılmadı. Bu, başka cihazda da eski kernel seçmek gerektiği anlamına gelmez; yeni cihaz için önce sürdürülen OpenWrt/mainline desteği incelenir. Eski vendor kernel üzerinde yeni kullanıcı alanı çalıştırmak eski kernelin bakım/güvenlik sorunlarını kendiliğinden çözmez.
+## 2. Cihazı değişiklik yapmadan tanı
 
-## 2. Yeni cihazda ilk iş: değişiklik yapmadan keşif
+Bir `DEVICE-INVENTORY.md` hazırla. Bilgileri ölçüm, resmî kaynak ve çıkarım olarak ayır; bilinmeyenleri açık bırak.
 
-Önce şu bilgileri bir `DEVICE-INVENTORY.md` dosyasında topla. Her satırda kaynağı, tarihi ve doğrulama durumunu belirt; bilinmeyen yere tahmin yazma.
+- Tam model, bölgesel/operatör varyantı, PCB/donanım revizyonu ve stok firmware.
+- SoC/CPU, mimari/endianness, RAM, flash tipi/kapasitesi, varsa ayrı yardımcı işlemciler.
+- Bootloader ve kurtarma yolu; UART voltajı/pinleri, RAM'den yükleme imkânı. Bunları benzer modelin fotoğrafından varsayma.
+- Bölümler, kernel/rootfs biçimi, imza/header/CRC; NAND ise ECC/OOB/bad-block ve erase/page geometrisi.
+- Ethernet switch/PHY ve fiziksel portlar, Wi-Fi yongaları, USB/PCIe aygıtları, varsa LTE/5G veya DSL modem.
+- Fabrika MAC/seri, radyo kalibrasyonu ve cihaz anahtarlarının konumu/biçimi. Özel içerikleri kaynak deposuna koyma.
+- Stok kernel/config, modüller, libc/toolchain ve donanımı başlatan servisler.
+- Mevcut resmî OpenWrt profil/DTS/image tanımı ve o revizyondaki işlev/kısıtlar. Yalnız wiki başlığını değil kaynak ağacını da doğrula.
 
-- Tam model, PCB/donanım revizyonu, stok firmware sürümü, SoC, CPU mimarisi/endianness, RAM.
-- Bootloader türü/sürümü, UART erişimi, RAM'den yükleme imkânı, gerçek kurtarma yolu. Pin dizilimi ve voltajı fotoğraftan tahmin etme.
-- Flash türü ve kapasitesi; bölüm adları, ofset/boyut, NAND sayfa/erase/OOB/ECC/bad-block düzeni. Mantıksal MTD bölümüyle fiziksel NAND ofsetini karıştırma.
-- MAC/seri numarası, fabrika Wi-Fi parolası, RF/kalibrasyon alanlarının **konumu ve biçimi**. İçeriklerini herkese açık rapora koyma.
-- Stok kernel/config/compiler kimliği, modüller ve bağımlılıkları; Ethernet/switch, Wi-Fi ve DSL kontrol araçları.
-- Mevcut OpenWrt desteği: yalnız benzer model adı değil, SoC ve kart revizyonu da eşleşiyor mu? Wi-Fi/DSL dahil ihtiyaç duyulan özellikler destekleniyor mu?
-
-Linux kabuğu varsa başlangıç için salt okunur örnekler:
+Linux kabuğunda salt okunur başlangıç örnekleri:
 
 ```sh
 uname -a
@@ -59,130 +43,118 @@ cat /proc/modules
 dmesg
 ```
 
-Komut yoksa mevcut BusyBox applet'lerini ve dosya yollarını incele; başka cihazdaki komut setini varsayma. `/proc/config.gz` ve DT dosyaları her cihazda bulunmaz. Logları paylaşmadan önce kişisel verileri ayıkla.
+Araç mevcutsa `ubus call system board`, `ip link`, `lsusb`, `lspci` ve sysfs de kullanılır. Komutun bulunmaması o donanımın bulunmadığı anlamına gelmez. Dump/loglarda kişisel veriyi ayıkla. Yedek yöntemi flash türüne göre seçilir; başka cihazın dump'ını veya ezbere `dd`/erase komutunu kurtarma planı sayma.
 
-Stok imajı ve yetkili yedekleri PC üzerinde çevrimdışı incele: bölüm/header/CRC/sıkıştırma/dosya sistemi, kernel ve `.ko` ELF özellikleri. Yedek planı NAND/OOB/ECC türüne göre hazırlanır; **başka kartın dump'ı veya ezbere `dd`/erase komutu kurtarma yöntemi değildir.** Kurtarma planı doğrulanmadan kalıcı yazma aşamasına geçme.
+## 3. Kernel nasıl seçilir?
 
-## 3. Kernel seçimi için karar sırası
+**Hazır OpenWrt desteğinde:** ihtiyaçları karşılayan ve bakım durumu doğrulanan sürüm dalını seç. Kernel ve toolchain'i o target'ın build sistemi belirlesin. Paket/servis eklemek için ImageBuilder yeterli olabilir; uygulama derlemesi için eşleşen SDK, kernel/driver/DTS değişikliği için tam kaynak build'i gerekebilir. ImageBuilder yeni sürücü kaynak kodunu derleyen bir kernel geliştirme ortamı değildir.
 
-1. **Mevcut, sürdürülen OpenWrt hedefi yeterliyse:** o hedefin kaynak ağacı ve desteklediği sürücüleriyle ilerle. Eski kapalı `.ko` dosyalarını yeni kernele yüklemeyi çözüm sayma.
-2. **Platform destekli ama kart eksikse:** kart tanımı, DTS veya eski board dosyaları, switch/PHY ve image recipe ihtiyacını belirle. Benzer kartın desteği başlangıç kanıtıdır, doğrudan flash izni değildir.
-3. **Gerekli donanım vendor/kapalı sürücülere bağlıysa:** aynı cihazın yayımlanmış GPL/SDK ağacını ve eşleşen stok firmware'i karşılaştır. HG633 benzeri vendor-kernel + uyumlu kullanıcı alanı yolunu değerlendir.
-4. **Gerekli kaynak veya ABI girdisi eksikse:** neyin eksik olduğunu adlandır. Alternatif sürücü, farklı donanım kapsamı veya upstream portlama maliyetini raporla. Genel bir kernel seçip sorunu gizleme.
+**Yeni kart veya platformda:** önce SoC'nin upstream/OpenWrt durumunu ve yakın kartların ilgili kaynaklarını incele. Kernel seçimini çalışan platform desteği, sürücü kaynakları, bootloader/imaj sınırları, bakım ve istenen işlevlere göre gerekçelendir. Yeni kernel numarasını rastgele seçme; aynı SoC'nin farklı kartına ait imajı doğrudan yazma.
 
-GPL paketi sürümünün aynı görünmesi tek başına eşleşme kanıtı değildir. Kaynak hashleri, config, board kodu, semboller ve davranış karşılaştırılır. Önce hedef, gerekli özellikler ve seçimin gerekçesi yazılı olsun.
+**Vendor bağımlılığında:** aynı donanım/firmware ile eşleşen GPL/SDK ağacını bul. Önce taban config/toolchain ile davranışı yeniden üret. Sonra gereken değişiklikleri ayrı adayda yap. Eski kernelin üstüne yeni arayüz eklemek kernelin güvenlik/bakım sorunlarını çözmez. Gerekli kapalı bileşen yüzünden bir işlevin upstream portta desteklenmeyebileceğini açıkla.
 
-## 4. Sürücüleri nasıl ele alacaksın?
+Kernel, kullanıcı alanı ve baseband firmware'i farklı katmanlardır. Bir LTE router'ın router işlemcisi ve hücresel modeminin ayrı firmware'i olabilir. Host OpenWrt güncellemesi, hücresel modem firmware'inin de değiştirileceği anlamına gelmez.
 
-Her gerekli sürücü için şu tabloyu oluştur:
+## 4. Sürücüler nasıl seçilir ve kullanılır?
 
-```text
-Donanım | modül/built-in | kaynak var mı | firmware blob'u | kernel/ABI
-bağımlılıklar | init sırası | fabrika verisi | kontrol API'si | test durumu
-```
-
-**Kaynağı olan modül:** seçilen kernelin gerçek hazırlanmış/derlenmiş ağacı ve ilgili config ile yeniden derle. Hedef kernelin ürettiği `Module.symvers` ve generated header'ları kullan. Bir modül başka modülün export'una bağlıysa o bağımlılığı da gerçek girdilerle çöz. `modules_prepare`, gerekli tüm sembol sürümü verisini tek başına üretmez; ilgili kernelin kbuild belgesini esas al.
-
-**Kaynağı olmayan vendor modülü:** uyumlu kernel ailesi/config/ABI olmadan kullanılabilir sayma. `file`, `readelf`, `nm`, `strings` veya `modinfo` ile mimari, vermagic, import/export ve sürüm bilgisini kaydet. Bunlar statik elemedir, donanımda çalışma kanıtı değildir. Envanterde bulunan her `.ko` ilgili kartta kullanılmaz; HG633 vendor paketinde farklı Wi-Fi kartları için modüller de vardı.
-
-**Firmware blob'u ve kalibrasyon:** sürücü kodu, DSP/radyo firmware'i ve karta özgü RF/MAC verisi farklı şeylerdir. Dağıtılabilir ortak firmware ile kişisel kalibrasyonu ayır. Başka kartın RF'sini gömme. Hedef kartın doğrulanmış formatını salt okunur oku; tanınmayan revizyonda tahmini ofsetle okumaya/yazmaya devam etme.
-
-**Vendor kullanıcı alanı:** sürücü yüklenmesi yeterli olmayabilir; ioctl, netlink, özel CLI, switch/CFE veya DSP başlatma sırası gerekebilir. Önce stok akışını gözlemle, sonra aynı donanım işlevi için küçük ve denetlenebilir entegrasyon yaz. Stok binary'yi modern libc ile kendiliğinden uyumlu kabul etme.
-
-**Eksik semboller:** vermagic'i değiştirip zorla yükleme, bilinmeyen fonksiyona sahte `return 0` koyma veya kontrolleri susturma. Gerçek sağlayıcıyı/kaynak eksikliğini bul. Kullanılmayan bir vendor özelliğinin koşullu kapatılması ancak işlevi anlaşılıp ilgili normal kernel davranışı korunduğu gösterilirse yapılır. HG633'te kapalı ATP/CMS kancalarının bir kısmında bu ayrım gerekti; normal IPv6 DAD kapatılmadı.
-
-## 5. ABI ve derleyici kontrolü
-
-`uname -r` veya vermagic eşitliği yeterli değildir. Config seçenekleri yapı boyutlarını/alan ofsetlerini, kilitleri ve fonksiyon sözleşmelerini değiştirebilir. Özellikle paket ve socket yolunu kullanan kapalı modüller için `sk_buff`, `net_device`, `sock`, `inet_sock`, `nf_conn`, `struct net` gibi temas edilen yapılar önemlidir. Liste evrensel/tam değildir; gerçek modülün kullandığı yapılara göre genişlet.
-
-Kontrol sırası:
-
-1. Mimari/endianness, ARM EABI veya ilgili platform ABI'si; kullanıcı alanında soft/hard-float, ELF interpreter ve libc.
-2. Kernel release/config; SMP, PREEMPT, MODVERSIONS gibi ABI'yi etkileyen seçenekler.
-3. Gerçek kernel ve gerçekten dağıtılacak modüllerin import/export envanteri. Eski build klasöründeki artık `.ko` dosyalarını hesaba katma; `modules.order` ve nihai image manifestini karşılaştır.
-4. İlgili yapı boyutları/alanları ve kaynak değişiklikleri. Sembol çözülmesi, ofset güvenliği veya çalışma semantiği demek değildir.
-5. Kontrollü donanım testi ve IPv4/IPv6/Wi-Fi/DSL veri yolu regresyonu.
-
-HG633 bakım derlemelerinde GCC 11.4.0 / `arm-linux-gnueabi-` kullanıldı ve eski kaynak için uyumluluk yamaları gerekti. **Bunu her eski SDK için varsayılan reçete sayma.** Önce üreticinin toolchain'iyle taban davranışı yeniden üretmeyi dene; farklı derleyiciyi ancak ayrı build ve kontrollerle kabul et. Kullanıcı alanının statik derlenmesi libc yükleyici sorununu azaltabilir ama kernel syscall/ioctl uyumsuzluğunu çözmez.
-
-HG633 IPv6 çalışmasında yapı düzenleri değiştiği için kaynaklı dış modüller aday kernele göre yeniden derlendi. Kapalı modül taraması ve 99 alanlık ABI denetimi kullanıldı; bu kontroller bütün vendor ABI'sinin matematiksel kanıtı olarak sunulmadı. Bakım yazıcısının beklediği NAND arayüzlerini taşımayan #51 aday, **flash edilmeden** reddedildi; doğru bakım modüllerini içeren #52 hazırlandı.
-
-## 6. Çalışma ağacını baştan düzenle
+Her işlev için şu envanteri oluştur:
 
 ```text
-<cihaz-projesi>/
-  evidence-private/     stok dump, UART logu, fabrika verisi; Git dışı
-  vendor-original/      değiştirilmeyen kaynak ve hash manifesti
-  kernel-baseline/      yeniden üretim / referans build
-  kernel-candidates/    her deneme ayrı config, patch ve sonuçlarla
-  userspace/            uygulamalar ve servis entegrasyonu
-  native-inputs/        kaynağı/lisansı belli gerekli binary girdiler
-  tests/                sentetik girdiler ve temizlenmiş sonuçlar
-  release-clean/        kişisel ayarı olmayan yayın adayları
-  source-repository/    gözden geçirilmiş kaynak ve dokümantasyon
+Donanım → bus/aygıt kimliği → kernel sürücüsü → firmware/board verisi
+        → bağımlılıklar/init sırası → kullanıcı alanı kontrolü → test
 ```
 
-Her adayda kaynak commit/hash, config farkı, toolchain sürümü, komutlar, `Module.symvers`, dosya envanteri/hashleri, boyut ve test sonucu kaydedilsin. Çalışan üretim ağacını deney alanı yapma. Başka AI eski logdaki yolu bulamazsa mevcut dizin/SSH host envanterini doğrulasın; erişim bilgisi veya geçmiş yolun hâlâ geçerli olduğunu varsaymasın.
+1. **Upstream/OpenWrt sürücüsü varsa:** eşleşen hedefin standart sürücüsünü ve cihazın firmware/board verisini kullan. Çalışan profilin sürücü tercihini ölçüm olmadan değiştirme.
+2. **Kaynak var ama ağaç dışında:** seçilen kernelin gerçek config, generated header ve `Module.symvers` girdileriyle derle. API farklarını kaynakta uyarlayıp regresyon testi yap.
+3. **Yalnız kapalı kernel modülü varsa:** onu yeni kernele kopyalayıp çalışacağını varsayma. Mimari, kernel/config, import/export ve kullanılan yapıların ABI'sini incele. Uyumlu ortam yoksa alternatif sürücü, vendor tabanı veya işlev kısıtı gerekir.
+4. **Firmware blob'u gerekiyorsa:** sürücüden ayrı kaydet; sürüm, uygun donanım ve dağıtım lisansını doğrula. Blob ile karta özel kalibrasyonu karıştırma.
+5. **Özel kontrol aracı gerekiyorsa:** ioctl/netlink/AT/başka protokolü ve başlatma sırasını belirle. Kernelde aygıt görünmesi hizmetin çalıştığı anlamına gelmez.
 
-## 7. İlerleme sırası ve aşama kapıları
+Hücresel modemlerde gerçek USB arayüzleri ve çalışma modu incelenir; QMI, MBIM, NCM, RNDIS, seri/AT veya PPP seçeneklerinden hangisinin gerektiği kanıtla seçilir. Bütün cihazlarda QMI veya DSL/PTM varmış gibi davranma. SIM/PIN/APN, veri oturumu ve modem yeniden bağlanması ayrıca test edilir; radyo/NV/kalibrasyon verisi başka cihazdan kopyalanmaz.
 
-| Aşama | İlerlemeden önce gereken kanıt |
+## 5. ABI, toolchain ve paket uyumu
+
+`uname -r` veya vermagic aynı olması tek başına kapalı modül uyumluluğu değildir. Mimari/endianness, kernel config, SMP/PREEMPT/MODVERSIONS, export'lar, veri yapısı yerleşimleri ve gerçek çalışma davranışı birlikte önemlidir. Yalnız temas edilen yapıları değil ilgili bağımlılık zincirini de incele.
+
+- `file`, `readelf`, `nm`, `modinfo` veya uygun alternatiflerle binary/import/export envanteri çıkar.
+- Modülleri seçilen kernel ağacının çıktılarıyla derle; başka build'in `Module.symvers` dosyasını kopyalayarak uyuşmazlığı gizleme. `modules_prepare` gerekli tüm sembol sürümü verisini tek başına üretmez.
+- Kaynaklı dış modülleri kernel/config değişiminde yeniden değerlendir/derle. Eski klasörde kalan `.ko` dosyalarını yeni build çıktısı sayma.
+- Kullanıcı alanında ELF interpreter, libc, soft/hard-float ve syscall/ioctl uyumunu doğrula. Statik link, kernel API uyumsuzluğunu çözmez.
+- OpenWrt `kmod` paketlerinde yalnız CPU mimarisini değil kernel ABI bağımlılığını da eşleştir. Farklı release/target/SDK feed'lerini karıştırma; sürüm kontrollerini zorla geçme.
+- Eksik sembole anlamını bilmeden sahte fonksiyon yazma; vermagic'i değiştirerek zorla modül yükleme. Gerçek sağlayıcıyı veya kullanılmayan özelliğin doğru config koşulunu bul.
+
+## 6. Tekrarlanabilir build düzeni
+
+```text
+project/
+  inventory/             cihaz/özellik ve uyumluluk raporları
+  vendor-original/       değiştirilmeyen vendor kaynakları, varsa
+  source/                seçilmiş OpenWrt/kernel kaynak commit'i
+  profiles/<board>/      cihaza özel config, DTS/patch ve image ayarları
+  packages/              mümkün olduğunca cihazdan bağımsız uygulamalar
+  builds/<candidate>/   izole build çıktıları ve loglar
+  tests/                 sentetik girdiler ve temizlenmiş sonuçlar
+  private/               yedek, anahtar, fabrika/NV verisi; Git dışı
+  releases/              temiz dağıtım manifestleri ve yönergeler
+```
+
+Her aday için kaynak commit/feed commit'leri, config/diffconfig, toolchain, patch'ler, komutlar ve artifact hashlerini kaydet. Hazır build sisteminde onun standart iş akışını kullan; gerekmedikçe özel firmware formatı veya özel package manager icat etme. Üretim çalışan ağacı değiştirmeden ayrı aday üret.
+
+## 7. Aşamalar ve geçiş koşulları
+
+| Aşama | Sonraki adımdan önce doğrula |
 | --- | --- |
-| Keşif | Kart kimliği, flash haritası, yedek ve kurtarma planı |
-| Taban build | Doğru kernel/config/toolchain ve açıklanmış eksik girdiler |
-| Minimal RAM açılışı | UART, RAM, initramfs/kabuk; watchdog ve kaynak kullanımı gözlemi |
-| Yönetim | En az bir güvenilir LAN veya Wi-Fi erişimi; fiziksel port eşlemesi |
-| Kalıcı depolama | Doğru flash sınırları, doğru MTD/ECC/UBI davranışı; fabrika alanları korunmuş |
-| Temel ağ | LAN DHCP, DNS, WAN DHCP/statik/PPPoE; gerçek istemci interneti |
-| Wi-Fi/DSL | RF/etiket, gerçek kanal/genişlik; DSL senkron → PPP → IP → veri yolu |
-| Ek özellikler | IPv6/PD/RA/firewall, bridge, SQM, DoH, Zapret ayrı ayrı |
-| İlk kurulum | Temiz ikinci kartta hedefin kendi fabrika verisiyle test |
-| Yayın | Arşiv incelemesi, gizli veri dışlama, imza/hash, kaynak ve gerçek test kapsamı |
+| Keşif | Tam revizyon, resmî destek, flash haritası, yedek/kurtarma |
+| Değiştirilmemiş taban | Doğru profil/config/toolchain ile build veya uygun resmî imaj |
+| Geçici açılış | Destekleniyorsa RAM/initramfs, UART ve kaynak kullanımı |
+| Yönetim | En az bir güvenilir port/Wi-Fi erişimi; gerçek port/GPIO eşlemesi |
+| Depolama | Doğru bölüm/ECC/UBI/dosya sistemi; fabrika alanları korunmuş |
+| Temel ağ | LAN, DHCP/DNS, ilgili WAN türü ve gerçek istemci trafiği |
+| Donanıma özgü işler | Wi-Fi, LTE/5G, DSL veya diğer gerekli işlevler ayrı ayrı |
+| Özelleştirme | Arayüz/servisler ve gerekiyorsa kernel özellikleri tek tek |
+| Dayanıklılık | İnternetsiz açılış, kablo/SIM/üst bağlantı kaybı, tekrar bağlanma, reboot/soğuk açılış |
+| Yayın | Temiz ilk kurulum ile güncelleme ayrı doğrulanmış; kaynak/hash/kapsam kayıtlı |
 
-RAM açılışı flash'a göre geri dönüşü kolaylaştırır; bootloader RAM yüklemesini desteklemiyorsa alternatif kurtarma yolu açıkça belirtilir. SSH'deki bir rollback scripti, hiç açılmayan kerneli kurtaramaz. Arayüzde rollback mesajı görmek gerçek kalıcı geri dönüş testi değildir.
+Bootloader RAM açılışını desteklemiyorsa başka kurtarma yolunu açıkla; “her cihazda aynı bootm/TFTP adresi” diye reçete verme. Kernel hiç açılmıyorsa SSH rollback scripti çalışamaz. Bölüm sınırları/geri dönüş doğrulanmadan kalıcı yazma aşamasına geçme.
 
-DSL'de ShowTime yalnız fiziksel senkrondur; PPP oturumu ve IP almak da tek başına internetin çalıştığını göstermez. İlgili DSL arayüzü üzerinden route, DNS, HTTP/doğrulanmış HTTPS ve LAN istemcisi testi yap; Ethernet/telefon interneti yüzünden yanlış pozitif üretme. ADSL, VDSL ve bridge doğrulamasını birbirine eşitleme. IPv6'yı da kernel desteği → IPv6CP/üst bağlantı → DHCPv6-PD → LAN RA → istemci → firewall/servisler şeklinde ayrı doğrula.
+“Derlendi”, “modül yüklendi”, “arayüz açıldı”, “IP aldı” ve “internete çıktı” farklı sonuçlardır. Test trafiğinin hangi arayüzden çıktığını kanıtla; bilgisayarın başka Wi-Fi/telefon interneti yanlış pozitif üretmesin. DNS, HTTP/doğrulanmış HTTPS ve bağlı istemciyi ilgili veri yolu üzerinden test et.
 
-Yerel arayüz internetsiz de çalışmalı. İnternet var/yok, IPv6 var/yok, boş DHCP/NDP/radyo listesi, kablo/port değişimi, config save/apply, yeniden bağlanma ve soğuk açılış senaryolarını ekle. HG633'te boş Lua tablosunun `{}` olarak kodlanması, JavaScript'in `[]` beklemesi nedeniyle bütün yerel status çizimini durdurdu; gerçek API biçimiyle regresyon testi gerekti.
+IPv6 gerekiyorsa kernel ve firewall → üst bağlantı → adres/PD/route → LAN RA/DHCPv6 → istemci ve servisler zincirini doğrula. Bridge, NAT, offload ve SQM davranışını varsayma. İnternetsiz/IPv6'sız/boş istemci listesinde yerel arayüz çalışmaya devam etsin. Emülasyon ve sentetik test sonuçlarını fiziksel donanım testi olarak sunma.
 
-## 8. Her yeni cihaz için tekrar kurulacak parçalar
+## 8. Kurulum, güncelleme ve temiz dağıtım
 
-- Board/boot/clock/interrupt/GPIO bilgisi; eski platformda DTS bulunmayabilir.
-- Flash map, RAM yükleme adresleri, boot header/tag/CRC ve kalıcı updater.
-- Fiziksel LAN/WAN–PHY/switch/VLAN eşlemesi; bridge CPU portu ve fabrika MAC kaynağı.
-- Wi-Fi firmware/MIB/ioctl, RF kalibrasyonu ve ülke/DFS desteği.
-- DSL DSP sürümü, kontrol aracı, ATM/PTM/VLAN ve istatistik birimleri.
-- LED/düğme pinleri, polarite ve olay eşlemesi; model adına göre GPIO yazılmaz.
-- libc/toolchain, userspace servis sırası ve uygun paket feed'i.
+Factory, initramfs, sysupgrade veya üreticiye özel imajın kullanım yeri farklı olabilir. Dosya uzantısından kullanım amacı çıkarma. Hazır OpenWrt hedefinde önce o cihazın belgelenmiş yolunu kullan. İlk kurulumda bölüm değişiyorsa bunun nedenini ve geri dönüşünü ayrıca göster.
 
-HG633'ün LAN4 bridge, VLAN35, 128 MiB NAND, PA ülke seçimi veya etiket alanı **yeni cihazın varsayılanı değildir**. Aynı marka/modelin farklı revizyonu için de yeniden doğrulama gerekir.
+Donanım uyumunu doğrulamadan aynı ürün ailesindeki farklı harf/revizyonun imajını kullanma. Kalibrasyon, MAC, SIM/NV/IMEI gibi cihaz kimlikleri, etiket parolası, bootloader ortamı ve özel anahtarlar korunur. Başka cihazın rootfs/dump'ını kişisel ayarlarla klonlama.
 
-## 9. Temiz dağıtım ve ilk kurulum
+Temiz yayında hesap/APN/PPPoE/özel DNS/VLAN gibi kullanıcının belirleyeceği değerleri bilinçli varsayılanlara getir; hedef donanımın çalışması için zorunlu board ayarlarını “her şey boş olsun” diye silme. Opsiyonel servisler talep edilen temiz profile göre başlasın. RF hedef karttan alınsın; ortak yönetici parolası/özel host anahtarı gömülmesin. Initramfs dahil arşivin tamamını incele. Kaynak ve binary lisanslarını bileşen bazında kontrol et.
 
-Güncelleme ve ilk kurulum ayrı ürünlerdir. Çalışan cihazda uygulama paketinin başarıyla kurulması, stoktan ilk kurucunun çalıştığını kanıtlamaz. Boş DATA isteyen bir arşiv, stok firmware'e yüklenebilir fabrika imajı diye adlandırılmaz.
+## 9. Cihazlar arasında paylaşılabilecek ve yeniden yapılacak işler
 
-Temiz dağıtımda PPPoE/özel DNS/VLAN ve istemci/domain geçmişi taşınmaz; opsiyonel servisler kapalı başlar. Wi-Fi etiketi ve RF yalnız hedefin doğrulanmış fabrika alanından alınır. Ortak root parolası veya özel SSH anahtarı dağıtılmaz; host anahtarları hedefte üretilir. İmajın initramfs/kurtarma kısmını da denetle; yalnız ana rootfs'i temizlemek yetmez.
+Genellikle paylaşılabilecekler: arayüz tasarımı, servislerin genel mantığı, test yaklaşımı ve paket kaynakları. Bunların binary'leri mimari/libc/API değişirse yeniden derlenir.
 
-Her yayın için kaynak commit'i, derleme girdileri, eksik/kapalı kaynaklar, cihaz uyumluluğu ve dosya hashleri yazılsın. Paket feed'i mimari/kernel/ABI'ye bağlı olsun; normal OpenWrt deposunun aynı CPU adına sahip olması uyumluluk garantisi değildir. Yayınlama/lisans koşullarını bileşen bazında kontrol et; GPL kaynak paketi, içindeki her binary'nin serbestçe dağıtılabildiği anlamına gelmez.
+Yeniden doğrulanacaklar: target/device profili, DTS/board, kernel ve sürücü bağımlılığı, boot/flash formatı, RF/MAC kaynağı, port/GPIO eşlemesi, modem protokolü, ilk kurulum/güncelleme ve kurtarma. Ülke/kanal/VLAN/APN gibi bir önceki projenin tercihleri evrensel varsayılan değildir.
 
-## 10. AI'dan her aşamada istenecek teslimat
+## 10. AI'dan beklenen çıktı
 
-1. **Bildiğimiz / bilmediğimiz:** çıkarım ile ölçümü ayır.
-2. **Kernel/sürücü kararı:** seçilen yol ve kanıt; alternatiflerin sınırı.
-3. **Tam değişiklik listesi:** dosya, amaç, config farkı ve bağımlılıklar.
-4. **Tekrarlanabilir build:** girdiler/toolchain/komut/hash; eksik özel girdileri gizleme.
-5. **Test tablosu:** statik, emülasyon ve donanım sonuçları ayrı. Derlendi/yüklendi/arayüz açıldı/internet çalıştı aynı sonuç değildir.
-6. **Sonraki adım:** neden güvenli/uygun olduğu, hangi soruyu çözeceği, geri dönüş yolu.
-7. **Kalıcı kayıt:** kaynak depo, temizlenmiş rapor ve kaldığı yer notu. Kullanıcıya elle uzun kod yazdırmak yerine doğrulanmış tek betik ve kısa kullanım komutu hazırla.
+1. **Envanter:** kanıt, bilinmeyen ve kritik erişim/girdi eksikleri.
+2. **Yol seçimi:** hazır desteği özelleştirme / kart portu / platform portu / vendor alternatifi.
+3. **Kernel ve sürücü matrisi:** gerekçe, kaynak, bağımlılık ve kısıtlar.
+4. **Build tarifi:** tekrar üretilebilir kaynak/config/toolchain/komut/hash kaydı.
+5. **Test matrisi:** statik, emülasyon ve donanım ayrı; başarısızlıklar gizlenmeden.
+6. **Kurulum ve geri dönüş:** gerçekten test edilen adımlar; güncelleme ile ilk kurulum ayrılmış.
+7. **Devir notu:** tamamlananlar, açık işler ve bir sonraki somut test.
 
-Yetki kapsamındaki salt okunur inceleme ve izole derlemeleri gereksiz tekrar onayı beklemeden tamamla. Kalıcı yazma/bağlantı kesme için kullanıcının mevcut iznini ve kurtarma koşullarını esas al; talep yalnız incelemeyse kendiliğinden flash/reboot yapma. Koruma kontrolü gerçekten yanlışsa kök nedenini düzelt, kontrolü kaldırarak başarılı görünme. Güvenli ilerleme mümkün değilse tam eksik girdiyi söyle.
+AI, yetki kapsamındaki salt okunur keşif ve izole build'i kendisi yapmalı; kullanıcıya gereksiz uzun kod yazdırmamalı. İnceleme talebini kendiliğinden flash/reboot izni saymamalı. Kontrol başarısızsa kontrolü silerek başarılı görünmek yerine kök nedeni bulmalı. Eksik girdiden dolayı ilerlenemiyorsa gereken dosya/kanıtı açıkça adlandırmalı.
 
-## Kaynaklar ve HG633 kanıtları
+## Kısa örnek: önceden desteklenen cihaz
 
-- [OpenWrt: Adding new device support](https://openwrt.org/docs/guide-developer/add.new.device) ve [platform desteği](https://openwrt.org/docs/guide-developer/add.new.platform): cihaz/SoC keşfi ve boot erişimi. Bu genel belgeler HG633 flash talimatı değildir.
-- [Linux kbuild: external modules](https://www.kernel.org/doc/html/v6.11/kbuild/modules.html): modülün hedef kernel ağacıyla derlenmesi ve `Module.symvers`. Yeni kernel belgesinin komutlarını 2.6.30'a sorgusuz taşımadan, o ağacın kendi kbuild belgeleriyle karşılaştır.
-- [HG633 kaynak kökeni](SOURCES.md), [build ve yerel girdiler](BUILD.md), [gerçek doğrulama kapsamı](STATUS.md).
-- [`kernel/overlay-manifest.json`](../kernel/overlay-manifest.json) ve [`kernel/overlay/.config`](../kernel/overlay/.config): vendor tabanı ve kernel düzeni.
-- [`kernel/candidates/ipv6-52/review.json`](../kernel/candidates/ipv6-52/review.json), [IPv6 entegrasyonu](../components/ipv6-integration/README.md), [IPv6 araştırma kaydı](IPV6-RESEARCH.md): adaylar ve ABI/çalışma testleri.
-- [Fabrika Wi-Fi/RF](FACTORY-WIFI.md), [DSL WAN](DSL-WAN.md), [bridge](DSL-BRIDGE.md), [Software feed](SOFTWARE-FEED.md).
-- [Temiz kurulum sınırları](INSTALL.md) ve [r2 yayın manifesti](../releases/clean-52-candidate-20261104-r2.json). HG633'te temiz ikinci kart ilk kurulumu hâlâ ayrıca doğrulama ister.
+4 Kasım 2026 kontrolünde OpenWrt'nin kaynak ağacında **ZTE MF286R** için `ath79/nand` altında `zte_mf286r` cihaz tanımı ve resmî indirme dizininde imaj bulunuyor. Dolayısıyla bu cihazdaki ilk araştırma, destekli profilin tam donanım revizyonuyla eşleşmesi ve istenen işlevleri karşılayıp karşılamamasıdır; doğrudan eski vendor kernele dönmek değildir. Bu, bu belgeyle cihazın kurulduğu veya bütün işlevlerinin tarafımızdan test edildiği anlamına gelmez. [Resmî device recipe](https://github.com/openwrt/openwrt/blob/main/target/linux/ath79/image/nand.mk), [resmî imaj dizini](https://downloads.openwrt.org/snapshots/targets/ath79/nand/). Hareketli branch/snapshot üretimde kullanılacaksa gerçek commit/sürüm ve hash ayrıca sabitlenir.
+
+## Birincil kaynaklar
+
+- [OpenWrt yeni cihaz desteği](https://openwrt.org/docs/guide-developer/add.new.device) ve [yeni platform desteği](https://openwrt.org/docs/guide-developer/add.new.platform).
+- [OpenWrt ImageBuilder](https://openwrt.org/docs/guide-user/additional-software/imagebuilder), [SDK](https://openwrt.org/docs/guide-developer/toolchain/using_the_sdk), [build sistemi](https://openwrt.org/docs/guide-developer/toolchain/use-buildsystem).
+- [Linux kbuild dış modüller](https://www.kernel.org/doc/html/v6.11/kbuild/modules.html). Uygulamada seçilen kernel ağacının kendi sürümüne ait belgeler de okunur.
+
+Bu rehber genel yöntemdir; içindeki hiçbir örnek tek başına bir cihaza flash komutu veya uyumluluk onayı değildir.

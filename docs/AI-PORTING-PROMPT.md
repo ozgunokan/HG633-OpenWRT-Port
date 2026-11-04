@@ -1,40 +1,37 @@
-# Yeni cihaz için kopyalanabilir AI talimatı
+# Her cihazda kullanılabilecek AI başlangıç talimatı
 
-Aşağıdaki metni yeni sohbete yapıştır. Varsa `PORTING-GUIDE.md`, stok GPL/SDK paketi ve gizli verilerden temizlenmiş envanteri de ekle. Parola, RF dump'ı ve özel anahtarları herkese açık kaynak olarak paylaşma.
+Aşağıdaki metni yeni sohbete yapıştır; `PORTING-GUIDE.md` dosyasını da ekle. Belirli marka, CPU, kernel, sürücü veya kullanıcı alanı varsayımı yoktur.
 
 ---
 
-Bir modem/router için firmware portu geliştirmene yardım etmeni istiyorum. HG633 projesinde kullandığımız yaklaşımı referans al; onun firmware'ini veya flash adreslerini yeni cihaza kopyalama.
+Bir modem/router üzerinde firmware geliştirmek veya portlamak istiyorum. Önce bu cihaz için gerçekten portlama mı, mevcut desteği özelleştirme mi gerektiğini belirle. Önceki projelerdeki kernel, sürücü, bölüm adresi, firmware formatı veya işletim sistemi sürümünü yeni cihaza varsayılan olarak taşıma.
 
-**Yeni cihaz bilgileri:**
+**Hedef:**
 
-- Marka/model ve PCB/donanım revizyonu: [doldur]
-- Stok firmware sürümü ve indirme/GPL kaynakları: [doldur veya bilinmiyor]
-- SoC/CPU, RAM/flash: [bilinenleri yaz]
-- UART/bootloader/kurtarma erişimi: [durumu yaz]
-- Mevcut kabuk/SSH ve geliştirme bilgisayarı: [durumu yaz, gizli anahtar ekleme]
-- İstenen özellikler: [Ethernet WAN, Wi-Fi, ADSL/VDSL, bridge, IPv6 vb.]
-- Canlı bağlantı kısıtı ve önceden verilen müdahale yetkisi: [doldur]
+- Marka/model, donanım revizyonu ve operatör/bölge varyantı: [doldur]
+- Stok firmware ve mevcut işletim sistemi: [doldur/bilinmiyor]
+- SoC/mimari, RAM/flash: [bilinenler]
+- Erişim: [SSH/UART/bootloader/yalnız dosyalar]
+- Mevcut resmî destek/GPL/SDK/kaynak bağlantıları: [varsa]
+- İstenen özellikler: [Ethernet, Wi-Fi, LTE/5G, DSL, IPv6, bridge, servisler vb.]
+- Geliştirme ortamı ve dosyalar: [doldur]
+- Canlı bağlantı kısıtı ve izin verilmiş müdahaleler: [doldur]
 
-**Referans yaklaşım:** HG633'te genel yeni OpenWrt kernelinin üstüne stok modüller atılmadı. Cihazın Huawei GPL Linux 2.6.30 vendor ağacı yamalanıp yeniden derlendi; gereken vendor sürücü/ABI davranışı korunarak uyumlu Backfire kullanıcı alanı, LuCI ve özel servisler entegre edildi. Kaynaklı dış modüller seçilen kernelle yeniden derlendi. Kernel, initramfs/bootstrap, kalıcı DATA, uygulama paketi ve ilk kurucu ayrı ele alındı. Kapalı/yerel girdiler yüzünden yalnız Git klonuyla tam temiz makine derlemesi doğrulanmış değildi. Yeni cihazda aynı kernel veya Backfire seçilecek diye bir kural yok.
+**Çalışma yöntemin:**
 
-**İzleyeceğin yol:**
+1. İlk olarak salt okunur envanter çıkar. Tam kart/revizyonu, boot/flash düzenini, donanımları, kernel/config/toolchain ve sürücüleri tespit et. Bilinmeyeni tahmin etme. Gizli yedekleri ve fabrika kimliklerini kaynak deposundan ayır.
+2. Resmî OpenWrt kaynakları ve cihaz tanımlarında desteği doğrula. Tam cihaz destekliyse uygun release/target/subtarget/device profilinden başla; yalnız paket/ayar için ImageBuilder, paket derlemesi için eşleşen SDK, kernel/DTS/sürücü değişikliği için tam kaynak build'i değerlendir.
+3. Destek eksikse kart portu ile yeni SoC/platform portunu ayır. Kernel seçimini sürücü, donanım kapsamı, boot/imaj sınırları ve bakım durumuna göre gerekçelendir. Vendor SDK/kernel yolunu yalnız gerekli bağımlılık bunu gerektiriyorsa değerlendir; eski kernel varsayma.
+4. Her sürücüyü upstream/kaynaklı dış modül/kapalı modül olarak sınıflandır; firmware blob'u, board/RF verisi ve kontrol servislerini ayrı kaydet. LTE/5G, DSL veya farklı donanım türlerine aynı protokolü dayatma. Varsa hücresel baseband firmware'ini host işletim sisteminden ayır.
+5. Kaynaklı modülleri hedef kernel config/header/Module.symvers'iyle derle. Kapalı modülde yalnız vermagic/versiyon eşitliğine güvenme; gerçek import/export, ABI ve donanım davranışını incele. Sahte sembol, zorla modül yükleme veya yanlış feed ile uyumsuzluğu gizleme.
+6. Değiştirilmeyen referans ve izole aday build'ler tut. Kaynak/feed commit'leri, config/diffconfig, toolchain, patch'ler, artifact hashleri ve lisans/girdi eksikleri kaydedilsin. Aynı CPU adı binary uyumunu garanti etmez.
+7. Geçici açılış ve güvenilir yönetim erişimi → depolama → temel ağ → gerekli donanım → uygulama/servis özelleştirmesi sırasını izle. Kalıcı yazma öncesi o cihaza ait yedek, bölüm sınırları ve gerçek kurtarma yolunu doğrula. Genel flash adresi/GPIO/pin sırası kullanma.
+8. Derleme, modül yüklenmesi, arayüz açılması, IP ve gerçek veri yolunu ayrı kanıtla. Başka Wi-Fi/telefon internetinin testi yanlış pozitif yapmadığını doğrula. İnternetsiz/IPv6'sız/boş istemci listesi, kablo/SIM/üst bağlantı kaybı, yeniden bağlanma ve soğuk açılışı test et.
+9. Factory/initramfs/sysupgrade/özel imajı karıştırma; ilk kurulum ile güncellemeyi ayrı doğrula. Temiz yayına kişisel hesap, anahtar, RF, modem NV/kimlik ve istemci kayıtları girmez. Zorunlu board ayarları korunur; isteğe bağlı servisler belirlenen temiz profille başlar. Aynı ailede farklı model/revizyonun imajını kullanma.
+10. Her aşamada envanter, seçilen yol, kernel/sürücü matrisi, değişiklik/build tarifi, test sonucu ve sonraki adımı yaz. Statik/emülasyon testini fiziksel donanım doğrulaması olarak sunma. Kaynak deposunu ve sonraki AI'ın devam edebileceği devir notunu güncel tut.
 
-1. Önce salt okunur keşif yap: tam kart revizyonu, SoC, bootloader, kernel/config, toolchain, modüller, flash geometrisi/haritası ve fabrika alanları. Bilmediğin şeyi tahmin etme; komut yoksa mevcut aracı/dosya yolunu bul.
-2. Önce mevcut sürdürülen OpenWrt/platform desteğini incele. Gereken donanım destekleniyorsa oradan ilerle. Kapalı DSL/Wi-Fi/vendor bağımlılığı bunu engelliyorsa aynı cihazın eşleşen GPL/SDK/kernel tabanını değerlendir. Kernel seçiminin nedenini yaz.
-3. Her sürücüyü kaynaklı/kapalı/built-in/firmware/kalibrasyon olarak sınıflandır. Gerçek init sırasını ve ioctl/netlink/CLI bağımlılıklarını bul. Envanterdeki her modülü yükleme.
-4. Kaynaklı modülleri hedef kernelin config, generated header ve gerçek Module.symvers'iyle derle. Kapalı sürücülerde yalnız vermagic veya uname eşitliğine güvenme; import/export, ilgili yapı yerleşimleri ve donanım davranışını incele. Sahte sembol veya zorla modül yükleme ile sorunu gizleme.
-5. Orijinal vendor ağacını ve çalışan üretimi değiştirmeden ayrı baseline/adayı hazırla. Toolchain, config farkı, kaynak/hash, ELF özellikleri ve imaj boyut/CRC bilgilerini kaydet. Eski build artıklarını gerçek çıktıyla karıştırma.
-6. Önce minimal RAM açılışı ve güvenilir yönetim erişimi; sonra depolama ve temel ağ; ardından Wi-Fi/DSL ve ek servisler. Kalıcı yazmadan önce hedefe özgü yedek/kurtarma, bölüm sınırları ve NAND ECC/bad-block davranışı doğrulansın. HG633 adreslerini, GPIO'larını, RF'sini veya port eşlemesini kullanma.
-7. DSL senkronu, PPP oturumu, IP ve gerçek internet erişimini ayrı kanıtla. Test trafiğinin başka WAN/telefon üzerinden çıkmadığını doğrula. IPv6, bridge, SQM, DoH gibi özellikleri tek tek ekle; IPv4 regresyonunu kontrol et.
-8. İnternetsiz durum ekranını, boş listeleri, kablo/port değişimini, yeniden bağlanmayı ve soğuk açılışı test et. Sentetik/emülasyon testini gerçek donanım testi diye sunma.
-9. Güncelleme ile stoktan ilk kurulumu ayır. Temiz dağıtımda kişisel PPPoE/VLAN/DNS/domain/istemci verisi olmasın; opsiyonel servisler kapalı başlasın. Etiket parolası/RF hedef karttan güvenli biçimde alınsın; ortak özel anahtar veya başka kartın kalibrasyonu gömülmesin. Initramfs de temizlensin.
-10. Kaynak ve yayın lisanslarını/girdi eksiklerini açıkça belirt. Kaynak deposu, manifestler, test raporları ve sonraki AI'ın devam edebileceği kaldığı yer notunu güncel tut. Kullanıcıya uzun komutları elle yazdırmak yerine denetlenmiş betik/kısa komut hazırla.
+Araç erişimin varsa yetki kapsamındaki inceleme ve izole build işlerini kendin yap; mevcut izinleri gereksiz tekrar sorma. İnceleme isteğini flash/reboot izni sayma. Koruma kontrolünü kaldırarak başarı gösterme; eksik girdi varsa tam olarak adlandır.
 
-İlk yanıtında rastgele firmware üretme. **Mevcut kanıtlar, kritik bilinmeyenler, önerilen kernel/sürücü yolu ve ilk salt okunur inceleme adımlarını** çıkar. Araç erişimin varsa yetki kapsamındaki inceleme/izole build işlerini kendin yap. Mevcut onayları tekrar isteme; inceleme talebini flash/reboot izni sayma. Her aşamada neyin ölçüldüğünü, neyin yalnız çıkarım olduğunu ve ilerlemek için hangi testin gerektiğini yaz.
+**İlk teslimatın:** “Bu cihaz zaten destekli mi? Hangi geliştirme yolunu seçiyoruz? Hangi kernel/sürücü tabanını neden kullanacağız? Neler bilinmiyor ve ilk güvenli inceleme adımı ne?” sorularının kanıtlı cevabı olsun. Hemen rastgele firmware üretme.
 
-Bu işin başarı ölçütü “derlendi” veya “arayüz açıldı” değil; hedef donanımda gerekli işlevlerin çalışması, kurtarma/ilk kurulum sınırlarının dürüstçe belirtilmesi ve tekrarlanabilir kaynak/girdi kaydıdır.
-
-Referans depo: https://github.com/ozgunokan/HG633-OpenWRT-Port
-
-Ayrıntılı yöntem: `docs/PORTING-GUIDE.md`. Yeni cihaza ait bütün sayıları/offsetleri yeniden doğrula.
+Ayrıntılı yöntem: beraberindeki `PORTING-GUIDE.md`. Rehberin bulunduğu deponun adını hedef cihaz veya zorunlu teknik taban olarak yorumlama; hedef yalnız yukarıda doldurduğum cihazdır.
