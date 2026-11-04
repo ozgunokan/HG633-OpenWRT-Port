@@ -8,7 +8,7 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 - [Basit güncelleme ve ilk kurulum](docs/INSTALL.md)
 - [Yeni cihazın başlangıç ayarları](docs/CLEAN-DEFAULTS.md)
 - [Doğrulanan özellikler ve kalan sınırlar](docs/STATUS.md)
-- [Cihazdan bağımsız firmware geliştirme/portlama rehberi](docs/PORTING-GUIDE.md) ve [genel AI başlangıç talimatı](docs/AI-PORTING-PROMPT.md)
+- [Cihazdan bağımsız, üretici tabanından firmware geliştirme rehberi](docs/PORTING-GUIDE.md) ve [AI başlangıç talimatı](docs/AI-PORTING-PROMPT.md) — hazır OpenWrt cihaz portları araştırılmaz veya taban alınmaz.
 
 **`.bin` stok Huawei arayüzüne yüklenmez.** Bu port zaten kuruluysa eşleşen çekirdek için Firmware updates bölümünden kullanılır; mevcut ayarları korur. Yeni cihaz için ayrı temiz DATA kökü sağlanır. Stok NAND/DATA hazırlığını otomatik yapan tek tık kurucu henüz yok. Temiz bootstrap ve ikinci kartta ilk DATA kurulumu donanımda denenmediği için yayın **ön sürümdür**.
 
