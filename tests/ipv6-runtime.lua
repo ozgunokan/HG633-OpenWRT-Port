@@ -47,6 +47,7 @@ local mocksys={uniqueid=function()return "abcdef1234567890" end,
  end}
 package.loaded["nixio.fs"]=mockfs;package.loaded["nixio"]=mocknixio;package.loaded["luci.sys"]=mocksys
 package.loaded['luci.model.hg633wan6']={read=function()return {ipv6_address='try',ipv6_pd='auto',ipv6_dns_auto='1',ipv6_dns=''}end,validate=function()return true end,selected_dns=function(_,a)return a end}
+package.loaded['luci.model.hg633firewall']={active='/tmp/hg633-firewall-active',configdir='/etc/hg633/firewall-config',read=function()return {}end,compile_ipv6=function()return {input={},outbound={},inbound={}}end}
 package.loaded['luci.model.hg633doh']={enabled=function()return false end}
 io.open=function(p,mode)assert(mode=="w");return opener(p)end
 os.getenv=function(key)return env[key]end
@@ -84,6 +85,12 @@ runtime.monitor("eth0.2","12345678",c.session)
 check(not dirs[tmp.."/worker.lock"],"worker releases ownership after cleanup")
 check(json.decode(files[tmp.."/status.json"]).state=="STOPPED","monitor performs journaled stop")
 check(not files["/proc/1234/cmdline"] and not files["/proc/1235/cmdline"],"only owned daemon processes stopped")
+dirs[tmp..'/worker.lock']=true;files[tmp..'/worker.pid']='8888';files[tmp..'/odhcp6c.pid']='1234';files['/proc/1234/cmdline']=base..'odhcp6c\0';files[tmp..'/stop']=nil
+local adopted_at=#commands
+runtime.monitor('eth0.2','12345678',c.session,true)
+local spawned=false;for i=adopted_at+1,#commands do if commands[i]:find('odhcp6c -N',1,true) then spawned=true end end
+check(not spawned,'worker adoption preserves the existing DHCPv6 process instead of reconnecting')
+check(not dirs[tmp..'/worker.lock'],'adopted worker still performs owned cleanup on stop')
 runtime.stop()
 check(files["/proc/sys/net/ipv6/conf/default/disable_ipv6"]=="1" and files["/proc/sys/net/ipv6/conf/eth0.2/disable_ipv6"]=="1","stop disables new and existing interfaces")
 check(files["/proc/sys/net/ipv6/conf/all/forwarding"]=="0","previous IPv6 sysctls restored")

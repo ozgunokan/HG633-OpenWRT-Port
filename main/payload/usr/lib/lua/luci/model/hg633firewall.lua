@@ -8,14 +8,15 @@ workdir="/tmp/hg633-firewall-apply"
 active="/tmp/hg633-firewall-active"
 local kernellock="/tmp/hg633-firewall-kernel.lock"
 local pfields={"enabled","name","proto","external","ip","internal","source"}
-local rfields={"enabled","name","direction","proto","source","destination","port","action"}
-function defaults() return {wan_ping="1",redirects={},rules={}} end
+local rfields={"family","enabled","name","direction","proto","source","destination","port","action"}
+function defaults() return {wan_ping="1",wan_ping6="0",redirects={},rules={}} end
 function state(value) if value then lan.atomic(workdir.."/state",value) end;return fs.readfile(workdir.."/state") or "IDLE" end
 function read(dir)
  local u=require("luci.model.uci").cursor(dir or configdir);local c=defaults()
  c.wan_ping=u:get("firewall","settings","wan_ping") or "1"
+ c.wan_ping6=u:get("firewall","settings","wan_ping6") or "0"
  u:foreach("firewall","redirect",function(s) local r={};for _,k in ipairs(pfields) do r[k]=s[k] or "" end;c.redirects[#c.redirects+1]=r end)
- u:foreach("firewall","rule",function(s) local r={};for _,k in ipairs(rfields) do r[k]=s[k] or "" end;c.rules[#c.rules+1]=r end)
+ u:foreach("firewall","rule",function(s) local r={};for _,k in ipairs(rfields) do r[k]=s[k] or (k=="family" and "ipv4" or "") end;c.rules[#c.rules+1]=r end)
  return c
 end
 function runtime_lan(override)
@@ -32,6 +33,17 @@ function cidr(s)
  local n=lan.ipnum(ip);local p=tonumber(prefix)
  return n and p and p>=0 and p<=32 and tostring(p)==prefix and n%2^(32-p)==0 or false
 end
+function cidr6(s)
+ if s=='' then return true end
+ if type(s)~='string' or #s>48 then return false end
+ local address,bits=s:match('^([^/]+)/(%d+)$')
+ if not address then address=s;bits='128' end
+ local n=tonumber(bits);if not n or n<0 or n>128 or tostring(n)~=bits then return false end
+ local ok,plan=pcall(require,'luci.model.hg633ipv6plan');if not ok then return false end
+ local a=plan.address(address);if not a then return false end
+ for i=1,8 do local keep=math.max(0,math.min(16,n-(i-1)*16));if a[i]%2^(16-keep)~=0 then return false end end
+ return true
+end
 local function singleport(s)
  local n=tonumber(s);return n and n>=1 and n<=65535 and tostring(n)==s
 end
@@ -43,8 +55,14 @@ local function ports(s)
 end
 local function label(s) return type(s)=="string" and #s>=1 and #s<=48 and not s:find("[%z\1-\31\127]") end
 local function strings(row,fields) for _,k in ipairs(fields) do if type(row[k])~="string" then return false end end;return true end
+function ipv6_supported()
+ local v=fs.readfile('/usr/share/hg633-routing/ipv6-kernel-version')
+ return v and v==fs.readfile('/proc/version') or false
+end
 function validate(c,lc)
- if type(c)~="table" or (c.wan_ping~="0" and c.wan_ping~="1") or type(c.redirects)~="table" or type(c.rules)~="table" or #c.redirects>32 or #c.rules>64 then return nil,"Maximum 32 port forwards and 64 traffic rules." end
+ if type(c)=="table" and c.wan_ping6==nil then c.wan_ping6="0" end
+ if type(c)~="table" or (c.wan_ping6~="0" and c.wan_ping6~="1") or (c.wan_ping~="0" and c.wan_ping~="1") or type(c.redirects)~="table" or type(c.rules)~="table" or #c.redirects>32 or #c.rules>64 then return nil,"Maximum 32 port forwards and 64 traffic rules." end
+ if c.wan_ping6=='1' and not ipv6_supported() then return nil,'IPv6 firewall requires the matching IPv6 firmware.' end
  lc=runtime_lan(lc);local base,last=lan.subnet(lc);local own=lan.ipnum(lc.ip)
  if not base then return nil,"LAN subnet is unavailable." end
  local used={}
@@ -60,14 +78,17 @@ function validate(c,lc)
   end
  end
  for _,r in ipairs(c.rules) do
-  if not strings(r,rfields) or not label(r.name) or (r.enabled~="0" and r.enabled~="1") or (r.direction~="wan_router" and r.direction~="lan_wan" and r.direction~="wan_lan") or (r.proto~="tcp" and r.proto~="udp" and r.proto~="tcpudp" and r.proto~="icmp" and r.proto~="all") or (r.action~="ACCEPT" and r.action~="DROP") or not cidr(r.source) or not cidr(r.destination) or not ports(r.port) then return nil,"Traffic rule: invalid name, direction, protocol, IPv4/CIDR, port range or action." end
+  if r.family==nil or r.family=="" then r.family="ipv4" end
+  if r.family=='ipv6' and not ipv6_supported() then return nil,'IPv6 rules require the matching IPv6 firmware.' end
+  local address=r.family=="ipv6" and cidr6 or cidr
+  if (r.family~="ipv4" and r.family~="ipv6") or not strings(r,rfields) or not label(r.name) or (r.enabled~="0" and r.enabled~="1") or (r.direction~="wan_router" and r.direction~="lan_wan" and r.direction~="wan_lan") or (r.proto~="tcp" and r.proto~="udp" and r.proto~="tcpudp" and r.proto~="icmp" and r.proto~="all") or (r.action~="ACCEPT" and r.action~="DROP") or not address(r.source) or not address(r.destination) or not ports(r.port) then return nil,"Traffic rule: invalid name, direction, protocol, selected IP family/CIDR, port range or action." end
   if (r.proto=="icmp" or r.proto=="all") and r.port~="" then return nil,"ICMP and all-protocol rules cannot have a port." end
   if r.direction=="wan_router" and r.destination~="" then return nil,"WAN to router rules already target the router; leave destination address empty." end
  end
  return true
 end
 function write(path,c,lc)
- assert(validate(c,lc));local out={"config settings 'settings'","\toption wan_ping "..lan.quote(c.wan_ping)}
+ assert(validate(c,lc));local out={"config settings 'settings'","\toption wan_ping "..lan.quote(c.wan_ping),"\toption wan_ping6 "..lan.quote(c.wan_ping6)}
  for _,spec in ipairs({{c.redirects,"redirect",pfields},{c.rules,"rule",rfields}}) do
   for i,r in ipairs(spec[1]) do
    out[#out+1]="config "..spec[2].." '"..spec[2]..i.."'"
@@ -98,7 +119,7 @@ function compile(c,bank,lc,wi,dev)
  add("filter",names.forward,"-m state --state INVALID -j DROP")
  add("filter",names.forward,"-i eth0.2 -s "..network.." -j DROP")
  add("filter",names.forward,"-m state --state ESTABLISHED,RELATED -j ACCEPT")
- for _,r in ipairs(c.rules) do if r.enabled=="1" then
+ for _,r in ipairs(c.rules) do if r.enabled=="1" and r.family~="ipv6" then
   local chain=r.direction=="wan_router" and names.input or names.forward
   local direction=r.direction=="lan_wan" and "-i br-lan -o eth0.2" or r.direction=="wan_lan" and "-i eth0.2 -o br-lan" or ""
   for _,p in ipairs(protocols(r.proto)) do
@@ -127,6 +148,22 @@ function compile(c,bank,lc,wi,dev)
   table.insert(lines,1,{table="filter",chain=names.forward,rule="-i "..d.." -j DROP"})
  end end
  return names,lines,network
+end
+function compile_ipv6(c)
+ local out={input={},outbound={},inbound={}}
+ for _,r in ipairs(c.rules or {})do if r.enabled=='1' and r.family=='ipv6' then
+  assert(cidr6(r.source) and cidr6(r.destination) and ports(r.port),'Invalid saved IPv6 rule')
+  assert(({wan_router=true,lan_wan=true,wan_lan=true})[r.direction] and ({ACCEPT=true,DROP=true})[r.action])
+  assert(({tcp=true,udp=true,tcpudp=true,icmp=true,all=true})[r.proto])
+  assert((r.proto~='icmp' and r.proto~='all') or r.port=='')
+  local list=r.direction=='wan_router' and out.input or r.direction=='lan_wan' and out.outbound or out.inbound
+  for _,proto in ipairs(protocols(r.proto))do
+   local p=proto=='icmp' and 'ipv6-icmp' or proto
+   list[#list+1]=(p=='all' and '' or ' -p '..p)..options(r)..' -j '..r.action
+  end
+ end end
+ if c.wan_ping6=='1' then out.input[#out.input+1]=' -p ipv6-icmp --icmpv6-type 128 -j ACCEPT' end
+ return out
 end
 local function run(cmd) assert(sys.call(cmd.." >>/tmp/hg633-firewall-active/engine.log 2>&1")==0,"Firewall command failed: "..cmd) end
 local function remove(table,chain,rule)
@@ -190,10 +227,28 @@ local function engine(c)
 end
 function program(c)
  fs.mkdir(active,700)
- if not fs.mkdir(kernellock,700) then error("Firewall is updating; retry shortly.") end
+ local deadline=(tonumber((fs.readfile('/proc/uptime')or''):match('^[%d.]+'))or 0)+5
+ while not fs.mkdir(kernellock,700)do
+  assert((tonumber((fs.readfile('/proc/uptime')or''):match('^[%d.]+'))or 0)<deadline,'Firewall is updating; retry shortly.')
+  require'nixio'.nanosleep(0,100000000)
+ end
  local ok,err=pcall(function() require("luci.model.hg633offload").before_change("Firewall policy changed");return engine(c) end)
  fs.rmdir(kernellock)
  if not ok then error(err) end
+ -- WAN boot applies IPv4 policy before PPP/IPv6 worker creation.
+ -- Acknowledge synchronously only when a live worker can consume the update.
+ if fs.access('/tmp/hg633-ipv6/worker.lock') then
+  local revision=sys.uniqueid(16);lan.atomic(active..'/ipv6-revision',revision)
+  local deadline=(tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0)+12
+  local applied=false
+  repeat
+   local raw=fs.readfile('/tmp/hg633-ipv6/status.json') or '{}'
+   local good,v=pcall(require('luci.model.hg633upgradejson').decode,raw)
+   if good and v.firewall_revision==revision then applied=true;break end
+   require'nixio'.nanosleep(0,100000000)
+  until (tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0)>=deadline
+  assert(applied,'IPv6 firewall did not acknowledge the new policy; transaction must roll back')
+ end
 end
 function refresh()
  fs.mkdir(active,700)

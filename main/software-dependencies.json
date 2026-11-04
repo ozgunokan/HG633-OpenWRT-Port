@@ -5,18 +5,18 @@
     "usr/lib/lua/luci/controller/admin/system.lua": "53fe14172ca4cac72516c2595b1e8528261386b2042d8814fb720c998be05d19",
     "usr/lib/lua/luci/view/admin_system/packages.htm": "96f1fc4fe8f2d4dcc18367eb95b5bb4e0fd3edf9e934108c5e49050c9df36b4d",
     "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
-    "usr/share/hg633-packages/policy.json": "b46c8002254b0a93c6cb9a856dd4d781cdbfec610be221143b5a2cbe110da654",
+    "usr/share/hg633-packages/policy.json": "db755b5b0697d27fb664d7b6dbc34cc096a27757b8ee12bda0bb6f0f94d4c194",
     "usr/share/hg633-packages/core-abi": "d905852a3ce7d7da8e963a215ed18b00bc6332b9e5cc31782b7d2036738b98ff",
     "usr/share/hg633-packages/network-abi": "fe1952a3ded797e3a2f867e5cf674bcf8cc0fda7be3aa10ea43e12c5c75c3282",
-    "usr/sbin/hg633-software-fetch": "093509d893fae7646346fa99be112ce20e9e70e3f28f858cadb7a2d1250d884d",
+    "usr/sbin/hg633-software-fetch": "79a303f3ca04f40a0871a6b9bccdd97d8ffa558cbb59bf7f125128da19399bfb",
     "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
     "etc/opkg.conf": "cbe47a9fb548642612b2a69014e842c1d4f27da4058c281269b24749e0edbd25",
-    "usr/lib/lua/luci/model/hg633upgrade.lua": "de36b6dad4dc937336e6c3d0bfddf38f83cc2b08641d0f6a41f718f5fd4730c0"
+    "usr/lib/lua/luci/model/hg633upgrade.lua": "50958acc5edfb9be968c6a6626339a40d1e63c320902fa6b00426a2b482ba85c"
   },
   "source_files": {
-    "native/software-fetch.c": "b4cc1e31f8352a76d0de46033ea01664e7a6bc8ae0726054d56d11990702cbbc",
+    "native/software-fetch.c": "a1166c7e2b4eaa8cb17fc9cb60a39253a76af23b66c0c6f011e3c6387a7dd567",
     "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
-    "application-package.py": "04d908e55fdf1ed626240624db7604ea371b789a9b9606009c0db842cc66fecd",
+    "application-package.py": "a728261de65966445142deccc6195097b1c4f19af7f887f036d82f0e390b50fe",
     "opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
     "opkg-catalog.json": "fed13b3493d603aeea19bb0c2be0cb7a75bd08b40b7f80a6724158e2aefc3837"
   },

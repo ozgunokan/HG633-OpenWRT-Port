@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-04",
+  "kernel": "#52",
+  "scope": "Complete signed Software channel, custom IPv6 firewall and optional SQM DSCP classification",
+  "device_flash_or_reboot_performed": false,
+  "private_firmware_sha256": "a049dc53d4f7b726a9b815da6061f307c27f45817bbdf194ddf10261e0dbc413",
+  "live_payload": {
+    "files_checked": 233,
+    "hash_mismatches": 0,
+    "Lua_syntax_errors": 0,
+    "templates_compiled": 11,
+    "kernel_crash_unknown_symbol_patterns": 0
+  },
+  "firewall": {
+    "model_assertions": 28,
+    "runtime_mock_assertions": 154,
+    "plan_policy_assertions": 45,
+    "form_serialization_passed": true,
+    "authenticated_HTTP_render_passed": true,
+    "live_source_bound_IPv6_TCP_DROP_Save_Apply_confirm_passed": true,
+    "original_rules_restored": true,
+    "final_custom_rules": 0,
+    "final_port_forwards": 0,
+    "PPP_DHCPv6_RA_unchanged_during_rule_test": true,
+    "boot_ack_wait_requires_worker_lock": true,
+    "global_kernel_lock_wait_seconds": 5
+  },
+  "sqm": {
+    "DSCP_model_assertions": 768,
+    "native_nonmatching_IPv6_filters_both_directions_passed": true,
+    "temporary_filters_removed": true,
+    "existing_simplest_qos_and_rates_preserved": true,
+    "optional_simple_qos_load_test_performed": false
+  },
+  "software": {
+    "channel": "v3-ipv6-52",
+    "original_v3_channel_unchanged": true,
+    "packages": 8,
+    "disjoint_files": 225,
+    "signature_and_each_download_hash_verified_on_device": true,
+    "wrong_kernel_catalog_rejected": true,
+    "all_eight_exact_versions_installed": true,
+    "stock_Update_lists_and_Available_packages_Installed_rows_HTTP_verified": true,
+    "package_repo_commit": "a5ce3c560f8587f91e0d0e8111832bd454bb9185",
+    "source_delta_sha256": "0f139104e4103aefef4f3f2553352d22a0494b5f5d2835849fc7fa2414700c11",
+    "source_delta_release": "sources-ipv6-52-20261104",
+    "private_firmware_or_RF_published": false
+  },
+  "preservation": {
+    "boot_identity_unchanged": true,
+    "PPP_unchanged": true,
+    "DHCPv6_RA_PIDs_unchanged": true,
+    "settings_and_RF_hashes_unchanged_except_catalog_generation": true,
+    "Zapret_native_PID_changed_once_during_package_update": true,
+    "Zapret_watcher_and_guard_preserved": true,
+    "Zapret_native_PID_stable_during_final_probes": true,
+    "final_DoH": "ENCRYPTED IPv6 HTTPS",
+    "final_firewall": "Original empty custom rules restored"
+  },
+  "final_probes": [
+    "IPv4 UDP AAAA DNS",
+    "IPv4 TCP AAAA DNS",
+    "IPv6 UDP AAAA DNS",
+    "IPv6 TCP AAAA DNS",
+    "IPv4 certificate-verified HTTPS to two endpoints",
+    "IPv6 certificate-verified HTTPS to two endpoints"
+  ],
+  "not_qualified": [
+    "Live DSL IPv6 ISP connectivity",
+    "ADSL/ATM",
+    "Physical bridge IPv6",
+    "Wireless client IPv6",
+    "Generic fresh DATA installation",
+    "Optional simple.qos performance under load"
+  ]
+}

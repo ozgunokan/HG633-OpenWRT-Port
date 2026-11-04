@@ -33,9 +33,9 @@ end
 function apply()
  if not post() then json({error="Authenticated POST required."},403);return end
  local pc,rc=count("pf_count",32),count("rule_count",64);if not pc or not rc then json({error="Invalid rule count."},400);return end
- local c={wan_ping=http.formvalue("wan_ping") or "",redirects={},rules={}}
+ local c={wan_ping6=http.formvalue("wan_ping6") or "0",wan_ping=http.formvalue("wan_ping") or "",redirects={},rules={}}
  for i=1,pc do local r={};for _,key in ipairs({"enabled","name","proto","external","ip","internal","source"}) do r[key]=http.formvalue("p"..i.."_"..key) or "" end;c.redirects[i]=r end
- for i=1,rc do local r={};for _,key in ipairs({"enabled","name","direction","proto","source","destination","port","action"}) do r[key]=http.formvalue("r"..i.."_"..key) or "" end;c.rules[i]=r end
+ for i=1,rc do local r={};for _,key in ipairs({"family","enabled","name","direction","proto","source","destination","port","action"}) do r[key]=http.formvalue("r"..i.."_"..key) or "" end;c.rules[i]=r end
  local ok,err=m.validate(c);if not ok then json({error=err},400);return end
  if require('luci.model.hg633changes').capture('firewall',c,m.read()) then return end
  fs.mkdir(m.workdir,700);if not fs.mkdir(m.workdir.."/lock",700) then json({error="A firewall update is already pending."},409);return end
@@ -52,7 +52,7 @@ function status()
   raw=sys.exec("iptables -n -v -L HG633_FW_"..bank.."_IN; iptables -n -v -L HG633_FW_"..bank.."_FWD; iptables -t nat -n -v -L HG633_FW_"..bank.."_DNAT")
  end
  local now=tonumber(sys.exec("cut -d. -f1 /proc/uptime")) or 0
- json({state=m.state(),id=fs.readfile(m.workdir.."/id"),settings=require('luci.model.hg633changes').config('firewall',m.read()),active_bank=bank,wan_ip=fs.readfile(m.active.."/wanip"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,active_rules=raw,acceleration=require("luci.model.hg633offload").snapshot()})
+ json({state=m.state(),id=fs.readfile(m.workdir.."/id"),settings=require('luci.model.hg633changes').config('firewall',m.read()),active_bank=bank,wan_ip=fs.readfile(m.active.."/wanip"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession,active_rules=raw,ipv6_rules=sys.exec("/usr/sbin/hg633-ipv6-ip6tables-multi main -L -n -v 2>/dev/null"),acceleration=require("luci.model.hg633offload").snapshot()})
 end
 function confirm()
  if not post() then json({error="Authenticated POST required."},403);return end

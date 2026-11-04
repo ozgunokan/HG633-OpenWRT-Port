@@ -88,7 +88,7 @@ function M.new(plan,policy,backend,wan,lan)
             b.write_journal(journal)
         end
         b.status({state=prefix and (default and "ROUTED" or "PREFIX_WITHOUT_DEFAULT") or "WAITING_FOR_PREFIX",
-                  wan=wan,lan=desired.lan,addresses=desired.addresses,routes=desired.routes,dns=desired.dns,upstream_dns=desired.upstream_dns or desired.dns,delegated_prefixes=desired.prefixes})
+                  firewall_revision=desired.firewall_revision,wan=wan,lan=desired.lan,addresses=desired.addresses,routes=desired.routes,dns=desired.dns,upstream_dns=desired.upstream_dns or desired.dns,delegated_prefixes=desired.prefixes})
         return desired
     end
     function self.stop(preserve_loopback)

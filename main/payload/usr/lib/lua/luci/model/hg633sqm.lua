@@ -51,7 +51,7 @@ function commands(c,dev,ifb)
   end
   if multi then
    leaf("10",20,0,0);leaf("20",70,1,2);leaf("30",10,2,4)
-   for _,f in ipairs({{"0xb8","10"},{"0xc0","10"},{"0x20","30"}}) do out[#out+1]="filter add dev "..d.." parent "..handle..": protocol ip prio 2 u32 match ip tos "..f[1].." 0xfc flowid "..handle..":"..f[2] end
+   for _,f in ipairs({{"0xb8","10"},{"0xc0","10"},{"0x20","30"}}) do out[#out+1]="filter add dev "..d.." parent "..handle..": protocol ip prio 2 u32 match ip tos "..f[1].." 0xfc flowid "..handle..":"..f[2]out[#out+1]='filter add dev '..d..' parent '..handle..': protocol ipv6 prio 2 u32 match u32 '..string.format('0x%08x',tonumber(f[1])*1048576)..' 0x0fc00000 at 0 flowid '..handle..':'..f[2] end
   else leaf("10",100,0,0) end
   return out
  end

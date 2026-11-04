@@ -132,6 +132,7 @@ exec /usr/bin/lua /usr/sbin/hg633-wan-apply --ppp6-event '''+action+'\n')
         'usr/lib/lua/luci/view/hg633/dns.htm',
         'www/luci-static/hg633-modern/changes.js']:
         write(rel,source(rel))
+    write('usr/share/hg633-packages/catalog-channel','v3-ipv6-52\n')
     report={'status':'ISOLATED_SOURCE_OVERLAY_NOT_DEPLOYABLE_WITHOUT_NATIVE_INPUTS_AND_BOOT_QUALIFICATION',
             'baseline_source_sha256':baseline,'files':{f.relative_to(out).as_posix():sha(f) for f in out.rglob('*') if f.is_file()},
             'not_installed_on_router':True,'hardware_tested':False}

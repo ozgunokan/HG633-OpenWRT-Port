@@ -20,12 +20,12 @@ def ar(files):
   out+=(f'{name+"/":<16}{0:<12}{0:<6}{0:<6}{"100644":<8}{len(data):<10}`\n').encode()+data
   if len(data)%2:out+=b'\n'
  return out
-def build(source,repo,output,kernel,previous=None):
+def build(source,repo,output,kernel,previous=None,candidate_firmware=None):
  output.mkdir(parents=True,exist_ok=True)
  previous=json.loads(previous.read_bytes()) if previous and previous.is_file() else {'packages':[]}
  prior={p['id']:p for p in previous['packages']};generation=int(time.time())
  with tempfile.TemporaryDirectory() as temp:
-  stage=Path(temp);runpy.run_path(str(repo/'tools/build-component-packages.py'))['build'](source,repo,stage,kernel)
+  stage=Path(temp);runpy.run_path(str(repo/'tools/build-component-packages.py'))['build'](source,repo,stage,kernel,candidate_firmware)
   c=json.loads((stage/'catalog.unsigned.json').read_bytes());entries=[];index=[]
   for p in c['packages']:
    raw=(stage/p['filename']).read_bytes();length=struct.unpack_from('>I',raw,8)[0];data=raw[12+length:];offset=0;files=[]
@@ -52,4 +52,4 @@ def build(source,repo,output,kernel,previous=None):
   assert (output/'catalog.unsigned.json').stat().st_size<=65536
   return {'packages':[{k:p[k] for k in ['id','version','filename','bytes','sha256']} for p in entries],'unique_files':sum(len(p['files']) for p in entries),'format':'real Debian ar/ipk; no install scripts; exact board/kernel checked by adapter'}
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--output',type=Path,required=True);p.add_argument('--kernel-id',type=Path,required=True);p.add_argument('--previous',type=Path);a=p.parse_args();print(json.dumps(build(a.source,a.repo,a.output,a.kernel_id.read_text(),a.previous),indent=2))
+ p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[1]);p.add_argument('--output',type=Path,required=True);p.add_argument('--kernel-id',type=Path,required=True);p.add_argument('--previous',type=Path);p.add_argument('--candidate-firmware',type=Path);a=p.parse_args();print(json.dumps(build(a.source,a.repo,a.output,a.kernel_id.read_text(),a.previous,a.candidate_firmware),indent=2))

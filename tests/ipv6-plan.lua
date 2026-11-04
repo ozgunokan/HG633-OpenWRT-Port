@@ -47,7 +47,7 @@ if arg[2] then
  local rules=policy.firewall("pppoe-wan","br-lan",snapshot)
  check(rules:find(":INPUT DROP",1,true) and rules:find(":FORWARD DROP",1,true),"deny unsolicited WAN traffic")
  check(rules:find("--hl-eq 255",1,true) and not rules:find("--hl-eq abc",1,true),"numeric ND hop limit")
- check(rules:find("-s "..snapshot.lan.prefix.." -j ACCEPT",1,true),"forward only delegated LAN source")
+ check(rules:find("-s "..snapshot.lan.prefix.." -j HG633_V6_OUT",1,true),"forward only delegated LAN source")
  check(not rules:find("*nat",1,true),"no NAT6")
  check(not pcall(policy.firewall,"pppoe-wan;reboot","br-lan",snapshot),"reject interface injection")
  local cfg=policy.radvd("br-lan",snapshot,false)

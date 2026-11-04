@@ -44,7 +44,16 @@ static int verify_files(const char *path,const char *signature){
 }
 static int catalog(const char *path){
  unsigned char data[65536],sig[512];struct sink a={NULL,data,0,sizeof(data),NULL},b={NULL,sig,0,sizeof(sig),NULL};
- if(fetch(BASE "catalog.json",&a)||fetch(BASE "catalog.sig",&b)||verify(data,a.used,sig,b.used))return -1;
+ const char *channel="v3";char configured[32]={0};
+ FILE *cf=fopen("/usr/share/hg633-packages/catalog-channel","r");
+ if(cf){if(!fgets(configured,sizeof(configured),cf)){fclose(cf);return -1;}fclose(cf);configured[strcspn(configured,"\r\n")]=0;
+  if(strcmp(configured,"v3")&&strcmp(configured,"v3-ipv6-52"))return -1;
+  channel=configured;
+ }
+ char catalog_url[256],signature_url[256];
+ snprintf(catalog_url,sizeof(catalog_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s/catalog.json",channel);
+ snprintf(signature_url,sizeof(signature_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s/catalog.sig",channel);
+ if(fetch(catalog_url,&a)||fetch(signature_url,&b)||verify(data,a.used,sig,b.used))return -1;
  FILE*f=create(path);if(!f){perror("create");return -1;}int ok=fwrite(data,1,a.used,f)==a.used && fflush(f)==0 && fsync(fileno(f))==0;int closed=fclose(f);if(!ok||closed){unlink(path);return -1;}return 0;
 }
 static int package(const char *name,const char *expected,const char *size,const char *path){

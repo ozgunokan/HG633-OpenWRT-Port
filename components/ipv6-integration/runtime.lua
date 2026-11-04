@@ -141,8 +141,15 @@ end
 
 local function backend()
     local b={}
+    local firewall_cache,firewall_text
     b.settings=function(desired)
-        local settings=require'luci.model.hg633wan6'
+        local fw=require'luci.model.hg633firewall'
+        local dir=fs.access(fw.active..'/firewall') and fw.active or fw.configdir
+        local text=fs.readfile(dir..'/firewall') or ''
+        if text~=firewall_text then firewall_cache=fw.read(dir);firewall_text=text end
+        desired.firewall_rules=fw.compile_ipv6(firewall_cache)
+        desired.firewall_revision=fs.readfile(fw.active..'/ipv6-revision')
+        local settings=require'luci.model.hg633wan6' 
         desired.upstream_dns=settings.selected_dns(settings.read(),desired.dns)
         local text=table.concat(desired.upstream_dns,' ')
         if fs.readfile(state..'/upstream-dns')~=text then atomic(state..'/upstream-dns',text) end
@@ -205,13 +212,17 @@ local function backend()
     return b
 end
 
-function M.monitor(wan,generation,session)
+function M.monitor(wan,generation,session,adopt)
     local c=current(wan,generation);assert(c.session==session)
-    assert(fs.mkdir(state.."/worker.lock",700),"Another IPv6 worker owns this generation")
+    if adopt then
+        local old=(fs.readfile(state..'/worker.pid') or ''):match('^%d+$')
+        assert(old and not fs.access('/proc/'..old) and fs.access(state..'/worker.lock'),'Only a stopped recorded worker can be adopted')
+    else assert(fs.mkdir(state.."/worker.lock",700),"Another IPv6 worker owns this generation") end
     atomic(state.."/worker.pid",tostring(nixio.getpid()))
     local b=backend()
     local engine=component("engine").new(component("plan"),component("policy"),b,wan,"br-lan")
     local ok,err=pcall(function()
+        if not adopt then
         sysctl("lo","disable_ipv6",0)
         enable("br-lan",false)
         enable(wan,wan=="pppoe-wan")
@@ -221,6 +232,7 @@ function M.monitor(wan,generation,session)
         assert(require'luci.model.hg633wan6'.validate(options))
         run("HG633_IPV6_RUN="..id(generation).." HG633_IPV6_SESSION="..id(session).." "..root.."odhcp6c -N "..q(options.ipv6_address).." -P "..q(options.ipv6_pd=='auto' and '0' or options.ipv6_pd).." -s /usr/share/hg633-routing/ipv6-odhcp6c-hook.sh "..q(wan).." >"..state.."/odhcp6c.log 2>&1 </dev/null & echo $! >"..state.."/odhcp6c.pid")
         nixio.nanosleep(0,200000000)
+        end
         local pid=(fs.readfile(state.."/odhcp6c.pid") or ""):match("^%d+")
         assert(owned(pid,root.."odhcp6c"),"DHCPv6 client did not start")
         while not fs.access(state.."/stop") do

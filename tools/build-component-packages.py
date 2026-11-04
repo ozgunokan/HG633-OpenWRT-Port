@@ -9,7 +9,13 @@ def ownership(policy,path):
  for rule in policy['rules']:
   if matcher(rule['pattern']).search(path):return rule['package']
  return policy['default']
-def build(source,repo,output,kernel):
+def build(source,repo,output,kernel,candidate_firmware=None):
+ candidate={}
+ if candidate_firmware:
+  raw=candidate_firmware.read_bytes();review=json.loads((repo/'components/ipv6-integration/manifest.json').read_bytes())['private_firmware_matching_live_payload']
+  assert hashlib.sha256(raw).hexdigest()==review['sha256'] and len(raw)==review['bytes'],'Unreviewed candidate firmware'
+  n=struct.unpack_from('>I',raw,8)[0];m=json.loads(raw[12:12+n]);assert m['target_kernel']==kernel.strip(),'Candidate kernel mismatch'
+  candidate={f['path']:f['sha256']for f in m['files']}
  producer=runpy.run_path(str(repo/'main/application-package.py'));allowed=producer['allowed']
  policy=json.loads((source/'usr/share/hg633-packages/policy.json').read_bytes());assert policy['format']==1
  specs={p['id']:p for p in policy['packages']};groups={id:[] for id in specs};blobs={id:[] for id in specs}
@@ -21,7 +27,8 @@ def build(source,repo,output,kernel):
   assert not path.is_symlink() and rel not in seen;seen.add(rel)
   assert rel!='usr/share/hg633-routing/wifi-rf.json' and not rel.startswith(('etc/','root/'))
   data=path.read_bytes();digest=hashlib.sha256(data).hexdigest();reviewed=repo/'main/payload'/rel
-  if 'main/payload/'+rel in pins:assert pins['main/payload/'+rel]==digest,'Pinned input differs: '+rel
+  if rel in candidate:assert candidate[rel]==digest,'Candidate payload differs: '+rel
+  elif 'main/payload/'+rel in pins:assert pins['main/payload/'+rel]==digest,'Pinned input differs: '+rel
   else:assert reviewed.is_file() and reviewed.read_bytes()==data,'Unreviewed input: '+rel
   assert len(data)<=2097152
   owner=ownership(policy,rel);assert owner in specs

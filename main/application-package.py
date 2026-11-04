@@ -4,7 +4,7 @@ import argparse, json, hashlib, struct, re
 MAGIC=b'HG633AP1'
 def allowed(p):
  if len(p)>180 or not re.fullmatch(r'[A-Za-z0-9_./-]+',p) or p.startswith('/') or '//' in p or any(x in ('.','..') for x in p.split('/')) or p.endswith('/'):return False
- if p in ('usr/lib/lua/luci/view/admin_system/packages.htm','usr/share/hg633-packages/policy.json','usr/share/hg633-packages/core-abi','usr/share/hg633-packages/network-abi','opt/zapret/nfq/nfqws') or re.fullmatch(r'opt/zapret/files/fake/[A-Za-z0-9_.-]+\.bin',p):return True
+ if p in ('usr/lib/lua/luci/view/admin_system/packages.htm','usr/share/hg633-packages/policy.json','usr/share/hg633-packages/core-abi','usr/share/hg633-packages/network-abi','usr/share/hg633-packages/catalog-channel','opt/zapret/nfq/nfqws') or re.fullmatch(r'opt/zapret/files/fake/[A-Za-z0-9_.-]+\.bin',p):return True
  if p=='lib/modules/hg633_factory_ro.ko':return True # Fixed read-only reader, exact package kernel identity still required.
  if p=='usr/share/hg633-routing/wifi-rf.json':return False # Per-board RF calibration is a private device input.
  if any(x in p for x in ('upgrade','firmware','hg633-sha256','hg633-main-flash')):return False

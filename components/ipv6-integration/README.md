@@ -156,10 +156,31 @@ configuration path, not ISP connectivity on DSL. Live DSL IPv6 remains pending;
 ADSL/ATM is still explicitly disabled/unqualified. In bridge mode the downstream
 router owns PPP/IPv6; HG633 does not start the routed IPv6 client.
 
-Outstanding integration scope: the public feed is still #49, with exact-kernel
-checks preventing its use on #52; a #52 catalog is needed. Custom firewall and
-port-forward UI rules are IPv4-only; IPv6 uses a separate deny-by-default base
-policy. Current simplest.qos queues cover both families, while optional
-simple.qos DSCP classifiers are IPv4-only. Do not describe those optional areas
-as fully dual-stack-qualified. This audit did not change live firewall, PPP,
-SNR, Wi-Fi, SQM, persistent user settings or package installations.
+### Completion of optional integration (2026-11-04)
+
+The separate signed `v3-ipv6-52` Software catalog supplies eight individual IPKs
+for the exact #52 kernel; the original #49 `v3` channel is preserved. The stock
+OpenWrt Software UI and Update lists flow remain in use. Catalog signatures,
+package hashes, board/kernel identity and file ownership are checked before
+installation. The per-candidate marker selects the channel; it does not change
+the #49 reproduction baseline. Private firmware and calibration are not public.
+
+Custom firewall rules now select IPv4 or IPv6. IPv6 rules support LAN-to-WAN,
+WAN-to-LAN and router input, with strict canonical IPv6 CIDRs and a separate
+WAN IPv6 echo setting. Essential ICMPv6/ND/DHCPv6 and established traffic stay
+in the base policy. Forward rules are restricted to the delegated LAN prefix;
+IPv6 port forwarding/NAT is not introduced. Save keeps a pending draft, and
+guarded Apply waits for the IPv6 worker to acknowledge the firewall revision.
+The boot path does not wait before the worker exists. A live source-bound TCP
+DROP rule was saved/applied/confirmed, blocked only the chosen new test flow,
+and was restored afterward without changing PPP, DHCPv6 or radvd processes.
+
+Optional `simple.qos` DSCP filters now classify IPv6 traffic-class bits as well
+as IPv4 TOS, ignoring ECN. 768 model assertions and temporary nonmatching native
+filters in both directions passed. The existing `simplest.qos` configuration
+and rates were retained. `--adopt` allows a controlled worker-code handover
+without restarting PPP/DHCPv6/RA; normal cold starts still use `--monitor`.
+
+See `tests/reports/ipv6-completion-20261104.json` for final publication and live
+verification. Real DSL IPv6, ADSL/ATM, physical bridge IPv6, wireless-client
+IPv6 and generic fresh DATA installation remain outside this qualification.
