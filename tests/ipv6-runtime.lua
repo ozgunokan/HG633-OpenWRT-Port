@@ -87,6 +87,22 @@ check(files["/proc/sys/net/ipv6/conf/default/disable_ipv6"]=="1" and files["/pro
 check(files["/proc/sys/net/ipv6/conf/all/forwarding"]=="0","previous IPv6 sysctls restored")
 check(commands[#commands]:find("restore --modprobe=/bin/true <"..tmp.."/filter.before",1,true),"filter restored only after IPv6 disabled")
 check(not files[tmp.."/config.json"],"generation removed after successful stop")
+runtime.prepare("pppoe-wan","12345678")
+runtime.sync_ppp("pppoe-wan","12345678")
+check(json.decode(files[tmp.."/status.json"]).state=="WAITING_IPV6CP","PPP client waits for a negotiated link-local")
+files["/sys/class/net/pppoe-wan/ifindex"]="9\n"
+files["/proc/net/if_inet6"]=files["/proc/net/if_inet6"].."fe800000000000000000000000000003 09 40 20 80 pppoe-wan\n"
+runtime.sync_ppp("pppoe-wan","12345678")
+check(json.decode(files[tmp.."/config.json"]).ppp_index=="9","negotiated PPP instance captured before client launch")
+local detached=0
+runtime.detach=function()detached=detached+1;dirs[tmp.."/worker.lock"]=nil end
+dirs[tmp.."/worker.lock"]=true;files["/sys/class/net/pppoe-wan/ifindex"]="10\n"
+runtime.sync_ppp("pppoe-wan","12345678")
+check(detached==1 and json.decode(files[tmp.."/config.json"]).ppp_index=="10","PPP recreation replaces the owned DHCPv6 session")
+dirs[tmp.."/worker.lock"]=true;files["/sys/class/net/pppoe-wan/ifindex"]=nil
+runtime.sync_ppp("pppoe-wan","12345678")
+check(detached==2 and json.decode(files[tmp.."/status.json"]).state=="WAITING_IPV6CP","PPP loss stops the client and waits")
+check(not pcall(runtime.sync_ppp,"pppoe-wan","00000000"),"stale PPP watcher cannot launch a client")
 for _,s in ipairs(commands) do check(not s:match("^iptables ") and not s:match("^ifconfig ") and not s:match("^route "),"no IPv4 networking command") end
 io.open=real_open
 print("IPV6_RUNTIME_MOCK_TESTS_PASSED="..count)

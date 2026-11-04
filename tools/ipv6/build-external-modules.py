@@ -55,7 +55,9 @@ def main():
         'mss': (project/'hg633-pppoe-mss',
                 ['mss_target.c','include/linux/netfilter/xt_TCPMSS.h'],
                 'obj-m += xt_TCPMSS.o\nxt_TCPMSS-y := mss_target.o\nccflags-y += -I$(src)/include\n'),
-        'nand': (project/'hg633-storage-integration/nand-module',
+        # The earlier storage-only adapter lacks MAIN maintenance controls.
+        # Retain the current firmware updater's bounded boot/tag recovery ABI.
+        'nand': (project/'hg633-main-current/development-firmware/nand-maintenance',
                  ['hi_nand.c','hi_nand_drv.c','hi_nand_bbt.c','hi_nand_util.c','hi_nand_mtd.c','hi_nand_check.c','hi_nand_drv.h','hg633_ro_config.h','hg633_test_guard.h','Makefile'], None),
         'ubi': (project/'hg633-ubi-stage/ubi', None, None),
         'factory': (repo/'components/factory-wifi', ['factory_ro.c','Makefile'], None),
@@ -80,6 +82,9 @@ def main():
         logtext = (out/(group+'.log')).read_text(errors='replace')
         assert result.returncode==0 and not re.search(r'undefined!|ERROR:',logtext), logtext[-6000:]
         for ko in sorted(dst.glob('*.ko')):
+            if group=='nand':
+                raw=ko.read_bytes()
+                assert b'parm=main_access:' in raw and b'parm=main_write_enable:' in raw, 'MAIN maintenance controls missing from DATA adapter'
             modules[group+'/'+ko.name] = {'bytes': ko.stat().st_size, 'sha256': sha(ko)}
             built.append(ko)
     available=set(exported)

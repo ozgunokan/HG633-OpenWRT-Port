@@ -1,4 +1,12 @@
-# IPv6 feasibility: read-only inspection, 2026-11-02
+# IPv6 research and hardware qualification
+
+Current owner-device status (2026-11-04): **#52 installed; Ethernet PPPoE IPv6 and
+wired LAN IPv6 verified**, including HTTPS, DHCPv6 renewal and reboot autostart.
+The source `main/payload` remains the #49 reproduction baseline; use the candidate
+overlay for #52. [Current evidence](../tests/reports/ipv6-live-20261104.json),
+[build and lifecycle](../components/ipv6-integration/README.md).
+
+## Initial read-only inspection, 2026-11-02
 
 IPv6 is not implemented or enabled in the maintained image. No production configuration, PPP option, module, route, firewall rule or live service was changed during this inspection. No new PPP session or IPv6CP negotiation was started. The existing PPP interface remained UP/RUNNING and the boot identity was unchanged before/after inspection. This is a feasibility assessment, not end-to-end qualification.
 
@@ -83,3 +91,41 @@ boot, opaque vendor/Wi-Fi compatibility, IPv4 regression, IPv6CP, ISP RA/PD/NA,
 LAN SLAAC/DNS/PMTU, lease renewal and reconnect remain unqualified. The public
 #49 package feed was intentionally unchanged. IPv6-specific Zapret/SQM and hardware
 acceleration need their own qualification; this candidate does not claim them.
+
+
+## Corrected #52 installed and tested, 2026-11-04
+
+The owner explicitly authorized Ethernet-only installation and TTL recovery if an
+untested kernel failed. Pre-flash inspection caught a regression in #51: its
+rebuilt DATA adapter was taken from the old storage-only tree, so MAIN maintenance
+parameters were absent. #51 was cancelled while PREPARED and never flashed.
+The builders now use the current bounded maintenance adapter and reject a missing
+MAIN recovery ABI before packaging. The guard test passed1001024 span checks plus
+page-boundary checks. #52 boot/tag CRC and extraction checks passed, then the
+existing updater installed and confirmed #52 with private #49 backups on PC/VM.
+
+The first full IPv6 apply exposed an old-pppd incompatibility: custom IPv6 script
+options were unrecognized. IPv4 was restored, the unsupported options removed,
+and the existing PPP watcher adapted to negotiated link-local/interface-index
+lifecycle. Stock canonical PPP scripts were preserved. The installed source then
+obtained IPv6CP/WAN addressing and PD, advertised a LAN /64, and passed IPv6 router
+ping and direct Windows-Ethernet IPv6 HTTPS to Cloudflare and Google with verified
+TLS certificates/hostnames. A256KiB TLS transfer passed. Forced DHCPv6 renewal
+produced an updated snapshot with the same PPP process and IPv4 still CONNECTED.
+A subsequent real reboot changed boot identity and restored IPv6 automatically;
+both HTTPS tests passed again.
+
+Read-only MAIN backup under #52 matched its packaged boot/tag hashes, with the
+write window0 throughout that test. All227 live package files match the refreshed
+private package, and26 selected pre-existing Wi-Fi/SNR/LAN/etc config files match
+the before-installation backup. The source tests now pass222 Lua assertions and
+two form tests. The actual DATA GC emitted one CRC notice per observed #52 boot;
+its origin is not established. No kernel Oops/panic or unknown module symbols were
+seen. File hash checks passed and no unrelated filesystem repair was attempted.
+
+See [#52 review](../kernel/candidates/ipv6-52/review.json) and
+[sanitized live evidence](../tests/reports/ipv6-live-20261104.json). Personal firmware,
+keys, RF and raw client logs remain private. The public #49 package feed is unchanged;
+DSL/Wi-Fi-client/bridge IPv6, IPv6-specific SQM/Zapret and long-term qualification
+remain separate work. The maintained source baseline is not mislabeled as a
+fresh-install #52 image.

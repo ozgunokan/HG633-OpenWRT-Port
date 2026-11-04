@@ -1,35 +1,39 @@
 {
   "format": 1,
-  "scope": "Isolated IPv6 integration and private #51 candidate; production #49 unchanged",
+  "scope": "Owner device #52 installed; Ethernet PPPoE and wired LAN IPv6 verified. Reviewed #49 source baseline retained for overlay reproduction.",
   "source_files": {
-    "components/ipv6-integration/engine.lua": "78555564cb0eb598d978cb422dceaed8cc04c81a5d63a17fc8f3bad30ac8d14f",
+    "components/ipv6-integration/engine.lua": "54413e708a77db8b0150708739194526e12a524e83e681004e976cd07efaa919",
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "80f191840c6edc80a2e61d8e522181207bfbbb8bada761e4d6e6487361e27f1e",
-    "components/ipv6-integration/README.md": "48d32dbb861c39826576f6402fb552c56236f3c632ed2b00fa958f66249204f4",
-    "components/ipv6-integration/runtime.lua": "ca47ef7b4225477b108ac8d41619810b430de11b5f4b8d03e3d54a8b4635d3a8",
+    "components/ipv6-integration/README.md": "ee7cd2cb7795b98f86aa45807a653afad1a4cbad02b959e850275b85450389eb",
+    "components/ipv6-integration/runtime.lua": "7958e09b9f674352a4b927ce543867f150560d64ac8dfa2e130b83793b24866e",
     "components/ipv6-integration/service.lua": "baac1ff07828e735232d5847c25745de4422639fbed47fe449a75a5eba00aea2",
-    "kernel/candidates/ipv6-51/review.json": "0af857de07ae71f539d81b47d62aa7bfaeff8a355c40bedb929b2ea4430c729d",
+    "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
+    "firmware/prepare-driver.py": "523787192597479805b9bfa2d38bd2d9ed9fb60521910f6a80b0c556101753d9",
+    "kernel/candidates/ipv6-51/review.json": "fd193d797bef72edc90e6588da8e49b57fb92c9b1879fd9f7e81396121ea406b",
+    "kernel/candidates/ipv6-52/review.json": "e5601ee83259b858e48c3f2f6eeede4acd8ac64cfd4647192f44a20b443d9e8b",
     "tests/ipv6-form.js": "209249fe1dc6be649fb83b1abc905b61e853e0433dbfec9e91ac2f437b58c6f2",
-    "tests/ipv6-lifecycle.lua": "09dd46372a918f76238cc4a074811e5f37cf09abe8c3124aa2a7d7e3db668f0e",
-    "tests/ipv6-overlay.lua": "b6052c9909672d514800dc5494f4ef939fe4a767a04aae62b90c448f6ad1171e",
+    "tests/ipv6-lifecycle.lua": "27a61884afd51b6e900f1b2fe97c40986ea8e0c4e2c943da2e4bf1c8a4174f6c",
+    "tests/ipv6-overlay.lua": "f6e69c710bf6648ead25172d81e395b9b4edf45cb86a11969b5c45a48fd919e4",
     "tests/ipv6-plan.lua": "d961c77d62789144eaf98a714249fe3062c23ab94b0006d5fe5a62193f3ea6fe",
-    "tests/ipv6-runtime.lua": "2bdec725858d65b79269e4323fafeea5514dbfb60dd211f52fc93fdaac57c3f7",
-    "tools/ipv6/build-external-modules.py": "12cf3e369f0fd7a2b8bf2c993b55edd40c5e406ca1f6317a17cc098c60558a09",
-    "tools/ipv6/complete-private-kernel.py": "2398f1cf6f4d1583a230846771e023f687eb614504ae972383f7911de72f434b",
+    "tests/ipv6-runtime.lua": "450f28062a955523c253f8767782e6efb2427d5897bff8fc675c5f2a4df9f45f",
+    "tests/reports/ipv6-live-20261104.json": "f47b617db8d4cd02078c1b8c1689b46983bbe6bd998c9ab6d30ffb57a84dbe41",
+    "tools/ipv6/build-external-modules.py": "cc6957606fc6435a3ca4a526af2ee313cebcd6b0d743b891ac00a5c4ed62ce10",
+    "tools/ipv6/complete-private-kernel.py": "a7ee50c783cefdf370984a3cd7920bcecbb198c7ec6121946407489b2e26989f",
     "tools/ipv6/package-integrated-kernel.py": "d82f7bfdea137acb00662958bee569d4dab4d3f7d51728adb3e8edba47ee64ff",
-    "tools/ipv6/prepare-integration-overlay.py": "718cceaf867701341631d869f80b16a8c4dbd85c5c379342679bff071d015a97",
-    "tools/ipv6/stage-private-candidate.py": "7b2f450b040d946a8c1efe31359c4872746f71633b8790afc8282824744f3f98"
+    "tools/ipv6/prepare-integration-overlay.py": "9e6511cf4bdef67a691f1c9a1f86a76e28acf99d34f86e99acd60919a1813409",
+    "tools/ipv6/stage-private-candidate.py": "159aeb2674779cfd8c4462782de7a8b49670e4969ec1027627d36e8823279fdb"
   },
   "zImage": {
-    "sha256": "ba1b86c48d59efe3d01183c4947dd6f28bf70052a512a7ccf3eecbc77bae015a",
-    "bytes": 3685360
+    "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
+    "bytes": 3686892
   },
-  "private_firmware_candidate": {
-    "file": "HG633-IPv6-51-CANDIDATE.bin",
-    "bytes": 9428548,
-    "sha256": "40d39fab233175a5ca8b62a99c76ca87f2f800845518a9a6d01bac808ab277a2",
-    "release": "ipv6-51-candidate",
+  "private_firmware_matching_live_payload": {
+    "file": "HG633-IPv6-52-CANDIDATE.bin",
+    "bytes": 9429981,
+    "sha256": "a1d4cfb960b88b69a66c66941ce116cf82c8878d14a684e002b99a5414293622",
+    "release": "ipv6-52-candidate",
     "application_and_module_files": 227,
     "native_kernel_modules": 29,
     "boot_bytes": 4194304,
@@ -38,7 +42,9 @@
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false
   },
-  "hardware_qualified": false,
-  "fresh_source_only_install_build_claimed": false,
+  "hardware_booted": true,
+  "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
+  "complete_hardware_qualification": false,
+  "generic_fresh_install_image_claimed": false,
   "private_inputs_required": true
 }

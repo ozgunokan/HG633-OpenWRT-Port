@@ -21,6 +21,8 @@ def main():
     integrated, mods, ppp, overlay, out = a.integrated, a.maintained, a.pppoe, a.overlay, a.output
     assert not out.exists(), 'Use a new private output directory'
     kr = json.loads((integrated/'report.json').read_bytes())
+    adapter=(integrated/'bootstrap/lib/modules/hg633_data_ubi.ko').read_bytes()
+    assert b'parm=main_access:' in adapter and b'parm=main_write_enable:' in adapter, 'Candidate cannot preserve network firmware rollback'
     mr = json.loads((mods/'report.json').read_bytes())
     pr = json.loads((ppp/'build-report.json').read_bytes())
     om = json.loads((overlay/'overlay-manifest.json').read_bytes())
@@ -90,9 +92,11 @@ def main():
     fw=runpy.run_path(str(repo/'main/firmware-package.py'))
     boot=integrated/'boot'
     source_kernel=(repo/'main/kernel-id.txt').read_text().strip()
+    label=kr['kernel_version'].split(' #',1)[1].split()[0]
+    assert label.isdigit()
     report=fw['build'](payload,repo/'main',boot/'main-ipv6-rootfs.jffs2',boot/'main-ipv6-tag.bin',
                        prod/'private/main-tag.bin',source_kernel,kr['kernel_version'],
-                       'ipv6-51-candidate',out/'HG633-IPv6-51-CANDIDATE.bin')
+                       'ipv6-'+label+'-candidate',out/('HG633-IPv6-'+label+'-CANDIDATE.bin'))
     package=out/report['file']
     raw=package.read_bytes();length=int.from_bytes(raw[8:12],'big')
     manifest=json.loads(raw[12:12+length]);included={f['path'] for f in manifest['files']}

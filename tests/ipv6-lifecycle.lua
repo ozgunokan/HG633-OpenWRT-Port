@@ -52,4 +52,12 @@ saved=nil;actions={};b.add=record("add")
 e=engine.new(plan,policy,b,"pppoe-wan","br-lan")
 e.reconcile({RA_ADDRESSES="2001:db8::123/64,90,120,0,0",RA_ROUTES="2001:db8::/64,,60,256"},"ra-updated",200,200)
 check(next(saved.routes)==nil,"SLAAC connected route is not duplicated or independently owned")
+saved=nil;actions={}
+e=engine.new(plan,policy,b,"pppoe-wan","br-lan")
+e.reconcile({PREFIXES="2001:db8:100::/56,90,120,45,72",PPP_READY="1"},"bound",300,300)
+check(current.state=="ROUTED","IPv6CP point-to-point default works without ISP RA default")
+local found=false;for _,r in pairs(saved.routes) do if r.destination=="0:0:0:0:0:0:0:0/0" and not r.gateway then found=true end end
+check(found,"PPP fallback default is journaled, not a foreign route replacement")
+e.reconcile({PREFIXES="2001:db8:100::/56,90,120,45,72",PPP_READY="0"},"updated",301,301)
+check(current.state=="PREFIX_WITHOUT_DEFAULT" and next(saved.routes)==nil,"IPv6CP loss withdraws PPP fallback")
 print("IPV6_LIFECYCLE_TESTS_PASSED="..count)

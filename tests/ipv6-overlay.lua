@@ -20,9 +20,10 @@ check(opts:find("\nnoipv6\n",1,true),"disabled PPP explicitly declines IPv6CP")
 c.ipv6="1"
 opts=wan.pppoptions(c,"12345678")
 check(opts:find("\n+ipv6\n",1,true) and opts:find("ipv6cp-use-ipaddr",1,true),"IPv6CP options")
-check(opts:find("ipv6-up-script /usr/share/hg633-routing/ppp6-up.sh",1,true),"IPv6CP up hook")
-check(opts:find("ipv6-down-script /usr/share/hg633-routing/ppp6-down.sh",1,true),"IPv6CP down hook")
-if not wan.ipv6_supported() then check(not wan.validate(c),"wrong kernel refuses IPv6 activation") end
+check(not opts:find("ipv6-up-script",1,true),"old pppd has no custom IPv6 up-script option")
+check(not opts:find("ipv6-down-script",1,true),"old pppd has no custom IPv6 down-script option")
+if not wan.ipv6_supported() then check(not wan.validate(c),"wrong kernel refuses IPv6 activation")
+else check(wan.validate(c),"matching kernel accepts IPv6 selection") end
 c.protocol="bridge";check(not wan.validate(c),"bridge does not start a routed DHCPv6 client")
 c.ipv6="garbage";check(not wan.validate(c),"reject malformed IPv6 selection")
 c.ipv6=nil;c.protocol="dhcp"

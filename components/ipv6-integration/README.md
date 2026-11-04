@@ -1,74 +1,78 @@
-# Isolated IPv6 integration candidate
+# HG633 IPv6 integration (#52)
 
-Status: source overlay and private #51 firmware candidate assembled; **not installed,
-booted or qualified on HG633**. Production remains #49. IPv6 is disabled by default.
-This directory is not a claim that a source-only checkout builds a fresh image.
-Existing documented vendor, recovery, toolchain and production inputs are required.
+**Owner hardware status, 2026-11-04:** #52 was installed and confirmed over Ethernet
+with explicit owner authorization. Ethernet-WAN PPPoE IPv6CP, DHCPv6-PD, a LAN /64,
+Windows SLAAC/default route, verified IPv6 HTTPS, renewal and reboot autostart
+passed. IPv4 remains connected. See [hardware results](../../tests/reports/ipv6-live-20261104.json).
+
+The reviewed `main/payload` remains the #49 reproduction baseline. The isolated
+overlay tools create the installed #52 source counterpart without overwriting that
+baseline. This is not a generic fresh-install image: the documented owner-local
+vendor, recovery, compiler and production inputs are still required. Personal
+images, keys, RF calibration and raw client logs are never repository inputs.
 
 ## Lifecycle
 
-- `prepare-integration-overlay.py` creates a separate source overlay. It does not
-  modify the reviewed production payload. WAN gains Disabled/Automatic IPv6,
-  saved through the existing pending-changes transaction. Bridge forces it off;
-  bridged IPv6 belongs to the downstream router.
-- Routed PPP adds IPv6CP and distinct IPv6 up/down hooks. The current pppd accepted
-  these options in plugin-assisted dryrun; no PPP session was started by that test.
-- Before pppd creates its interface, the runtime installs an IPv6-only deny policy,
-  then enables `all/default.disable_ipv6`. Existing LAN/WAN devices are separately
-  enabled. Loopback `::1` is initialized through the owned address journal without
-  bouncing the interface. This order addresses the Linux 2.6.30 IPv6CP `EACCES` problem.
-- DHCP hooks publish bounded, atomic full snapshots; they never change networking
-  or hold a long-running lock. One worker reconciles journaled addresses/routes,
-  remaining monotonic lifetimes, PD exclusions, LAN /64 and radvd announcements.
-  Prefix loss and renumbering withdraw the old advertisement before address removal.
-- INPUT/FORWARD default to DROP, with established traffic, DHCPv6, essential
-  ICMPv6, hop-limit-255 ND and delegated-LAN forwarding permitted. There is no NAT6.
-  `odhcp6c` supplies userspace RA routes; kernel RA acceptance stays disabled.
-- Only journaled resources are removed. Refused EEXIST additions do not become
-  owned. SLAAC's implicit connected route is not duplicated. Stop disables IPv6 on
-  existing and future devices before restoring the saved filter and sysctls.
-- `ip` must see basename `ip`; the package's executable lives at
-  `/usr/sbin/hg633-ipv6-ip`, with an owned symlink under the private runtime directory.
-  All files fit the **existing** updater path/mode contract; no whitelist was widened.
+- `prepare-integration-overlay.py` creates a separate source overlay. WAN gains
+  Disabled/Automatic IPv6 through the existing saved-changes transaction. Bridge
+  disables this routed service; the downstream router owns bridged IPv6.
+- PPPd2.4.4 accepts `+ipv6` and `ipv6cp-use-ipaddr` but **does not accept** the newer
+  `ipv6-up-script`/`ipv6-down-script` options. The existing PPP supervisor instead
+  observes the negotiated link-local and interface index. Interface loss/recreation
+  detaches the old DHCPv6 client and creates a new owned session. Stock `/etc/ppp`
+  scripts are preserved. An owned point-to-point default also covers PPP providers
+  which delegate a prefix without advertising an RA default.
+- Before pppd creates its interface, an IPv6-only deny policy is installed, then
+  `all/default.disable_ipv6` are cleared. Existing interfaces are separately enabled.
+  Owned `::1` is initialized without bouncing lo. This ordering avoids2.6.30 IPv6CP
+  `EACCES`; kernel RA acceptance stays off and odhcp6c supplies RA routes.
+- Short DHCP hooks atomically publish bounded full snapshots and hold no persistent
+  lock. One worker owns journaled addresses/routes, monotonic remaining lifetimes,
+  PD exclusions, LAN /64, radvd and RDNSS. Renumbering/loss withdraws the old
+  advertisement before address removal. Existing kernel-connected SLAAC routes
+  are not duplicated, and EEXIST refusals do not acquire ownership.
+- INPUT/FORWARD default to DROP, with established traffic, DHCPv6, essential ICMPv6,
+  hop-limit-255 ND and delegated-LAN forwarding. No NAT6. Stop disables existing
+  and future IPv6 interfaces before restoring the saved filter/sysctls.
+- iproute2 requires basename `ip`; its packaged executable uses the existing
+  approved HG633 sbin path and an owned private basename-ip symlink. No updater
+  path whitelist was widened.
 
-## Reproduction with the owner's existing VM inputs
+## Build with the owner's existing VM inputs
 
-On Ubuntu, from `~/hg633/HG633-OpenWRT-Port`:
+From `~/hg633/HG633-OpenWRT-Port` on Ubuntu:
 
-1. Run `tools/ipv6/build-external-modules.py` against the reviewed #50 tree with a
-   new output path. Run `components/pppoe/build_modules_vm.py` similarly. Actual
-   retained vendor exports are read; no fake import stubs are generated.
-2. `tools/ipv6/complete-private-kernel.py` clones #50 into a new private output,
-   substitutes the rebuilt DATA/UBI modules in its own bootstrap, and builds #51.
-   #49, #50 and production boot/tag inputs are hash-checked and remain unchanged.
-3. Rebuild external and PPP/VLAN modules against that #51 tree. The bootstrap
-   DATA/UBI module bytes must equal these final module outputs.
-4. `tools/ipv6/package-integrated-kernel.py --report PRIVATE/report.json` uses the
-   existing owner-local HiBoot/JFFS2 helpers. It checks sizes, CRCs, protected tag
-   fields and byte-identical extracted uImage. Private images are never Git inputs.
-5. Generate a new source overlay with `prepare-integration-overlay.py --output NEW`.
-   Assemble it and the pinned userspace/modules with `stage-private-candidate.py`.
-   Run each tool's `--help` for its required private paths. The existing HG633FW1
-   builder supplies bounded paths, source/target identity and rollback metadata.
-6. Run `python3 tools/check-source.py`, `python3 tools/ipv6/check-source-pins.py`,
-   the Lua tests `tests/ipv6-{plan,lifecycle,runtime,overlay}.lua`, and the two form
-   tests (`tests/ipv6-form.js`, `tests/dsl/bridge-form.js`) against the new overlay.
+1. `build-external-modules.py` builds in a new directory against the reviewed #50
+   kernel. **NAND must come from the current `development-firmware/nand-maintenance`
+   inputs**, not the old storage-only adapter. Actual retained vendor exports are
+   inventoried; no import functions are faked. Build PPP/VLAN separately with
+   `components/pppoe/build_modules_vm.py`.
+2. `complete-private-kernel.py --build-number 52` clones #50 privately, embeds the
+   rebuilt DATA/UBI modules, and checks that `main_access` and `main_write_enable`
+   exist. #49, #50 and production images remain hash-checked/read-only. #51 used
+   the wrong older DATA adapter, was withdrawn and was **never flashed**.
+3. Rebuild maintained and PPP/VLAN modules against #52. Bootstrap DATA/UBI bytes
+   must match final module outputs. `package-integrated-kernel.py` checks the owner
+   HiBoot/JFFS2 format, CRCs, tag fields, size and extracted-uImage identity.
+4. Generate a new source overlay, then use `stage-private-candidate.py` to assemble
+   it with the pinned native tools and modules into the existing guarded HG633FW1
+   format. Run each tool's `--help` for its private input/output paths. The old #51
+   adapter is rejected before staging output is created.
+5. Run `python3 tools/check-source.py`, `python3 tools/ipv6/check-source-pins.py`,
+   Lua `tests/ipv6-{plan,lifecycle,runtime,overlay}.lua` and both form tests against
+   the overlay. The final source tests passed222 assertions on device Lua, including
+   a mocked OS adapter; hardware evidence is reported separately.
 
-## Evidence and remaining hardware work
+The owner accepted Ethernet-only installation risk and retained private #49 boot,
+tag and configuration backups on PC/VM. The confirmed updater also retains #49
+recovery images/files. Actual #52 read-only MAIN readback matched the packaged
+boot/tag hashes with the write window remaining0. An early kernel failure still
+requires physical recovery; UART was not attached during this installation.
 
-See `kernel/candidates/ipv6-51/review.json`. Lua parser/policy/lifecycle, mocked OS
-adapter and read-only overlay checks ran using HG633's Lua, not its IPv6 kernel.
-The existing #49 firmware validator accepted the **manifest only**. Native parser,
-argv0 and radvd configuration tests used qemu on Ubuntu. These are separate from
-kernel boot, IPv6CP, ISP RA/IA_PD/IA_NA, LAN SLAAC, DNS, MTU and renewal tests.
-
-The owner currently has **Ethernet only**. No flash or reboot was issued. The
-documented first-kernel test uses UART/HiBoot RAM boot. A DATA/userspace rollback
-cannot recover an early kernel panic; Ethernet-only bootloader recovery has not
-been established. Keep the private candidate out of the public #49 package feed.
-
-Opaque vendor/Wi-Fi modules are retained, not rebuilt from unavailable sources;
-matching vermagic, symbol resolution and layout probes do not qualify their runtime.
-IPv6 acceleration, IPv6-specific Zapret rules and IPv6 SQM classification also
-remain unqualified. Existing IPv4 routing, SNR and package configuration were not
-changed. Publish an IPv6 package catalog only after hardware qualification.
+Wi-Fi radio load/bridge membership was observed, but Wi-Fi-client IPv6, DSL IPv6,
+bridge IPv6, IPv6-specific Zapret/SQM and long-term stability remain unqualified.
+Opaque vendor module scans/vermagic are not general ABI proof. The public package
+feed still targets #49 and was not silently relabeled for #52. Publish compatible
+package catalogs separately. A pre-existing-or-unknown JFFS2 GC CRC notice is
+recorded transparently; all227 live payload files and26 selected existing config
+files passed their independent hash checks. No filesystem repair was attempted.

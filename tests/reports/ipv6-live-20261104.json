@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-04",
+  "scope": "Owner HG633, Ethernet WAN PPPoE and wired Windows LAN; not DSL IPv6 or fresh DATA qualification",
+  "active_kernel": "#52",
+  "owner_authorized_Ethernet_only_flash_and_TTL_recovery_if_needed": true,
+  "firmware_installation_confirmed": true,
+  "kernel_boots": {
+    "first_boot": true,
+    "subsequent_saved_IPv6_autostart_after_changed_boot_id": true
+  },
+  "IPv4": {
+    "WAN": "CONNECTED",
+    "router_public_ping": "2/2",
+    "DNS_A_AAAA_lookup": "passed"
+  },
+  "IPv6": {
+    "IPv6CP_linklocal_and_WAN_global_address": "obtained",
+    "DHCPv6_prefix_delegation": "obtained",
+    "LAN_advertised_prefix_length": 64,
+    "Windows_Ethernet_SLAAC_and_default_router": "obtained automatically",
+    "router_public_ping": "3/3",
+    "post_reboot": {
+      "IPv6_autostart_after_changed_boot_id": true,
+      "saved_ipv6": "1",
+      "IPv4_WAN": "CONNECTED",
+      "IPv6_state": "ROUTED",
+      "HTTPS": [
+        {
+          "host": "one.one.one.one",
+          "IPv6": true,
+          "source_in_HG633_prefix": true,
+          "TLS": "TLSv1.3",
+          "certificate_and_hostname_verified": true,
+          "HTTP": "HTTP/1.1 200 OK"
+        },
+        {
+          "host": "dns.google",
+          "IPv6": true,
+          "source_in_HG633_prefix": true,
+          "TLS": "TLSv1.3",
+          "certificate_and_hostname_verified": true,
+          "HTTP": "HTTP/1.1 200 OK"
+        }
+      ]
+    },
+    "renewal": {
+      "renewal_event": "updated",
+      "new_snapshot_received": true,
+      "same_PPP_process": true,
+      "IPv4_WAN": "CONNECTED",
+      "IPv6_state": "ROUTED"
+    },
+    "large_HTTPS_transfer": {
+      "host": "speed.cloudflare.com",
+      "IPv6_from_HG633_Ethernet_address": true,
+      "certificate_and_hostname_verified": true,
+      "TLS": "TLSv1.3",
+      "HTTP": "HTTP/1.1 200 OK",
+      "download_body_bytes": 262144,
+      "seconds": 0.222,
+      "result": "large_TLS_stream_passed"
+    },
+    "radvd_old_kernel_poll_compatibility_observation": {
+      "radvd_observation_seconds": 2,
+      "CPU_ticks_delta": 0,
+      "same_owned_process": true
+    },
+    "filter_INPUT_FORWARD": "DROP; required ND/DHCPv6/ICMPv6 and delegated LAN forwarding installed",
+    "NAT6": false
+  },
+  "readback": {
+    "all_live_firmware_payload_files_match_refreshed_private_package": 227,
+    "critical_existing_config_files_unchanged": 26,
+    "MAIN_boot_sha256": "33b1b51d5ebf9bc1b991938f2a69e22af5576d99bdd6d5ca196f6796e5b92f9a",
+    "MAIN_tag_sha256": "4d6ad3ab9a96f0a211df5737eb25fefcc7b2cd7beeb6d2def3beaa6d598a8942",
+    "read_only_MAIN_backup_helper_under_52": "passed",
+    "MAIN_write_window_after_tests": 0,
+    "SNR_target_included_in_config_comparison": true
+  },
+  "recovery": {
+    "before_49_boot_tag_and_configuration_backups": "verified on owner PC and VM; private; not published",
+    "previous_49_images_and_changed_files": "retained by confirmed firmware updater"
+  },
+  "anomalies": {
+    "JFFS2_GC_CRC_notices_per_observed_52_boot": 1,
+    "reporting_process": "jffs2_gcd_mtd1",
+    "current_payload_and_critical_config_hash_checks": "passed",
+    "origin": "not determined; no filesystem repair attempted",
+    "kernel_oops_or_panic_observed": false,
+    "unknown_module_symbols_observed": false
+  },
+  "not_qualified": [
+    "DSL/ATM IPv6",
+    "bridge IPv6 end-to-end",
+    "Wi-Fi client IPv6 end-to-end",
+    "IPv6-specific Zapret and SQM classification",
+    "fresh DATA installation",
+    "long-term stability",
+    "public package feed transition from #49"
+  ],
+  "public_client_logs_credentials_addresses_RF_or_binaries_included": false
+}

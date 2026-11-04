@@ -10,6 +10,7 @@ def main():
     p.add_argument('--project',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--modules',type=Path,required=True)
+    p.add_argument('--build-number',type=int,default=52)
     a=p.parse_args();project=a.project.resolve();out=a.output.resolve();mods=a.modules.resolve()
     cand=project/'hg633-ipv6-kernel';review=project/'hg633-ipv6-review'
     expected='db812950b0e9baa162366ce09a180591326a2b9805e300c9b4d9c7a69eda04ff'
@@ -20,12 +21,16 @@ def main():
     keep=[cand/'.config',cand/'vmlinux',cand/'Module.symvers',cand/'arch/arm/boot/zImage',project/'hg633-main-current/private/main-tag.bin',project/'hg633-main-current/private/main-rootfs.jffs2']
     before={str(x):sha(x) for x in keep}
     assert not out.exists(),'Use a new output directory'
+    assert a.build_number>=52, 'Use a distinct build identity for corrected maintenance candidates'
     out.mkdir(parents=True,mode=0o700)
     kernel=out/'kernel';bootstrap=out/'bootstrap'
     shutil.copytree(cand,kernel,symlinks=True)
+    (kernel/'.version').write_text(str(a.build_number-1)+'\n')
     shutil.copytree(review/'private/bootstrap',bootstrap,symlinks=True)
     for src,dst in [('nand/hg633_data_ubi.ko','hg633_data_ubi.ko'),('ubi/ubi.ko','hg633_ubi.ko')]:
         shutil.copyfile(mods/src,bootstrap/'lib/modules'/dst)
+    data_adapter=(bootstrap/'lib/modules/hg633_data_ubi.ko').read_bytes()
+    assert b'parm=main_access:' in data_adapter and b'parm=main_write_enable:' in data_adapter, 'Recovery ABI regression'
     oldlist=(review/'private/initramfs.list').read_bytes()
     listing=out/'initramfs.list'
     listing.write_bytes(oldlist.replace(str(review/'private/bootstrap').encode(),str(bootstrap).encode()))

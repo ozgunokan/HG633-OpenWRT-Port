@@ -48,7 +48,7 @@ end
 '''
     s=replace(s,anchor,helpers+anchor)
     s=replace(s,' if c.dns=="" then out[#out+1]="usepeerdns" end',''' if c.ipv6=="1" then
-  for _,option in ipairs({"+ipv6","ipv6cp-use-ipaddr","ipv6-up-script /usr/share/hg633-routing/ppp6-up.sh","ipv6-down-script /usr/share/hg633-routing/ppp6-down.sh"}) do out[#out+1]=option end
+  for _,option in ipairs({"+ipv6","ipv6cp-use-ipaddr"}) do out[#out+1]=option end
  else out[#out+1]="noipv6" end
  if c.dns=="" then out[#out+1]="usepeerdns" end''')
     s=replace(s,'function validate(c)\n','function validate(c)\n if c.ipv6==nil then c.ipv6="0" end\n if c.ipv6~="0" and c.ipv6~="1" then return nil,"Choose disabled or automatic IPv6." end\n if c.ipv6=="1" and (not ipv6_supported() or c.protocol=="bridge") then return nil,"IPv6 routing requires the matching IPv6 kernel and routed WAN mode." end\n')
@@ -56,6 +56,12 @@ end
     s=replace(s,' if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end',' if c.enabled=="1" and c.ipv6=="1" and c.protocol~="bridge" then ipv6runtime().prepare(link.logical(c),id) end\n if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end')
     # For Ethernet DHCP/static, RA/DHCPv6 is independent of IPv4 acquisition.
     s=replace(s,' if c.protocol~="static" then\n',' if c.ipv6=="1" and c.protocol~="pppoe" then ipv6runtime().attach(link.logical(c),id) end\n if c.protocol~="static" then\n')
+    s=replace(s,' while fs.readfile(active.."/runid")==id and owned(pid) do\n',''' while fs.readfile(active.."/runid")==id and owned(pid) do
+  if read(active).ipv6=="1" then
+   local ready,reason=pcall(ipv6runtime().sync_ppp,"pppoe-wan",id)
+   if not ready then lan.atomic("/tmp/hg633-ipv6/status.json",require("luci.model.hg633upgradejson").encode({state="FAILED",error=tostring(reason)})) end
+  end
+''')
     write(rel,s)
     rel='usr/lib/lua/luci/controller/hg633wan.lua';s=source(rel)
     s=replace(s,'ipairs({"uplink","dsl_mode","enabled"','ipairs({"ipv6","uplink","dsl_mode","enabled"')

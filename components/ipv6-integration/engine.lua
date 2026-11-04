@@ -54,6 +54,12 @@ function M.new(plan,policy,backend,wan,lan)
             if not connected then routes[key]={device=wan,destination=v.destination,gateway=v.gateway,metric=v.metric} end
             if v.destination=="0:0:0:0:0:0:0:0/0" then default=true end
         end
+        -- IPv6CP establishes a point-to-point peer. Some PPP providers send
+        -- IA_PD without an RA default; keep an owned device route in that case.
+        if not default and wan=="pppoe-wan" and env.PPP_READY=="1" then
+            routes[wan.." 0:0:0:0:0:0:0:0/0  512"]={device=wan,destination="0:0:0:0:0:0:0:0/0",metric=512}
+            default=true
+        end
         local prefix=desired.lan and desired.lan.prefix or nil
         -- Withdraw the old advertisement before removing its router address.
         if journal.prefix and journal.prefix~=prefix then

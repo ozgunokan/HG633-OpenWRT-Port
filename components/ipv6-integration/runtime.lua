@@ -120,6 +120,7 @@ function M.prepare(wan,generation)
     sysctl("all","disable_ipv6",0);sysctl("default","disable_ipv6",0)
     sysctl("lo","disable_ipv6",0)
     enable("br-lan",false)
+    write(state.."/status.json",{state=wan=="pppoe-wan" and "WAITING_IPV6CP" or "STARTING",wan=wan})
 end
 
 function M.event(wan,event)
@@ -199,7 +200,7 @@ function M.monitor(wan,generation,session)
     local ok,err=pcall(function()
         enable(wan,wan=="pppoe-wan")
         -- Initialize ::1 through the same owned journal, without bouncing lo.
-        local start=now();engine.reconcile({},"started",start,start)
+        local start=now();engine.reconcile({PPP_READY=wan=="pppoe-wan" and "1" or "0"},"started",start,start)
         run("HG633_IPV6_RUN="..id(generation).." HG633_IPV6_SESSION="..id(session).." "..root.."odhcp6c -N try -P 0 -s /usr/share/hg633-routing/ipv6-odhcp6c-hook.sh "..q(wan).." >"..state.."/odhcp6c.log 2>&1 </dev/null & echo $! >"..state.."/odhcp6c.pid")
         nixio.nanosleep(0,200000000)
         local pid=(fs.readfile(state.."/odhcp6c.pid") or ""):match("^%d+")
@@ -207,7 +208,10 @@ function M.monitor(wan,generation,session)
         while not fs.access(state.."/stop") do
             local active=current(wan,generation);assert(active.session==session,"IPv6 session superseded")
             local s=read(state.."/snapshot.json")
-            if s and s.session==session then engine.reconcile(s.env,s.event,s.received,now()) end
+            if s and s.session==session then
+                s.env.PPP_READY=wan=="pppoe-wan" and linklocal(wan) and "1" or "0"
+                engine.reconcile(s.env,s.event,s.received,now())
+            end
             assert(owned(pid,root.."odhcp6c"),"DHCPv6 client exited")
             for _,name in ipairs({"worker.log","odhcp6c.log","radvd.log"}) do
                 local p=state.."/"..name;local st=fs.stat(p)
@@ -232,6 +236,18 @@ function M.monitor(wan,generation,session)
     end
     fs.unlink(state.."/worker.pid");fs.rmdir(state.."/worker.lock")
     assert(ok and cleaned,tostring(err or reason))
+end
+
+function M.sync_ppp(wan,generation)
+    assert(wan=="pppoe-wan","Only the owned PPP interface is supported")
+    local c=current(wan,generation)
+    local index=(fs.readfile("/sys/class/net/"..wan.."/ifindex") or ""):match("^%d+")
+    local ready=index and linklocal(wan)
+    if fs.access(state.."/worker.lock") and (not ready or c.ppp_index~=index) then M.detach(wan,generation) end
+    if ready and not fs.access(state.."/worker.lock") then
+        c=current(wan,generation);c.ppp_index=index;write(state.."/config.json",c)
+        M.attach(wan,generation)
+    elseif not ready then write(state.."/status.json",{state="WAITING_IPV6CP",wan=wan}) end
 end
 
 function M.attach(wan,generation)
