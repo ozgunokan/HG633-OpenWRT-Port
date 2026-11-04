@@ -1,5 +1,5 @@
 #!/bin/sh
-# Automatic fresh-RAM-boot router setup. Dedicated management eth0.4 is excluded.
+# Boot router setup. LAN3 starts as recovery, then joins the normal LAN.
 set -e
 if [ -x /usr/sbin/hg633-logging-start ]; then
  /bin/sh /usr/sbin/hg633-logging-start > /tmp/hg633-logging-start.log 2>&1 || echo HG633_LOGGING_START_FAILED
@@ -50,6 +50,7 @@ for port in 8 9 11; do
 done
 # Preserve the proven management ICMP capture after all new CPU flows.
 cli /v/cli/debug/sdk/sd56xx/level_0/special_pkt/set_act -v port 10 protoid 7 fwd_act 1
+/bin/sh /usr/sbin/hg633-lan3-start
 # Populate dedicated chains before attaching them. INPUT/OUTPUT policies remain intact.
 iptables -t filter -N HG633_FWD
 iptables -t filter -A HG633_FWD -m state --state INVALID -j DROP

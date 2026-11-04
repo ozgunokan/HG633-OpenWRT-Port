@@ -1,6 +1,6 @@
 # VDSL/PTM bridge mode
 
-Implemented 2026-11-03. In Network > Interfaces > WAN choose DSL / VDSL (PTM), then DSL bridge. LAN4 is the dedicated downstream port. Wi-Fi, LAN2 and LAN3 remain on the management LAN; LAN3 retains its recovery address. The separate configurable switch/port editor remains deferred.
+Implemented 2026-11-03. In Network > Interfaces > WAN choose DSL / VDSL (PTM), then DSL bridge. LAN4 is the dedicated downstream port. Wi-Fi, LAN2 and LAN3 remain on the management LAN; the recovery address is now a shared br-lan alias, not a dedicated LAN3 interface (2026-11-04). The separate configurable switch/port editor remains deferred.
 
 The simplified WAN page displays one DSL VLAN ID (35 on the tested line) and sends untagged output on LAN4. Configure PPPoE on the downstream bare WAN port without a VLAN ID. The backend retains separately tested tagged/translation support, but this page does not expose that advanced presentation. The PPPoE account belongs on the downstream router. The modem has no Internet IPv4 lease, default route, NAT or MSS rewriting on `br-dsl`; it is not a routed Internet uplink for its management clients.
 

@@ -1,14 +1,14 @@
 <%+header%>
 <a class="network-back" href="<%=luci.dispatcher.build_url('admin','network','network')%>">← Interfaces</a>
-<div class="dashboard-head"><div><h2>LAN</h2><p class="page-subtitle">LAN2, LAN4 and both Wi-Fi networks.</p></div><span class="badge">br-lan</span></div>
+<div class="dashboard-head"><div><h2>LAN</h2><p class="page-subtitle">LAN2, LAN3, LAN4 and both Wi-Fi networks.</p></div><span class="badge">br-lan</span></div>
 <div id="lan-notice" class="dashboard-error" role="status" hidden></div>
 <div class="lan-tabs" role="tablist"><button type="button" data-panel="lan-general" role="tab" aria-selected="true" class="active">General Settings</button><button type="button" data-panel="lan-dhcp-panel" role="tab" aria-selected="false">DHCP Server</button><button type="button" data-panel="lan-static-panel" role="tab" aria-selected="false">Static Leases</button></div>
 <form id="lan-form" autocomplete="off">
 <div class="lan-panel" id="lan-general">
 <section class="dashboard-card"><div class="card-head"><h3>LAN address</h3></div>
 <% for _,f in ipairs({{"ip","IPv4 address"},{"netmask","IPv4 netmask"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="15" /></div><% end %>
-<p class="lan-help">Address changes disconnect LAN clients. Use the dedicated LAN3 management connection at <a href="http://192.168.0.100/cgi-bin/luci/">192.168.0.100</a> before applying an address change.</p>
-<p class="lan-help">WAN remains on LAN1. LAN3 management stays separate at 192.168.0.100/24.</p>
+<p class="lan-help">Address changes disconnect LAN clients. Use the shared LAN recovery address at <a href="http://192.168.0.100/cgi-bin/luci/">192.168.0.100</a> before applying an address change.</p>
+<p class="lan-help">WAN remains on LAN1. LAN2, LAN3 and LAN4 share the LAN subnet and DHCP service.</p>
 </section></div>
 <div class="lan-panel" id="lan-dhcp-panel" hidden><section class="dashboard-card"><div class="card-head"><h3>DHCP server</h3><label class="lan-toggle"><input type="checkbox" id="lan-dhcp"<% if settings.dhcp=="1" then %> checked<% end %> /> Enabled</label></div>
 <% for _,f in ipairs({{"start","First client address"},{"stop","Last client address"},{"lease","Lease time (seconds)"},{"dns","DNS servers"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="64" /></div><% end %>
@@ -39,7 +39,7 @@
   Array.prototype.forEach.call(form.elements,function(e){e.disabled=busy;});
   panel.hidden=s.state!=='AWAITING_CONFIRMATION';document.getElementById('lan-confirm').disabled=!s.can_confirm;document.getElementById('lan-revert').disabled=!s.can_confirm;
   document.getElementById('lan-countdown').textContent='Active LAN: '+(s.active_ip||'')+'. '+s.remaining+' seconds left to confirm.';
-  if(s.state!==last){last=s.state;if(s.state==='COMMITTED'){values(s.settings);message('LAN settings saved.');}else if(s.state==='ROLLED_BACK'||s.state==='FAILED_ROLLED_BACK'){values(s.settings);message('Previous LAN settings restored.');}else if(s.state==='RECOVERY_FAILED')message('LAN recovery needs attention. Keep using LAN3 management.');else if(busy)message(s.state==='AWAITING_CONFIRMATION'?'Completing LAN settings after reconnection.':'Applying LAN settings...');}
+  if(s.state!==last){last=s.state;if(s.state==='COMMITTED'){values(s.settings);message('LAN settings saved.');}else if(s.state==='ROLLED_BACK'||s.state==='FAILED_ROLLED_BACK'){values(s.settings);message('Previous LAN settings restored.');}else if(s.state==='RECOVERY_FAILED')message('LAN recovery needs attention. Keep using the shared recovery address.');else if(busy)message(s.state==='AWAITING_CONFIRMATION'?'Completing LAN settings after reconnection.':'Applying LAN settings...');}
  });}
  form.onsubmit=function(e){e.preventDefault();if(busy)return;var parts=['token='+encodeURIComponent(token)];['ip','netmask','start','stop','lease','dns','hosts'].forEach(function(k){parts.push(k+'='+encodeURIComponent(document.getElementById('lan-'+k).value));});parts.push('dhcp='+(document.getElementById('lan-dhcp').checked?'1':'0'));request(urls.apply,parts.join('&'),function(s,status){if(status!==200||!s){message(s&&s.error||'Could not start LAN update.');return;}if(s.saved){busy=false;message('Changes saved. Use Save & Apply to activate them.');return;}busy=true;poll();});};
  function confirm(revert){request(urls.confirm,'token='+encodeURIComponent(token)+'&id='+encodeURIComponent(id||'')+(revert?'&revert=1':''),function(s,status){if(status!==200)message(s&&s.error||'Could not confirm LAN update.');else poll();});}

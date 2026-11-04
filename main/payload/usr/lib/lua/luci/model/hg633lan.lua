@@ -46,7 +46,7 @@ function validate(c)
  if not base or ip<=base or ip>=last then return nil,"Enter a valid LAN host address and contiguous /16 to /30 netmask." end
  if not ((ip>=167772160 and ip<184549376) or (ip>=2886729728 and ip<2887778304) or (ip>=3232235520 and ip<3232301056)) then return nil,"Use a private IPv4 LAN subnet." end
  -- Protect management and any configured/current WAN subnet.
- if base<=3232235775 and last>=3232235520 then return nil,"LAN overlaps management 192.168.0.0/24." end
+ if base<=3232235775 and last>=3232235520 then return nil,"LAN overlaps the reserved recovery subnet 192.168.0.0/24." end
  local wan=require("luci.model.hg633wan")
  local w=wan.read();local wi,wm
  if w.enabled=="1" and w.protocol=="static" then wi=w.ip;wm=w.netmask
@@ -90,7 +90,7 @@ function dhcpconf(c)
  local dnslist={};for s in c.dns:gmatch("[^ ]+") do dnslist[#dnslist+1]=s end
  if fs.access("/usr/lib/lua/luci/model/hg633doh.lua") then dnslist=require("luci.model.hg633doh").dhcp_dns(c) or dnslist end
  local dns=table.concat(dnslist,",")
- local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=eth0.4","except-interface=lo","bind-interfaces","no-resolv","no-hosts",
+ local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=lo","bind-interfaces","no-resolv","no-hosts",
  "dhcp-range="..c.start..","..c.stop..","..c.netmask..","..c.lease.."s","dhcp-option=3,"..c.ip,"dhcp-option=6,"..dns,
  "dhcp-leasefile=/tmp/hg633-routing/lan.leases","pid-file=/tmp/hg633-routing/lan-dhcp.pid","log-dhcp"}
  for line in c.hosts:gmatch("[^\r\n]+") do
@@ -104,12 +104,14 @@ local function ownedpid(path,pattern)
  local p=(fs.readfile(path) or ""):match("^%d+")
  if p and (fs.readfile("/proc/"..p.."/cmdline") or ""):find(pattern,1,true) then return p end
 end
+function recovery_ready()
+ local device=fs.access('/sys/class/net/br-lan/brif/eth0.4') and 'br-lan:rescue' or 'eth0.4'
+ return sys.exec('ifconfig '..device..' 2>/dev/null'):find('inet addr:192.168.0.100',1,true)~=nil
+end
 function program(c)
  require('luci.model.hg633offload').before_change('LAN settings changed')
  assert(validate(c))
- assert((fs.readfile("/sys/class/net/eth0.4/address") or ""):match("00:e0:fc:55:55:56"),"Management MAC changed")
- assert(not fs.access("/sys/class/net/eth0.4/brport"),"Management is bridged")
- assert(sys.exec("ifconfig eth0.4"):find("inet addr:192.168.0.100",1,true),"Management IP changed")
+ assert(recovery_ready(),"Recovery address is unavailable")
  local base,_,prefix=subnet(c);local cidr=ipstr(base).."/"..prefix
  atomic(workdir.."/dnsmasq.conf",dhcpconf(c))
  run("/usr/sbin/dnsmasq --test --conf-file="..workdir.."/dnsmasq.conf >/dev/null 2>&1")
@@ -131,6 +133,7 @@ function program(c)
   end
  end
  run("ifconfig br-lan "..c.ip.." netmask "..c.netmask.." up")
+ if fs.access('/sys/class/net/br-lan/brif/eth0.4') then run('ifconfig br-lan:rescue 192.168.0.100 netmask 255.255.255.0 up')end
  -- Block forwarding while replacing only our dedicated chains.
  if sys.call("iptables -L HG633_LAN_GUARD -n >/dev/null 2>&1")~=0 then
   run("iptables -N HG633_LAN_GUARD");run("iptables -A HG633_LAN_GUARD -j DROP")

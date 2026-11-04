@@ -198,3 +198,10 @@ The Status/Overview Internet card also shows IPv6 state, current global WAN/LAN
 addresses and the LAN /64 prefix. Disabled IPv6 clears displayed addresses.
 Its existing independent DSL update remains intact. See
 `tests/reports/overview-ipv6-20261104.json` and `tests/dsl/overview-loading.js`.
+
+### LAN3 role update (2026-11-04)
+
+LAN3 now joins br-lan; its former recovery address is a shared bridge alias.
+Interfaces no longer exposes a dedicated Management record. Existing IPv6 RA
+and DHCP services remain on br-lan. See `docs/LAN3.md` and
+`tests/reports/lan3-20261104.json` for live evidence and physical-test limits.

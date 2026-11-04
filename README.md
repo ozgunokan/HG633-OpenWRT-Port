@@ -45,11 +45,11 @@ python3 tools/check-inputs.py
 | --- | --- |
 | LAN1 / `eth0.2` | Ethernet WAN; PPPoE için isteğe bağlı VLAN |
 | LAN2 / `eth0.3` | Normal LAN |
-| LAN3 / `eth0.4` | Geliştirme/kurtarma, `192.168.0.100/24` |
+| LAN3 / `eth0.4` | Normal LAN / `br-lan` (2026-11-04); recovery address is shared on the bridge |
 | LAN4 / `eth0.5` | Normal LAN |
 | `br-lan` | Normal LAN/Wi-Fi, `192.168.50.1/24` |
 
-LAN3 şimdilik ayrı tutuluyor. Normal LAN'a katılması sonraki geliştirme adımıdır. PPPoE kullanıcı adı/şifre ve Wi-Fi şifreleri bu depoda bulunmaz.
+LAN3 now shares normal LAN DHCP/IPv6 with LAN2/LAN4/Wi-Fi. `192.168.0.100` is a shared bridge recovery alias, not a dedicated port. See [LAN3 integration](docs/LAN3.md). PPPoE and Wi-Fi credentials are not included in this repository.
 
 ## Güncel doğrulama özeti
 

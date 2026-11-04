@@ -5,7 +5,7 @@
 <p class="fw-help">Traffic rules can select IPv4 or IPv6. IPv6 inbound rules permit direct access to a LAN client's global IPv6 address; port forwards remain IPv4 NAT. Existing connections and essential IPv6 control traffic are retained.</p>
 <label class="fw-checkbox"><input type="checkbox" id="fw-wan-ping6" /> Allow WAN IPv6 ping</label>
 <section class="dashboard-card fw-panel" id="fw-general"><div class="card-head"><h3>Network policies</h3></div>
-<div class="fw-policy-grid"><div><strong>LAN</strong><p>Trusted local access<br />Forward to WAN allowed</p></div><div><strong>WAN</strong><p>New inbound connections blocked<br />Port forwards and explicit rules can allow access</p></div><div><strong>Management</strong><p>LAN3 · 192.168.0.100<br />Dedicated recovery access preserved</p></div></div>
+<div class="fw-policy-grid"><div><strong>LAN</strong><p>Trusted local access<br />Forward to WAN allowed</p></div><div><strong>WAN</strong><p>New inbound connections blocked<br />Port forwards and explicit rules can allow access</p></div><div><strong>Recovery address</strong><p>192.168.0.100<br />Available on the shared LAN</p></div></div>
 <label class="fw-checkbox"><input type="checkbox" id="fw-wan-ping" /> Allow IPv4 ping from WAN</label>
 <p class="fw-help">Established/related connections and WAN DHCP replies are allowed. Outbound masquerading remains enabled.</p></section>
 <section class="dashboard-card fw-panel" id="fw-acceleration" hidden>

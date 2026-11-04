@@ -1,0 +1,57 @@
+#!/bin/sh
+# Join LAN3 to the normal LAN; retain the recovery address on the shared bridge.
+set -eu
+state=/tmp/hg633-lan3
+mkdir -p "$state"
+chmod 700 "$state"
+if [ -f "$state/committed" ]; then
+ [ -d /sys/class/net/br-lan/brif/eth0.4 ] || exit 1
+ [ "$(cat /sys/class/net/br-lan/address)" = "$(cat "$state/bridge-mac")" ] || exit 1
+ echo HG633_LAN3_ALREADY_IN_LAN
+ exit 0
+fi
+mkdir "$state/lock" || { echo LAN3_CHANGE_ALREADY_PENDING; exit 1; }
+[ -d /sys/class/net/br-lan/bridge ] && [ -d /sys/class/net/eth0.4 ] || { rmdir "$state/lock"; exit 1; }
+[ ! -e /sys/class/net/eth0.4/brport ] || { rmdir "$state/lock"; echo LAN3_FOREIGN_BRIDGE; exit 1; }
+mac=$(cat /sys/class/net/br-lan/address)
+[ "$mac" = '00:e0:fc:55:55:58' ] || { rmdir "$state/lock"; echo LAN_BRIDGE_MAC_CHANGED; exit 1; }
+echo "$mac" > "$state/bridge-mac"
+rollback() {
+ set +e
+ if [ -f "$state/joined" ]; then brctl delif br-lan eth0.4; fi
+ ifconfig eth0.4 192.168.0.100 netmask 255.255.255.0 up
+ if [ -f "$state/alias" ]; then ifconfig br-lan:rescue down; fi
+ if [ -f "$state/fid" ]; then /v/hc /v/cli/hg633/local_cpu_delete -v fid "$(cat "$state/fid")" >> "$state/rollback.log" 2>&1; fi
+ rmdir "$state/lock"
+}
+trap 'code=$?; if [ "$code" -ne 0 ]; then rollback; fi' 0
+cli() {
+ /v/hc "$@" > "$state/cli.last" 2>&1
+ ! grep -q 'ERROR CODE\|invalid filepath' "$state/cli.last"
+}
+# The lower MAC of eth0.4 must not replace the live bridge/next-hop MAC.
+# Linux 2.6.30 sets BR_SET_MAC_ADDR even when explicitly setting the same value.
+ifconfig br-lan hw ether "$mac"
+cli /v/cli/hg633/local_cpu_set -v mask 9 igr 1024 dmac "$mac" fwd 1 priority 7 srvc_name normal
+hex=$(sed -n '/alias(fid[[:space:]]*)/s/.*= *//p' "$state/cli.last" | tail -n 1 | tr -d ' \r\n')
+case "$hex" in ''|*[!0-9a-fA-F]*) echo LAN3_FLOW_ID_INVALID; exit 1 ;; esac
+fid=$((0x$hex))
+[ "$fid" -ge 2 ] && [ "$fid" -le 383 ] || exit 1
+echo "$fid" > "$state/fid"
+for proto in 1 3 7; do
+ cli /v/cli/debug/sdk/sd56xx/level_0/special_pkt/set_act -v port 10 protoid "$proto" fwd_act 1
+done
+ifconfig eth0.4 0.0.0.0 up
+brctl addif br-lan eth0.4
+touch "$state/joined"
+ifconfig br-lan:rescue 192.168.0.100 netmask 255.255.255.0 up
+touch "$state/alias"
+n=0
+while [ "$(cat /sys/class/net/eth0.4/brport/state)" != 3 ]; do
+ n=$((n+1));[ "$n" -lt 35 ] || exit 1;sleep 1
+done
+[ "$(cat /sys/class/net/br-lan/address)" = "$mac" ]
+ifconfig br-lan:rescue | grep -q 'inet addr:192.168.0.100'
+touch "$state/committed"
+rmdir "$state/lock"
+echo HG633_LAN3_NORMAL_LAN_RECOVERY_ON_SHARED_BRIDGE

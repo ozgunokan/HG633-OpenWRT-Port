@@ -4,7 +4,7 @@
 | --- | --- |
 | KalÄ±cÄ± DATA | UBI/gluebi Ã¼zerinde JFFS2; MAIN bootstrap ayrÄ± |
 | Ethernet WAN | DHCP/static/PPPoE, VLAN 35 gerÃ§ek ONT Ã¼zerinde doÄŸrulandÄ± |
-| LAN/DHCP | LAN2/LAN4/Wi-Fi; LAN3 ayrÄ± kurtarma baÄŸlantÄ±sÄ± |
+| LAN / NAT / DHCP | LAN2/LAN3/LAN4/Wi-Fi; shared bridge recovery alias `192.168.0.100` |
 | Wi-Fi | 2.4/5 GHz, orijinal karta ait RF profili, Ã¼lke/gÃ¼Ã§/gÃ¼venlik/kanal geniÅŸliÄŸi UI |
 | RPS | #49 Ã¼zerinde mevcut; mod 3 kontrollÃ¼ testlerde kullanÄ±ldÄ± |
 | SQM | FQ-CoDel backport, HTB/IFB; gÃ¼nlÃ¼k profil 90/45 Mbps |
@@ -30,7 +30,7 @@ LAN4 PPPoE: SQM kapalÄ± 92.47/55.08 Mbps; SQM 90/45 aÃ§Ä±k 84.43/42.31 Mbp
 2. DSL saha betiÄŸindeki aÃ§Ä±k ad/sahiplik kontrollÃ¼ v2 temizlemeyi gerÃ§ek hatta doÄŸrulamak; fixture testleri geÃ§ti, saha sonucu bekleniyor.
 3. Genel ilk kurulum ve temiz makineden yeniden derleme akÄ±ÅŸÄ±nÄ± tamamlamak; kiÅŸisel base snapshot baÄŸÄ±mlÄ±lÄ±ÄŸÄ±nÄ± kaldÄ±rmak.
 4. DonanÄ±m NAT kapsamÄ±nÄ±/yeniden baÄŸlantÄ± ve uzun sÃ¼reli kararlÄ±lÄ±ÄŸÄ± geniÅŸletmek; SQM/Zapret gÃ¼venlik geÃ§iÅŸlerini korumak.
-5. GeliÅŸtirme bitince LAN3'Ã¼ normal LAN'a katma ve kurtarma eriÅŸimini yeniden tasarlama.
+5. LAN3 normal LAN integration completed 2026-11-04; physical-client DHCP/RA and cold reboot remain unqualified. See [LAN3](LAN3.md).
 6. LED fiziksel geÃ§iÅŸleri, soÄŸuk aÃ§Ä±lÄ±ÅŸ, yedek/restore, tema ve servis matrisini sÃ¼rÃ¼m adayÄ±yla yeniden doÄŸrulamak.
 
 Saha ve kullanÄ±cÄ± testleri ile statik kaynak testleri ayrÄ± tutulur. Bir UI seÃ§eneÄŸinin gÃ¶rÃ¼nmesi donanÄ±m desteÄŸinin kanÄ±tÄ± deÄŸildir.
@@ -86,7 +86,7 @@ Planned scope:
 - Make DHCP, firewall/NAT, SQM and hardware offload follow the selected topology, with validated apply/rollback and recovery.
 - Example acceptance case: assign LAN3 as WAN with VLAN 35, without assuming the currently proven LAN1 PPPoE path automatically qualifies another port.
 
-Keep the current LAN3 management role until this deferred work is taken up after DSL. This item records future work only.
+LAN3 joined the normal LAN on 2026-11-04; the recovery address moved to the shared bridge. The configurable VLAN matrix and arbitrary port-role editor remain deferred.
 
 ## 2026-10-30: normal VDSL PPPoE WAN
 

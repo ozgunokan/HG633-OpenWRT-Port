@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-04",
+  "scope": "LAN3 normal LAN bridge membership and removal of dedicated Management interface UI",
+  "kernel": "#52",
+  "runtime": {
+    "LAN3_member_of_br_lan": true,
+    "bridge_port_forwarding": true,
+    "bridge_MAC_preserved_by_explicit_pin": true,
+    "LAN3_own_IPv4_removed": true,
+    "recovery_address": "192.168.0.100/24 on br-lan:rescue; shared LAN, not dedicated port",
+    "owned_port10_CPU_flow_ingress": 1024,
+    "ARP_DHCP_ICMP_traps_installed": true,
+    "helper_idempotence_without_duplicate_flow_passed": true,
+    "independent_hot_migration_rollback_timer_accepted": true,
+    "helper_boot_hook_before_DHCP_WAN": true
+  },
+  "verification": {
+    "DHCP_config_syntax_and_LAN_WAN_validation_passed": true,
+    "interfaces_only_LAN_WAN_WAN6": true,
+    "Overview_LAN3_role_LAN": true,
+    "normal_and_shared_recovery_authenticated_HTTP_passed": true,
+    "JavaScript_interfaces_Overview_and_firewall_render_tests_passed": true,
+    "PPP_DHCPv6_RA_Zapret_and_boot_unchanged": true,
+    "IPv4_IPv6_UDP_TCP_DNS_and_certificate_verified_HTTPS_passed": true,
+    "live_payload_files": 234,
+    "hash_mismatches": 0,
+    "Lua_syntax_errors": 0
+  },
+  "core_version": "1.1793806631.7ba67038c1e3",
+  "network_version": "1.1793806631.5b738b339fb1",
+  "package_repository_commit": "c1b410fce5f426a4301abe44d41121528e3da0de",
+  "other_six_packages_and_original_49_catalog_unchanged": true,
+  "flash_or_reboot": false,
+  "private_candidate_sha256": "fb9e3cd9de49816c3d73e7c08e9862284e4ac61eda29edc1314fb2d232b92744",
+  "not_hardware_qualified": [
+    "Physical LAN3 client DHCP and IPv6 RA delivery",
+    "Physical inter-port traffic",
+    "Cold reboot with new LAN3 hook",
+    "Generic fresh DATA installation"
+  ]
+}

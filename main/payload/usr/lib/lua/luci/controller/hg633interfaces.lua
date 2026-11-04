@@ -46,9 +46,8 @@ function data()
  local wan=require("luci.model.hg633wan")
  local wcfg=wan.read(fs.access(wan.active.."/network") and wan.active or nil)
  local wan_carrier=links["eth0.2"];if wcfg.uplink=="dsl" then wan_carrier=require("luci.model.hg633dslwan").line()=="ShowTime" end
- local interfaces={{name="lan",device="br-lan",protocol="Static address",state=devices["br-lan"] and devices["br-lan"].up and "UP" or "DOWN",role="LAN2, LAN4, Wi-Fi",editable=true},
-  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or wcfg.protocol=="bridge" and "DSL bridge" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true},
-  {name="management",device="eth0.4",protocol="Static address",state=devices["eth0.4"] and devices["eth0.4"].up and "UP" or "DOWN",role="LAN3",editable=false}}
+ local interfaces={{name="lan",device="br-lan",protocol="Static address",state=devices["br-lan"] and devices["br-lan"].up and "UP" or "DOWN",role="LAN2, LAN3, LAN4, Wi-Fi",editable=true},
+  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or wcfg.protocol=="bridge" and "DSL bridge" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true}}
  local lease=read("/tmp/hg633-routing/wan.lease");local gateway=lease:match("gateway=([%d%.]+)")
  local uptime=tonumber(read("/proc/uptime"):match("^[%d%.]+")) or 0
  local since=tonumber((fs.readfile("/tmp/hg633-routing/wan-up-since")))

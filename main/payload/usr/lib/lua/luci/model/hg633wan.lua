@@ -175,7 +175,7 @@ end
 function program(c)
  require('luci.model.hg633offload').before_change('WAN settings changed')
  assert(validate(c))
- assert(sys.exec("ifconfig eth0.4"):find("inet addr:192.168.0.100",1,true),"Management IP changed")
+ assert(lan.recovery_ready(),"Recovery address is unavailable")
  assert(not fs.access("/sys/class/net/eth0.2/brport"),"WAN is still bridged")
  -- Load and validate capabilities before disturbing the current protocol.
  link.ensure(c)
