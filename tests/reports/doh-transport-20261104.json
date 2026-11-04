@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-04",
+  "scope": "DoH HTTPS upstream transport follow-up; whole-firmware integrity review remains separate",
+  "default_transport": "auto",
+  "active_owner_transport": "IPv6 HTTPS",
+  "providers": [
+    "cloudflare",
+    "google",
+    "quad9",
+    "custom IPv4/IPv6 endpoints"
+  ],
+  "behavior": {
+    "auto": "Prefer IPv6 when routed and a literal provider address is configured; probe separately before replacing working IPv4 engines; keep encrypted IPv4 on failure and retry IPv6 after 300 seconds",
+    "ipv6_only": "Certificate-verified IPv6 HTTPS; no silent IPv4 or plaintext fallback",
+    "ipv4_only": "Certificate-verified IPv4 HTTPS",
+    "certificates": "Existing CA and URL hostname verification retained; no insecure flag",
+    "bootstrap": "Literal IPv4/IPv6 upstream addresses; no plaintext DNS lookup required"
+  },
+  "tests": {
+    "read_only_lua_assertions": 35,
+    "node_form_serialization_and_required_fields": true,
+    "authenticated_UI_render": true,
+    "authenticated_Save_pending_and_apply_confirm": true,
+    "live_ipv6_only": true,
+    "live_ipv4_only": true,
+    "live_auto_restored_to_ipv6": true,
+    "unreachable_documentation_ipv6_endpoint_fallback_to_https_ipv4": true,
+    "working_ipv4_engine_PID_unchanged_during_failed_ipv6_probe": true,
+    "concurrent_uncached_DNS_successes": 22,
+    "concurrent_DNS_failures": 0,
+    "LAN_ipv6_UDP_TCP_AAAA_after_changes": true,
+    "LAN_ipv6_certificate_verified_TLS13_HTTPS_after_changes": true,
+    "IPv4_PPP_PID_unchanged": true
+  },
+  "no_firmware_flash_or_reboot": true,
+  "private_inputs_published": false,
+  "public_49_package_feed_unchanged": true
+}

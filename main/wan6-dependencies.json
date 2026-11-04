@@ -6,12 +6,13 @@
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "c9b0de485f0c942d0e5243323cb329ea40b5788bcc19b716562bea2468cb7157",
     "usr/lib/lua/luci/view/hg633/interfaces.htm": "97b9edc4adb636090b218517d4b32e25e82e174fe41ffff99a23be2dca1f80b0",
     "usr/lib/lua/luci/view/hg633/wan6-settings.htm": "92af2b51d541feb2d5f7216208d4dd26c5b30233b7e134448a0b9bddd5fab4d6",
-    "usr/lib/lua/luci/model/hg633doh.lua": "24a462ada722770cf2c564569322a7d5c787dafed3889566f63ab0e703d17b48",
+    "usr/lib/lua/luci/model/hg633doh.lua": "1af98bce8a2b90686e61d7f6cdb6130572617460628d2f611567fd3bfee9b51b",
     "usr/lib/lua/luci/model/hg633zapret.lua": "c9f8a0db0a709eaf75b214dc2417874aabf3f07cab266d7fd860e813f3f52842",
-    "usr/lib/lua/luci/view/hg633/dns.htm": "178abbca6aaf20d47c834f8794d4e7560e071f61a01eaf403343752930657bdb",
+    "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
     "usr/lib/lua/luci/model/hg633changes.lua": "d771f03ad0330122aa35b2ef8bda70ed1a7e9ddda5896813d164147c17f440cc",
-    "www/luci-static/hg633-modern/changes.js": "157dac01b7c04c5926fde2bf6377758bf5b522ce4aed58d986db286389a4b31d"
+    "www/luci-static/hg633-modern/changes.js": "96ff909cd87cb9b1e601161bc5c2e694d7dead0a1db34fd0481f4f2ada074a12",
+    "usr/lib/lua/luci/controller/hg633doh.lua": "405428037e72e9103ffdfaf5470d00e39320a940bfab49185393e7d593217d44"
   },
   "native_runtime": "components/ipv6-integration/network-runtime-review.json",
   "baseline_native_inputs": "Retain #49 pins; #52 native overrides are private and activated by the exact-kernel marker."

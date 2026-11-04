@@ -9,7 +9,7 @@
     "usr/lib/lua/luci/controller/hg633wan.lua": "72d3c3f6d86d506fb1f64f5a29ba741cb66f275673f1b93e4d58478d51fd0f43",
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "fd88c47fb0e7eaa28876ffa6ce724d53207e26b935135708437d92ddefec762c",
     "usr/sbin/hg633-mss-apply": "cc0a5b18381a089f97fb2346a87313084d936cb077fc678f6031cb21e2e3eb17",
-    "www/luci-static/hg633-modern/changes.js": "157dac01b7c04c5926fde2bf6377758bf5b522ce4aed58d986db286389a4b31d",
+    "www/luci-static/hg633-modern/changes.js": "96ff909cd87cb9b1e601161bc5c2e694d7dead0a1db34fd0481f4f2ada074a12",
     "usr/share/hg633-packages/policy.json": "b46c8002254b0a93c6cb9a856dd4d781cdbfec610be221143b5a2cbe110da654",
     "usr/lib/lua/luci/model/hg633wanbridge.lua": "6b7334ca2934a1336f9a24f52ebd2c580a720054489524d4f73e42e92d2ecafe"
   }

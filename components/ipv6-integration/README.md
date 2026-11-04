@@ -99,8 +99,12 @@ Tests cover the retained journal and a live restart with unchanged IPv4 PPP.
 DoH's DNS cache now listens on ::1 and the ready LAN global IPv6 address. Router
 advertisements advertise that address only after the listener is confirmed.
 A/AAAA queries over IPv6 UDP/TCP and verified IPv6 HTTPS from a wired LAN client
-passed. The active encrypted HTTPS upstream still uses IPv4. An isolated IPv6
-HTTPS upstream probe also passed, but no upstream transport selector was added.
+passed. The encrypted HTTPS upstream now supports Automatic (prefer IPv6), IPv6-only
+and IPv4-only modes. Automatic probes a separate loopback port before replacing
+working IPv4 engines. Failed IPv6 endpoints retain certificate-verified IPv4
+HTTPS and are retried after five minutes; the cooldown is scoped to the endpoint.
+IPv6-only fails closed instead of silently using IPv4. Built-in providers have
+pinned IPv4/IPv6 addresses and custom endpoints accept separate IPv6 addresses.
 WAN6 custom DNS is retained and used when DoH is disabled; enabling DoH keeps
 its encrypted provider in control. IPv4 DNS redirect does not redirect queries
 to hardcoded external IPv6 resolvers.
@@ -120,3 +124,14 @@ and writes a kernel/source-pinned `report.json`. Supply its output directory as
 candidate. The exact-kernel activation marker is created only with that bundle.
 The public #49 feed and the historical userspace binary manifest are retained.
 This is not a generic fresh-install image or a qualification of DSL/bridge IPv6.
+
+
+The follow-up DoH transport implementation is covered by
+`tests/reports/doh-transport-20261104.json`, `tests/doh-transport.lua` and
+`tests/doh-transport-form.js`. Live authenticated Save and apply/confirm exercised
+IPv6-only, IPv4-only and Automatic. A deliberately unreachable documentation IPv6
+endpoint fell back to encrypted IPv4 without replacing the working IPv4 engine;
+22 concurrent uncached DNS queries completed with no failure. Final saved mode
+is Automatic and the active upstream is IPv6 HTTPS. LAN IPv6 UDP/TCP AAAA and
+verified IPv6 HTTPS passed afterward; the IPv4 PPP process remained unchanged.
+This is scoped feature verification, not the final whole-firmware integrity audit.

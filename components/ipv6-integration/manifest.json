@@ -6,7 +6,7 @@
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "80f191840c6edc80a2e61d8e522181207bfbbb8bada761e4d6e6487361e27f1e",
-    "components/ipv6-integration/README.md": "69ad3f362f83eb1d39a647a1e345d6b41ffd5e37a8f19b512a2b486492e145e0",
+    "components/ipv6-integration/README.md": "048392f7b1f75440bf0817cd1f95106018252da80f29ff919bb2dec4014f3c7a",
     "components/ipv6-integration/runtime.lua": "429c4549f33ddf21585e02b83b364d865d7ac8050f656787b7d5a237a6185e5b",
     "components/ipv6-integration/service.lua": "baac1ff07828e735232d5847c25745de4422639fbed47fe449a75a5eba00aea2",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
@@ -31,7 +31,10 @@
     "tests/wan6-interfaces.js": "7a7f9bf088c59c8486d92a6436e713c8338a1d4a9268079075524352c9796add",
     "tests/wan6-form.js": "70d64c1abff30e064550d3a54cb671413f0faab68df9afda1837fd9c75655ee8",
     "tests/zapret-ipv6.lua": "adff95ca60696a5cbad8884ac753c17db0c703ba7b4e6a844e3b151aedd1fd2a",
-    "tests/reports/wan6-dual-stack-20261104.json": "489407e2301524f5836bcbe349719edf3de3bc3184f2db945aedabeda1e4551d"
+    "tests/reports/wan6-dual-stack-20261104.json": "489407e2301524f5836bcbe349719edf3de3bc3184f2db945aedabeda1e4551d",
+    "tests/doh-transport.lua": "d0bcbb47bedb80afe53a0c855e80ba227b43bed42cbbfd78705e2aceeb24be96",
+    "tests/doh-transport-form.js": "01ecbdcf6e87ab608d02f2ca8251461041599f82b5d9d10ffca97fbb3edc8e4b",
+    "tests/reports/doh-transport-20261104.json": "12491ce62d6005c04a2741b93444c14a41b512a7578b7a8f9d814f4ad038abb6"
   },
   "zImage": {
     "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
@@ -39,8 +42,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "HG633-IPv6-52-CANDIDATE.bin",
-    "bytes": 9474355,
-    "sha256": "ec60c4f8d32394361726b5e68733b86bd0809c0969c5631db2625a79918ffbb4",
+    "bytes": 9481117,
+    "sha256": "f765a2d56f51f5ca3dd17d4cfd978bafd90d62ac3770b46b7fe839427af87769",
     "release": "ipv6-52-candidate",
     "application_and_module_files": 232,
     "native_kernel_modules": 30,

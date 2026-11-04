@@ -19,7 +19,7 @@ end
 function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('doh',s.settings);s.can_confirm=fs.readfile(m.runtime.."/owner")==ctx().authsession;json(s) end
 function apply()
  if not post() then json({error="Authenticated POST required"},403);return end
- local c={};for _,k in ipairs(m.fields) do c[k]=http.formvalue(k) or "" end
+ local c=require('luci.model.hg633changes').config('doh',m.read());for _,k in ipairs(m.fields) do local v=http.formvalue(k);if v~=nil then c[k]=v end end
  local ok,why=m.validate(c);if not ok then json({error=why},400);return end
  if require('luci.model.hg633changes').capture('doh',c,m.read()) then return end
  fs.mkdir(m.runtime,700)
