@@ -184,3 +184,12 @@ without restarting PPP/DHCPv6/RA; normal cold starts still use `--monitor`.
 See `tests/reports/ipv6-completion-20261104.json` for final publication and live
 verification. Real DSL IPv6, ADSL/ATM, physical bridge IPv6, wireless-client
 IPv6 and generic fresh DATA installation remain outside this qualification.
+
+### Interface summary DNS display
+
+The LAN summary hides its empty IPv4 gateway and DNS row. WAN/WAN6 show the
+active DoH endpoint addresses with their actual IPv4/IPv6 HTTPS transport label.
+When DoH is off, learned/custom upstream DNS is shown; an IPv4-only upstream
+is explicitly labeled on WAN6. A reconnecting encrypted resolver is not presented
+as a plaintext fallback. These are display changes only. See
+`tests/reports/interfaces-dns-20261104.json` and `tests/interfaces-dns.lua`.

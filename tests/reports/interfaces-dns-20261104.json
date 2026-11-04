@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-04",
+  "scope": "Interface summary display only; no resolver or network configuration changes",
+  "LAN": {
+    "empty_IPv4_gateway_hidden": true,
+    "DNS_row_hidden_in_initial_HTML_and_live_updates": true
+  },
+  "WAN_WAN6": {
+    "active_DoH_endpoint_addresses_and_IP_transport_label_shown": true,
+    "DoH_disabled_uses_learned_or_custom_upstream_DNS": true,
+    "no_IPv6_DNS_uses_explicit_IPv4_upstream_label": true,
+    "DoH_reconnecting_never_claims_plaintext_fallback": true
+  },
+  "verification": {
+    "JavaScript_render_test_passed": true,
+    "Lua_DNS_selection_fixtures_passed": true,
+    "authenticated_HTTP_and_status_API_passed": true,
+    "live_233_file_hash_mismatches": 0,
+    "Lua_syntax_errors": 0,
+    "templates_compiled": 11,
+    "PPP_DHCPv6_RA_Zapret_PIDs_and_boot_unchanged": true
+  },
+  "signed_network_version": "1.1793803831.56caed117dc3",
+  "packages_repository_commit": "6efac452b4be21e83367c47c8365dd650235b376",
+  "other_seven_packages_and_original_49_channel_unchanged": true,
+  "firmware_flash_or_reboot": false,
+  "private_candidate_sha256": "1a7daa1b40acd0b2195f95e630b5031ec72371a504a71794dca7d457ebe55839"
+}

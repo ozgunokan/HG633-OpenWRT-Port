@@ -6,7 +6,7 @@
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "1bd460a797dcbf6867494fe460c6809529a07e985df9531df497738434f68e5c",
-    "components/ipv6-integration/README.md": "07890cb6fe41e7993d595364922de636a2600099aa421dffc7e164c2da35ce55",
+    "components/ipv6-integration/README.md": "4ca6d4c2a73f28e9405bb5b0b6239b90c08e940271a4b8104443517ccc829223",
     "components/ipv6-integration/runtime.lua": "738da851e548f2d2b7942561f3636e8ed2a38d33731953d93ad0b47440b6c1f9",
     "components/ipv6-integration/service.lua": "cff41519c9565c1fa8049bafffbcd1a491ded53393a98c7d233c2668a8744db9",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
@@ -28,7 +28,7 @@
     "components/ipv6-integration/network-runtime-review.json": "17be43e0010809018e9067e92f58d2c8b7bb56d8a4e78aa1c8e311aea8c10e68",
     "tools/ipv6/build-network-runtime.py": "902387d73fe06aac30a97757a5860ab99a1c483392eb45ab2e095955483ba436",
     "tests/wan6-settings.lua": "17b99bfa345a43c3d5b487aa974984c65ac64f20c8695b336bd3567a7e5de480",
-    "tests/wan6-interfaces.js": "7a7f9bf088c59c8486d92a6436e713c8338a1d4a9268079075524352c9796add",
+    "tests/wan6-interfaces.js": "dd0da1c4a8b7260ee19935eb474748d8bc7551186908a25d1975243ff141d505",
     "tests/wan6-form.js": "70d64c1abff30e064550d3a54cb671413f0faab68df9afda1837fd9c75655ee8",
     "tests/zapret-ipv6.lua": "adff95ca60696a5cbad8884ac753c17db0c703ba7b4e6a844e3b151aedd1fd2a",
     "tests/reports/wan6-dual-stack-20261104.json": "489407e2301524f5836bcbe349719edf3de3bc3184f2db945aedabeda1e4551d",
@@ -44,7 +44,11 @@
     "tools/build-component-packages.py": "72c726e365be9713de47ec1ad71c19ecfb7dcf07ab594cf00c32fddef78aa927",
     "tools/build-opkg-feed.py": "d784323c7b2f3996842547cbe21bedea3b25a2b97812cc4b8e2eba72c203729f",
     "tools/publish-ipv6-feed.py": "175e3ac521ad7806187c158d27b32fb3dcbdb566afb926192e42edc0a3841d13",
-    "tests/reports/ipv6-completion-20261104.json": "bce060cbbe2c8bfca3c69049c5202ce973776a0aa958ad08a96347af69aef24c"
+    "tests/reports/ipv6-completion-20261104.json": "bce060cbbe2c8bfca3c69049c5202ce973776a0aa958ad08a96347af69aef24c",
+    "tests/interfaces-dns.lua": "cad8eb0e22824ed451ce651fea1af14658b251862d25d107a671c557c9a9e50a",
+    "main/payload/usr/lib/lua/luci/controller/hg633interfaces.lua": "4e8de45b49b76961a1fb94478ef8fb53866a2529115c138ec7fe8527df967f15",
+    "main/payload/usr/lib/lua/luci/view/hg633/interfaces.htm": "d5707be6cf1989b30b00582a616a63156be4e4b571fa8858d4954e2ecfe5a398",
+    "tests/reports/interfaces-dns-20261104.json": "257531904b165592ab5d00fbaf7354871dcadc0bd116caf73d60d93358f35f7e"
   },
   "zImage": {
     "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
@@ -52,8 +56,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "HG633-IPv6-52-CANDIDATE.bin",
-    "bytes": 9488036,
-    "sha256": "a049dc53d4f7b726a9b815da6061f307c27f45817bbdf194ddf10261e0dbc413",
+    "bytes": 9489287,
+    "sha256": "1a7daa1b40acd0b2195f95e630b5031ec72371a504a71794dca7d457ebe55839",
     "release": "ipv6-52-candidate",
     "application_and_module_files": 233,
     "native_kernel_modules": 30,
@@ -62,7 +66,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "All 233 live application/module files matched after individual signed package deployment; no flash/reboot this completion."
+    "note": "All 233 live application/module files matched after signed network IPK update; no flash/reboot."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

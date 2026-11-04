@@ -9,6 +9,16 @@ local sys=require "luci.sys"
 local link=require "luci.model.hg633wanlink"
 local function read(p) return fs.readfile(p) or "" end
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+function dns_view(lease,v6,encrypted)
+ local four={};for ip in ((lease or ''):match('\ndns=([^\n]*)') or (lease or ''):match('^dns=([^\n]*)') or ''):gmatch('%S+')do four[#four+1]=ip end
+ local six=v6.upstream_dns or {}
+ if encrypted and encrypted.active and #encrypted.addresses>0 then
+  local label=encrypted.state=='ENCRYPTED' and 'DNS (DoH over IPv'..encrypted.family..')' or 'DNS (DoH reconnecting)'
+  return encrypted.addresses,label,encrypted.addresses,label
+ end
+ local all={};for _,ip in ipairs(four)do all[#all+1]=ip end;for _,ip in ipairs(six)do all[#all+1]=ip end
+ return all,'DNS',#six>0 and six or four,#six>0 and 'IPv6 DNS' or 'DNS (IPv4 upstream)'
+end
 function data()
  local devices={}
  local links={}
@@ -56,11 +66,18 @@ function data()
   local ok,p=pcall(require,'luci.model.hg633ipv6plan');local a=ok and p.address(address)
   return a and six.compact(a)..'/'..bits or text
  end
- interfaces[1].prefixes=v6.lan and {cidr(v6.lan.prefix)} or {};interfaces[1].dns6=v6.dns or {}
+ interfaces[1].prefixes=v6.lan and {cidr(v6.lan.prefix)} or {}
  local route=six.default_route(read('/proc/net/ipv6_route'),link.logical())
  interfaces[2].gateway6=route and (route.gateway=='::' and 'Point-to-point' or route.gateway) or nil
- interfaces[2].dns6=v6.upstream_dns or {}
- local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,dns6=v6.upstream_dns or {},prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
+ local encrypted
+ local ok,doh=pcall(require,'luci.model.hg633doh')
+ if ok then
+  local family=read(doh.runtime..'/engine-family')=='6' and 6 or 4
+  encrypted={active=doh.enabled(),state=doh.state(),family=family,addresses=doh.endpoint(doh.read(),family).ips}
+ end
+ local dns,label,dns6,label6=dns_view(lease,v6,encrypted)
+ interfaces[2].dns=dns;interfaces[2].dns_label=label
+ local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,dns=dns6,dns_label=label6,prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
  for _,p in ipairs(v6.delegated_prefixes or {})do w6.prefixes[#w6.prefixes+1]=cidr(p.text) end
  table.insert(interfaces,3,w6)
  return {interfaces=interfaces,devices=devices,forwarding=trim(read("/proc/sys/net/ipv4/ip_forward")),dns=read("/etc/resolv.conf")}
