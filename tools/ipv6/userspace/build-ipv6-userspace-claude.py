@@ -59,8 +59,9 @@ UAPI = W / 'uapi'
 
 # ip6tables extensions that the #50 kernel can actually service (see README):
 #   x_tables core: standard, tcp, udp | ip6_tables core: icmp6 | STATE=y CONNTRACK=m HL=m TCPMSS=m
-#   ip6t REJECT=m. mark/limit/multiport/LOG/... are not in the candidate kernel and are not built.
-IPT_PFX = 'standard tcp udp state conntrack TCPMSS'
+#   ip6t REJECT=m. #52 external Zapret modules also provide mark, connbytes,
+#   multiport and NFQUEUE for the IPv6 mangle table.
+IPT_PFX = 'standard tcp udp state conntrack TCPMSS mark connbytes multiport NFQUEUE'
 IPT_PF6 = 'icmp6 hl REJECT'
 
 

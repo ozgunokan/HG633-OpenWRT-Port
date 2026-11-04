@@ -25,8 +25,8 @@ def main():
         if dst.suffix=='.sh' or rel.startswith('usr/sbin/'):
             dst.chmod(0o755)
     rel='usr/lib/lua/luci/model/hg633wan.lua';s=source(rel)
-    s=replace(s,'local fields={"uplink"','local fields={"ipv6","uplink"')
-    s=replace(s,'function defaults() return {uplink=','function defaults() return {ipv6="0",uplink=')
+    s=replace(s,'local fields={"uplink"','local fields={"ipv6","ipv6_address","ipv6_pd","ipv6_dns_auto","ipv6_dns","uplink"')
+    s=replace(s,'function defaults() return {uplink=','function defaults() return {ipv6="0",ipv6_address="try",ipv6_pd="auto",ipv6_dns_auto="1",ipv6_dns="",uplink=')
     anchor='function read(dir)'
     helpers='''local ipv6model="/usr/lib/lua/luci/model/hg633ipv6.lua"
 local function ipv6runtime() return dofile(ipv6model) end
@@ -51,7 +51,23 @@ end
   for _,option in ipairs({"+ipv6","ipv6cp-use-ipaddr"}) do out[#out+1]=option end
  else out[#out+1]="noipv6" end
  if c.dns=="" then out[#out+1]="usepeerdns" end''')
-    s=replace(s,'function validate(c)\n','function validate(c)\n if c.ipv6==nil then c.ipv6="0" end\n if c.ipv6~="0" and c.ipv6~="1" then return nil,"Choose disabled or automatic IPv6." end\n if c.ipv6=="1" and (not ipv6_supported() or c.protocol=="bridge") then return nil,"IPv6 routing requires the matching IPv6 kernel and routed WAN mode." end\n')
+    s=replace(s,'function validate(c)\n','function validate(c)\n local valid6,error6=require("luci.model.hg633wan6").validate(c);if not valid6 then return nil,error6 end\n if c.ipv6==nil then c.ipv6="0" end\n if c.ipv6~="0" and c.ipv6~="1" then return nil,"Choose disabled or automatic IPv6." end\n if c.ipv6=="1" and (not ipv6_supported() or c.protocol=="bridge") then return nil,"IPv6 routing requires the matching IPv6 kernel and routed WAN mode." end\n')
+    s=replace(s,'function program(c)\n','''function program(c)
+ assert(validate(c))
+ if fs.access(active.."/network") then
+  local before=read(active);local same=before.enabled=="1" and c.enabled=="1" and before.ipv6=="1" and c.ipv6=="1"
+  local six={ipv6_address=true,ipv6_pd=true,ipv6_dns_auto=true,ipv6_dns=true}
+  for _,key in ipairs(fields) do if not six[key] and c[key]~=before[key] then same=false end end
+  if same then
+   local restart=c.ipv6_address~=before.ipv6_address or c.ipv6_pd~=before.ipv6_pd
+   local runid=assert(fs.readfile(active.."/runid"))
+   if restart then ipv6runtime().detach(link.logical(c),runid) end
+   write(active.."/network",c)
+   if restart then if c.protocol=="pppoe" then ipv6runtime().sync_ppp("pppoe-wan",runid) else ipv6runtime().attach(link.logical(c),runid) end end
+   return
+  end
+ end
+''')
     s=replace(s,' lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)',' if fs.access("/tmp/hg633-ipv6/config.json") then ipv6runtime().stop() end\n lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)')
     s=replace(s,' if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end',' if c.enabled=="1" and c.ipv6=="1" and c.protocol~="bridge" then ipv6runtime().prepare(link.logical(c),id) end\n if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end')
     # For Ethernet DHCP/static, RA/DHCPv6 is independent of IPv4 acquisition.
@@ -64,7 +80,8 @@ end
 ''')
     write(rel,s)
     rel='usr/lib/lua/luci/controller/hg633wan.lua';s=source(rel)
-    s=replace(s,'ipairs({"uplink","dsl_mode","enabled"','ipairs({"ipv6","uplink","dsl_mode","enabled"')
+    s=replace(s,' local cfg=m.read();for _,k'," local cfg=require('luci.model.hg633changes').config('wan',m.read());for _,k")
+    s=replace(s,'ipairs({"uplink","dsl_mode","enabled"','ipairs({"ipv6","ipv6_address","ipv6_pd","ipv6_dns_auto","ipv6_dns","uplink","dsl_mode","enabled"')
     s=replace(s,'json({state=m.state(),id=','json({ipv6=m.ipv6_status(),state=m.state(),id=')
     write(rel,s)
     rel='usr/sbin/hg633-wan-apply';s=source(rel)
@@ -84,12 +101,12 @@ HG633_PPP_PARAM="$6"
 export HG633_PPP_IFACE HG633_PPP_PARAM
 exec /usr/bin/lua /usr/sbin/hg633-wan-apply --ppp6-event '''+action+'\n')
     rel='usr/lib/lua/luci/view/hg633/wan-settings.htm';s=source(rel)
-    field='''<div class="wan-field" id="wan-ipv6-field"><label for="wan-ipv6">IPv6</label><select id="wan-ipv6"><option value="0"<% if settings.ipv6~='1' then %> selected<% end %>>Disabled</option><option value="1"<% if settings.ipv6=='1' then %> selected<% end %>>Automatic (DHCPv6 and prefix delegation)</option></select><small>Requests an IPv6 prefix from your provider and advertises a /64 to LAN and Wi-Fi. IPv4 stays active. In DSL bridge mode the downstream router manages IPv6.</small><small id="wan-ipv6-status" role="status"></small></div>
+    field='''<div class="wan-field" id="wan-ipv6-field"><label>IPv6</label><input type="hidden" id="wan-ipv6" value="<%=pcdata(settings.ipv6 or '0')%>" /><small id="wan-ipv6-status">Loading IPv6 status</small><a href="<%=luci.dispatcher.build_url('admin','network','network','wan6')%>">Configure WAN6 addressing and DNS &rarr;</a></div>
 '''
     s=replace(s,'<div id="wan-ppp-fields">',field+'<div id="wan-ppp-fields">')
     s=s.replace("['uplink','dsl_mode','protocol'","['ipv6','uplink','dsl_mode','protocol'")
     s=replace(s,"document.getElementById('wan-bridge-fields').hidden=!bridge;","document.getElementById('wan-bridge-fields').hidden=!bridge;document.getElementById('wan-ipv6-field').hidden=bridge;if(bridge)document.getElementById('wan-ipv6').value='0';")
-    s=replace(s,"if(!s)return;id=s.id;","if(!s)return;document.getElementById('wan-ipv6-status').textContent=s.ipv6?('IPv6: '+s.ipv6.state+(s.ipv6.lan?' / '+s.ipv6.lan.prefix:'')):'';id=s.id;")
+    s=replace(s,"if(!s)return;id=s.id;","if(!s)return;document.getElementById('wan-ipv6-status').textContent=s.ipv6?('IPv6: '+s.ipv6.state+(Array.isArray(s.ipv6.addresses)&&s.ipv6.addresses.length?' / '+s.ipv6.addresses.map(function(a){return a.text;}).join(', '):'')):'';id=s.id;")
     write(rel,s)
     mapping={'runtime.lua':'usr/lib/lua/luci/model/hg633ipv6.lua',
              'service.lua':'usr/sbin/hg633-ipv6',
@@ -100,6 +117,21 @@ exec /usr/bin/lua /usr/sbin/hg633-wan-apply --ppp6-event '''+action+'\n')
         dst=out/rel;dst.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ROOT/'components/ipv6-integration'/name,dst)
         if name in ['service.lua','odhcp6c-hook']:dst.chmod(0o755)
+    # Keep the complete WAN6/UI/service source dependency set in the overlay.
+    # Native dual-stack queue activation is a separate kernel-pinned bundle.
+    for rel in [
+        'usr/lib/lua/luci/model/hg633wan6.lua',
+        'usr/lib/lua/luci/model/hg633doh.lua',
+        'usr/lib/lua/luci/model/hg633zapret.lua',
+        'usr/lib/lua/luci/model/hg633changes.lua',
+        'usr/lib/lua/luci/controller/hg633wan6.lua',
+        'usr/lib/lua/luci/controller/hg633interfaces.lua',
+        'usr/lib/lua/luci/view/hg633/wan6-settings.htm',
+        'usr/lib/lua/luci/view/hg633/interfaces.htm',
+        'usr/lib/lua/luci/view/hg633/zapret.htm',
+        'usr/lib/lua/luci/view/hg633/dns.htm',
+        'www/luci-static/hg633-modern/changes.js']:
+        write(rel,source(rel))
     report={'status':'ISOLATED_SOURCE_OVERLAY_NOT_DEPLOYABLE_WITHOUT_NATIVE_INPUTS_AND_BOOT_QUALIFICATION',
             'baseline_source_sha256':baseline,'files':{f.relative_to(out).as_posix():sha(f) for f in out.rglob('*') if f.is_file()},
             'not_installed_on_router':True,'hardware_tested':False}

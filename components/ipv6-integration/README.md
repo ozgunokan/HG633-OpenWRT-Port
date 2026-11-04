@@ -70,9 +70,53 @@ boot/tag hashes with the write window remaining0. An early kernel failure still
 requires physical recovery; UART was not attached during this installation.
 
 Wi-Fi radio load/bridge membership was observed, but Wi-Fi-client IPv6, DSL IPv6,
-bridge IPv6, IPv6-specific Zapret/SQM and long-term stability remain unqualified.
+bridge IPv6, IPv6-specific SQM and long-term stability remain unqualified.
+Dual-stack Zapret queue traversal and public IPv6 HTTPS are now covered by the
+separate WAN6 report; this does not qualify every DPI strategy or blocked site.
 Opaque vendor module scans/vermagic are not general ABI proof. The public package
 feed still targets #49 and was not silently relabeled for #52. Publish compatible
 package catalogs separately. A pre-existing-or-unknown JFFS2 GC CRC notice is
 recorded transparently; all227 live payload files and26 selected existing config
 files passed their independent hash checks. No filesystem repair was attempted.
+
+
+### WAN6 and dual-stack services (2026-11-04)
+
+Interfaces now shows kernel-assigned WAN/LAN IPv6 addresses, the advertised LAN
+/64, provider delegated prefix, default gateway and DNS. WAN6 is a logical client
+on the existing WAN device; counters are shared. Its address request mode,
+prefix length and DNS settings use the existing WAN Save/Save & Apply transaction.
+DNS-only updates write the active settings without restarting the IPv4 PPP
+session. Address/PD request changes restart DHCPv6 only. The ISP chooses whether
+it grants the requested address/prefix.
+
+The #52 runtime keeps its owned ::1 during DHCPv6 restarts. On this old kernel,
+deleting the last loopback IPv6 address flushes other host-local IPv6 routes,
+including the negotiated PPP link-local route, which prevents DHCPv6 replies
+from reaching the client. Full IPv6 shutdown still cleans up the owned address.
+Tests cover the retained journal and a live restart with unchanged IPv4 PPP.
+
+DoH's DNS cache now listens on ::1 and the ready LAN global IPv6 address. Router
+advertisements advertise that address only after the listener is confirmed.
+A/AAAA queries over IPv6 UDP/TCP and verified IPv6 HTTPS from a wired LAN client
+passed. The active encrypted HTTPS upstream still uses IPv4. An isolated IPv6
+HTTPS upstream probe also passed, but no upstream transport selector was added.
+WAN6 custom DNS is retained and used when DoH is disabled; enabling DoH keeps
+its encrypted provider in control. IPv4 DNS redirect does not redirect queries
+to hardcoded external IPv6 resolvers.
+
+Dual-stack Zapret requires the matching private native bundle: the old kernel
+needs an explicit AF_INET6 NFQUEUE registration, an IPv6 SO_MARK restoration
+hook, and userspace ip6tables connbytes/multiport/mark/NFQUEUE extensions. The
+same strategy and host lists serve both families; link-local, multicast and
+private destinations are excluded. Rules are attached only after the queue
+reader is ready and removed before stopping it. See `network-runtime-review.json`
+and `tests/reports/wan6-dual-stack-20261104.json` for hashes and scoped evidence.
+
+Build with `tools/ipv6/build-network-runtime.py --help`; it uses the retained
+local static dependencies and a private #52 kernel. It preserves kernel hashes
+and writes a kernel/source-pinned `report.json`. Supply its output directory as
+`stage-private-candidate.py --network-runtime PATH` when assembling a new private
+candidate. The exact-kernel activation marker is created only with that bundle.
+The public #49 feed and the historical userspace binary manifest are retained.
+This is not a generic fresh-install image or a qualification of DSL/bridge IPv6.

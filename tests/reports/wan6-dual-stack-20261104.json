@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-04",
+  "kernel": "#52",
+  "changes": [
+    "Interfaces shows real LAN/WAN IPv6 addresses, LAN /64, ISP delegated prefix, gateways and IPv6 DNS",
+    "WAN6 logical interface with address/PD requests and provider/custom DNS",
+    "WAN/WAN6 share one pending transaction; DNS-only changes do not restart IPv4 PPP",
+    "DoH cache binds IPv6 loopback and ready LAN GUA; RA advertises router DNS only after listener is ready",
+    "IPv6 NFQUEUE binding, raw socket mark guard and mangle rules; existing strategy and learned list preserved"
+  ],
+  "checks": {
+    "wan6_settings_lua": 23,
+    "ipv6_overlay_lua": 18,
+    "ipv6_lifecycle_lua": 40,
+    "ipv6_runtime_mock_lua": 130,
+    "ipv6_plan_policy_lua": 45,
+    "node_interfaces_render": true,
+    "node_wan6_serialization": true,
+    "node_legacy_wan_ipv6_serialization": true,
+    "node_bridge_form": true,
+    "authenticated_interfaces_wan_wan6_render": true,
+    "save_only_pending_and_save_apply_dns": true,
+    "provider_dns_restored_after_test": true,
+    "ipv4_ppp_pid_unchanged_across_dns_and_dhcpv6_restart": true,
+    "lan_ipv6_doh_aaaa_udp_tcp": true,
+    "lan_ipv6_https_certificate_verified_tls13": true,
+    "zapret_ipv6_tcp_out_and_reply_counters_nonzero": true,
+    "zapret_ipv6_udp443_counter_nonzero": true,
+    "ipv4_public_ping_after_changes": true,
+    "isolated_native_doh_ipv6_upstream_udp_tcp": true,
+    "native_runtime_rebuild_matches_deployed_files": true,
+    "private_candidate_payload_files_matching_live": 232,
+    "private_candidate_payload_mismatches": 0
+  },
+  "old_kernel_fix": "Keep journaled ::1 during DHCPv6 restarts. Removing last loopback IPv6 address flushes PPP host-local routes on this kernel. Full IPv6 shutdown still removes owned loopback. Restart and IPv6 HTTPS were verified afterward.",
+  "limitations": [
+    "Active DoH HTTPS upstream uses IPv4; native IPv6 transport was tested separately, no upstream transport selector added",
+    "IPv6 DNS uses advertised router DNS; IPv4 transparent DNS redirect does not redirect hardcoded third-party IPv6 resolvers",
+    "No claim every DPI strategy or blocked site works on IPv6; TCP/UDP queue traversal and public IPv6 HTTPS passed",
+    "No reboot, firmware flash, DSL IPv6, bridge IPv6 or Wi-Fi client IPv6 qualification in this change",
+    "Public package feed remains #49; matching #52 runtime is private and kernel-pinned"
+  ],
+  "private_firmware": {
+    "bytes": 9474355,
+    "sha256": "ec60c4f8d32394361726b5e68733b86bd0809c0969c5631db2625a79918ffbb4",
+    "flashed_this_change": false
+  }
+}

@@ -233,6 +233,20 @@ static bool nfq_init(struct nfq_handle **h, struct nfq_q_handle **qh)
 		goto exiterr;
 	}
 
+	/* Backfire requires registering the queue handler for each family.
+	 * Probe first so the same binary still runs on IPv4-only kernels. */
+	int probe6 = socket(AF_INET6, SOCK_DGRAM, 0);
+	if (probe6 >= 0) {
+		close(probe6);
+		if (nfq_unbind_pf(*h, AF_INET6) < 0 || nfq_bind_pf(*h, AF_INET6) < 0) {
+			DLOG_PERROR("nfq_bind_pf(AF_INET6)");
+			goto exiterr;
+		}
+	} else if (errno != EAFNOSUPPORT && errno != EPROTONOSUPPORT) {
+		DLOG_PERROR("socket(AF_INET6)");
+		goto exiterr;
+	}
+
 	DLOG_CONDUP("binding this socket to queue '%u'\n", params.qnum);
 	*qh = nfq_create_queue(*h, params.qnum, &nfq_cb, &params);
 	if (!*qh) {

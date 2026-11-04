@@ -5,7 +5,7 @@ local codec=require 'luci.model.hg633upgradejson'
 local function now() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
 root='/tmp/hg633-pending-changes'
 order={'system','time','theme','sqm','zapret','doh','firewall','offload','admin','wan','snr','wifi','lan'}
-labels={admin='SSH access',system='System identity',time='Time zone and NTP',theme='Theme',sqm='SQM QoS',zapret='Zapret',doh='DNS over HTTPS',firewall='Firewall rules',offload='Acceleration policy',wan='WAN',snr='DSL training margin',wifi='Wi-Fi',lan='LAN and DHCP'}
+labels={admin='SSH access',system='System identity',time='Time zone and NTP',theme='Theme',sqm='SQM QoS',zapret='Zapret',doh='DNS over HTTPS',firewall='Firewall rules',offload='Acceleration policy',wan='WAN / WAN6',snr='DSL training margin',wifi='Wi-Fi',lan='LAN and DHCP'}
 local function mkdir() if not fs.access(root) then assert(fs.mkdir(root,700),'Cannot create pending directory') end;assert(fs.chmod(root,700)) end
 local function atomic(path,data)
  local f=assert(nx.open(path..'.new','w',600));assert(f:writeall(data));assert(f:sync());f:close();assert(fs.rename(path..'.new',path))

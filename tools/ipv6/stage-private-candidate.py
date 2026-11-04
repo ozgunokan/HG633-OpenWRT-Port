@@ -15,6 +15,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for key in ('project', 'integrated', 'maintained', 'pppoe', 'overlay', 'output'):
         ap.add_argument('--'+key, type=Path, required=True)
+    ap.add_argument('--network-runtime',type=Path,help='Optional reviewed #52 dual-stack Zapret/ip6tables native bundle')
     a = ap.parse_args()
     repo = Path(__file__).resolve().parents[2]
     prod = a.project/'hg633-main-current'
@@ -84,6 +85,21 @@ def main():
         assert sha(src)==row['sha256'] and src.stat().st_size==row['bytes'], name
         copy(src,'usr/sbin/hg633-ipv6-'+name,0o755)
     copy(integrated/'kernel-version','usr/share/hg633-routing/ipv6-kernel-version')
+    if a.network_runtime:
+        nr=json.loads((a.network_runtime/'report.json').read_bytes())
+        assert nr['kernel_version']==kr['kernel_version'], 'Network runtime kernel mismatch'
+        assert nr['kernel_inputs']['Module.symvers']==kr['Module.symvers_sha256']
+        for rel,digest in nr['source_files'].items():
+            assert sha(repo/rel)==digest, 'Stale network runtime source: '+rel
+        destinations={'nfq/nfqws':'opt/zapret/nfq/nfqws',
+                      'hg633_zapret_mark6.ko':'lib/modules/hg633-ipv6-zapret-mark6.ko',
+                      'userspace/out/ip6tables-multi':'usr/sbin/hg633-ipv6-ip6tables-multi'}
+        for rel,dest in destinations.items():
+            src=a.network_runtime/rel;row=nr['files'][rel]
+            assert sha(src)==row['sha256'] and src.stat().st_size==row['bytes'],rel
+            copy(src,dest,0o644 if rel.endswith('.ko') else 0o755)
+        copy(integrated/'kernel-version','usr/share/hg633-routing/zapret-ipv6-ready')
+
     for name in ('hg633_data_ubi.ko','hg633_ubi.ko'):
         rel='nand/hg633_data_ubi.ko' if name.startswith('hg633_data') else 'ubi/ubi.ko'
         assert sha(integrated/'bootstrap/lib/modules'/name)==sha(mods/rel), 'Bootstrap module mismatch'

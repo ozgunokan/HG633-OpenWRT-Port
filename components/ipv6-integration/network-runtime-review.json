@@ -1,0 +1,78 @@
+{
+  "kernel_version": "Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #52 SMP PREEMPT Wed Nov 4 08:15:09 +03 2026",
+  "kernel_inputs": {
+    ".config": "58824ae216a60086d75d0dd08a24c96d7fa86c4f358ebb458a4faf2eadbffa8a",
+    "Module.symvers": "a62d8a6e20aac8a1907441ae71a6b0ab08a69d491eb4d0761d83ca024f798d83",
+    "arch/arm/boot/zImage": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9"
+  },
+  "files": {
+    "nfq/nfqws": {
+      "sha256": "80fee9edae65aec70460b3e74f21d98c45ced9f1c9322965c32c0d7d228d13e1",
+      "bytes": 284740
+    },
+    "hg633_zapret_mark6.ko": {
+      "sha256": "d78a59abbd111f6566153c2acb590fa224f409aa6ea6cf3ebf95d73fb40c42ac",
+      "bytes": 3200
+    },
+    "userspace/out/ip6tables-multi": {
+      "sha256": "188ff941d9c9dbebd58a6a6f15e584efccaa1117c3d2048462be2472392b801e",
+      "bytes": 167320
+    }
+  },
+  "scope": "Reviewed native bundle for the installed owner #52 kernel; binaries remain private. Public #49 feed unchanged.",
+  "source_files": {
+    "components/ipv6-integration/zapret-mark6.c": "a004463e127c85ca9e1448db86341a721a62f0cd326b529cb98a4fd1cd7ab62f",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/win.c": "96c3a299fec732ab58a957837405884c5117d2c05c1dce46f07cb95b76bce1fc",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/nfqws.c": "5a5408229b31c4d1f179f8e3128d3e9909317f711708e43f014c57a406248092",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/protocol.h": "6b902ade4f9636c7ee367be013c47825b86dfd8ec725108848a3a2dfdc34db42",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/hostlist.h": "f9ab9aa124bfb0a9e785fd68794bf709fd9e5b30db004edd58fcbc20060adccf",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/kavl.h": "9ab6853ff9765b4f274a326bb599d6d59e0b2b963b42115bbcda95e7ee985bd5",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/helpers.h": "aaaab1c76e56d411312480e6ccb9db512f9cb7b72a21b34a03fa005d04ffda40",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/gzip.h": "11d89970da7dd0124b4c44e6b600dcdee5ff7d4ff8a3c3e9ef8471b7c820da1a",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/ipset.c": "fa1ba1661e5d4cc6cbb3c7bb207a25ca08f33ac83d0f788c4165f8f0d0ad161d",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/params.c": "6ff762a42a8b285f0cf3d98de755a8be393d6170a8ce8a80e9356ed7169d3bf5",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/win.h": "3e73023435006c7973288773b5d92ef7e19712e3c6502523556de05ab7ff0779",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/protocol.c": "ff11266e33608b7268fffba92441b19eba4fe554d461001592255e57f9837463",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/conntrack.c": "c1966e51c34fe50308e53906107c2d4b2bbd5401cf67fe189f7336bdb50d4853",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/desync.c": "19799fc38b07543c583855ee00236b67c5ad6273bd7c02ad60cc612c16e905ab",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/hostlist.c": "de7d8e7dca5e8133778358e2d77822b4f9f6cbf6bc39ddcede2f576dd6363237",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/packet_queue.c": "1209b45480a8aa2d9cce81d7894f3044765b96939029e5533db972e49c86fa87",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/checksum.c": "c2f36d5af685cdb6a3b062a80c8ee978fccf47ce3a5e6a4b846f7ddbd9f394d9",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/Makefile": "a6ad42b48c249cff864d346c3fb8006de1ebe520c774a7dfa05681d7834dac00",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/sec.h": "c393644d52d0887d8a3245615f8015cb44dae0de2c3b23f26f740f6b4b4adae9",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/ipset.h": "95525bcbf1d711a807f01e4df1e8acd0d1ea9037910cab16b6a591705d280797",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/desync.h": "f7ebb0ae92424f91a4069de0d435a568aa5f24287c4ea98218a61cac265fba51",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/uthash.h": "f7b019cc0b3a47b95250587325af446d6356bf12b2f5da2a59522e436bf665ce",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/conntrack.h": "ee560f6a22fa8b989f10253e550e14ca4ebc6417d414d65775242d00d18fb16c",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/darkmagic.c": "013d475a7af1fff12e5c2fc1ee347e297e135122e77d0457c285976bca715227",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/sec.c": "e2c829ac4fd26ddbf88c869135dc9ddf167ea69ff8616863e3bac075025e6f1c",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/gzip.c": "70bc965681068a6ac2f1cdfc4244ea1ec73f2780dcef6b4c87e73993e7effdf1",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/packet_queue.h": "5d19293b52ef96e175afcba80cc005a588c2fa8813921e56bb1da8c28b2eacda",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/pools.h": "728e3d94aa32c3931fa9a760b7e9b6c2d6afa2862696eb3eb9a01b9a8052b03d",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/params.h": "c291528eae60eb37df5c99e4a70649d5e53a2d902cce2527e9582f7c7b60d760",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/nfqws.h": "a14a88e83a1316c96bd382b0fd915991432731ff67076c83be81fb6f543d7a81",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/helpers.c": "6bb6272265f9ba1d20195b8259a1f5a53fc786d5afefc1bae8d0679b2d4f9d8f",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/BSDmakefile": "e9d9c436c8dd862c331910146c3ee4780382fbebd65bc0450eb4167e22685ea1",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/darkmagic.h": "b0689031e78c869b849d2d95b0e4ae68a034ec54dc793d83ad9d7b828c69783b",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/checksum.h": "61177e4626cbfac17bc710ca520ca36194d56a38ef038b7a6bf6bc0873d984d2",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/pools.c": "cdf3ed6b3d2eae3c0b614d86cd4e045e4634887c3096b0addba1d095e74d50d2",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/windows/windivert/windivert.h": "5017a1768c1592fd664c0c2d3d2d30f81fad4ab98d322b1914c6f0a33fcacdf9",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/aes.h": "cf7c9ab2e26cc37bac7024cb438c09c3b3228e8e543e6740d6290566e0df0156",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/aes-gcm.c": "df149d5af5e775461eafb7c06a0c71bd11e8f57fe09abf73a31f7d365f624993",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/usha.c": "40fa0167b022ef63622aaa00f8b41e40023fc9a4748a0eda497bde515351470a",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/sha-private.h": "254a93ec9133b9f542a4c2000f164df43181e1d8d2a8c4e188463d7269f4a19b",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/gcm.h": "079c1e8e887b0af5cf6c66012ed5b5cf0c7f63d6d12163e3bd46c712bcc51b87",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/sha.h": "d6a9d51a495ea0703c17e992a41a99e16c6eeffbe16d1fc695f14b780c770e39",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/hkdf.c": "74da498ddedf86e7676c9314c53205d49aaf700f3be0467f5e619caec009d9c7",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/aes-gcm.h": "38e6662e60af3d5bc6c30551c85f02fbf7cfe91ccfc1d98c146179cadb6dc4d9",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/sha224-256.c": "199148de999c68ee19ff4fd2a6366c10aebcef2d98f4e15eb0560b8c2706fa90",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/gcm.c": "c201c202b52be83ed062ae14d6f7abe47228b8c43fa4b6a99f94688bca8fa302",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/aes.c": "ab7a8f23ccc7df0de53dd4f7d1f088073dd31d7a65753126b15f63f512696407",
+    "components/zapret-backfire/upstream/zapret-ef637c48-patched/nfq/crypto/hmac.c": "16ffc2e3938090c9c7295be66ac02c520cf8b9a291a3644e721983d3632ca301",
+    "components/zapret-backfire/compat/sys/queue.h": "8b284031772b1ba2035d9b05b24f2cb9b23e7bd324bcccb5e3fcc57d34aafa48",
+    "components/zapret-backfire/compat/sys/capability.h": "a34d4ef629883e967722aa46f7ef37d059f7eb4c1fb5da893d6307d4a8562d5b",
+    "tools/ipv6/userspace/build-ipv6-userspace-claude.py": "7ad21e7957cc471a918be87dc6ed6b586b5a68f24c76a46bccc22eeb734ffd2a"
+  },
+  "rebuild_command": "python3 tools/ipv6/build-network-runtime.py --project /home/dragon/hg633 --kernel /home/dragon/hg633/hg633-ipv6-review/private/integrated-52/kernel --output NEW_PRIVATE_DIRECTORY",
+  "hardware_tested": true
+}

@@ -84,7 +84,24 @@ function upstreams()
  if not text or text=="" then text=lan.read().dns end
  local list,seen={},{};local localip=lan.read().ip
  for ip in (text or ""):gmatch("%S+") do if ipok(ip) and ip~=localip and ip~="192.168.0.100" and not seen[ip] then list[#list+1]=ip;seen[ip]=true end end
+ local ok,six=pcall(require,'luci.model.hg633wan6')
+ local v6=ok and six.dnslist(fs.readfile('/tmp/hg633-ipv6/upstream-dns') or '') or {}
+ if ok and six.read().ipv6_dns_auto=='0' then for i=#(v6 or {}),1,-1 do table.insert(list,1,v6[i]) end
+ else for _,ip in ipairs(v6 or {}) do list[#list+1]=ip end end
  return list
+end
+local function ipv6_listeners()
+ local ok,six=pcall(require,'luci.model.hg633wan6');if not ok then return {},nil end
+ local text=fs.readfile('/proc/net/if_inet6') or '';local list,lanaddr={},nil
+ for _,a in ipairs(six.kernel_addresses(text,'lo')) do if a.address=='::1' then list[#list+1]='::1' end end
+ local raw=fs.readfile('/tmp/hg633-ipv6/status.json');local valid,state=pcall(require('luci.model.hg633upgradejson').decode,raw or '{}')
+ if valid and state.lan then
+  local expected=state.lan.address:match('^([^/]+)')
+  local decoded=require('luci.model.hg633ipv6plan').address(expected)
+  expected=decoded and six.compact(decoded)
+  for _,a in ipairs(six.kernel_addresses(text,'br-lan')) do if a.address==expected then lanaddr=a.address;list[#list+1]=lanaddr end end
+ end
+ return list,lanaddr
 end
 local function resolver(encrypted)
  local rows={}
@@ -137,7 +154,8 @@ end
 local frontprefix="/usr/sbin/dnsmasq --no-daemon --conf-file="..runtime.."/dnsmasq.conf"
 local function frontend(c,encrypted)
  local ip=lan.read().ip
- local rows={"port=53","listen-address=127.0.0.1,"..ip,"bind-interfaces","no-resolv","no-hosts","cache-size=512","domain-needed","bogus-priv","pid-file="..runtime.."/dnsmasq-service.pid"}
+ local listeners,lan6=ipv6_listeners();local binds={'127.0.0.1',ip};for _,a in ipairs(listeners) do binds[#binds+1]=a end
+ local rows={"port=53","listen-address="..table.concat(binds,','),"bind-interfaces","no-resolv","no-hosts","cache-size=512","domain-needed","bogus-priv","pid-file="..runtime.."/dnsmasq-service.pid"}
  if encrypted then
   for i,_ in ipairs(endpoint(c).ips) do rows[#rows+1]="server=127.0.0.1#"..(5052+i) end
  else for _,addr in ipairs(upstreams()) do rows[#rows+1]="server="..addr end end
@@ -147,6 +165,7 @@ local function frontend(c,encrypted)
   assert(sys.call("/usr/sbin/dnsmasq --test --conf-file="..runtime.."/dnsmasq.conf >"..runtime.."/dnsmasq-test.log 2>&1")==0,"DNS cache configuration failed")
   start(runtime.."/frontend.pid",frontprefix,runtime.."/dnsmasq.log");assert(owned(runtime.."/frontend.pid",frontprefix),"LAN DNS port is already used or unavailable")
  end
+ if lan6 then atomic(runtime..'/ipv6-listen',lan6) else fs.unlink(runtime..'/ipv6-listen') end
 end
 local function nat_remove()
  if not fs.access(runtime.."/nat-owned") then return end
@@ -187,7 +206,8 @@ local function program(c)
  end
 end
 local function signature(c)
- return encode(c)..lan.read().ip.."\n"..table.concat(upstreams()," ").."\n"..(fs.readfile("/tmp/hg633-wan-l3dev") or "").."\n"..(fs.readfile("/tmp/hg633-routing/wan-up-since") or "")
+ local listeners=ipv6_listeners()
+ return encode(c)..lan.read().ip.."\n"..table.concat(upstreams()," ").."\n"..table.concat(listeners,',').."\n"..(fs.readfile("/tmp/hg633-wan-l3dev") or "").."\n"..(fs.readfile("/tmp/hg633-routing/wan-up-since") or "")
 end
 function apply(c)
  mkdir(runtime);assert(fs.mkdir(runtime.."/service.lock",700),"DNS service is busy")
@@ -206,7 +226,7 @@ function refresh()
  mkdir(runtime)
  if fs.access(runtime.."/change.lock") or fs.access(runtime.."/service.lock") then return end
  local c=read();local same=fs.readfile(runtime.."/signature")==signature(c)
- if c.enabled=="0" and not fs.access(configdir.."/frontend-used") and not owned(runtime.."/frontend.pid",frontprefix) then state("DISABLED");return end
+ if c.enabled=="0" and not fs.access(configdir.."/frontend-used") and not owned(runtime.."/frontend.pid",frontprefix) then if not same then resolver(false);atomic(runtime..'/signature',signature(c)) end;state("DISABLED");return end
  local ready=owned(runtime.."/frontend.pid",frontprefix) and owned(runtime.."/engine1.pid",engine_prefix(1)) and owned(runtime.."/entropy.pid",entropy.." ")
  if endpoint(c).ips[2] then ready=ready and owned(runtime.."/engine2.pid",engine_prefix(2)) end
  if not same or (c.enabled=="1" and not ready) then
@@ -222,5 +242,5 @@ function refresh()
 end
 function uptime() return tonumber((fs.readfile("/proc/uptime") or "0"):match("^[%d%.]+")) or 0 end
 function snapshot()
- local c=read();return {settings=c,providers=providers(),state=state(),active=enabled(),clock_valid=require("luci.model.hg633time").clockvalid(),lan_ip=lan.read().ip,primary_running=owned(runtime.."/engine1.pid",engine_prefix(1))~=nil,secondary_running=owned(runtime.."/engine2.pid",engine_prefix(2))~=nil,cache_running=owned(runtime.."/frontend.pid",frontprefix)~=nil,error=fs.readfile(runtime.."/error") or "",last_check=tonumber((fs.readfile(runtime.."/last-check") or "0")) or 0,transaction=fs.readfile(runtime.."/transaction") or "IDLE",id=fs.readfile(runtime.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(runtime.."/deadline") or "0")) or 0)-uptime())),log=((fs.readfile(runtime.."/engine1.log") or "")..(fs.readfile(runtime.."/engine2.log") or "")):sub(-6000)}
+ local c=read();return {ipv6_listener=fs.readfile(runtime..'/ipv6-listen'),upstream_transport='IPv4 HTTPS',settings=c,providers=providers(),state=state(),active=enabled(),clock_valid=require("luci.model.hg633time").clockvalid(),lan_ip=lan.read().ip,primary_running=owned(runtime.."/engine1.pid",engine_prefix(1))~=nil,secondary_running=owned(runtime.."/engine2.pid",engine_prefix(2))~=nil,cache_running=owned(runtime.."/frontend.pid",frontprefix)~=nil,error=fs.readfile(runtime.."/error") or "",last_check=tonumber((fs.readfile(runtime.."/last-check") or "0")) or 0,transaction=fs.readfile(runtime.."/transaction") or "IDLE",id=fs.readfile(runtime.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(runtime.."/deadline") or "0")) or 0)-uptime())),log=((fs.readfile(runtime.."/engine1.log") or "")..(fs.readfile(runtime.."/engine2.log") or "")):sub(-6000)}
 end

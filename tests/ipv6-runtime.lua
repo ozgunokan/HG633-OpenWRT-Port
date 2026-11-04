@@ -46,6 +46,8 @@ local mocksys={uniqueid=function()return "abcdef1234567890" end,
   return 0
  end}
 package.loaded["nixio.fs"]=mockfs;package.loaded["nixio"]=mocknixio;package.loaded["luci.sys"]=mocksys
+package.loaded['luci.model.hg633wan6']={read=function()return {ipv6_address='try',ipv6_pd='auto',ipv6_dns_auto='1',ipv6_dns=''}end,validate=function()return true end,selected_dns=function(_,a)return a end}
+package.loaded['luci.model.hg633doh']={enabled=function()return false end}
 io.open=function(p,mode)assert(mode=="w");return opener(p)end
 os.getenv=function(key)return env[key]end
 dofile=function(p)

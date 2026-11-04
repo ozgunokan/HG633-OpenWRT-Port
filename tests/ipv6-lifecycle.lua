@@ -36,6 +36,9 @@ actions={};e.reconcile(env,"unbound",170,170)
 check(not current.lan and current.state=="WAITING_FOR_PREFIX","unbound removes DHCP addresses and LAN prefix")
 local n=0;for _ in pairs(saved.addresses) do n=n+1 end
 check(n==1 and saved.addresses['lo 0:0:0:0:0:0:0:1/128'] and next(saved.routes)~=nil,"live RA route and loopback retained independently")
+actions={};e.stop(true)
+check(saved.addresses['lo 0:0:0:0:0:0:0:1/128']~=nil and next(saved.routes)==nil,'DHCPv6 restart retains loopback and PPP host-local routes')
+for _,a in ipairs(actions) do check(not (a[1]=='remove' and a[2]=='addresses' and a[3].device=='lo'),'restart does not delete last loopback address') end
 actions={};e.stop()
 check(current.state=="STOPPED" and next(saved.addresses)==nil and next(saved.routes)==nil,"stop removes only journaled resources")
 check(actions[1][1]=="stop_ra","stop withdraws RA first")

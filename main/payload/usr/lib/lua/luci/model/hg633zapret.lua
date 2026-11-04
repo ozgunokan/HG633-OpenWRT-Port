@@ -69,7 +69,12 @@ function encode(c)
  return table.concat(lines,"\n").."\n"
 end
 local function call(cmd) return sys.call(cmd.." >>"..q(runtime.."/engine.log").." 2>&1")==0 end
-local function ipt(s) return call("iptables -t mangle "..s) end
+local sixbin='/usr/sbin/hg633-ipv6-ip6tables-multi'
+local function six_ready()
+ local version=fs.readfile('/usr/share/hg633-routing/ipv6-kernel-version')
+ return fs.readfile('/usr/share/hg633-routing/zapret-ipv6-ready')==version and version and version==fs.readfile('/proc/version') and fs.access(sixbin) and fs.readfile('/proc/sys/net/ipv6/conf/all/disable_ipv6')=='0\n'
+end
+local function ipt(s,family) return call((family==6 and sixbin..' main' or 'iptables').." -t mangle "..s) end
 local function index(dev) return tonumber((fs.readfile("/sys/class/net/"..dev.."/ifindex"))) end
 local function stamp(pid)
  local stat=fs.readfile("/proc/"..pid.."/stat") or ""
@@ -93,6 +98,8 @@ end
 local function state(s,e) lan.atomic(runtime.."/status",s);lan.atomic(runtime.."/error",e or "");return s,e end
 local function cleanup()
  local dev=fs.readfile(runtime.."/device")
+ for _,family in ipairs({4,6}) do
+ local function ipt(s)return (family==4 or fs.access(runtime.."/owned6")) and call((family==6 and sixbin.." main" or "iptables").." -t mangle "..s) end
  if dev and require("luci.model.hg633wanlink").valid(dev) then
   for _,p in ipairs({{"POSTROUTING","-o",outchain},{"PREROUTING","-i",inchain},{"FORWARD","-i",inchain},{"INPUT","-i",inchain}}) do
    for n=1,8 do if not ipt("-D "..p[1].." "..p[2].." "..dev.." -j "..p[3]) then break end end
@@ -101,6 +108,8 @@ local function cleanup()
  for _,chain in ipairs({outchain,inchain}) do
   if fs.access(runtime.."/owned") then ipt("-F "..chain);ipt("-X "..chain) end
  end
+ end
+ fs.unlink(runtime.."/owned6")
  local pid=pidread()
  if identity(pid,binary) and stamp(pid)==fs.readfile(runtime.."/nfqws.start") then
   sys.call("kill "..pid.." 2>/dev/null")
@@ -173,10 +182,10 @@ local function modules()
  if not fs.access("/sys/module/iptable_mangle") and not call("insmod /lib/modules/iptable_mangle.ko") then return nil,"Cannot load mangle table." end
  return true
 end
-function rule_commands(c,dev)
+function rule_commands(c,dev,family)
  assert(validate(c));assert(require("luci.model.hg633wanlink").valid(dev))
  local commands={"-N "..outchain,"-N "..inchain}
- for _,subnet in ipairs(private) do commands[#commands+1]="-A "..outchain.." -d "..subnet.." -j RETURN";commands[#commands+1]="-A "..inchain.." -s "..subnet.." -j RETURN" end
+ for _,subnet in ipairs(family==6 and {"::/128","::1/128","fc00::/7","fe80::/10","ff00::/8"} or private) do commands[#commands+1]="-A "..outchain.." -d "..subnet.." -j RETURN";commands[#commands+1]="-A "..inchain.." -s "..subnet.." -j RETURN" end
  for _,p in ipairs({{"tcp",c.tcp_ports,c.tcp_out,c.tcp_in},{"udp",c.udp_ports,c.udp_out,c.udp_in}}) do
   if p[2]~="" then
    local base=" -p "..p[1].." -m multiport "
@@ -194,9 +203,9 @@ function rule_commands(c,dev)
  commands[#commands+1]="-I INPUT 1 -i "..dev.." -j "..inchain
  return commands
 end
-local function healthy(dev)
- local s=sys.exec("iptables -t mangle -S 2>/dev/null")
- return fs.access("/sys/module/hg633_zapret_mark") and queue_ready() and s:find("-A POSTROUTING -o "..dev.." -j "..outchain,1,true) and s:find("-A FORWARD -i "..dev.." -j "..inchain,1,true) and s:find("-A INPUT -i "..dev.." -j "..inchain,1,true) and not s:find("-A PREROUTING -i "..dev.." -j "..inchain,1,true) and s:find("--queue-num "..queue,1,true)
+local function healthy(dev,family)
+ local s=sys.exec((family==6 and sixbin.." main" or "iptables").." -t mangle -S 2>/dev/null")
+ return (family~=6 or fs.access("/sys/module/hg633_zapret_mark6")) and fs.access("/sys/module/hg633_zapret_mark") and queue_ready() and s:find("-A POSTROUTING -o "..dev.." -j "..outchain,1,true) and s:find("-A FORWARD -i "..dev.." -j "..inchain,1,true) and s:find("-A INPUT -i "..dev.." -j "..inchain,1,true) and not s:find("-A PREROUTING -i "..dev.." -j "..inchain,1,true) and s:find("--queue-num "..queue,1,true)
 end
 local function apply(c)
  assert(validate(c))
@@ -204,13 +213,19 @@ local function apply(c)
  local link=require "luci.model.hg633wanlink";local dev=link.logical()
  local wan=fs.readfile("/tmp/hg633-routing/wan.state") or ""
  if not (wan:match("^CONNECTED%s*$") or wan:match("^BOUND%s*$") or wan:match("^STATIC%s*$")) or not index(dev) then cleanup();return state("WAITING_FOR_WAN") end
- local sig="nat-paired-v2\0"..encode(c)..c.hosts.."\0"..c.exclude.."\0"..c.google.."\0"..dev..":"..index(dev)
+ local six=six_ready() and true or false
+ local sig="dual-stack-v3:"..tostring(six).."\0"..encode(c)..c.hosts.."\0"..c.exclude.."\0"..c.google.."\0"..dev..":"..index(dev)
  require("luci.model.hg633offload").incompatible("Zapret requires netfilter")
  local learner=("\n"..(fs.readfile("/proc/modules") or "")):find("\nhi_kcfe_lrn_napt ",1,true)
  if learner then cleanup();return state("BLOCKED","Vendor acceleration must be disabled and drained.") end
- if fs.readfile(runtime.."/signature")==sig and healthy(dev) then return state("ACTIVE") end
+ if fs.readfile(runtime.."/signature")==sig and healthy(dev) and (not six or healthy(dev,6)) then return state("ACTIVE") end
  cleanup()
  local ok,e=modules();assert(ok,e)
+ if six then
+  assert(fs.access('/sys/module/hg633_zapret_mark6') or call('insmod /lib/modules/hg633-ipv6-zapret-mark6.ko'),'Cannot load IPv6 Zapret mark guard')
+  assert(fs.access('/sys/module/ip6table_mangle') or call('insmod /lib/modules/hg633-ipv6-ip6table_mangle.ko'),'Cannot load IPv6 mangle table')
+  assert(not ipt('-n -L '..outchain,6) and not ipt('-n -L '..inchain,6),'IPv6 Zapret chain name already in use')
+ end
  -- Refuse adopting pre-existing chains or somebody else's queue.
  assert(not ipt("-n -L "..outchain) and not ipt("-n -L "..inchain),"Zapret chain name already in use")
  for line in (fs.readfile("/proc/net/netfilter/nfnetlink_queue") or ""):gmatch("[^\n]+") do assert(tonumber(line:match("^%s*(%d+)"))~=queue,"Queue 200 already has an owner") end
@@ -228,6 +243,11 @@ local function apply(c)
  for i=1,30 do if queue_ready() then break end;nx.nanosleep(0,100000000) end
  assert(queue_ready(),"nfqws did not bind queue 200; see diagnostics")
  for _,cmd in ipairs(rule_commands(c,dev)) do assert(ipt(cmd),"Zapret rule failed: "..cmd) end
+ if six then
+  lan.atomic(runtime..'/owned6','hg633-zapret-ipv6-v1')
+  for _,cmd in ipairs(rule_commands(c,dev,6))do assert(ipt(cmd,6),'IPv6 Zapret rule failed: '..cmd)end
+  assert(healthy(dev,6),'IPv6 Zapret rule readback failed')
+ end
  assert(healthy(dev),"Zapret rule readback failed")
  lan.atomic(runtime.."/index",tostring(index(dev)));lan.atomic(runtime.."/signature",sig)
  return state("ACTIVE")
@@ -256,10 +276,10 @@ function snapshot()
  local engine=(fs.readfile(runtime.."/engine.log") or "")
  local original=(fs.readfile("/opt/zapret/original-strategy.txt") or ""):gsub("%s+$","")
  local tested=(fs.readfile("/opt/zapret/hg633-strategy.txt") or ""):gsub("%s+$","")
- return {settings=c,presets={original=original,discord=tested,fake_split_ttl3=(fs.readfile("/usr/share/hg633-routing/zapret-fake-split-ttl3.txt") or ""):gsub("%s+$","")},state=fs.readfile(runtime.."/status") or "DISABLED",error=fs.readfile(runtime.."/error") or "",device=dev,queue=queue,ready=fs.access("/sys/module/hg633_zapret_mark") and queue_ready() or false,mark_restored_packets=tonumber((fs.readfile("/sys/module/hg633_zapret_mark/parameters/restored_packets"))) or 0,
+ return {ipv6_active=fs.access(runtime..'/owned6') and healthy(dev,6) or false,settings=c,presets={original=original,discord=tested,fake_split_ttl3=(fs.readfile("/usr/share/hg633-routing/zapret-fake-split-ttl3.txt") or ""):gsub("%s+$","")},state=fs.readfile(runtime.."/status") or "DISABLED",error=fs.readfile(runtime.."/error") or "",device=dev,queue=queue,ready=fs.access("/sys/module/hg633_zapret_mark") and queue_ready() or false,mark_restored_packets=tonumber((fs.readfile("/sys/module/hg633_zapret_mark/parameters/restored_packets"))) or 0,
   learned_hosts=(fs.readfile(configdir.."/hosts-auto.txt") or ""):sub(1,32768),
-  scope="Public IPv4 TCP/UDP on the managed WAN; private destinations are excluded. IPv6 is not processed.",
-  rules=sys.exec("iptables -t mangle -L "..outchain.." -v -n 2>/dev/null; iptables -t mangle -L "..inchain.." -v -n 2>/dev/null"),
+  scope=(fs.access(runtime.."/owned6") and "Public IPv4 and IPv6 TCP/UDP on the managed WAN." or "Public IPv4 TCP/UDP on the managed WAN; IPv6 requires the qualified IPv6 engine and firmware.").." Private and link-local destinations are excluded.",
+  rules=sys.exec("iptables -t mangle -L "..outchain.." -v -n 2>/dev/null; iptables -t mangle -L "..inchain.." -v -n 2>/dev/null")..(fs.access(runtime.."/owned6") and "\nIPv6:\n"..sys.exec(sixbin.." main -t mangle -L "..outchain.." -v -n 2>/dev/null; "..sixbin.." main -t mangle -L "..inchain.." -v -n 2>/dev/null") or ""),
   learning_diagnostics=(fs.readfile(runtime.."/autohostlist.log") or ""):sub(-6000),
   diagnostics=logs:sub(-10000).."\n"..engine:sub(-6000)}
 end

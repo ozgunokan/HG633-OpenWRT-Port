@@ -31,6 +31,7 @@ function M.new(plan,policy,backend,wan,lan)
     end
     function self.reconcile(env,event,received,now)
         local desired=plan.snapshot(env,event,received,now)
+        if b.settings then b.settings(desired) end
         local addresses={['lo 0:0:0:0:0:0:0:1/128']={device="lo",address="0:0:0:0:0:0:0:1/128",preferred=4294967295,valid=4294967295}}
         local routes={}
         for _,v in ipairs(desired.addresses) do
@@ -79,21 +80,27 @@ function M.new(plan,policy,backend,wan,lan)
             end
         end
         for k,v in pairs(routes) do if not journal.routes[k] or journal.routes[k].pending then apply("routes",k,v) end end
-        if prefix and (journal.ra_source~=source or journal.default~=default) then
+        local dns_signature=table.concat(desired.dns or {},' ')
+        if prefix and (journal.ra_source~=source or journal.default~=default or journal.dns_signature~=dns_signature) then
             b.ra(policy.radvd(lan,desired,default))
             journal.prefix=prefix;journal.ra_source=source;journal.default=default
+            journal.dns_signature=dns_signature
             b.write_journal(journal)
         end
         b.status({state=prefix and (default and "ROUTED" or "PREFIX_WITHOUT_DEFAULT") or "WAITING_FOR_PREFIX",
-                  wan=wan,lan=desired.lan,addresses=desired.addresses,routes=desired.routes,dns=desired.dns})
+                  wan=wan,lan=desired.lan,addresses=desired.addresses,routes=desired.routes,dns=desired.dns,upstream_dns=desired.upstream_dns or desired.dns,delegated_prefixes=desired.prefixes})
         return desired
     end
-    function self.stop()
+    function self.stop(preserve_loopback)
         b.stop_ra()
         -- Caller disables local IPv6 before restoring its saved filter table.
         for k,v in pairs(journal.routes) do remove("routes",k,v) end
-        for k,v in pairs(journal.addresses) do remove("addresses",k,v) end
-        journal={addresses={},routes={}}
+        local kept={}
+        for k,v in pairs(journal.addresses) do
+            if preserve_loopback and v.device=='lo' then kept[k]=v
+            else remove("addresses",k,v) end
+        end
+        journal={addresses=kept,routes={}}
         b.write_journal(journal)
         b.status({state="STOPPED"})
     end

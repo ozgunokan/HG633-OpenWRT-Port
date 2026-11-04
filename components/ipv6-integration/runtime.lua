@@ -141,6 +141,20 @@ end
 
 local function backend()
     local b={}
+    b.settings=function(desired)
+        local settings=require'luci.model.hg633wan6'
+        desired.upstream_dns=settings.selected_dns(settings.read(),desired.dns)
+        local text=table.concat(desired.upstream_dns,' ')
+        if fs.readfile(state..'/upstream-dns')~=text then atomic(state..'/upstream-dns',text) end
+        desired.dns=desired.upstream_dns
+        local ok,doh=pcall(require,'luci.model.hg633doh')
+        if ok and doh.enabled() then
+            local address=desired.lan and desired.lan.address:match('^([^/]+)')
+            local a=address and component('plan').address(address)
+            address=a and settings.compact(a)
+            desired.dns=address and fs.readfile('/tmp/hg633-doh/ipv6-listen')==address and {address} or {}
+        end
+    end
     b.read_journal=function()return read(state.."/journal.json")end
     b.write_journal=function(v)write(state.."/journal.json",v)end
     b.firewall=firewall
@@ -185,7 +199,7 @@ local function backend()
         local log=state.."/delete.log"
         if sys.call(cmd.." 2>"..log)~=0 then
             local message=fs.readfile(log) or ""
-            assert(message:find("Cannot assign requested address",1,true) or message:find("No such process",1,true) or message:find("Cannot find device",1,true),message)
+            assert(message:find("Cannot assign requested address",1,true) or message:find("Address not available",1,true) or message:find("No such process",1,true) or message:find("Cannot find device",1,true),message)
         end
     end
     return b
@@ -198,10 +212,14 @@ function M.monitor(wan,generation,session)
     local b=backend()
     local engine=component("engine").new(component("plan"),component("policy"),b,wan,"br-lan")
     local ok,err=pcall(function()
+        sysctl("lo","disable_ipv6",0)
+        enable("br-lan",false)
         enable(wan,wan=="pppoe-wan")
         -- Initialize ::1 through the same owned journal, without bouncing lo.
         local start=now();engine.reconcile({PPP_READY=wan=="pppoe-wan" and "1" or "0"},"started",start,start)
-        run("HG633_IPV6_RUN="..id(generation).." HG633_IPV6_SESSION="..id(session).." "..root.."odhcp6c -N try -P 0 -s /usr/share/hg633-routing/ipv6-odhcp6c-hook.sh "..q(wan).." >"..state.."/odhcp6c.log 2>&1 </dev/null & echo $! >"..state.."/odhcp6c.pid")
+        local options=require'luci.model.hg633wan6'.read()
+        assert(require'luci.model.hg633wan6'.validate(options))
+        run("HG633_IPV6_RUN="..id(generation).." HG633_IPV6_SESSION="..id(session).." "..root.."odhcp6c -N "..q(options.ipv6_address).." -P "..q(options.ipv6_pd=='auto' and '0' or options.ipv6_pd).." -s /usr/share/hg633-routing/ipv6-odhcp6c-hook.sh "..q(wan).." >"..state.."/odhcp6c.log 2>&1 </dev/null & echo $! >"..state.."/odhcp6c.pid")
         nixio.nanosleep(0,200000000)
         local pid=(fs.readfile(state.."/odhcp6c.pid") or ""):match("^%d+")
         assert(owned(pid,root.."odhcp6c"),"DHCPv6 client did not start")
@@ -226,7 +244,10 @@ function M.monitor(wan,generation,session)
     end)
     local cleaned,reason=pcall(function()
         stop_process(state.."/odhcp6c.pid",root.."odhcp6c")
-        engine.stop()
+        -- Removing the last lo IPv6 address on 2.6.30 flushes host-local
+        -- routes for other interfaces, including negotiated PPP link-local.
+        -- Keep ::1 during DHCPv6 restarts; full stop owns its final removal.
+        engine.stop(true)
     end)
     if not ok or not cleaned then
         -- Failure retains the deny policy. No IPv4 command is issued here.
@@ -254,7 +275,11 @@ function M.attach(wan,generation)
     local c=current(wan,generation)
     assert(not fs.access(state.."/worker.lock"),"Stop previous IPv6 session before reconnect")
     local j=read(state.."/journal.json")
-    assert(not j or (not next(j.addresses) and not next(j.routes)),"Previous IPv6 resources require cleanup")
+    local clean=not j or not next(j.routes)
+    if j then for key,v in pairs(j.addresses) do
+        if key~='lo 0:0:0:0:0:0:0:1/128' or v.device~='lo' or v.pending then clean=false end
+    end end
+    assert(clean,"Previous IPv6 resources require cleanup")
     c.session=sys.uniqueid(16)
     fs.unlink(state.."/snapshot.json");fs.unlink(state.."/stop")
     write(state.."/config.json",c)
@@ -291,5 +316,6 @@ function M.stop()
     end
     run(root.."ip6tables-multi restore --modprobe=/bin/true <"..state.."/filter.before")
     fs.unlink(state.."/config.json")
+    fs.unlink(state.."/upstream-dns")
 end
 return M

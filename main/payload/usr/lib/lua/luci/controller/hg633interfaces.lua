@@ -9,7 +9,7 @@ local sys=require "luci.sys"
 local link=require "luci.model.hg633wanlink"
 local function read(p) return fs.readfile(p) or "" end
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
-function snapshot()
+function data()
  local devices={}
  local links={}
  for i=1,4 do
@@ -37,7 +37,7 @@ function snapshot()
  local wcfg=wan.read(fs.access(wan.active.."/network") and wan.active or nil)
  local wan_carrier=links["eth0.2"];if wcfg.uplink=="dsl" then wan_carrier=require("luci.model.hg633dslwan").line()=="ShowTime" end
  local interfaces={{name="lan",device="br-lan",protocol="Static address",state=devices["br-lan"] and devices["br-lan"].up and "UP" or "DOWN",role="LAN2, LAN4, Wi-Fi",editable=true},
-  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true},
+  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or wcfg.protocol=="bridge" and "DSL bridge" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true},
   {name="management",device="eth0.4",protocol="Static address",state=devices["eth0.4"] and devices["eth0.4"].up and "UP" or "DOWN",role="LAN3",editable=false}}
  local lease=read("/tmp/hg633-routing/wan.lease");local gateway=lease:match("gateway=([%d%.]+)")
  local uptime=tonumber(read("/proc/uptime"):match("^[%d%.]+")) or 0
@@ -46,5 +46,25 @@ function snapshot()
  local lower=link.lower(wcfg)
  interfaces[2].mac_device=lower
  interfaces[2].mac=devices[lower] and devices[lower].mac or devices["eth0.2"] and devices["eth0.2"].mac
- luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.write(require("luci.hg633json").encode({interfaces=interfaces,devices=devices,forwarding=trim(read("/proc/sys/net/ipv4/ip_forward")),dns=read("/etc/resolv.conf")}))
+ local six=require'luci.model.hg633wan6';local v6=type(wan.ipv6_status)=='function' and wan.ipv6_status() or {state='UNSUPPORTED_KERNEL'}
+ local addresses=read('/proc/net/if_inet6')
+ for _,intf in ipairs(interfaces) do
+  intf.ipv6={};for _,a in ipairs(six.kernel_addresses(addresses,intf.device)) do if a.scope==0 and not a.linklocal then intf.ipv6[#intf.ipv6+1]=a.address..'/'..a.prefix end end
+ end
+ local function cidr(text)
+  local address,bits=(text or ''):match('^([^/]+)/(%d+)$');if not address then return text end
+  local ok,p=pcall(require,'luci.model.hg633ipv6plan');local a=ok and p.address(address)
+  return a and six.compact(a)..'/'..bits or text
+ end
+ interfaces[1].prefixes=v6.lan and {cidr(v6.lan.prefix)} or {};interfaces[1].dns6=v6.dns or {}
+ local route=six.default_route(read('/proc/net/ipv6_route'),link.logical())
+ interfaces[2].gateway6=route and (route.gateway=='::' and 'Point-to-point' or route.gateway) or nil
+ interfaces[2].dns6=v6.upstream_dns or {}
+ local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,dns6=v6.upstream_dns or {},prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
+ for _,p in ipairs(v6.delegated_prefixes or {})do w6.prefixes[#w6.prefixes+1]=cidr(p.text) end
+ table.insert(interfaces,3,w6)
+ return {interfaces=interfaces,devices=devices,forwarding=trim(read("/proc/sys/net/ipv4/ip_forward")),dns=read("/etc/resolv.conf")}
+end
+function snapshot()
+ luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.write(require("luci.hg633json").encode(data()))
 end
