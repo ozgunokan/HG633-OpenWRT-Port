@@ -6,7 +6,7 @@
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "1bd460a797dcbf6867494fe460c6809529a07e985df9531df497738434f68e5c",
-    "components/ipv6-integration/README.md": "9efd1fd0e6074cd66648b4ef59293127e679457569eb213c1cbe1b7313cfe1cb",
+    "components/ipv6-integration/README.md": "9cbbfaa068f2533c34186caea2abba8ed1f61fbba575c95072bf70a5d942f017",
     "components/ipv6-integration/runtime.lua": "738da851e548f2d2b7942561f3636e8ed2a38d33731953d93ad0b47440b6c1f9",
     "components/ipv6-integration/service.lua": "cff41519c9565c1fa8049bafffbcd1a491ded53393a98c7d233c2668a8744db9",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
@@ -60,7 +60,12 @@
     "docs/LAN3.md": "4d1631a4033ab031e227a23fb4263c11f67187b63dc932681658ab357618b6be",
     "tests/reports/lan3-20261104.json": "1adda15b0cb0875898eb177f98bc9cbeb93d46a11e2bb488709932f234957591",
     "tests/overview-ipv6-clients.lua": "2e4313e13781e49c29ca79dfc7cf70dcd985783d8d3b39f07d1720a38e324b2d",
-    "tests/reports/status-clients-20261104.json": "032e639ac7729fecfcda7638da61265223d1f9ac99fa30bfb187e02e4c583238"
+    "tests/reports/status-clients-20261104.json": "032e639ac7729fecfcda7638da61265223d1f9ac99fa30bfb187e02e4c583238",
+    "tests/wifi/channel-display.lua": "f6ceaa993f2f1af3fa681f2ea6962a2bd99e0a64399e2e362274f253768c89dd",
+    "tests/wifi/channel-display.js": "afb57af50a75fc1c7a28d9e0690af73a1f397840ef953b8759ccf24d0d4c0693",
+    "main/payload/usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
+    "main/payload/usr/lib/lua/luci/view/hg633/wifi-settings.htm": "5cb069cc1d040d5146febba3b1f0f3ab6fced1ff95152c96cd673eb7fe4ff5d8",
+    "tests/reports/wifi-channel-display-20261104.json": "e3bafc3918c58afc4357b57940287bacb93bccd5847268b2ad04c3ac3af44ffc"
   },
   "zImage": {
     "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
@@ -68,8 +73,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "HG633-IPv6-52-CANDIDATE.bin",
-    "bytes": 9497192,
-    "sha256": "d352199203aea4c069a286e0953bf52a2a3a25f9b347baf5ea6056d7e0717aba",
+    "bytes": 9498417,
+    "sha256": "d8c6f0c2f8e908606904ca14986c82c1ff20465bc94aa50b5f5fe1feb4a7b617",
     "release": "ipv6-52-candidate",
     "application_and_module_files": 234,
     "native_kernel_modules": 30,
@@ -78,7 +83,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Matching signed core/network GUI updates installed; four changed controller/template hashes and live client/DNS status verified. No flash/reboot."
+    "note": "Matching signed Wi-Fi display package installed; initial HTML, status API and Overview all show actual channel36; no Wi-Fi apply/restart/flash/reboot."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

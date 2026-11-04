@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-04",
+  "scope": "Wi-Fi channel selector displays actual running channel without applying radio settings",
+  "observed_before": {
+    "saved_5GHz_channel": 100,
+    "actual_driver_5GHz_channel": 36,
+    "actual_width_MHz": 80
+  },
+  "behavior": {
+    "idle_initial_HTML_and_status_settings_project_active_channel": true,
+    "idle_poll_tracks_driver_channel": true,
+    "unsaved_user_channel_selection_not_overwritten": true,
+    "pending_saved_draft_preserved": true,
+    "active_transaction_settings_preserved": true,
+    "stored_config_not_rewritten_by_display": true
+  },
+  "verification": {
+    "Lua_idle_pending_transaction_down_radio_and_key_masking_tests_passed": true,
+    "JavaScript_live_update_unsaved_draft_transaction_tests_passed": true,
+    "authenticated_HTTP_selected_36": true,
+    "status_API_and_Overview_36": true,
+    "saved_config_hash_radio_ifindices_runtime_and_PPP_boot_unchanged": true
+  },
+  "wifi_package_version": "1.1793809760.c4b5e9a052fb",
+  "package_repository_commit": "07fcc8294048af29293a0ae6184c455f7852a101",
+  "other_seven_packages_and_original_49_catalog_unchanged": true,
+  "WiFi_apply_restart_flash_reboot_performed": false,
+  "private_candidate_sha256": "d8c6f0c2f8e908606904ca14986c82c1ff20465bc94aa50b5f5fe1feb4a7b617",
+  "why_driver_differs_from_saved_target": "Not diagnosed by this display-only change"
+}

@@ -221,3 +221,12 @@ addresses are canonicalized. No scan or active probe is run by the UI; clients
 appear after traffic and can disappear when the neighbor cache expires. The
 IPv6 column is hidden when empty. See `tests/reports/status-clients-20261104.json`,
 `tests/overview-ipv6-clients.lua`, `tests/interfaces-dns.lua` and the render tests.
+
+### Wi-Fi active channel display
+
+The Wi-Fi form now projects the running radio channel when idle, matching the
+Overview and Active readout. A saved pending draft, active transaction or local
+unsaved edit retains its chosen target. Display refresh does not write the radio
+configuration or restart Wi-Fi. The observed saved100/running36 discrepancy is
+not diagnosed as radar by this UI change. See
+`tests/reports/wifi-channel-display-20261104.json` and the channel-display tests.

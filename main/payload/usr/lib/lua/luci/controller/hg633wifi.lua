@@ -23,7 +23,18 @@ function page()
  if (stage=="QUEUED" or stage=="APPLYING" or stage=="DFS_CAC" or stage=="AWAITING_CONFIRMATION") and fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession then cfg=m.read(m.workdir) or cfg end
  if not cfg then http.status(500);http.write("Wi-Fi configuration unavailable.");return end
  http.header("Cache-Control","no-store")
- require("luci.template").render("hg633/wifi-settings",{settings=m.public(cfg),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key}})
+ local pending=require('luci.model.hg633changes').read('wifi')~=nil
+ require("luci.template").render("hg633/wifi-settings",{settings=display_settings(cfg,stage,pending,{wl0=m.runtime('wl0'),wl1=m.runtime('wl1')}),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key}})
+end
+function display_settings(cfg,stage,pending,live)
+ local out=m.public(cfg)
+ if not pending and (stage=='IDLE' or stage=='COMMITTED' or stage=='ROLLED_BACK' or stage=='FAILED_ROLLED_BACK')then
+  for _,dev in ipairs({'wl0','wl1'})do
+   local r=live[dev]
+   if r and r.up and r.channel then out[dev].channel=tostring(r.channel)end
+  end
+ end
+ return out
 end
 function apply()
  if not post() then json({error="A valid authenticated POST is required."},403);return end
@@ -59,7 +70,8 @@ function status()
  local stage=m.state()
  local remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-os.time())
  local cfg=require('luci.model.hg633changes').config('wifi',m.read())
- json({error=fs.readfile(m.workdir.."/error"),failure_code=fs.readfile(m.workdir.."/failure_code"),state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,settings=cfg and m.public(cfg) or nil,runtime={wl0=m.runtime("wl0"),wl1=m.runtime("wl1")}})
+ local live={wl0=m.runtime('wl0'),wl1=m.runtime('wl1')};local pending=require('luci.model.hg633changes').read('wifi')~=nil
+ json({error=fs.readfile(m.workdir.."/error"),failure_code=fs.readfile(m.workdir.."/failure_code"),state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,pending=pending,settings=cfg and display_settings(cfg,stage,pending,live) or nil,runtime=live})
 end
 function confirm()
  if not post() then json({error="A valid authenticated POST is required."},403);return end
