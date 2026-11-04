@@ -230,3 +230,13 @@ unsaved edit retains its chosen target. Display refresh does not write the radio
 configuration or restart Wi-Fi. The observed saved100/running36 discrepancy is
 not diagnosed as radar by this UI change. See
 `tests/reports/wifi-channel-display-20261104.json` and the channel-display tests.
+
+### Interfaces summary cleanup
+
+At the owner's request, all DNS rows were removed from the Interfaces summary.
+DNS/WAN6 configuration and resolver behavior are unchanged; the status API stays
+compatible. The existing render test still covers IPv6 hide/reconnect and local
+LAN addresses with no DNS DOM cells. Authenticated live HTML contained zero DNS
+rows. A stale raw-GitHub catalog was replaced with the current published catalog
+only after device RSA verification, exact kernel/policy validation and generation
+checks; the normal adapter then installed network 1.1793809937.193cde47d185.
