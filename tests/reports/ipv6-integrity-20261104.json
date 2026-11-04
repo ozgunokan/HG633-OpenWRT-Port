@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-04",
+  "scope": "Post-IPv6 regression/integrity audit; read-only live checks plus owner-confirmed power-cut observation",
+  "source_commit_at_start": "464fb56b277733e30fc7b349f866d9bf8331f7f0",
+  "kernel": "#52",
+  "active_uplink": "Ethernet VLAN35 PPPoE",
+  "payload": {
+    "private_package_sha256": "f765a2d56f51f5ca3dd17d4cfd978bafd90d62ac3770b46b7fe839427af87769",
+    "files_checked_after_power_cut": 232,
+    "hash_mismatches": 0,
+    "Lua_syntax_errors": 0
+  },
+  "post_power_cut": {
+    "owner_confirmed_electricity_loss_and_manual_power_on": true,
+    "agent_reboot_or_flash_command_sent": false,
+    "boot_identity_changed_between_initial_and_later_samples": true,
+    "saved_DoH_auto_started_with_IPv6_HTTPS": true,
+    "WAN_IPv4_IPv6_and_LAN_prefix_recovered": true,
+    "one_registered_Zapret_watcher_and_one_guard": true,
+    "earlier_unregistered_duplicate_watcher_observed_before_power_cut": true,
+    "cleanup_script_removed_watchers": 0,
+    "native_Zapret_and_PPP_stable_during_final_probes": true,
+    "two_radvd_processes": "parent/child pair, not two independent advertisement services"
+  },
+  "checks": {
+    "kernel_log_available_bytes": 16033,
+    "kernel_crash_or_unknown_symbol_patterns": {
+      "Oops": 0,
+      "Kernel panic": 0,
+      "BUG:": 0,
+      "Call Trace": 0,
+      "Unknown symbol": 0,
+      "out of memory": 0,
+      "NETDEV WATCHDOG": 0
+    },
+    "templates_compiled": [
+      "hg633/zapret",
+      "hg633/dsl",
+      "hg633/sqm",
+      "hg633/lan-settings",
+      "hg633/interfaces",
+      "hg633/dns",
+      "hg633/wireless",
+      "hg633/wan-settings",
+      "admin_system/packages",
+      "hg633/wan6-settings",
+      "hg633/wifi-settings"
+    ],
+    "template_failures": 0,
+    "network_probes_passed": [
+      "DNS_IPv4_UDP",
+      "DNS_IPv4_TCP",
+      "verified_HTTPS_IPv4_one.one.one.one",
+      "verified_HTTPS_IPv4_dns.google",
+      "DNS_IPv6_UDP",
+      "DNS_IPv6_TCP",
+      "verified_HTTPS_IPv6_one.one.one.one",
+      "verified_HTTPS_IPv6_dns.google"
+    ],
+    "WiFi_radio_interfaces_up_and_counters_nonzero": true,
+    "SQM": "ACTIVE fq_codel/simplest.qos on PPP; ingress protocol all; shared IFB and root queues observed; counters advanced during dual-stack probes",
+    "IPv6_firewall": "INPUT/FORWARD default DROP; established/related and essential ICMPv6/DHCPv6 accepted; LAN egress limited to delegated /64",
+    "IPv4_firewall": "managed WAN chains retain terminal DROP and established/related handling",
+    "offload": "auto, incompatible vendor learner absent with SQM/Zapret",
+    "management_port_IPv6_disabled": true,
+    "NAND_main_write_window_initial": "0",
+    "source_checks": "1077 files / 156 production-source pins before audit-only test/report additions",
+    "read_only_tests": [
+      {
+        "test": "tests/ipv6-overlay.lua",
+        "output": "IPV6_OVERLAY_READ_ONLY_TESTS_PASSED=18"
+      },
+      {
+        "test": "tests/dsl/wan-validation.lua",
+        "output": "DSL_WAN_READ_ONLY_CHECKS_PASSED=15"
+      },
+      {
+        "test": "tests/ipv6-dsl-readonly.lua",
+        "output": "IPV6_DSL_ROUTING_READ_ONLY_CHECKS_PASSED=12"
+      },
+      {
+        "test": "tests/doh-transport.lua",
+        "output": "DOH_TRANSPORT_TESTS_PASSED=35"
+      },
+      {
+        "test": "tests/wan6-settings.lua",
+        "output": "WAN6_SETTINGS_TESTS_PASSED=23"
+      },
+      {
+        "test": "tests/policy-tests.lua",
+        "output": "LED_POLICY_OK: PPP/DHCP/static, stale state, missing IP, invalid IP, link loss, route loss, radio enable/up combinations"
+      },
+      {
+        "test": "tests/wifi/model-selftest.lua",
+        "output": "WIFI_MODEL_TESTS_PASSED 16; no hardware access"
+      }
+    ]
+  },
+  "DSL_IPv6": {
+    "wired_in_code": true,
+    "qualified_control_path": "VDSL/PTM PPPoE, VLAN or untagged DSL lower device; shared pppoe-wan logical interface",
+    "IPv6CP_and_DHCPv6_PD_lifecycle_shared_with_Ethernet_PPPoE": true,
+    "read_only_DSL_IPv6_assertions": 12,
+    "live_DSL_IPv6_ISP_test_performed": false,
+    "ADSL_ATM": "explicitly disabled/unqualified by current WAN validation",
+    "bridge": "HG633 routed IPv6 client is disabled; downstream router owns PPP/IPv6; physical bridge IPv6 test pending"
+  },
+  "remaining_limitations": [
+    "Public package feed still targets #49; kernel identity checks reject it on #52. A compatible #52 catalog/release is still needed; no package installed during audit.",
+    "Custom firewall/port-forward UI currently manages IPv4. IPv6 has an independent deny-by-default base policy; custom IPv6 traffic-rule UI is not implemented. There are zero configured custom rules/redirects on this device.",
+    "The optional simple.qos DSCP classifiers are IPv4-only. Current simplest.qos uses shared queues for both families; IPv6 bandwidth/latency stress qualification was not performed.",
+    "Hardcoded external IPv6 DNS is not transparently redirected by the IPv4 NAT redirect feature. This is already explained in the DNS UI.",
+    "WiFi-client IPv6, live DSL IPv6, physical bridge IPv6, ADSL/ATM and fresh DATA installation were not qualified. No reset-button, radio-disable or USB insertion test performed in this audit."
+  ],
+  "conclusion": "No Internet regression found in tested Ethernet PPPoE dual-stack operation. This is not a claim all optional features or other hardware/DSL paths are qualified.",
+  "raw_client_logs_or_personal_RF_published": false
+}

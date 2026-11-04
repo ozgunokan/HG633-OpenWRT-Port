@@ -135,3 +135,31 @@ endpoint fell back to encrypted IPv4 without replacing the working IPv4 engine;
 is Automatic and the active upstream is IPv6 HTTPS. LAN IPv6 UDP/TCP AAAA and
 verified IPv6 HTTPS passed afterward; the IPv4 PPP process remained unchanged.
 This is scoped feature verification, not the final whole-firmware integrity audit.
+
+
+### Integration audit and DSL scope (2026-11-04)
+
+`tests/reports/ipv6-integrity-20261104.json` records the subsequent audit. All232
+packaged live files matched after an owner-confirmed electricity cut and power
+on; the saved IPv6/DoH configuration recovered. IPv4/IPv6 UDP/TCP DNS and
+certificate-verified HTTPS to two public endpoints passed. No reboot or flash
+was requested by the audit. Before the power cut, two watcher processes were
+observed from the earlier manual deployment; after normal boot there was one
+recorded watcher and one guard. The cleanup check removed zero processes.
+Use `hg633-zapret-start` for managed starts instead of launching bare unrecorded
+watchers during future maintenance. The radvd parent/child pair is expected.
+
+`tests/ipv6-dsl-readonly.lua` checks VDSL/PTM PPPoE plus IPv6 on the actual device
+without calling prepare/program/ioctl. DSL and Ethernet use different lower
+devices but share pppoe-wan, IPv6CP and the DHCPv6-PD supervisor. This proves the
+configuration path, not ISP connectivity on DSL. Live DSL IPv6 remains pending;
+ADSL/ATM is still explicitly disabled/unqualified. In bridge mode the downstream
+router owns PPP/IPv6; HG633 does not start the routed IPv6 client.
+
+Outstanding integration scope: the public feed is still #49, with exact-kernel
+checks preventing its use on #52; a #52 catalog is needed. Custom firewall and
+port-forward UI rules are IPv4-only; IPv6 uses a separate deny-by-default base
+policy. Current simplest.qos queues cover both families, while optional
+simple.qos DSCP classifiers are IPv4-only. Do not describe those optional areas
+as fully dual-stack-qualified. This audit did not change live firewall, PPP,
+SNR, Wi-Fi, SQM, persistent user settings or package installations.
