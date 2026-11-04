@@ -1,6 +1,6 @@
 # Kurulum ve güncelleme
 
-[Derlenmiş dosyaları indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104)
+[Derlenmiş dosyaları indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104-r2)
 
 ## Bu port zaten kuruluysa
 
@@ -22,7 +22,7 @@ Güncelleme mevcut PPPoE, VLAN, Wi-Fi ve kullanıcı ayarlarını **korur**. Pak
 | `HG633-clean-52.uImage` | UART/TFTP ile RAM'den açılış; kalıcı kurulum yapmaz |
 | `HG633-clean-DATA-root.tar.gz` | Hazırlanmış boş DATA için temiz sistem kökü |
 | `install-clean-data.sh` + `hg633-sha256` | Boş hazırlanmış DATA'ya doğrulanmış kökü açar |
-| `HG633-clean-52-20261104.zip` | Dosyaların ve bu anlatımın toplu indirmesi |
+| `HG633-clean-52-20261104-r2.zip` | Dosyaların ve bu anlatımın toplu indirmesi |
 | `SHA256SUMS` / `BUILD-VERIFICATION.json` | Dosya bütünlüğü ve kontrol kapsamı |
 
 ## Yeni/stok cihaz için sınır

@@ -26,12 +26,6 @@
     "installer_scope": "Only empty, already prepared HG633 DATA; refuses existing data, never formats or writes MAIN/SLAVE/bootloader/factory"
   },
   "source_files": {
-    "README.md": "eedcfa5238d0ba17a4646eaac69bcb07e09a9427274405406ec5bf8a59e284d6",
-    "docs/INSTALL.md": "1edc023dbd869a45cc56dbcc3778af44c2528c3b3b18230ee48262b85ba50fe3",
-    "docs/CLEAN-DEFAULTS.md": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37",
-    "docs/STATUS.md": "8fc489ba94370be0ef6eab325927e52881325fa030fd286e5849e70ef0722d32",
-    "docs/BUILD.md": "477bb1efad8cc6504b408650d26043797bd7013c4b04132fffa78414bb4708e4",
-    "docs/SOURCES.md": "8decb633beedc15c82a2bc7b49288c2f1db24636c8b335f53ee254ed00f886cd",
     "tools/build-clean-root.py": "cc635cc21cba5afd0558e595444bf39122b1cb3d9ceca6613f1e52462dd6cf2d",
     "tools/build-clean-bootstrap.py": "0dab0590b4c88102496d9c2b884e6867192541c073cf3e77ba7e2c6c6c3a4c48",
     "tools/clean-firstboot.sh": "3699a6c6e8bf68f37ded5c2c6a50433b162f1f06e95f993e4910f4a75940c040",
@@ -91,5 +85,14 @@
       "bytes": 962,
       "sha256": "23954443135f7a9b2b614430ae45ca112f804d8e427f6fe72de1f93b15ac64f7"
     }
-  }
+  },
+  "documentation_snapshots": {
+    "README.md": "eedcfa5238d0ba17a4646eaac69bcb07e09a9427274405406ec5bf8a59e284d6",
+    "docs/INSTALL.md": "1edc023dbd869a45cc56dbcc3778af44c2528c3b3b18230ee48262b85ba50fe3",
+    "docs/CLEAN-DEFAULTS.md": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37",
+    "docs/STATUS.md": "8fc489ba94370be0ef6eab325927e52881325fa030fd286e5849e70ef0722d32",
+    "docs/BUILD.md": "477bb1efad8cc6504b408650d26043797bd7013c4b04132fffa78414bb4708e4",
+    "docs/SOURCES.md": "8decb633beedc15c82a2bc7b49288c2f1db24636c8b335f53ee254ed00f886cd"
+  },
+  "documentation_snapshot_note": "Documentation bytes describe the original release; preserved as historical snapshots while current guides can advance. Original asset hashes are unchanged."
 }

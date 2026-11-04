@@ -16,6 +16,8 @@ Günlük cihaz HG633, Backfire 10.03.1, vendor Linux 2.6.30 **#52 IPv6**. Sekiz 
 
 ## Temiz yayın adayı
 
+`clean-52-candidate-20261104-r2` derlenmiş dosyaları da günceller: internet kesildiğinde boş IPv6 tabloları yerel port/Wi-Fi/DHCP görünümünü durdurmaz; gözlenen LAN `fe80::` adresleri istemci tablosunda gösterilir. Bunlar DHCPv6 kiralaması değildir. Sayfa tarama yapmaz; komşuluk kaydı için IPv6 iletişimi gerekir ve kayıt zamanla kaybolabilir. Yeni DATA kökü güncel core sürümünü içerir. #52 çekirdek/ABI aynı kalır; fabrika veri gizliliği ve ilk kurulum sınırları değişmez.
+
 `clean-52-candidate-20261104`: ayrı temiz bootstrap/DATA. Eski kurtarma anahtarı, root hash'i, kişisel PPPoE/Wi-Fi ayarı, RF, domain ve istemci kayıtları dağıtılmaz. #52 kodu/ABI korunarak initramfs temizlendi. Modül sembolleri, CPIO, boyut, CRC, JFFS2 çıkarımı ve ARM testleri geçti. Bu yayın hazırlanırken çalışan modeme erişilmedi.
 
 Bakım `.bin` dosyası mevcut ayarları korur. Temiz profil ayrı DATA kökündedir. Kurucu yalnız hazırlanmış boş DATA'ya açar; format/erase yapmaz.

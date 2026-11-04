@@ -1,0 +1,118 @@
+{
+  "release": "clean-52-candidate-20261104-r2",
+  "date": "2026-11-04",
+  "repository": "https://github.com/ozgunokan/HG633-OpenWRT-Port",
+  "prerelease": true,
+  "supersedes": "clean-52-candidate-20261104",
+  "stock_web_flash_supported": false,
+  "fresh_hardware_installation_tested": false,
+  "existing_port_update_preserves_settings": true,
+  "hardware_not_accessed_for_release_build": true,
+  "personal_firmware_or_RF_published": false,
+  "verification": {
+    "release": "clean-52-candidate-20261104-r2",
+    "kernel_ABI": "#52; identical code/config except sanitized initramfs path; matching Module.symvers",
+    "kernel_Module.symvers_sha256": "a62d8a6e20aac8a1907441ae71a6b0ab08a69d491eb4d0761d83ca024f798d83",
+    "bootstrap_CPIO_entries_audited": 920,
+    "bootstrap_credentials_removed": true,
+    "clean_root_regular_files": 975,
+    "ARM_UCI_clean_seed_validation": "passed",
+    "uImage_CRC_JFFS2_extraction_and_MAIN_tag_CRC": "passed",
+    "per_device_WiFi_label_and_RF": "Read from target board at first boot; no board values shipped",
+    "defaults": "WAN off; PPPoE/VLAN/custom DNS empty; Zapret/SQM/DoH/SSH off; SNR Auto; LAN DHCP on; Wi-Fi PA/20MHz factory key provisioning",
+    "running_device_accessed_or_modified": false,
+    "stock_web_flash_supported": false,
+    "existing_port_firmware_updates_preserve_settings": true,
+    "fresh_DATA_or_second_board_hardware_tested": false,
+    "installer_scope": "Only empty, already prepared HG633 DATA; refuses existing data, never formats or writes MAIN/SLAVE/bootloader/factory",
+    "core_package_version": "1.1793817295.23194024bc4e",
+    "offline_empty_Lua_table_and_linklocal_UI_fixes_included": true,
+    "real_ARM_linklocal_client_merge_and_factory_key_tests": "passed"
+  },
+  "ui_source_snapshot": {
+    "release": "clean-52-candidate-20261104-r2",
+    "core_package_version": "1.1793817295.23194024bc4e",
+    "ui_files": {
+      "usr/lib/lua/luci/controller/hg633.lua": "0494236521b62cfc45f330dfb460ad3d9f38c64dd961c736da501ab9ffeab401",
+      "usr/lib/lua/luci/view/hg633/overview.htm": "2d94bfbcd949864ad56fb429d291efe6ca2e28b7e7943b5d99f803b57fb0d39b"
+    },
+    "matching_signed_package_repository_commit": "7d20412ded6e2d8337376d0a263b5dfbfbfbb7a0",
+    "contains_personal_RF_or_credentials": false,
+    "fresh_hardware_installation_tested": false
+  },
+  "source_files": {
+    "tools/build-clean-root.py": "cc635cc21cba5afd0558e595444bf39122b1cb3d9ceca6613f1e52462dd6cf2d",
+    "tools/build-clean-bootstrap.py": "0dab0590b4c88102496d9c2b884e6867192541c073cf3e77ba7e2c6c6c3a4c48",
+    "tools/clean-firstboot.sh": "3699a6c6e8bf68f37ded5c2c6a50433b162f1f06e95f993e4910f4a75940c040",
+    "tools/package-clean-release.py": "0a022dba437093f8156fbf8d16010b5e4b273af6f0f8525abb4a7ee6eac84103",
+    "tools/build-clean-r2.py": "49b86035e6b5771d4a75765c5a3a424858f6560a9a0db7efeef511936dc9c0b2",
+    "tools/publish-clean-release.py": "3fb1ce88848ce12c55b34f9b9e2c40efc4fe6609e2041f3cb60d57a8e0ee0ad4",
+    "tools/publish-clean-r2.py": "94e1201c45a8f7588dd21cebb2ce3b11d723b38a5d52b5490a480303307b70cc",
+    "tests/clean-root.py": "bd81ce5f19d36ff044ff00135ab4a7765d82e22091f6d5a2eda0dd1dbc778524",
+    "main/firmware-package.py": "6c58d09b98a75d78337afb6d22d7a7df6a64b883e73ef4c111c97d7bafaec7ad",
+    "main/opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
+    "tools/ipv6/package-integrated-kernel.py": "d82f7bfdea137acb00662958bee569d4dab4d3f7d51728adb3e8edba47ee64ff"
+  },
+  "documentation_snapshots": {
+    "README.md": "c4327a95b797f4a5146a1f231080309f2a23a86a8a30a98ae203f086a14f91c3",
+    "docs/INSTALL.md": "8e03c9194903c52cea19b46b14c5f205ec6d75d0abce37ea82248d89dfdd37b4",
+    "docs/CLEAN-DEFAULTS.md": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37",
+    "docs/STATUS.md": "e0db7d186880eefa257a3c1e83115679938b465ac6e8ae750b77f6da042d6924",
+    "docs/BUILD.md": "477bb1efad8cc6504b408650d26043797bd7013c4b04132fffa78414bb4708e4",
+    "docs/SOURCES.md": "8decb633beedc15c82a2bc7b49288c2f1db24636c8b335f53ee254ed00f886cd"
+  },
+  "assets": {
+    "BUILD-VERIFICATION.json": {
+      "bytes": 1252,
+      "sha256": "18722e81bf21628d47f24c074f7a9ae93cf647144e5798576c1d9306cdb06fc6"
+    },
+    "CLEAN-DEFAULTS.md": {
+      "bytes": 1919,
+      "sha256": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37"
+    },
+    "HG633-clean-52-20261104-r2.zip": {
+      "bytes": 25497442,
+      "sha256": "589304f8e8139f7ecd197a60db91c7bded6f1f61f49ffb945d2346da8a5f986c"
+    },
+    "HG633-clean-52-from49.bin": {
+      "bytes": 9498631,
+      "sha256": "74365982d12cea265eb485e1e905dafe9475c9a1c80e68b461d7cc0807ec7f86"
+    },
+    "HG633-clean-52-from52.bin": {
+      "bytes": 9498630,
+      "sha256": "ba58a246cf34270fa32319fe8ea9313db8b3df3eea1000ea1d5be7935ade32f6"
+    },
+    "HG633-clean-52.uImage": {
+      "bytes": 3683268,
+      "sha256": "7e823ec89ab865f587d19407385cb1cf167a9d69ff89300f10e936c337164c94"
+    },
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9579272,
+      "sha256": "77f1dda5ba1dc729d865f90bf63513963976721f9225021180a635efb775369a"
+    },
+    "README-INSTALL.md": {
+      "bytes": 3998,
+      "sha256": "8e03c9194903c52cea19b46b14c5f205ec6d75d0abce37ea82248d89dfdd37b4"
+    },
+    "STATUS.md": {
+      "bytes": 3232,
+      "sha256": "e0db7d186880eefa257a3c1e83115679938b465ac6e8ae750b77f6da042d6924"
+    },
+    "UI-SOURCE-SNAPSHOT.json": {
+      "bytes": 540,
+      "sha256": "ce0ee3d62520828175194cf5431305a5ab730a33a391cf9e4f219ec0c9ce9ca2"
+    },
+    "hg633-sha256": {
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
+    },
+    "install-clean-data.sh": {
+      "bytes": 1263,
+      "sha256": "6069c762121e6bf2b9dbd03aea284dbb1d47e8014e4f2d83e7d40fbbe8b2daa0"
+    },
+    "SHA256SUMS": {
+      "bytes": 1055,
+      "sha256": "f9049f16a06666cf9b60723cf3fcc57854193dba2010a7824d2f15777f992d99"
+    }
+  }
+}
