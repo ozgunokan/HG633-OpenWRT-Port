@@ -6,7 +6,7 @@
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "1bd460a797dcbf6867494fe460c6809529a07e985df9531df497738434f68e5c",
-    "components/ipv6-integration/README.md": "4ca6d4c2a73f28e9405bb5b0b6239b90c08e940271a4b8104443517ccc829223",
+    "components/ipv6-integration/README.md": "361c2d100ce26ef4666bb013e50d954928e6139cd9cb51ef849d6f05c787232c",
     "components/ipv6-integration/runtime.lua": "738da851e548f2d2b7942561f3636e8ed2a38d33731953d93ad0b47440b6c1f9",
     "components/ipv6-integration/service.lua": "cff41519c9565c1fa8049bafffbcd1a491ded53393a98c7d233c2668a8744db9",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
@@ -48,7 +48,11 @@
     "tests/interfaces-dns.lua": "cad8eb0e22824ed451ce651fea1af14658b251862d25d107a671c557c9a9e50a",
     "main/payload/usr/lib/lua/luci/controller/hg633interfaces.lua": "4e8de45b49b76961a1fb94478ef8fb53866a2529115c138ec7fe8527df967f15",
     "main/payload/usr/lib/lua/luci/view/hg633/interfaces.htm": "d5707be6cf1989b30b00582a616a63156be4e4b571fa8858d4954e2ecfe5a398",
-    "tests/reports/interfaces-dns-20261104.json": "257531904b165592ab5d00fbaf7354871dcadc0bd116caf73d60d93358f35f7e"
+    "tests/reports/interfaces-dns-20261104.json": "257531904b165592ab5d00fbaf7354871dcadc0bd116caf73d60d93358f35f7e",
+    "tests/dsl/overview-loading.js": "00f6536f918c2968361e6c4c882e1e59b30e490b16c3c42b756957fb4949c154",
+    "main/payload/usr/lib/lua/luci/controller/hg633.lua": "a6c0a7debaef4a34f452f2d4fb806c0af00a994a82b1e12445775569328c762c",
+    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "7ed15cda45a997fb30ff6f5bba02d212d82947e72897151fde22bc12e30e9f4a",
+    "tests/reports/overview-ipv6-20261104.json": "a27c7f3b51cd7a7b1bc45b9155c139c673a852e1e9f81b4500548398893973da"
   },
   "zImage": {
     "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
@@ -56,8 +60,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "HG633-IPv6-52-CANDIDATE.bin",
-    "bytes": 9489287,
-    "sha256": "1a7daa1b40acd0b2195f95e630b5031ec72371a504a71794dca7d457ebe55839",
+    "bytes": 9491005,
+    "sha256": "b23d20eec40d253d30ade023b486082ed3f404f302107642966304061aae7d44",
     "release": "ipv6-52-candidate",
     "application_and_module_files": 233,
     "native_kernel_modules": 30,
@@ -66,7 +70,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "All 233 live application/module files matched after signed network IPK update; no flash/reboot."
+    "note": "Prepared Overview display target. Matching signed core IPK installed and live HTTP/API verified; no flash/reboot."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

@@ -193,3 +193,8 @@ When DoH is off, learned/custom upstream DNS is shown; an IPv4-only upstream
 is explicitly labeled on WAN6. A reconnecting encrypted resolver is not presented
 as a plaintext fallback. These are display changes only. See
 `tests/reports/interfaces-dns-20261104.json` and `tests/interfaces-dns.lua`.
+
+The Status/Overview Internet card also shows IPv6 state, current global WAN/LAN
+addresses and the LAN /64 prefix. Disabled IPv6 clears displayed addresses.
+Its existing independent DSL update remains intact. See
+`tests/reports/overview-ipv6-20261104.json` and `tests/dsl/overview-loading.js`.

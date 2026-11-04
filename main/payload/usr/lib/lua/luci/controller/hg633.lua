@@ -24,6 +24,22 @@ function snapshot()
  data.wan_lower_device=link.lower(cfg)
  data.wan_vlan=cfg.vlan
  data.wanip=link.address();if data.wanip=="" then data.wanip="-" end
+ local six=require'luci.model.hg633wan6'
+ local v6=type(wan.ipv6_status)=='function' and wan.ipv6_status() or {state='UNSUPPORTED_KERNEL'}
+ data.ipv6={state=cfg.ipv6=='1' and v6.state or 'DISABLED',wan_addresses={},lan_addresses={}}
+ if cfg.ipv6=='1' then
+  local addresses=read('/proc/net/if_inet6')
+  for _,spec in ipairs({{data.wan_device,data.ipv6.wan_addresses},{'br-lan',data.ipv6.lan_addresses}})do
+   for _,a in ipairs(six.kernel_addresses(addresses,spec[1]))do
+    if a.scope==0 and not a.linklocal then spec[2][#spec[2]+1]=a.address..'/'..a.prefix end
+   end
+  end
+  if v6.lan and #data.ipv6.lan_addresses>0 then
+   local address,bits=v6.lan.prefix:match('^([^/]+)/(%d+)$')
+   local parsed=address and require'luci.model.hg633ipv6plan'.address(address)
+   data.ipv6.lan_prefix=parsed and six.compact(parsed)..'/'..bits or nil
+  end
+ end
  local dsl_ok,dsl=pcall(function() return require('luci.model.hg633dsl').overview() end)
  data.dsl=dsl_ok and dsl or {available=false,ready=false,synchronized=false,state='Unavailable'}
  local roles={"WAN","LAN","Management","LAN"};local interfaces={"eth0.2","eth0.3","eth0.4","eth0.5"}

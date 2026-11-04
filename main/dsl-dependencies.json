@@ -6,8 +6,8 @@
     "usr/lib/lua/luci/model/hg633dsl.lua": "0e00bbb179263bc12162e741cfc4166afe9554c5b0360381a5f7a7ff3b699dd0",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
-    "usr/lib/lua/luci/controller/hg633.lua": "7d06b9e567d1a431b796bf7c7c5017c4a856191a26446884060f3bb5b297c364",
-    "usr/lib/lua/luci/view/hg633/overview.htm": "128da6ce5ebb2a7ccf9f98965775fb0846beb9a13b68d504c7f0c539c77a6f82",
+    "usr/lib/lua/luci/controller/hg633.lua": "a6c0a7debaef4a34f452f2d4fb806c0af00a994a82b1e12445775569328c762c",
+    "usr/lib/lua/luci/view/hg633/overview.htm": "7ed15cda45a997fb30ff6f5bba02d212d82947e72897151fde22bc12e30e9f4a",
     "v/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8"
   },
   "query_count": 39,
