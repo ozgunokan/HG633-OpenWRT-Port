@@ -7,7 +7,7 @@
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
     "usr/lib/lua/luci/controller/hg633.lua": "0e29df07b19efaef6dba19f8e04bbefc85352184e48f0859b63949b3fc3d7f9d",
-    "usr/lib/lua/luci/view/hg633/overview.htm": "421419e5e55f65ee89de9ec15dab77042d77250f5e17ea545f54c651934b9d08",
+    "usr/lib/lua/luci/view/hg633/overview.htm": "35c41e2e1c31943588d2942e411726b29a05dcddc97277de99c4786961eea114",
     "v/cli/api/ecs/chip/set_chip_attr": "2e9e75ac2b24310c30eb10d44c53312cfa02c9fac79897515e4ca7a05e4a8cd8"
   },
   "query_count": 39,

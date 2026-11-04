@@ -6,7 +6,7 @@
     "components/ipv6-integration/odhcp6c-hook": "5c07debba2a09907fb10d3a0f0496c37ba5204d63e6ebfb9a95cab23b4c2fd77",
     "components/ipv6-integration/plan.lua": "e8162e8cb480375c1288b21207b7d670a4a1e8e400f8361d716a34eab38dc924",
     "components/ipv6-integration/policy.lua": "1bd460a797dcbf6867494fe460c6809529a07e985df9531df497738434f68e5c",
-    "components/ipv6-integration/README.md": "4283548238f8342817f1d592143a81fd07250a8d7c2fdc481643bf552c3e8698",
+    "components/ipv6-integration/README.md": "dd36f70adeb39625c960e07b26a885095e07a3a1a36003884cc7fbd0c6d58b4e",
     "components/ipv6-integration/runtime.lua": "738da851e548f2d2b7942561f3636e8ed2a38d33731953d93ad0b47440b6c1f9",
     "components/ipv6-integration/service.lua": "cff41519c9565c1fa8049bafffbcd1a491ded53393a98c7d233c2668a8744db9",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
@@ -49,9 +49,9 @@
     "main/payload/usr/lib/lua/luci/controller/hg633interfaces.lua": "58838dd9428a319d0e66e16659cfc5576a1d8fbe2a64853650b1af01cc6f9f0e",
     "main/payload/usr/lib/lua/luci/view/hg633/interfaces.htm": "f15e7a391cc795dae1bf244cd7768a85a4e8a15ea80cc4d763caef2b4896521b",
     "tests/reports/interfaces-dns-20261104.json": "257531904b165592ab5d00fbaf7354871dcadc0bd116caf73d60d93358f35f7e",
-    "tests/dsl/overview-loading.js": "0bd56ddc9c1a0f2aab8d2ac43444765753a505d53b1174bea2f3b79142b29a4e",
+    "tests/dsl/overview-loading.js": "2a257035544121c07db0e542730f1ed0d8c674d0c509f3f31bd0b13736864d43",
     "main/payload/usr/lib/lua/luci/controller/hg633.lua": "0e29df07b19efaef6dba19f8e04bbefc85352184e48f0859b63949b3fc3d7f9d",
-    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "421419e5e55f65ee89de9ec15dab77042d77250f5e17ea545f54c651934b9d08",
+    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "35c41e2e1c31943588d2942e411726b29a05dcddc97277de99c4786961eea114",
     "tests/reports/overview-ipv6-20261104.json": "a27c7f3b51cd7a7b1bc45b9155c139c673a852e1e9f81b4500548398893973da",
     "main/payload/usr/sbin/hg633-lan3-start": "cefb40285cbd79e559f1dd4933cb0202f3913857501be7ac4d7a9f30864ae1ef",
     "main/payload/usr/sbin/hg633-routing-start": "64d7a6124cb4146211fcb86f8a4c588d9c89643cc1d4fec790701a8829face76",
@@ -65,7 +65,8 @@
     "tests/wifi/channel-display.js": "afb57af50a75fc1c7a28d9e0690af73a1f397840ef953b8759ccf24d0d4c0693",
     "main/payload/usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
     "main/payload/usr/lib/lua/luci/view/hg633/wifi-settings.htm": "5cb069cc1d040d5146febba3b1f0f3ab6fced1ff95152c96cd673eb7fe4ff5d8",
-    "tests/reports/wifi-channel-display-20261104.json": "e3bafc3918c58afc4357b57940287bacb93bccd5847268b2ad04c3ac3af44ffc"
+    "tests/reports/wifi-channel-display-20261104.json": "e3bafc3918c58afc4357b57940287bacb93bccd5847268b2ad04c3ac3af44ffc",
+    "tests/reports/overview-offline-20261104.json": "5166a7e9cc1c5140016cc35c08687d1cde49c5d13c1b16e094ac5a2a7957e0d1"
   },
   "zImage": {
     "sha256": "be5319cd44300cdb8308026bd6dba2e34c951eaa7c946a10722ecf7ac808ccf9",
@@ -73,9 +74,9 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "HG633-IPv6-52-CANDIDATE.bin",
-    "bytes": 9497906,
-    "sha256": "28f01fa323e2f853fa8277528b226d439009c779acef114708baf23a9b51b295",
-    "release": "ipv6-52-candidate",
+    "bytes": 9498385,
+    "sha256": "746e157a79fb86b609dba5b7182b4143b561c4f7d702472eba5dbcf0dead35a9",
+    "release": "ipv6-52-overview-offline",
     "application_and_module_files": 234,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -83,7 +84,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Signed network package installed using current published/verified catalog; live Interfaces HTML has zero DNS rows. Resolver configuration unchanged; no flash/reboot."
+    "note": "Signed core offline Overview fix installed over LAN with RSA/catalog/kernel/policy validation and all 39 file hashes verified; no network settings, service restart, flash or reboot."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

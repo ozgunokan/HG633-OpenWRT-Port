@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-04",
+  "scope": "Overview renders local devices and ports without Internet or WAN IPv6",
+  "root_cause": "Legacy Lua JSON encodes empty address tables as {}; calling join on that object aborted render before ports, radios and DHCP leases",
+  "fix": "Normalize all dashboard list inputs and per-client IPv6 lists before rendering",
+  "regression_tests": [
+    "actual empty-object offline shape",
+    "connected local port and DHCP lease without IPv6",
+    "empty local tables",
+    "IPv6 reconnect",
+    "captured live offline API replay"
+  ],
+  "live_observation": {
+    "status_API_returned_4_ports": true,
+    "one_connected_LAN_port": true,
+    "DHCP_records_present": true,
+    "radios_READY": true
+  },
+  "network_DHCP_WiFi_settings_modified": false,
+  "flash_reboot_or_service_restart": false,
+  "raw_client_logs_or_addresses_committed": false,
+  "core_package_version": "1.1793816498.44ea54149675",
+  "packages_repository_commit": "34215e5180ee239addd0db5a656cc757e2ea039e",
+  "signed_catalog_and_local_IPK_hash_verified_on_device": true,
+  "all_39_installed_core_file_hashes_verified": true,
+  "boot_PPP_pid_and_WAN_LAN_WiFi_settings_preserved": true
+}

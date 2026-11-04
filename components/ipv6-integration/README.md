@@ -240,3 +240,13 @@ LAN addresses with no DNS DOM cells. Authenticated live HTML contained zero DNS
 rows. A stale raw-GitHub catalog was replaced with the current published catalog
 only after device RSA verification, exact kernel/policy validation and generation
 checks; the normal adapter then installed network 1.1793809937.193cde47d185.
+
+### Offline Overview local status
+
+Legacy Lua encodes empty tables as JSON objects. When WAN IPv6 addresses
+vanished, the Overview called join on an object and stopped before rendering
+ports, radios and leases. Normalize address, client, port and radio collections
+at the render boundary. Regression tests use the actual empty-object wire shape,
+local connected clients while offline, empty lists and IPv6 reconnect. No network
+configuration or service restart is required. See
+`tests/reports/overview-offline-20261104.json`.

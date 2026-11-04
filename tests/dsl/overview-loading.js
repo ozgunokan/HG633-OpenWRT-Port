@@ -28,3 +28,35 @@ dashboard.ipv6={state:'WAITING_FOR_PREFIX',connected:false,wan_addresses:['2001:
 assert.equal(ids['ipv6-state-row'].hidden,true);assert.equal(ids['wan-ipv6-row'].hidden,true);assert.equal(ids['lan-ipv6-row'].hidden,false);assert.equal(ids['lease-ipv6-header'].hidden,false);assert.equal(ids.leases.children[0].children[2].textContent,'fd12:3456::2\n2001:db8:2::2');
 dashboard.leases=[];slow.responseText=JSON.stringify(dashboard);slow.onload();assert.equal(ids['lease-ipv6-header'].hidden,true);assert.equal(ids['lease-title'].textContent,'Active DHCP leases');
 console.log('OVERVIEW_IPV6_VISIBILITY_LOCAL_LAN_AND_CLIENT_TABLE_PASSED');
+
+// Actual legacy Lua JSON shape after disconnect: empty tables encode as {}.
+// IPv6 being absent must not abort the remaining local dashboard sections.
+dashboard.ipv6={state:'WAITING_IPV6CP',connected:false,wan_addresses:{},lan_addresses:{}};
+dashboard.ports=[{name:'LAN4',role:'LAN',device:'eth0.5',link:true}];
+dashboard.radios=[{band:'5 GHz',ssid:'Test radio',channel:'36',security:'WPA2-CCMP'}];
+dashboard.leases=[{name:'Test PC',ip:'192.0.2.10',mac:'02:00:00:00:00:01',ipv6:{}}];
+slow.responseText=JSON.stringify(dashboard);slow.onload();
+assert.equal(ids['dashboard-error'].hidden,true);
+assert.equal(ids['wan-ipv6-row'].hidden,true);
+assert.equal(ids.ports.children[0].children[3].textContent,'Connected');
+assert.equal(ids.radios.children[0].children[1].children[0].textContent,'Test radio');
+assert.equal(ids.leases.children[0].children[0].textContent,'Test PC');
+assert.equal(ids['lease-count'].textContent,'1 device');
+dashboard.ports={};dashboard.radios={};dashboard.leases={};
+slow.responseText=JSON.stringify(dashboard);slow.onload();
+assert.equal(ids['dashboard-error'].hidden,true);
+assert.equal(ids.radios.children[0].textContent,'No active radio summary');
+assert.equal(ids.leases.children[0].children[0].textContent,'No DHCP leases yet');
+assert.equal(ids['lease-count'].textContent,'0 devices');
+dashboard.ipv6={state:'ROUTED',connected:true,wan_addresses:['2001:db8::2/64'],lan_addresses:['2001:db8:1::1/64']};
+slow.responseText=JSON.stringify(dashboard);slow.onload();
+assert.equal(ids['wan-ipv6-row'].hidden,false);assert.equal(ids['wan-ipv6'].textContent,'2001:db8::2/64');
+console.log('OVERVIEW_REAL_LUA_EMPTY_OBJECT_OFFLINE_LOCAL_STATUS_AND_RECONNECT_PASSED');
+if(process.argv[3]){
+ const live=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+ slow.responseText=JSON.stringify(live);slow.onload();
+ assert.equal(ids['dashboard-error'].hidden,true);
+ assert.equal(ids.ports.children.length,Array.isArray(live.ports)?live.ports.length:0);
+ assert.equal(ids['lease-count'].textContent,(Array.isArray(live.leases)?live.leases.length:0)+((live.leases||[]).length===1?' device':' devices'));
+ console.log('OVERVIEW_CAPTURED_LIVE_API_RESPONSE_RENDER_PASSED');
+}
