@@ -9,4 +9,6 @@
 
 Vendor `.ko` dosyaları, kişisel cihaz firmware/root seed arşivleri ve karta ait RF profili bu depoya alınmadı. Native çıktı listesi `main/required-local-files.json`, vendor modül hashleri `main/vendor-module-sha256.json` içindedir. Önceden derlenmiş uyumluluk nesneleri/vendor kaynak sınırları ayrıca tamamlanmadan kernelin tam yeniden üretilebilir olduğu iddia edilmez.
 
+Temiz #52 yayın araçları `tools/build-clean-bootstrap.py`, `tools/build-clean-root.py`, `tools/clean-firstboot.sh` ve `tools/package-clean-release.py` altındadır. Mevcut yerel girdilerden türetilen temiz çıktılar, ayrı hash/kontrol manifestiyle Release varlıkları olarak sunulur; özel taban root/firmware girdileri yayımlanmaz. Bu araçlar eksik vendor/native girdileri yerine geçmez.
+
 Bu deponun tamamı için yeni bir ortak lisans seçilmedi. Mevcut dosya başlıkları ve bileşen lisansları geçerlidir; kaynak kökeni belirsiz dosya/binary eklemeden önce kökenini kaydedin.

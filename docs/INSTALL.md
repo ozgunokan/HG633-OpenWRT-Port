@@ -1,41 +1,72 @@
-# Kurulum, güncelleme ve kurtarma
+# Kurulum ve güncelleme
 
-## Mevcut kurulumu güncelleme
+[Derlenmiş dosyaları indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104)
 
-Bu portun doğrulanmış kalıcı DATA düzeni ve maintenance bootstrap'ı zaten kuruluysa LuCI **System → Application updates** uygulamalar içindir; **System → Firmware updates** eşleşen özel HG633 `.bin` paketini doğrular. Paket preflight/çekirdek ve imaj kontrollerinden geçmeden yazım başlatılmamalı. Başka OpenWrt cihazının `.bin`/sysupgrade dosyası uyumlu değildir.
+## Bu port zaten kuruluysa
 
-Uygulama paketi dahili olarak HG633AP1 (`.hgu`), firmware paketi HG633FW1 (`.bin`) biçimindedir. Sadece dosya uzantısını değiştirmek dönüşüm sağlamaz. Kurulacak paketler repo kaynaklarından ve eşleşen yerel girdilerden üretilir; bu kaynak deposu hazır genel kurulum imajı içermez.
+1. **System → Backup / Restore** ile ayar yedeğini bilgisayarına al.
+2. Çalışan çekirdeğe uygun dosyayı indir: #52 için `HG633-clean-52-from52.bin`, eşleşen #49 için `HG633-clean-52-from49.bin`.
+3. **System → Firmware updates** bölümünden dosyayı seç; doğrulama sonucunu inceleyip kurulumu başlat.
+4. Yazma bitip cihaz geri gelene kadar bekle; sürümü Status'tan kontrol et.
 
-Önce **System → Backup / Restore** üzerinden ayar yedeği alın. Yedek özel bilgi içerir; bilgisayarda saklayın. Restore/fabrika sıfırlama bu portun özel DATA düzenini kullanır. Generic ham MTD sıfırlama komutlarını kullanmayın.
+Güncelleme mevcut PPPoE, VLAN, Wi-Fi ve kullanıcı ayarlarını **korur**. Paket tam çekirdek kimliğini kontrol eder; yalnız #49/#52 numarasının aynı olması yeterli değildir. Uyumsuzlukta kontrol zorlanmaz.
 
-## UART/TFTP ile RAM testi
+**Stok Huawei arayüzüne bu `.bin` yüklenmez. Generic OpenWrt sysupgrade imajı değildir.**
 
-İlk kurulum veya çekirdek değişikliği önce RAM'de sınanır. UART 115200; Hi-Boot istemi `hi #`. PC, çalışan kurtarma düzeninde LAN3 üzerinde `192.168.0.10/24`, router `192.168.0.100`:
+## Dosyalar
+
+| Dosya | Kullanım |
+| --- | --- |
+| `HG633-clean-52-from52.bin` | Eşleşen #52 portunun bakım güncellemesi |
+| `HG633-clean-52-from49.bin` | Eşleşen #49 bakım çekirdeğinden #52'ye geçiş |
+| `HG633-clean-52.uImage` | UART/TFTP ile RAM'den açılış; kalıcı kurulum yapmaz |
+| `HG633-clean-DATA-root.tar.gz` | Hazırlanmış boş DATA için temiz sistem kökü |
+| `install-clean-data.sh` + `hg633-sha256` | Boş hazırlanmış DATA'ya doğrulanmış kökü açar |
+| `HG633-clean-52-20261104.zip` | Dosyaların ve bu anlatımın toplu indirmesi |
+| `SHA256SUMS` / `BUILD-VERIFICATION.json` | Dosya bütünlüğü ve kontrol kapsamı |
+
+## Yeni/stok cihaz için sınır
+
+Stok NAND/DATA'yı otomatik hazırlayan tek tık kurucu henüz yok. **Temiz bootstrap açılışı ve ikinci kartta ilk DATA kurulumu donanımda denenmedi.** Derleme, ARM kullanıcı alanı, gizli veri dışlama, ABI, boyut ve CRC kontrolleri geçti; bunlar donanım testi değildir. Yayın bu nedenle ön sürümdür.
+
+Yeni kartın NAND geometrisi, kendi fabrika yedeği ve kurtarma yolu ayrıca doğrulanmalıdır. Başka modemin DATA/NAND yedeği klonlanmaz. Betik format/erase yapmaz; hazırlanmamış veya dolu DATA üzerinde durur. İlk DATA hazırlığı otomatik kurulum kapsamı dışındadır.
+
+## Hazırlanmış boş DATA üzerinde temiz kurulum adayı
+
+Yalnız **128 MiB HG633 düzeni** ve önceden hazırlanmış UBI/JFFS2 `hg633-root` DATA birimi içindir. Mevcut portu güncelleyen kullanıcı yukarıdaki dört adımı kullanır.
+
+1. PC'yi LAN3'e bağla, `192.168.0.10/24` ver. UART: **3.3 V TTL, 115200**. Hi-Boot istemi `hi #`.
+2. PC'de TFTP sunucusuyla `HG633-clean-52.uImage` dosyasını sun. Hi-Boot'ta:
 
 ```text
 setenv ipaddr 192.168.0.100
 setenv serverip 192.168.0.10
-tftp 0xc3000000 hg633-backfire-storage.uImage
+tftp 0xc3000000 HG633-clean-52.uImage
 bootm 0xc3000000
 ```
 
-TFTP sunucusu **PC'de** başlatılır. Python/PowerShell komutları Hi-Boot'a yazılmaz. Transferin beklenen dosya boyutuyla tamamlanması gerekir. Adresler bu cihazın doğrulanmış RAM düzeni içindir. uImage `bootm` ile açılır; `go` ile değil. Bu adımlar NAND'a yazmaz.
+Bu adım RAM'den açar; NAND'a yazmaz, ortamı kaydetmek gerekmez.
 
-## MAIN seçimi ve kurtarma notu
+3. Dosyaların klasörünü PC'de HTTP ile paylaş:
 
-Bu cihazda MAIN'e bootloader üzerinden yazmak için SLAVE seçimi **reset sonrasında** etkili olmuştur:
-
-```text
-ccs 1
-reset
+```powershell
+python -m http.server 8000 --bind 192.168.0.10
 ```
 
-Autoboot tekrar durdurulur ve `rcs` ile SLAVESS görülür. **Reset RAM'deki TFTP dosyalarını kaybettirir:** rootfs ve tag yeniden yüklenmeden `nand write` yapılmaz.
+4. Cihazın UART Linux kabuğunda:
 
-Doğrulanmış eski MAIN düzeninde tag `0x20000` boyut `0x20000`, boot rootfs `0x160000` boyut `0x400000` idi. Bu adresler tüm NAND'ın haritası veya başka revizyonlar için kurulum tarifi değildir. Cihaza ait güncel bölüm haritası ve sağlam geri dönüş yedeği yoksa elle erase/write uygulanmaz. Bootloader/BBT/SLAVE/DATA korunmalıdır.
+```sh
+cd /tmp
+wget http://192.168.0.10:8000/HG633-clean-DATA-root.tar.gz
+wget http://192.168.0.10:8000/hg633-sha256
+wget http://192.168.0.10:8000/install-clean-data.sh
+chmod 700 hg633-sha256
+sh install-clean-data.sh HG633-clean-DATA-root.tar.gz
+```
 
-MAIN'e dönmek için doğrulanmış imaj mevcutken `ccs 0`, `rcs` (MAINSS), `reset` kullanılır. Linux tarafında bu cihazda gerekirse `reboot -f` kullanılmıştır; yazma işlemi veya restore sürerken güç kesilmez.
+Betik SHA-256'yı, DATA aygıt adlarını ve `/dev/mtdblock1 /newroot jffs2` bağlamasını kontrol eder. `/newroot` doluysa dosya açmadan durur. MAIN/SLAVE/bootloader/fabrika alanlarına yazmaz.
 
-## İlk kez boş DATA hazırlama
+5. Aynı uImage'i UART/TFTP ile tekrar RAM'den aç. Sistem temiz DATA'ya geçer; hedef kartın RF ve etiket parolası Wi-Fi başlamadan alınır. PC ağını DHCP'ye geçir, `http://192.168.50.1` adresinde yönetici parolanı belirle.
+6. Bu cihazda WAN, Wi-Fi, etiket/RF ve yerel bağlantıları kontrol et. Aynı #52 ortamından **Firmware updates → from52.bin** ile kalıcı MAIN güncellemesi yapılabilir. Uyumluluk kontrolü geçmezse zorlanmaz. Bu son adım da ikinci kartta henüz doğrulanmadı.
 
-Bu depodaki mevcut üretim paketi **zaten kurulmuş DATA** için doğrulanmıştır. Fabrika stok cihazdan otomatik, genel ilk kurulum ve sıfır DATA provisioning prosedürü henüz yayınlanmış/doğrulanmış bir akış değildir. Tarihsel NAND/OOB deneylerini kurulum adımı olarak tekrarlamayın. Yerel orijinal NAND/metadata yedeği ve kart revizyonuna uygun girdiler korunur.
+[Temiz başlangıç](CLEAN-DEFAULTS.md) · [Doğrulama kapsamı](STATUS.md)

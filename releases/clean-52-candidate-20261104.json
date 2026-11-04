@@ -1,0 +1,95 @@
+{
+  "release": "clean-52-candidate-20261104",
+  "date": "2026-11-04",
+  "repository": "https://github.com/ozgunokan/HG633-OpenWRT-Port",
+  "prerelease": true,
+  "stock_web_flash_supported": false,
+  "fresh_hardware_installation_tested": false,
+  "existing_port_update_preserves_settings": true,
+  "hardware_not_accessed_for_release": true,
+  "personal_firmware_or_RF_published": false,
+  "verification": {
+    "release": "clean-52-candidate-20261104",
+    "kernel_ABI": "#52; identical code/config except sanitized initramfs path; matching Module.symvers",
+    "kernel_Module.symvers_sha256": "a62d8a6e20aac8a1907441ae71a6b0ab08a69d491eb4d0761d83ca024f798d83",
+    "bootstrap_CPIO_entries_audited": 920,
+    "bootstrap_credentials_removed": true,
+    "clean_root_regular_files": 975,
+    "ARM_UCI_clean_seed_validation": "passed",
+    "uImage_CRC_JFFS2_extraction_and_MAIN_tag_CRC": "passed",
+    "per_device_WiFi_label_and_RF": "Read from target board at first boot; no board values shipped",
+    "defaults": "WAN off; PPPoE/VLAN/custom DNS empty; Zapret/SQM/DoH/SSH off; SNR Auto; LAN DHCP on; Wi-Fi PA/20MHz factory key provisioning",
+    "running_device_accessed_or_modified": false,
+    "stock_web_flash_supported": false,
+    "existing_port_firmware_updates_preserve_settings": true,
+    "fresh_DATA_or_second_board_hardware_tested": false,
+    "installer_scope": "Only empty, already prepared HG633 DATA; refuses existing data, never formats or writes MAIN/SLAVE/bootloader/factory"
+  },
+  "source_files": {
+    "README.md": "eedcfa5238d0ba17a4646eaac69bcb07e09a9427274405406ec5bf8a59e284d6",
+    "docs/INSTALL.md": "1edc023dbd869a45cc56dbcc3778af44c2528c3b3b18230ee48262b85ba50fe3",
+    "docs/CLEAN-DEFAULTS.md": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37",
+    "docs/STATUS.md": "8fc489ba94370be0ef6eab325927e52881325fa030fd286e5849e70ef0722d32",
+    "docs/BUILD.md": "477bb1efad8cc6504b408650d26043797bd7013c4b04132fffa78414bb4708e4",
+    "docs/SOURCES.md": "8decb633beedc15c82a2bc7b49288c2f1db24636c8b335f53ee254ed00f886cd",
+    "tools/build-clean-root.py": "cc635cc21cba5afd0558e595444bf39122b1cb3d9ceca6613f1e52462dd6cf2d",
+    "tools/build-clean-bootstrap.py": "0dab0590b4c88102496d9c2b884e6867192541c073cf3e77ba7e2c6c6c3a4c48",
+    "tools/clean-firstboot.sh": "3699a6c6e8bf68f37ded5c2c6a50433b162f1f06e95f993e4910f4a75940c040",
+    "tools/package-clean-release.py": "0a022dba437093f8156fbf8d16010b5e4b273af6f0f8525abb4a7ee6eac84103",
+    "tools/publish-clean-release.py": "3fb1ce88848ce12c55b34f9b9e2c40efc4fe6609e2041f3cb60d57a8e0ee0ad4",
+    "tests/clean-root.py": "bd81ce5f19d36ff044ff00135ab4a7765d82e22091f6d5a2eda0dd1dbc778524",
+    "main/firmware-package.py": "6c58d09b98a75d78337afb6d22d7a7df6a64b883e73ef4c111c97d7bafaec7ad",
+    "main/opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",
+    "tools/ipv6/package-integrated-kernel.py": "d82f7bfdea137acb00662958bee569d4dab4d3f7d51728adb3e8edba47ee64ff"
+  },
+  "assets": {
+    "BUILD-VERIFICATION.json": {
+      "bytes": 1058,
+      "sha256": "ed6a5666d4ddbe824c080e4774acefb7a7a8f55c1b6e1ad5ea80b6e9b69e40bb"
+    },
+    "CLEAN-DEFAULTS.md": {
+      "bytes": 1919,
+      "sha256": "c062615437f62d4332e0f4b9369b255e2af21cf613188336e21e6cf41b93dd37"
+    },
+    "HG633-clean-52-20261104.zip": {
+      "bytes": 25498844,
+      "sha256": "e654b77bc55fecd093c3ab889d56b189a8023a47d1d18cac0011870be8e7e0c4"
+    },
+    "HG633-clean-52-from49.bin": {
+      "bytes": 9497904,
+      "sha256": "7c126fc535443111c02dc1534dc979ca6593700e7264d2dc83abc6f9ece430c3"
+    },
+    "HG633-clean-52-from52.bin": {
+      "bytes": 9497903,
+      "sha256": "3d330e6835c9ae968204ef4ded8bf794cff2648809f11347d507a7effa76a21c"
+    },
+    "HG633-clean-52.uImage": {
+      "bytes": 3683268,
+      "sha256": "7e823ec89ab865f587d19407385cb1cf167a9d69ff89300f10e936c337164c94"
+    },
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9579172,
+      "sha256": "6274771b51253a783e4a5ab37a5d18f9a1b1fbcd500f40a6253e06f534c55d48"
+    },
+    "README-INSTALL.md": {
+      "bytes": 3992,
+      "sha256": "1edc023dbd869a45cc56dbcc3778af44c2528c3b3b18230ee48262b85ba50fe3"
+    },
+    "STATUS.md": {
+      "bytes": 2718,
+      "sha256": "8fc489ba94370be0ef6eab325927e52881325fa030fd286e5849e70ef0722d32"
+    },
+    "hg633-sha256": {
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
+    },
+    "install-clean-data.sh": {
+      "bytes": 1263,
+      "sha256": "73d34ff0f4a9c67841b9dc4978acece6657aad815b7fee1d4bca67e6ad07d444"
+    },
+    "SHA256SUMS": {
+      "bytes": 962,
+      "sha256": "23954443135f7a9b2b614430ae45ca112f804d8e427f6fe72de1f93b15ac64f7"
+    }
+  }
+}

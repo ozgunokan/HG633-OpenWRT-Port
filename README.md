@@ -1,60 +1,39 @@
-# Huawei HG633 OpenWRT Port
+# Huawei HG633 OpenWrt Port
 
-Huawei HG633 için OpenWrt Backfire 10.03.1 / vendor Linux 2.6.30 tabanlı geliştirme deposu. Güncel upstream OpenWrt hedefi değildir. Son doğrulanan çekirdek **#49 SMP PREEMPT**, kullanıcı alanı kaynak anlık görüntüsü **2026-10-30**.
+Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6** tabanlı port. Vendor Wi-Fi/DSL sürücülerini korur; güncel upstream OpenWrt hedefi değildir.
 
-## Nereden başlamalı?
+## İndirme ve kurulum
 
-- [Derleme ve gerekli yerel girdiler](docs/BUILD.md)
-- [Kurulum, güncelleme ve kurtarma](docs/INSTALL.md)
-- [Desteklenen özellikler ve kalan işler](docs/STATUS.md)
-- [DSL saha testi](docs/DSL.md)
-- [Kaynakların kökeni](docs/SOURCES.md)
-- [Bundan sonraki güncellemeler](CONTRIBUTING.md)
-- [Save / Save & Apply ve bekleyen değişiklikler](docs/SETTINGS.md)
+- [Derlenmiş dosyalar — temiz #52 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104)
+- [Basit güncelleme ve ilk kurulum](docs/INSTALL.md)
+- [Yeni cihazın başlangıç ayarları](docs/CLEAN-DEFAULTS.md)
+- [Doğrulanan özellikler ve kalan sınırlar](docs/STATUS.md)
 
-## Bu depoda ne var?
+**`.bin` stok Huawei arayüzüne yüklenmez.** Bu port zaten kuruluysa eşleşen çekirdek için Firmware updates bölümünden kullanılır; mevcut ayarları korur. Yeni cihaz için ayrı temiz DATA kökü sağlanır. Stok NAND/DATA hazırlığını otomatik yapan tek tık kurucu henüz yok. Temiz bootstrap ve ikinci kartta ilk DATA kurulumu donanımda denenmediği için yayın **ön sürümdür**.
 
-| Dizin | İçerik |
-| --- | --- |
-| `main/payload` | Bakımı yapılan LuCI, tema, ağ ve servis kaynakları |
-| `main` | Ana kök dosya sistemi/paket üreticileri, bağımlılık hashleri |
-| `kernel/overlay` | Çalışan #49 ağacının HG633 vendor kaynaklarından değişen metin kaynakları ve temizlenmiş `.config` |
-| `kernel/reference-patches` | Önceki SQM/ABI/RX düzeltmelerinin kaynak referansları |
-| `components` | FQ-CoDel, Zapret, DoH, depolama ve yardımcı araç kaynakları |
-| `firmware` | Bootstrap ve sınırlı MAIN güncelleyici kaynakları |
-| `tools` | Kaynak doğrulama, girdileri kontrol etme ve DSL saha araçları |
+## Mevcut özellikler
 
-**Bu, tek komutla boş cihaza kurulabilen genel dağıtım değildir.** Üretim derlemesi cihaza özel taban kök dosya sistemi, eşleşen vendor modülleri, bootstrap ve RF kalibrasyonu ister. Kaynak kontrolü bu girdiler olmadan yapılabilir; gerçek firmware üretimi yapılamaz. Eksik dosyalar bilerek hash manifestleriyle tanımlanmıştır; çalışan kişisel imajı yanlışlıkla dağıtmamak için genel bir hazır firmware eklenmemiştir.
+- VDSL PPPoE, WAN VLAN, LAN DHCP; Auto / 1–45 dB SNR hedefi. Kullanıcı 20 dB hedefini gerçek hatta doğruladı: marj yükseldi, hız düştü.
+- LAN4 DSL bridge: sağlayıcı VLAN'ını modem sonlandırabilir; aşağı router yalnız PPPoE kullanabilir. Ayrı etiketli çıkış da desteklenir.
+- Ethernet WAN IPv6, DHCPv6-PD, LAN RA, IPv6 firewall; DoH ve Zapret çift yığın desteği.
+- 2.4/5 GHz Wi-Fi, hedef cihazdan etiket parolası ve RF kalibrasyonu alma.
+- SQM, DoH, Zapret, sistem/kernel logları, LED/düğme/USB araçları; açık/koyu tema.
+- Save ve Save & Apply, bekleyen değişiklikler; sekiz ayrı imzalı uygulama paketi için Software kataloğu.
+- Overview/Interfaces IPv6; DHCPv4 MAC'leriyle eşleşen NDP IPv6 istemci adresleri; gerçek Wi-Fi çalışma kanalı görünümü.
 
-## Hızlı kaynak kontrolü
+LAN1 Ethernet WAN; LAN2/LAN3 normal LAN; LAN4 normal modda LAN, bridge modunda aşağı router çıkışıdır. Kalan LAN/Wi-Fi yönetim içindir. `192.168.0.100` kurtarma adresi paylaşılan LAN bridge üzerindedir; ayrı MANAGEMENT arayüzü yoktur.
 
-Python 3.10+ ile depo kökünden:
+## Temiz cihaz profili
+
+PPPoE, VLAN ve özel DNS boş; WAN/WAN6, Zapret, SQM, DoH ve SSH kapalıdır. SNR Auto. LAN `192.168.50.1/24`, DHCP açık. Wi-Fi etiketi ve RF hedef karttan okunur; başka cihazdan kopyalanmaz. Fabrika okuması başarısızsa Wi-Fi yer tutucu parolayla yayın yapmaz. Paylaşılan yönetici parolası/SSH anahtarı dağıtılmaz.
+
+## Kaynak ve derleme
+
+Bu depo gözden geçirilmiş kaynakları, yamaları, hash manifestlerini ve araçları içerir. Kişisel NAND/root yedekleri, parolalar, RF ve SSH anahtarları Git'e eklenmez. Yerel native/vendor girdiler gereklidir; yalnız klonlayarak genel fabrika imajı üretildiği iddia edilmez.
 
 ```sh
 python3 tools/check-source.py
-python3 tools/check-inputs.py
+python3 tools/ipv6/check-source-pins.py
 ```
 
-İlk komut kaynak bütünlüğünü/özel dosya işaretlerini kontrol eder. İkinci komut özel girdiler bulunmadığında açıkça hata verir; bu beklenen davranıştır. İkisi de cihaza bağlanmaz veya NAND'a yazmaz.
-
-## Donanım ve bağlantı düzeni
-
-128 MiB NAND, 128 KiB silme bloğu, 2048 bayt sayfa, 32 bayt OOB. Üzerinde çalışılan cihazın Ethernet portları 100 Mbps'dir.
-
-| Port | Mevcut rol |
-| --- | --- |
-| LAN1 / `eth0.2` | Ethernet WAN; PPPoE için isteğe bağlı VLAN |
-| LAN2 / `eth0.3` | Normal LAN |
-| LAN3 / `eth0.4` | Normal LAN / `br-lan` (2026-11-04); recovery address is shared on the bridge |
-| LAN4 / `eth0.5` | Normal LAN |
-| `br-lan` | Normal LAN/Wi-Fi, `192.168.50.1/24` |
-
-LAN3 now shares normal LAN DHCP/IPv6 with LAN2/LAN4/Wi-Fi. `192.168.0.100` is a shared bridge recovery alias, not a dedicated port. See [LAN3 integration](docs/LAN3.md). PPPoE and Wi-Fi credentials are not included in this repository.
-
-## Güncel doğrulama özeti
-
-Ethernet PPPoE + VLAN 35, çift bant Wi-Fi, kalıcı DATA, LuCI güncelleme/ayar yönetimi, RPS ve FQ-CoDel SQM kullanılıyor. LAN4 ölçümleri SQM kapalı yaklaşık 92 Mbps; SQM 90/45 açık yaklaşık 84/42 Mbps. Bunlar bu cihaz/hat üzerindeki ölçümlerdir.
-
-DSL VDSL/PTM VLAN35 now passed public DNS and certificate-verified HTTPS, real Wi-Fi client NAT, saved LuCI PPPoE settings and automatic reconnect after reboot (2026-10-30). ADSL and fresh DATA installation remain unverified. See [DSL WAN setup and limits](docs/DSL-WAN.md).
-
-Kaynak dosyalarının mevcut lisans/telif bildirimleri korunur. Üçüncü taraf bileşenler için ilgili dizindeki lisans geçerlidir; tüm ağacı tek lisans altında yeniden lisansladığımız anlamına gelmez.
+[Derleme](docs/BUILD.md) · [Kaynaklar](docs/SOURCES.md) · [Paket deposu](https://github.com/ozgunokan/HG633-Packages)

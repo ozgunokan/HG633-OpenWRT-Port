@@ -1,5 +1,17 @@
 # Derleme
 
+## Temiz #52 yayın adayı
+
+Mevcut üretim girdileri değiştirilmeden ayrı bir dizinde hazırlanır:
+
+1. `tools/build-clean-bootstrap.py --source <integrated-52> --output <clean-boot>`: yalnız initramfs'i temizler, #52 kimliğini ve Module.symvers'i korur; gerçek CPIO çıktısını denetler.
+2. `tools/ipv6/package-integrated-kernel.py --report <clean-boot>/report.json`: temiz uImage, boyut/CRC ve MAIN/JFFS2 paketleme kontrolleri.
+3. `tools/build-clean-root.py --base <local-root-seed> --payload <reviewed-52-payload> --repo . --catalog <signed-52-catalog> --kernel <kernel-version> --output <clean-root>`: açık temiz ayarlar, fabrika Wi-Fi koruması ve kişisel veri dışlama. `tools/clean-firstboot.sh` hedefte benzersiz SSH host anahtarı üretir; SSH'yi açmaz.
+4. `python3 tests/clean-root.py <clean-root>/HG633-clean-DATA-root.tar.gz <isolated-test-directory>`: qemu-arm ile gerçek ARM Lua/UCI ve fabrika parola alma/koruma testi.
+5. `tools/package-clean-release.py --project <local-project-root> --repo . --bootstrap <clean-boot> --clean-root <clean-root> --staged <reviewed-52-stage> --output <assets>`: temiz bakım .bin ve sınırlı boş-DATA kurucusu. Paketler çekirdek kimliğine bağlıdır.
+
+Yayın hashleri ve kaynak pinleri `releases/clean-52-candidate-20261104.json` içindedir. Derlenmiş dosyalar Git ağacına değil GitHub Release'e eklenir. Kaynak deposu eksik yerel/vendor girdileri otomatik sağlamaz. Mevcut özel üretim imajı doğrudan yüklenmez. [Kurulum sınırları](INSTALL.md).
+
 ## Üç ayrı iş
 
 1. **Kaynak denetimi:** `python3 tools/check-source.py`. Donanım/özel girdi gerektirmez.

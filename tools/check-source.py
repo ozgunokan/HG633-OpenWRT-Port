@@ -41,5 +41,17 @@ for f in (root/'main').glob('*-dependencies.json'):
   if not src.is_file() or hashlib.sha256(src.read_bytes()).hexdigest()!=digest:errors.append('Build source hash mismatch: '+name)
 for key in ['build.py','application-package.py','firmware-package.py','required-local-files.json']:
  if not (root/'main'/key).is_file():errors.append('Missing main source: '+key)
-print(json.dumps({'checked_files':count,'kernel_overlay_files':len(m['files']),'production_source_checks':dependencies,'errors':errors},indent=2))
+release_pins=0
+for manifest in (root/'releases').glob('clean-*.json'):
+ release=json.loads(manifest.read_bytes())
+ for name,digest in release['source_files'].items():
+  path=Path(name)
+  if path.is_absolute() or '..' in path.parts:
+   errors.append('Unsafe release source path: '+name);continue
+  source=root/path;release_pins+=1
+  if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest()!=digest:errors.append('Release source pin mismatch: '+name)
+ if release.get('stock_web_flash_supported') or release.get('fresh_hardware_installation_tested'):errors.append('Clean candidate qualification drift: '+manifest.name)
+ for name,row in release['assets'].items():
+  if Path(name).name!=name or row['bytes']<=0 or not re.fullmatch('[0-9a-f]{64}',row['sha256']):errors.append('Invalid release asset: '+name)
+print(json.dumps({'checked_files':count,'kernel_overlay_files':len(m['files']),'production_source_checks':dependencies,'clean_release_source_pins':release_pins,'errors':errors},indent=2))
 sys.exit(bool(errors))
