@@ -250,3 +250,13 @@ at the render boundary. Regression tests use the actual empty-object wire shape,
 local connected clients while offline, empty lists and IPv6 reconnect. No network
 configuration or service restart is required. See
 `tests/reports/overview-offline-20261104.json`.
+
+### Link-local IPv6 clients without Internet
+
+The observed-client table now includes br-lan fe80:: link-local neighbors as
+well as ULA/global addresses. Link-local works without ISP IPv6 and is locally
+self-assigned, not a DHCPv6 lease. Match by MAC, canonicalize/deduplicate and
+exclude multicast/failed/incomplete entries. The page remains passive: a client
+must have exchanged IPv6 traffic with the router before its address is known;
+expired neighbor entries can disappear. No persistent address or client log is
+shipped. See `tests/reports/overview-linklocal-20261104.json`.

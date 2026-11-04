@@ -13,7 +13,9 @@ function merge_ipv6_clients(leases,neighbors)
  for line in (neighbors or ''):gmatch('[^\n]+')do
   local addr=line:match('^(%S+)');local mac=line:match('lladdr (%x%x:%x%x:%x%x:%x%x:%x%x:%x%x)');local state=line:match('(%u+)%s*$')
   local parsed,a=pcall(plan.address,addr or '')
-  if parsed and a and a[1]>0 and a[1]<0xfe80 and mac and tonumber(mac:sub(1,2),16)%2==0 and mac~='00:00:00:00:00:00' and states[state] and count<512 then
+  -- Include LAN link-local addresses even when the ISP supplies no IPv6.
+  -- The caller scopes neighbors to br-lan; multicast/failed entries stay out.
+  if parsed and a and a[1]>0 and a[1]<0xff00 and mac and tonumber(mac:sub(1,2),16)%2==0 and mac~='00:00:00:00:00:00' and states[state] and count<512 then
    mac=mac:lower();addr=six.compact(a)
    if not bymac[mac]then bymac[mac]={name='IPv6 client',ip='',mac=mac,ipv6={}};seen[mac]={};extra[#extra+1]=bymac[mac]end
    if not seen[mac][addr]then local row=bymac[mac];row.ipv6[#row.ipv6+1]=addr;seen[mac][addr]=true;count=count+1 end

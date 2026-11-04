@@ -3,8 +3,8 @@
     "usr/sbin/hg633-temperature": "997f7d9e6924ff3442e481fa76394241c24266d761c7aa7da89216e9dcc6fef4",
     "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a",
     "usr/lib/lua/luci/model/hg633temperature.lua": "f1f08f8e9d60d29e554c95dca236036125f33ec62e40c64c0c460488c742a749",
-    "usr/lib/lua/luci/controller/hg633.lua": "0e29df07b19efaef6dba19f8e04bbefc85352184e48f0859b63949b3fc3d7f9d",
-    "usr/lib/lua/luci/view/hg633/overview.htm": "35c41e2e1c31943588d2942e411726b29a05dcddc97277de99c4786961eea114",
+    "usr/lib/lua/luci/controller/hg633.lua": "0494236521b62cfc45f330dfb460ad3d9f38c64dd961c736da501ab9ffeab401",
+    "usr/lib/lua/luci/view/hg633/overview.htm": "2d94bfbcd949864ad56fb429d291efe6ca2e28b7e7943b5d99f803b57fb0d39b",
     "usr/share/hg633-routing/temperature-get_tsenser_status": "d068c51090031f04c495354ee0e9145ee03e299bde04c439522695e6246a0d6a",
     "usr/share/hg633-routing/temperature-get_tsenser_temp": "6e633c77f95140699c0c0547ea9ba4af9b2ce91f95c0625575b9f343bfb4e3f3",
     "usr/share/hg633-routing/temperature-set_tsenser_status": "227f5fefbdc1f7e04fb7ea243f6519ab38fa290fa3b45044f9d9cb5c80bc3471"

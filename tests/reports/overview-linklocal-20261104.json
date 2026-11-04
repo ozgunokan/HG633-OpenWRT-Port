@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-04",
+  "scope": "Show observed LAN link-local IPv6 clients without WAN IPv6",
+  "fix": "Include br-lan unicast fe80 addresses in MAC-matched neighbor results; reject multicast, invalid, failed and incomplete neighbors",
+  "meaning": "Observed neighbor addresses, not DHCPv6 leases or proof of Internet IPv6",
+  "collection": "Read-only NDP cache; page does not scan/probe; absent addresses require IPv6 traffic and may expire from cache",
+  "tests": {
+    "real_ARM_Lua_merge_and_dedup": true,
+    "JavaScript_offline_linklocal_column": true,
+    "live_HTTP_MAC_matched_linklocal_after_one_manual_PC_to_router_ping": true,
+    "local_IPv6_ping_without_Internet": true,
+    "network_WiFi_DHCP_settings_unchanged": true,
+    "no_reboot_or_service_restart": true
+  },
+  "client_addresses_or_raw_logs_published": false,
+  "core_package_version": "1.1793817295.23194024bc4e",
+  "packages_repository_commit": "7d20412ded6e2d8337376d0a263b5dfbfbfbb7a0",
+  "device_RSA_catalog_and_all_39_core_file_hashes_verified": true
+}

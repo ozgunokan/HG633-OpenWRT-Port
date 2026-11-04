@@ -52,6 +52,12 @@ dashboard.ipv6={state:'ROUTED',connected:true,wan_addresses:['2001:db8::2/64'],l
 slow.responseText=JSON.stringify(dashboard);slow.onload();
 assert.equal(ids['wan-ipv6-row'].hidden,false);assert.equal(ids['wan-ipv6'].textContent,'2001:db8::2/64');
 console.log('OVERVIEW_REAL_LUA_EMPTY_OBJECT_OFFLINE_LOCAL_STATUS_AND_RECONNECT_PASSED');
+dashboard.ipv6={state:'WAITING_IPV6CP',connected:false,wan_addresses:{},lan_addresses:{}};
+dashboard.leases=[{name:'Local PC',ip:'192.0.2.10',mac:'02:00:00:00:00:01',ipv6:['fe80::10']}];
+slow.responseText=JSON.stringify(dashboard);slow.onload();
+assert.equal(ids['ipv6-state-row'].hidden,true);assert.equal(ids['lease-ipv6-header'].hidden,false);
+assert.equal(ids.leases.children[0].children[2].textContent,'fe80::10');
+console.log('OVERVIEW_LINK_LOCAL_CLIENT_WITHOUT_WAN_IPV6_PASSED');
 if(process.argv[3]){
  const live=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
  slow.responseText=JSON.stringify(live);slow.onload();
