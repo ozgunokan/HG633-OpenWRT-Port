@@ -1,0 +1,325 @@
+# HG633 #52 — UART/TFTP ile manuel kurulum
+
+Bu kılavuz stok Huawei yazılımından temiz #52 kurulumu içindir. Kurulum betiği yoktur; aşağıdaki komutlar elle uygulanır. Stok Huawei web arayüzüne bu dosyalar yüklenmez.
+
+**DATA hazırlığı mevcut DATA içeriğini siler.** Önce bu cihazın yedeğini PC'ye alın. Bootloader ve SLAVE yazılmaz. MAIN boot/tag yazılır. Başka cihazın NAND, DATA veya RF yedeğini kullanmayın.
+
+6 Kasım 2026 oturumunda ikinci HG633'te RAM açılışı, DATA hazırlığı, UBI birimi oluşturma, JFFS2 bağlama ve temiz kökü açma kullanıcı çıktılarıyla görüldü. Bu belge hazırlanırken MAIN yazımının başarı çıktısı ve yeni kartın kalıcı açılışı henüz paylaşılmadı. Bunlar tamamlanmış donanım testi olarak sunulmaz.
+
+## 1. Dosyalar ve bağlantı
+
+Manuel kurulum klasöründe şu dosyalar bulunmalıdır:
+
+| Dosya | Kullanımı |
+| --- | --- |
+| `HG633-clean-52.uImage` | UART/TFTP ile RAM açılışı — 3.683.268 bayt |
+| `HG633-clean-DATA-root.tar.gz` | Temiz DATA sistem dosyaları |
+| `HG633-clean-MAIN-boot.bin` | MAIN'e yazılan JFFS2 boot dosyası — 4.194.304 bayt |
+| `HG633-clean-MAIN-tag.bin` | MAIN boot metadata/tag dosyası — 131.072 bayt |
+| `initialize_data` | Sınırlandırılmış DATA hazırlama aracı |
+| `mkvol_root` | UBI üzerinde `hg633-root` oluşturma aracı |
+| `hg633-main-flash` | MAIN yedekleme/yazma ve sayfa sayfa geri okuma aracı |
+| `hg633-sha256` | Cihazda SHA-256 hesaplama aracı |
+| `SHA256SUMS` | Paketteki dosyaların hash listesi |
+| `tftpd64.exe`, `tftpd32.ini` | TFTP sunucusu ve ayarları |
+
+MAIN dosyaları temiz `HG633-clean-52-from52.bin` paketindeki boot/tag bölümleridir; `.uImage` dosyasının adını değiştirerek veya sonuna dolgu ekleyerek üretilmez.
+
+Bağlantı:
+
+- PC Ethernet kablosunu HG633 LAN3'e bağlayın; PC adresi `192.168.0.10`, maske `255.255.255.0` olsun. Bu doğrudan bağlantı için gateway gerekmez.
+- UART: **3,3 V TTL, 115200 baud, 8N1**. Adaptörün VCC hattını bağlamayın.
+- Hi-Boot istemi `hi #`; RAM Linux istemi `hg633-backfire#` olur. Aşağıdaki kod bloklarında istem karakteri bulunmaz; yalnız komutları yazın.
+- Eski kurulumdaki `install-clean-data.sh` bu akışta kullanılmaz: stok DATA'yı hazırlamaz.
+
+### UART pinleri
+
+**Aşağıdaki fotoğrafın bakış yönünde soldan sağa** beşli UART sırası: **1 TX, 2 GND, 3 kullanılmaz, 4 kullanılmaz, 5 RX**. Pin eşlemesi cihaz sahibinin bildirimidir. TX/RX adları HG633 tarafını ifade eder.
+
+![HG633 UART: soldan sağa 1 TX, 2 GND, 5 RX; adaptöre çapraz TX/RX bağlantısı](images/hg633-uart-pinout.png)
+
+Fotoğraf üzerine açıklamalar imagegen ile eklenmiştir. Fiziksel kartı karşılaştırmak için [işaretsiz orijinal fotoğraf](images/hg633-uart-original.jpg) da saklanır; kartı çevirirseniz soldan sağa sırası değişir.
+
+| HG633 pini | USB–TTL adaptörüne bağlantı |
+| --- | --- |
+| 1 — TX | RX |
+| 2 — GND | GND |
+| 3 ve 4 | Bağlanmaz |
+| 5 — RX | TX |
+
+**3,3 V TTL; 115200 baud, 8N1. VCC bağlanmaz.** 3 ve 4 numaralı pinlere işlev atanmamıştır.
+
+PC'de kurulum klasöründe PowerShell açın. HTTP paylaşımı için şu pencere açık kalsın:
+
+```powershell
+python -m http.server 8001 --bind 192.168.0.10
+```
+
+Tftpd64 **4.74** çalışsın. Current Directory kurulum klasörü, Server interfaces `192.168.0.10`, Option negotiation açık olsun. Bu PC'deki eski sürüm Hi-Boot'un isteğine yalnız 512 bayt aktarıyordu; güncel sürümle tam aktarım görüldü.
+
+## 2. RAM'den başlat — `hi #`
+
+Cihazı açarken Hi-Boot geri sayımında Ctrl+C ile durdurun:
+
+```text
+setenv ipaddr 192.168.0.100
+setenv serverip 192.168.0.10
+tftp 0xc3000000 HG633-clean-52.uImage
+```
+
+Tam aktarım sonucu şu olmalıdır:
+
+```text
+bytes transferred=3683268 file size =3683268
+```
+
+512 bayt veya başka boyut geldiyse `bootm` çalıştırmayın; TFTP dosyasını, klasörünü ve sunucu sürümünü düzeltin.
+
+```text
+bootm 0xc3000000
+```
+
+`hg633-backfire#` gelmesini bekleyin. Stok DATA'da `UBI layout volume not found` / RAM fallback görülmesi bu aşamada mümkündür. Bu açılış NAND'a kurulum yapmaz. Temiz RAM ortamında SSH'nin açılmaması UART üzerinden bu kuruluma engel değildir.
+
+## 3. Kurulum dosyalarını RAM'e indir — `hg633-backfire#`
+
+```sh
+cd /tmp
+wget -O initialize_data http://192.168.0.10:8001/initialize_data
+wget -O mkvol_root http://192.168.0.10:8001/mkvol_root
+wget -O hg633-main-flash http://192.168.0.10:8001/hg633-main-flash
+wget -O hg633-sha256 http://192.168.0.10:8001/hg633-sha256
+wget -O HG633-clean-DATA-root.tar.gz http://192.168.0.10:8001/HG633-clean-DATA-root.tar.gz
+wget -O HG633-clean-MAIN-boot.bin http://192.168.0.10:8001/HG633-clean-MAIN-boot.bin
+wget -O HG633-clean-MAIN-tag.bin http://192.168.0.10:8001/HG633-clean-MAIN-tag.bin
+chmod 700 initialize_data mkvol_root hg633-main-flash hg633-sha256
+```
+
+URL'lerin etrafına `<` ve `>` koymayın. Bir indirme hata verirse o dosyayı indirmeden ilerlemeyin. RAM'den tekrar açılış yaparsanız `/tmp` dosyalarını yeniden indirin.
+
+## 4. Yedekle — yedek zaten tamamsa 5. adıma geç
+
+Bu adımda NAND silinmez/yazılmaz. Salt okunur MAIN bölümleri görünür yapılır:
+
+```sh
+cat /proc/mtd
+[ -c /dev/mtd0 ] || mknod /dev/mtd0 c 90 0
+echo 1 > /sys/module/hg633_data_ubi/parameters/main_access
+echo 0 > /sys/module/hg633_data_ubi/parameters/main_write_enable
+./hg633-main-flash --read boot /tmp/stock-main-boot.bin
+./hg633-main-flash --read tag /tmp/stock-main-tag.bin
+```
+
+Her okumanın sonunda `MAIN_READ_ONLY_BACKUP_PASSED` olmalıdır. Beklenen DATA satırı:
+
+```text
+mtd0: 01ee0000 00020000 "hg633-data-ubi"
+```
+
+PC'de **ikinci bir PowerShell penceresinde** yedek klasörü oluşturun. Sonraki PC komutlarında aynı pencereyi kullanın:
+
+```powershell
+$b = Join-Path $env:USERPROFILE ('Desktop\HG633-Yedek-' + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Path $b
+```
+
+### DATA yedeği
+
+Önce cihazda aşağıdaki komutu çalıştırın; PC bağlantısını bekler:
+
+```sh
+/bin/busybox nc -l -p 9091 < /dev/mtd0
+```
+
+Ardından PC'de:
+
+```powershell
+$c = [Net.Sockets.TcpClient]::new('192.168.0.100',9091)
+$f = [IO.File]::Create((Join-Path $b 'DATA-before.bin'))
+$c.GetStream().CopyTo($f)
+$f.Close()
+$c.Close()
+(Get-Item (Join-Path $b 'DATA-before.bin')).Length
+```
+
+Boyut **32374784** olmalıdır. Bu DATA bölümü yedeğidir; tam NAND/OOB dökümü değildir.
+
+### MAIN boot yedeği
+
+Cihazda:
+
+```sh
+/bin/busybox nc -l -p 9091 < /tmp/stock-main-boot.bin
+```
+
+PC'de:
+
+```powershell
+$c = [Net.Sockets.TcpClient]::new('192.168.0.100',9091)
+$f = [IO.File]::Create((Join-Path $b 'MAIN-boot-before.bin'))
+$c.GetStream().CopyTo($f)
+$f.Close()
+$c.Close()
+(Get-Item (Join-Path $b 'MAIN-boot-before.bin')).Length
+```
+
+Boyut **4194304** olmalıdır.
+
+### MAIN tag yedeği
+
+Cihazda:
+
+```sh
+/bin/busybox nc -l -p 9091 < /tmp/stock-main-tag.bin
+```
+
+PC'de:
+
+```powershell
+$c = [Net.Sockets.TcpClient]::new('192.168.0.100',9091)
+$f = [IO.File]::Create((Join-Path $b 'MAIN-tag-before.bin'))
+$c.GetStream().CopyTo($f)
+$f.Close()
+$c.Close()
+(Get-Item (Join-Path $b 'MAIN-tag-before.bin')).Length
+Get-ChildItem -LiteralPath $b -Filter '*.bin' | Get-FileHash -Algorithm SHA256
+```
+
+Boyut **131072** olmalıdır. Üç yedeği PC'de saklayın; kişisel içerik taşıyabilir, GitHub'a yüklemeyin. Okuma/aktarım hatasında yedek tamam sayılmaz. İsterseniz cihazda aşağıdaki hashleri PC'deki MAIN dosyalarıyla da karşılaştırın:
+
+```sh
+./hg633-sha256 /tmp/stock-main-boot.bin
+./hg633-sha256 /tmp/stock-main-tag.bin
+```
+
+## 5. DATA'yı hazırla — yalnız ilk temiz kurulumda
+
+`enable_write` sürücü yüklenirken ayarlanır; sysfs üzerinden sonradan değiştirilemez. **`echo 1 > .../enable_write` veya `chmod` kullanmayın.** Bu temiz RAM açılışında beklenen değer `1`'dir:
+
+```sh
+cat /sys/module/hg633_data_ubi/parameters/enable_write
+[ -c /dev/mtd0 ] || mknod /dev/mtd0 c 90 0
+```
+
+Değer `0` ise bu açılıştan devam etmeyin. Değer `1`, yedekler tamam ve DATA henüz hazırlanmamışsa:
+
+```sh
+cd /tmp
+./initialize_data --initialize-hg633-data
+```
+
+Beklenen başarı:
+
+```text
+FULL_DATA_ERASE_VERIFIED_BY_NATIVE_DRIVER: 0x580000..0x2460000 only.
+```
+
+**Bu mesaj olmadan ilerlemeyin. DATA silme komutunu sonraki adımlarda tekrarlamayın.** Araç geometriyi ve sınırları kendi kontrol eder. `ALREADY_UBI_PROVISIONED_REFUSED_NO_ERASE` mevcut UBI olduğunu belirtir; mevcut kurulumu zorla silmek için kullanılmaz.
+
+## 6. UBI sistem birimini oluştur
+
+```sh
+insmod /lib/modules/hg633_ubi.ko mtd=0
+ubi_dev=$(cat /sys/class/ubi/ubi0/dev)
+[ -c /dev/ubi0 ] || mknod /dev/ubi0 c ${ubi_dev%:*} ${ubi_dev#*:}
+./mkvol_root --create-root
+```
+
+Beklenen mesaj: `UBI_TEST_VOLUME_CREATED`.
+
+Bir adım hata verirse sonraki komutu çalıştırmayın. Birim oluşturulduktan sonra `mkvol_root` veya DATA silme adımını tekrar çalıştırmayın.
+
+## 7. JFFS2'yi bağla ve temiz sistemi yerleştir
+
+MAIN yedek bölümlerinin açılıp açılmamasına göre MTD numarası değişebilir. Aşağıdaki **üç değişken satırını da** yazın:
+
+```sh
+root_path=$(grep -l '^hg633-root$' /sys/class/mtd/mtd*/name)
+root_num=${root_path%/name}
+root_num=${root_num##*/mtd}
+[ -b /dev/mtdblock${root_num} ] || mknod /dev/mtdblock${root_num} b 31 ${root_num}
+mkdir -p /newroot
+mount -t jffs2 -o noatime /dev/mtdblock${root_num} /newroot
+```
+
+Mount hatasız dönerse:
+
+```sh
+tar -xzf /tmp/HG633-clean-DATA-root.tar.gz -C /newroot
+sync
+umount /newroot
+```
+
+`tar` ve `umount` başarılı olduğunda normalde mesaj yazmaz. Hata görünürse MAIN yazımına geçmeyin.
+
+## 8. MAIN boot ve tag'i yaz
+
+Bu kitteki mevcut temiz MAIN boot/tag çifti kullanılır. Başka model, başka yerleşim veya başka firmware'in rastgele tag dosyası kullanılmaz. Yeni kartlara toplu dağıtım için tag metadata uyumluluğu ayrıca doğrulanmalıdır; bu oturumda kullanılan çiftin her HG633 varyantına uygun olduğu iddia edilmez.
+
+```sh
+echo 1 > /sys/module/hg633_data_ubi/parameters/main_access
+echo 1 > /sys/module/hg633_data_ubi/parameters/main_write_enable
+./hg633-main-flash --write boot /tmp/HG633-clean-MAIN-boot.bin
+```
+
+`MAIN_PROGRAM_AND_FULL_PAGE_READBACK_PASSED` görülünce:
+
+```sh
+./hg633-main-flash --write tag /tmp/HG633-clean-MAIN-tag.bin
+```
+
+Yine `MAIN_PROGRAM_AND_FULL_PAGE_READBACK_PASSED` görülünce:
+
+```sh
+echo 0 > /sys/module/hg633_data_ubi/parameters/main_write_enable
+sync
+reboot -f
+```
+
+İki yazmanın da başarı mesajı gerekir. `STOP`, erase/program/readback hatası varsa yeniden başlatma veya diğer yazma komutuyla devam etmeyin.
+
+## 9. MAIN'den açılışı seç — `hi #`
+
+Yeniden başlatırken **Ctrl+C** ile Hi-Boot'u durdurun:
+
+```text
+ccs 0
+rcs
+```
+
+Beklenen çıktı:
+
+```text
+GET UPG FLAG:   MAINSS
+```
+
+Ardından:
+
+```text
+reset
+```
+
+`saveenv` gerekmez. Açılışta **`Boot from main system ...`** yazmalıdır. `ccs 1` SLAVE seçer; kurduğumuz sistemi açmak için `ccs 0` kullanılır.
+
+## 10. İlk kullanım
+
+PC Ethernet ayarını otomatik IP/DHCP'ye döndürün. Arayüz: **http://192.168.50.1**.
+
+- Yönetici parolanızı belirleyin.
+- WAN başlangıçta kapalıdır; PPPoE, VLAN ve özel DNS temizdir. Kendi bağlantınızı yapılandırın.
+- Zapret, SQM ve DoH başlangıçta kapalıdır. SNR Auto'dur.
+- RF/etiket Wi-Fi parolası hedef cihazdan ilk açılışta alınır; başka kartın kişisel RF dosyaları kitte bulunmaz. Bu yeni karttaki sonucu ilk açılışta ayrıca doğrulayın.
+- Stok Huawei açılırsa kurulum tamamlandı sayılmaz: `rcs` seçimini ve UART'taki MAIN açılış/hata satırlarını inceleyin. DATA'yı yeniden silmeyin.
+
+## Karşılaşılan hatalar
+
+| Çıktı | Yapılacak işlem |
+| --- | --- |
+| TFTP `bytes transferred=512 file size =0` | Tftpd64 4.74, doğru klasör ve `192.168.0.10` seçimiyle tam aktarımı tekrar yapın. |
+| `can't create .../enable_write: Permission denied` | Parametre salt okunurdur. `cat` ile okuyun; `1` ise yazma zaten açıktır. |
+| initializer sessizce döndü, `EXIT=1` | Başarı değildir. Bu oturumda neden eksik `/dev/mtd0` idi; `mknod /dev/mtd0 c 90 0` ile düzeldi. |
+| `mknod: invalid number '/sys/class/mtd/mtd1'` | `root_num=${root_num##*/mtd}` satırı atlanmıştır; 7. adımdaki değişkenleri yeniden yazın. |
+| `PREPARED_HG633_DATA_REQUIRED` | Eski betik hazırlanmış DATA bekler; bu manuel kurulumdaki 5–7. adımları kullanın. |
+| `Boot from slave system ...` | MAIN yazımı başarılıysa Hi-Boot'ta `ccs 0`, `rcs`, `reset` uygulayın. |
+
+Bu kılavuz kurtarma için stok yedekleri saklar; farklı NAND geometrisi veya başarısız yazım sonrasında otomatik geri yükleme komutu vermez.

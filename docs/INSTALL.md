@@ -2,6 +2,8 @@
 
 [Derlenmiş dosyaları indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104-r2)
 
+**UART/TFTP ile stok cihazda elle kurulum:** [#52 manuel kurulum sırası](MANUAL-INSTALL-52.md). Yedekleme, DATA/UBI hazırlığı, temiz kökün yerleştirilmesi, MAIN boot/tag yazımı ve `ccs 0` seçimi tek dosyada anlatılır. 6 Kasım oturumundaki ikinci kart RAM/DATA adımlarının kanıt kapsamı da bu dosyada ayrı belirtilir; aşağıdaki yayın notları yayın anındaki durumu anlatır.
+
 ## Bu port zaten kuruluysa
 
 1. **System → Backup / Restore** ile ayar yedeğini bilgisayarına al.

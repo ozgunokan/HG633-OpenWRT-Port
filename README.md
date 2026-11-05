@@ -6,11 +6,12 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 
 - [Derlenmiş dosyalar — temiz #52 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104-r2)
 - [Basit güncelleme ve ilk kurulum](docs/INSTALL.md)
+- [Stok HG633 için sıralı manuel kurulum — yedek, DATA, MAIN ve açılış seçimi](docs/MANUAL-INSTALL-52.md)
 - [Yeni cihazın başlangıç ayarları](docs/CLEAN-DEFAULTS.md)
 - [Doğrulanan özellikler ve kalan sınırlar](docs/STATUS.md)
 - [Cihazdan bağımsız, üretici tabanından firmware geliştirme rehberi](docs/PORTING-GUIDE.md) ve [AI başlangıç talimatı](docs/AI-PORTING-PROMPT.md) — hazır OpenWrt cihaz portları araştırılmaz veya taban alınmaz.
 
-**`.bin` stok Huawei arayüzüne yüklenmez.** Bu port zaten kuruluysa eşleşen çekirdek için Firmware updates bölümünden kullanılır; mevcut ayarları korur. Yeni cihaz için ayrı temiz DATA kökü sağlanır. Stok NAND/DATA hazırlığını otomatik yapan tek tık kurucu henüz yok. Temiz bootstrap ve ikinci kartta ilk DATA kurulumu donanımda denenmediği için yayın **ön sürümdür**.
+**`.bin` stok Huawei arayüzüne yüklenmez.** Bu port zaten kuruluysa eşleşen çekirdek için Firmware updates bölümünden kullanılır; mevcut ayarları korur. Yeni cihaz için ayrı temiz DATA kökü sağlanır. Stok NAND/DATA hazırlığını otomatik yapan tek tık kurucu henüz yok. 6 Kasım 2026 oturumunda ikinci kartın RAM açılışı ve DATA/UBI/JFFS2 hazırlığı kullanıcı çıktılarıyla görüldü; MAIN yazımı ve kalıcı açılışın sonucu henüz paylaşılmadı. Uçtan uca yeni kart kurulumu tamamlanmış donanım testi sayılmadığından yayın **ön sürümdür**.
 
 ## Mevcut özellikler
 
