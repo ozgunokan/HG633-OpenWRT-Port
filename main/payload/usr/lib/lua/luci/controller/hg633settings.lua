@@ -1,5 +1,6 @@
 module('luci.controller.hg633settings',package.seeall)
 local m=require 'luci.model.hg633settings'
+local reset=require 'luci.model.hg633reset'
 local app=require 'luci.model.hg633upgrade'
 local fs=require 'nixio.fs'
 local http=require 'luci.http'
@@ -14,7 +15,8 @@ function index()
  entry({'admin','hg633_settings_action'},call('action')).leaf=true
  entry({'admin','hg633_settings_status'},call('status')).leaf=true
 end
-function status() response(m.status()) end
+local function current()return reset.status()or m.status()end
+function status() response(current()) end
 function download()
  if not post(false) then response({error='Authenticated POST required'},403);return end
  if not fs.mkdir('/tmp/hg633-network-change.lock',700) then response({error='Another settings/network update is pending'},409);return end
@@ -45,7 +47,7 @@ function prepare()
     if eof then output:close();output=nil end
    end)
    http.formvalue('unused');assert(count==1 and not output,'Incomplete upload');settings=m.unpack(path)
-  else assert(http.formvalue('confirmation',true)=='RESET SETTINGS','Type RESET SETTINGS');settings=m.defaults() end
+  else assert(http.formvalue('confirmation',true)=='RESET SETTINGS','Type RESET SETTINGS');return reset.prepare('web',ctx().authsession) end
   local j=m.prepare(settings,kind);app.atomic(m.pending()..'/owner',ctx().authsession)
   return {state='PREPARED',id=j.id,kind=kind,lan=j.lan}
  end)
@@ -55,7 +57,13 @@ end
 function action()
  if not post(false) then response({error='Authenticated POST required'},403);return end
  local ok,why=pcall(function()
-  local s=m.status();assert(s.id==http.formvalue('id'),'Wrong settings transaction');local a=http.formvalue('action')
+  local s=current();assert(s.id==http.formvalue('id'),'Wrong settings transaction');local a=http.formvalue('action')
+  if s.kind=='factory-reset'then
+   if a=='cancel'then reset.cancel(s.id,ctx().authsession);fs.rmdir('/tmp/hg633-network-change.lock')
+   elseif a=='apply'then reset.arm(s.id,ctx().authsession);reset.queue()
+   else error('Unknown factory reset action')end
+   return
+  end
   if a=='apply' or a=='cancel' then
    assert(s.state=='PREPARED' and fs.readfile(m.pending()..'/owner')==ctx().authsession,'No owned preview is ready')
    if a=='cancel' then m.cancel() else m.state('QUEUED');assert(sys.call('lua /usr/sbin/hg633-settings --apply >/tmp/hg633-settings-worker.log 2>&1 </dev/null &')==0) end
@@ -63,5 +71,5 @@ function action()
    assert(s.state=='AWAITING_CONFIRMATION','No settings await confirmation');app.atomic(m.pending()..'/'..a,s.id)
   else error('Unknown settings action') end
  end)
- if not ok then response({error=tostring(why)},409) else response(m.status()) end
+ if not ok then response({error=tostring(why)},409) else response(current()) end
 end

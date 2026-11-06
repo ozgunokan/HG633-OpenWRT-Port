@@ -15,7 +15,7 @@ local function pid()
  if p and read('/proc/'..p..'/cmdline'):find('/usr/sbin/hg633-button'..string.char(0)..'--watch'..string.char(0),1,true)then return tonumber(p)end
 end
 local function actual(kind)
- local m=require'luci.model.hg633settings';local app=require'luci.model.hg633upgrade'
+ local m=require'luci.model.hg633reset';local reset_id
  local function pending(p)
   local v=read(p..'/pending/state'):gsub('%s+$','')
   return v~=''and v~='COMMITTED'and v~='ROLLED_BACK'
@@ -26,17 +26,9 @@ local function actual(kind)
   return fs.mkdir('/tmp/hg633-network-change.lock',700)and true or false
  end
  c.unlock=function()fs.rmdir('/tmp/hg633-network-change.lock')end
- c.backup=function()
-  app.mkdir('/etc/hg633/button-recovery')
-  m.pack(m.snapshot(),'/etc/hg633/button-recovery/before-reset.tar.gz')
- end
- c.prepare=function()return m.prepare(m.defaults(),'physical-button-reset')end
- c.confirm=function(id)app.atomic(m.pending()..'/confirm',id)end
- c.cancel=function()if m.state()=='PREPARED'then m.cancel()end end
- c.queue=function()
-  m.state('QUEUED')
-  assert(sys.call("sh -c 'trap \"\" HUP; exec lua /usr/sbin/hg633-settings --apply' >/tmp/hg633-button/reset-worker.log 2>&1 </dev/null &")==0)
- end
+ c.prepare=function()local j=m.prepare('physical');reset_id=j.id;return j end
+ c.cancel=function()if reset_id then m.cancel(reset_id)end end
+ c.queue=function()m.queue()end
  c.reboot=function()
   log('REBOOT_REQUESTED');assert(sys.call('sync')==0);nx.nanosleep(2,0)
   local t=require'luci.model.hg633time'

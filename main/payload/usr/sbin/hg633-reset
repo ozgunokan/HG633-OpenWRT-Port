@@ -1,0 +1,10 @@
+#!/usr/bin/lua
+local m=require'luci.model.hg633reset'
+local j=require'luci.model.hg633upgradejson'
+if arg[1]=='--check'then print(j.encode(m.check()))
+elseif arg[1]=='--status'then print(j.encode(m.status()or{state='IDLE'}))
+elseif arg[1]=='--reboot'then
+ assert(m.status()and m.status().state=='REQUESTED','Factory reset is not armed')
+ assert(require'luci.sys'.call('sync')==0);require'nixio'.nanosleep(2,0)
+ assert(require'luci.sys'.call('/sbin/reboot -f')==0)
+else error('Usage: hg633-reset --check | --status | --reboot')end

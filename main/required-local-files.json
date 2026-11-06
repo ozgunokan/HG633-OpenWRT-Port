@@ -864,6 +864,12 @@
       "bytes": 9012,
       "sha256": "4ffea424807cd14835b72ecca4ce6816494b0a2f213c9d38894d028314a6a442",
       "reason": "Reviewed ARM musl native helper; build components/ssh-empty-password/build.py or main/native/clients6-probe.c; no credentials or client data embedded"
+    },
+    {
+      "path": "main/payload/usr/share/hg633-routing/factory-defaults.json",
+      "bytes": 142888,
+      "sha256": "3ffbf36b5a7f5db4888631a8de5c21da519061f860df133e421e0ddd5b70156b",
+      "reason": "Generated credential-free clean-profile template; tools/generate-factory-defaults.py from audited clean DATA seed; never capture running device /etc"
     }
   ]
 }

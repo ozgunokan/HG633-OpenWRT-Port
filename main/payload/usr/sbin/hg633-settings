@@ -12,7 +12,7 @@ local function reboot()
 end
 local active=false
 local ok,why=pcall(function()
- if arg[1]=='--boot-recover' then if m.bootrecover()=='REBOOT' then reboot() end
+ if arg[1]=='--boot-recover' then require('luci.model.hg633reset').bootrecover();if m.bootrecover()=='REBOOT' then reboot() end
  elseif arg[1]=='--apply' then active=true;nx.nanosleep(3,0);m.install();reboot()
  elseif arg[1]=='--watch' then
   active=true

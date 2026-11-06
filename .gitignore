@@ -28,3 +28,4 @@ release-report.json
 HG633-DSL-RESULTS/
 .codex/
 .env
+main/payload/usr/share/hg633-routing/factory-defaults.json

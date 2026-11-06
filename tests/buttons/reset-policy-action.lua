@@ -22,13 +22,13 @@ local function ctx(options)
  options=options or {};local calls={};local c={}
  for _,k in ipairs({'backup','confirm','queue','reboot','unlock','cancel'})do local name=k;c[name]=function(v)calls[#calls+1]={name,v};if options.fail==name then error('fixture failure')end end end
  c.lock=function()calls[#calls+1]={'lock'};return not options.busy end
- c.prepare=function()calls[#calls+1]={'prepare'};return {id='owned-journal'}end
+ c.prepare=function()calls[#calls+1]={'prepare'};if options.fail=='prepare'then error('fixture failure')end;return {id='owned-journal'}end
  return c,calls
 end
-local c,cs=ctx();check(action.run('RESET',c),'reset action succeeds');check(cs[2][1]=='backup' and cs[3][1]=='prepare' and cs[4][1]=='confirm' and cs[4][2]=='owned-journal' and cs[5][1]=='queue','backup precedes journal; only exact journal preconfirmed')
+local c,cs=ctx();check(action.run('RESET',c),'reset action succeeds');check(#cs==3 and cs[2][1]=='prepare' and cs[3][1]=='queue','clean reset stages intent then reboots; no backup or old settings journal')
 local c,cs=ctx();action.run('REBOOT',c);check(#cs==2 and cs[2][1]=='reboot','short press never stages defaults')
 local c,cs=ctx({busy=true});check(not pcall(action.run,'RESET',c) and #cs==1,'busy transaction untouched')
-local c,cs=ctx({fail='backup'});check(not pcall(action.run,'RESET',c) and cs[#cs][1]=='unlock' and #cs==3,'backup failure prevents reset staging')
-local c,cs=ctx({fail='confirm'});check(not pcall(action.run,'RESET',c) and cs[#cs-1][1]=='cancel' and cs[#cs][1]=='unlock','failure cancels prepared defaults and unlocks')
+local c,cs=ctx({fail='prepare'});check(not pcall(action.run,'RESET',c) and cs[#cs][1]=='unlock' and #cs==3,'invalid defaults prevent reset staging')
+local c,cs=ctx({fail='queue'});check(not pcall(action.run,'RESET',c) and cs[#cs-1][1]=='cancel' and cs[#cs][1]=='unlock','failure cancels prepared defaults and unlocks')
 local c,cs=ctx();check(not pcall(action.run,'unknown',c) and #cs==0,'unknown action refused')
 print('RESET_BUTTON_POLICY_ACTION_OK '..count..' checks; no real reset or reboot')

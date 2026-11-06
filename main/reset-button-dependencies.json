@@ -1,14 +1,21 @@
 {
   "files": {
     "usr/lib/lua/luci/model/hg633button.lua": "e0a9b1a0a0be49907d60735336ee32fef33f2955f7c798c00fad239f56d80ae6",
-    "usr/lib/lua/luci/model/hg633buttonaction.lua": "3f2634b7014a725aadf0b48dd98161e707c2df5acd7bc4c96d9fc64ac2cba686",
-    "usr/sbin/hg633-button": "856390b3468c3d86183a79193cc53b0f9ef82fee91ed7222285f1a463d1d6813",
-    "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a"
+    "usr/lib/lua/luci/model/hg633buttonaction.lua": "0168095cde0091b8f58ab2ca24f050ee3b8ae7c31185cdcc6c8c53de7b84ecee",
+    "usr/sbin/hg633-button": "171e86e2bf9708ad9d625d0d90806b0abd790ca0d2d77682110a22640cb22bf6",
+    "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a",
+    "usr/lib/lua/luci/model/hg633reset.lua": "504684a0af9a99ca916ea8f8270c33c51bb7e27064c82f3d7a0887bf7fdb44b1",
+    "usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
+    "usr/lib/lua/luci/view/hg633/settings.htm": "570803999c20f31e85ba49b93b3ca2cfc71774e8a52bd323f007717a74263e9d",
+    "usr/sbin/hg633-reset": "ed2a00957bd8f1cb188e7aac9396b288b17a41c714454609f4eb318889f3303a",
+    "usr/sbin/hg633-settings": "f1e03fdcbd18f2df755f9449c83d4836e6b279b44723c52fd4b294a0df8cec0f"
   },
   "GPIO": 25,
   "input_only": true,
   "policy_checks_passed": 21,
   "physical_short_and_long_recognition_passed_in_test_mode": true,
   "actual_reboot_and_autostart_verified": true,
-  "actual_settings_reset_validation_pending": true
+  "actual_settings_reset_validation_pending": true,
+  "clean_first_install_reset": true,
+  "old_credentials_or_backups_retained": false
 }

@@ -82,18 +82,18 @@
     "bytes": 3686892
   },
   "private_firmware_matching_live_payload": {
-    "file": "candidate-full-fakes.bin",
-    "bytes": 9792396,
-    "sha256": "8876c29cd95ab1f93e09c47d177cacff35b4f69d94025e25b1c7186bc4a3c295",
-    "release": "client-ssh-52-full-fakes",
-    "application_and_module_files": 238,
+    "file": "candidate.bin",
+    "bytes": 9945417,
+    "sha256": "0b8448116381f102c14b64afda422460baad39bd2dd6cec942c09fd5fe7950c2",
+    "release": "factory-reset-52-20261106",
+    "application_and_module_files": 241,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Current payload including the complete previously supplied native fake-packet input set. No personal firmware published or flash performed."
+    "note": "Generic clean reset defaults and early boot reset worker; no personal firmware published, no flash or reset performed."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
