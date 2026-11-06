@@ -4,6 +4,19 @@ function index()
 end
 local function read(p) return require("nixio.fs").readfile(p) or "" end
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+function merge_ipv4_clients(leases,arp)
+ local bymac={};for _,row in ipairs(leases)do bymac[row.mac:lower()]=row end
+ for line in (arp or ''):gmatch('[^\n]+')do
+  local ip,kind,flags,mac,mask,dev=line:match('^(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s*$')
+  local a,b,c,d=(ip or ''):match('^(%d+)%.(%d+)%.(%d+)%.(%d+)$')
+  local flag=flags and tonumber(flags)
+  if a and tonumber(a)>0 and tonumber(a)<224 and tonumber(a)~=127 and tonumber(b)<256 and tonumber(c)<256 and tonumber(d)<256 and dev=='br-lan' and flag and math.floor(flag/2)%2==1 and mac:match('^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$') and tonumber(mac:sub(1,2),16)%2==0 and mac~='00:00:00:00:00:00' then
+   mac=mac:lower()
+   if not bymac[mac]then local row={name='LAN client',ip=ip,mac=mac};leases[#leases+1]=row;bymac[mac]=row end
+  end
+ end
+ return leases
+end
 function merge_ipv6_clients(leases,neighbors)
  local ok,plan=pcall(require,'luci.model.hg633ipv6plan');if not ok then return leases end
  local six=require'luci.model.hg633wan6';local bymac,seen,extra={},{},{}
@@ -83,8 +96,8 @@ function snapshot()
   local expiry,mac,ip,name=line:match("^(%d+)%s+(%S+)%s+(%S+)%s+(%S+)")
   if ip then data.leases[#data.leases+1]={ip=ip,mac=mac,name=name=="*" and "Unknown device" or name} end
  end
- local neighbors=''
- if fs.readlink('/tmp/hg633-ipv6/ip')=='/usr/sbin/hg633-ipv6-ip' then neighbors=sys.exec('/tmp/hg633-ipv6/ip -6 neigh show dev br-lan 2>/dev/null')end
+ data.leases=merge_ipv4_clients(data.leases,read('/proc/net/arp'))
+ local neighbors=require('luci.model.hg633clients6').neighbors()
  data.leases=merge_ipv6_clients(data.leases,neighbors)
  local body=require("luci.hg633json").encode(data)
  luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.header("Content-Length",tostring(#body));luci.http.write(body)

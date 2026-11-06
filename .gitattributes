@@ -7,3 +7,4 @@ kernel/candidates/ipv6-50/candidate-source.patch -whitespace
 
 # Preserve upstream patch context bytes for isolated IPv6 userspace.
 components/ipv6-userspace/patches/*.patch -whitespace
+components/ssh-empty-password/*.patch -whitespace

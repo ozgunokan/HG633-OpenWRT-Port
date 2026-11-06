@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-06",
+  "live_new_board": {
+    "empty_root_none_auth": true,
+    "forced_root_PTY_stdin_dev_pts": true,
+    "root_password_notice_rendered": true,
+    "IPv4_and_fe80_same_real_client_row": true,
+    "first_IPv6_discovery_established_by_one_manual_local_ping": true,
+    "default_and_WAN_IPv6_stayed_disabled": true,
+    "LAN_forwarding_and_accept_RA_stayed_off": true
+  },
+  "ARM_tests": {
+    "account_empty_shadow_locked_missing_cases": 7,
+    "ARP_DHCP_name_merge_and_WAN_incomplete_filter": true,
+    "LAN_only_IPv6_WAN_ownership_and_probe_rate_limit": true,
+    "blank_SSH_requires_B_and_password_auth_enabled": true,
+    "libc_netdb_and_openpty_probe": true,
+    "current_clean_seed_defaults_and_target_factory_key_adoption": true
+  },
+  "scope": {
+    "kernel_flash": false,
+    "app_update_reboot_count": 1,
+    "PTY_hotfix_SSH_restart_only": true,
+    "fresh_r3_archive_erased_and_reinstalled": false,
+    "DSL_or_bridge_IPv6_retested": false,
+    "raw_addresses_MACs_credentials_RF_or_client_logs_published": false
+  }
+}

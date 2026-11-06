@@ -106,7 +106,13 @@ function M.prepare(wan,generation)
             initial[dev][key]=assert(tonumber(value))
         end
     end
-    assert(initial.all.disable_ipv6==1 and initial.default.disable_ipv6==1,"Candidate expects an initially disabled, exclusively managed IPv6 stack")
+    local local_only=initial.all.disable_ipv6==0 and fs.readfile('/tmp/hg633-clients6/stack-owned')=='LOCAL6_V1\n'
+    if local_only then
+        for dev,values in pairs(initial) do
+            if dev~='all' and dev~='default' and dev~='br-lan' and values.disable_ipv6~=1 then local_only=false end
+        end
+    end
+    assert((initial.all.disable_ipv6==1 or local_only) and initial.default.disable_ipv6==1,"Candidate expects an initially disabled or owned LAN-only IPv6 stack")
     for _,module in ipairs({"nf_conntrack_ipv6","xt_conntrack","xt_hl"}) do load(module,"/lib/modules/hg633-ipv6-"..module..".ko") end
     run(root.."ip6tables-multi save --modprobe=/bin/true >"..state.."/filter.before")
     local policy=component("policy")
@@ -329,5 +335,8 @@ function M.stop()
     run(root.."ip6tables-multi restore --modprobe=/bin/true <"..state.."/filter.before")
     fs.unlink(state.."/config.json")
     fs.unlink(state.."/upstream-dns")
+    -- Preserve local-only LAN IPv6 after stopping ISP IPv6; no WAN enable,
+    -- prefix advertisement, default route or forwarding is introduced.
+    require('luci.model.hg633clients6').start()
 end
 return M

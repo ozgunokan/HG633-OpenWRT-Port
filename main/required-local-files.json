@@ -852,6 +852,18 @@
       "reason": "native binary omitted from source Git; build components/factory-wifi/factory_rf.c with the documented ARM musl toolchain; no private calibration embedded",
       "bytes": 37488,
       "sha256": "5b16bf1eefed2d2127684a4fa8e25651f3bf76a646645d32c8d78a579fffbc77"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-dropbear",
+      "bytes": 263656,
+      "sha256": "82d227a311f61190a0aae973024a7a4116741dc38a4748e01965778018de2ff0",
+      "reason": "Reviewed ARM musl native helper; build components/ssh-empty-password/build.py or main/native/clients6-probe.c; no credentials or client data embedded"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-clients6-probe",
+      "bytes": 9012,
+      "sha256": "4ffea424807cd14835b72ecca4ce6816494b0a2f213c9d38894d028314a6a442",
+      "reason": "Reviewed ARM musl native helper; build components/ssh-empty-password/build.py or main/native/clients6-probe.c; no credentials or client data embedded"
     }
   ]
 }

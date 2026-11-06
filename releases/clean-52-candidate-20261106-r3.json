@@ -1,0 +1,142 @@
+{
+  "release": "clean-52-candidate-20261106-r3",
+  "date": "2026-11-06",
+  "repository": "https://github.com/ozgunokan/HG633-OpenWRT-Port",
+  "stock_web_flash_supported": false,
+  "fresh_hardware_installation_tested": false,
+  "kernel_rebuilt": false,
+  "source_files": {
+    "tools/build-clean-root-current.py": "f53af1b7b588ec69ef7bed71344c8c14181d0e55a7db4c6585d87c7fb3ae99d0",
+    "tools/build-clean-current-release.py": "5a14773f005dbadd36a55a5023146dd44614952de0f7cf58380f2b91c7467f30",
+    "tools/publish-clean-current.py": "9d87495cd2f0c004f821e8a8faff01ed2b0eb7a0e347e572208e8f852de5ed85",
+    "tools/publish-client-ssh-feed.py": "66a19890e07509afc543183df3d0026be1e836b4aa0e391749c3c90ed53751ec",
+    "components/ssh-empty-password/build.py": "74297bf304d9ef1930c030292cff8bb0ee56888fd5f7f8e9b72ee6ef79c8891c",
+    "components/ssh-empty-password/blank-password.patch": "54c4dfcee2be7c38a6e73b202f9cbbac4fdfddac77b76f8235dc1f00074c4027",
+    "components/ssh-empty-password/LICENSE": "2cd5097b95a2d6738fb7df682a237c39a1a74d92db345643d3dcaf470f1c3a1e",
+    "main/native/clients6-probe.c": "4178e039382222619e505dd644fefeff8079f4daddb78cebf19ff1d31049274d",
+    "main/payload/usr/lib/lua/luci/model/hg633clients6.lua": "13096fbd9245e5e8c48df71921ec68489f26a0fa5c2d6eddd6839160b48995fd",
+    "main/payload/usr/lib/lua/luci/model/hg633admin.lua": "73f226651ec22616e65675cc9158f12d79190329a02596bdfd13bb677463849f",
+    "main/payload/usr/lib/lua/luci/controller/hg633.lua": "c5f9154be49c088ef980733e5ad56ec578bba6d18501db42d4d41f80c337dc60",
+    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "cca46d3de08ca50e082461c5d32534f7bb67bd2f5bad7def6dd20fbaa320c518",
+    "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "52bbe42a905cd0bf5f8d3070bf68164f2efd0a4e7d38489037e3b6081d3fa5e7",
+    "main/payload/usr/sbin/hg633-routing-start": "00350cf4c65223da25d75b8206fab54d960e6419fe63248b9999141674ea27de",
+    "components/ipv6-integration/runtime.lua": "2b9ce65b28bd683f797b60d68ad303161fd13fcacf5c07e25f0bb055f2b5ff3d",
+    "tests/root-password-warning.lua": "6d32a7fdacde532969a0464471c51cf131fe2fc8f6a27e524b12cae56cc60481",
+    "tests/clients6-local.lua": "92b4360151f4c705cfb364010a9e8d6df8240375fe7579443eb9f8bc29205756",
+    "tests/overview-ipv4-clients.lua": "e6a350586f1fb8596e3fb0eacb3efb9aeb81a5136fb4b3ae01e56b7136e6fa45",
+    "tests/clean-root-current.py": "fc8b829cf3fb328e39e76a142cd39a394a44e27ee7296fc01ec071194b0cf160",
+    "tests/reports/local-clients-ssh-20261106.json": "00e8b46b27fbedb05112c9531d2233bb842959d669a55168e872ad15dbc01440"
+  },
+  "documentation_snapshots": {
+    "README.md": "fd734d8e92bb5b4b70566fb9ddf72a5bb373fc3b6ea9ca0483beb5f66efee826",
+    "docs/INSTALL.md": "e4f8cc7788801a8a98fbf01e33c101c90acc4e3d29e91136b442af3823291d32",
+    "docs/MANUAL-INSTALL-52.md": "3d4fa8188cada4d170f92205f533a6658d411880477083632d760e64e898a2a8",
+    "docs/CLEAN-DEFAULTS.md": "fbebd8c0e1522c91b24ce0732a4689a54ffc6c4b2f6ff234a8d3d7909f53e494",
+    "docs/LOCAL-CLIENTS-SSH.md": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
+  },
+  "verification": {
+    "scope": "Clean first-install DATA seed candidate; no device access",
+    "files": 979,
+    "bytes": 9727773,
+    "sha256": "28f8303bed88c3cd6a371f94f5bbc6d95907aa25e27f86b4f6b0786b3f2b2c90",
+    "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
+    "Zapret_SQM_DoH_disabled": true,
+    "SNR_auto": true,
+    "LAN_DHCP_enabled": true,
+    "WiFi_factory_request_and_exact_seed_guard": true,
+    "factory_RF_and_host_keys_excluded": true,
+    "fresh_hardware_installation_tested": false,
+    "SSH_enabled_on_LAN_and_recovery": true,
+    "empty_root_SSH_and_PTY_helper_required": true,
+    "root_password_notice": true,
+    "LAN_linklocal_without_ISP_IPv6": true,
+    "release": "clean-52-candidate-20261106-r3",
+    "stock_web_flash_supported": false,
+    "hardware_scope": "Earlier #52 clean bootstrap and manual DATA preparation observed on second board; current SSH/PTTY/local-client payload live tested through guarded app update. Exact r3 seed not erased/reinstalled for release.",
+    "kernel_rebuilt": false,
+    "contains_personal_credentials_or_RF": false,
+    "core_package_version": "1.1793939949.c9af757ac854"
+  },
+  "assets": {
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9727773,
+      "sha256": "28f8303bed88c3cd6a371f94f5bbc6d95907aa25e27f86b4f6b0786b3f2b2c90"
+    },
+    "hg633-main-flash": {
+      "bytes": 5456,
+      "sha256": "41d4e0b136764b0aa3b7d37d9f9dcefcf7a0cb8b08e1b2c871a1cdd6f151b220"
+    },
+    "HG633-clean-52-from49.bin": {
+      "bytes": 9765233,
+      "sha256": "b86fb81985f191dff1fb66530331f215f2601fa0ed5a5531c223c92281097b33"
+    },
+    "tftpd32.ini": {
+      "bytes": 564,
+      "sha256": "af69076cd6c19e9550ce34bf2768ee1cb27f37eba634017eca581dd8d34c5922"
+    },
+    "LOCAL-CLIENTS-SSH.md": {
+      "bytes": 2661,
+      "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
+    },
+    "HG633-clean-52-from52.bin": {
+      "bytes": 9765232,
+      "sha256": "8252572c40717787b74d76bbf9b8afdd3925c92ee1cb4c6bc61fdd52c6bcf089"
+    },
+    "initialize_data": {
+      "bytes": 2432,
+      "sha256": "531560ada61d2dde7740e4e6d36ee696aa831188a5fb7e8b4a22da8661d2ba0c"
+    },
+    "HG633-clean-52.uImage": {
+      "bytes": 3683268,
+      "sha256": "7e823ec89ab865f587d19407385cb1cf167a9d69ff89300f10e936c337164c94"
+    },
+    "EUPL-EN.pdf": {
+      "bytes": 34312,
+      "sha256": "cd5d9e2a925d8daa92d083fd8c1cea48df1bcfffd857f4f93e2148fddc5001ec"
+    },
+    "tftpd64.exe": {
+      "bytes": 439376,
+      "sha256": "43a8a79001510fa969ae31521aef550ff4c9c7771e903792b60a499ecf48b388"
+    },
+    "README.md": {
+      "bytes": 13039,
+      "sha256": "3d4fa8188cada4d170f92205f533a6658d411880477083632d760e64e898a2a8"
+    },
+    "BUILD-VERIFICATION.json": {
+      "bytes": 1091,
+      "sha256": "038e9e6a1dd89604c29f7511ca0518383df6e18bfe7516e7be056c042b58f30f"
+    },
+    "HG633-clean-52-20261106-r3.zip": {
+      "bytes": 32732411,
+      "sha256": "11ecfa58b9a144fb6faa2faae634fcb0083b1b57301346cf7c1970feefbc0cbf"
+    },
+    "hg633-sha256": {
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
+    },
+    "mkvol_root": {
+      "bytes": 2352,
+      "sha256": "652bb56afbe7eea5973d477e3dbc186be85f3fb94f6877148448043838df3e43"
+    },
+    "CLEAN-DEFAULTS.md": {
+      "bytes": 2228,
+      "sha256": "fbebd8c0e1522c91b24ce0732a4689a54ffc6c4b2f6ff234a8d3d7909f53e494"
+    },
+    "HG633-clean-MAIN-tag.bin": {
+      "bytes": 131072,
+      "sha256": "ce43188626ae32384fa3c487f4cfbea6df6c06309765524019e76f4d8a9aa205"
+    },
+    "tftpd32.chm": {
+      "bytes": 364722,
+      "sha256": "810a0f52703d051b30d5ecd219c72b0599964de34d1c1912367271c87d4725bf"
+    },
+    "HG633-clean-MAIN-boot.bin": {
+      "bytes": 4194304,
+      "sha256": "3336eec3f3c279804739b70903790396c7666d1420c7a1febe4919dd2249985d"
+    },
+    "SHA256SUMS": {
+      "bytes": 1617,
+      "sha256": "d24232975251556f2a0447b32bc6fce6d1792aec330ea2ccf9c8687f4efa1640"
+    }
+  }
+}

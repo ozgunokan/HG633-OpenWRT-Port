@@ -14,6 +14,11 @@ function read(dir)
  return c
 end
 function keytext() return fs.readfile("/etc/dropbear/authorized_keys") or "" end
+function root_password_empty()
+ local value=('\n'..(fs.readfile('/etc/passwd') or '')):match('\nroot:([^:]*):')
+ if value=='x' then value=('\n'..(fs.readfile('/etc/shadow') or '')):match('\nroot:([^:]*):') end
+ return value==''
+end
 function validatekeys(text)
  if type(text)~="string" or #text>32768 or text:find("%z") then return nil,"Invalid SSH public key list." end
  local count=0;local seen={}
@@ -58,7 +63,7 @@ end
 function pid()
  local p=(fs.readfile("/tmp/hg633-ssh/server.pid") or ""):match("^%s*(%d+)%s*$")
  local cmd=p and (fs.readfile("/proc/"..p.."/cmdline") or ""):gsub("%z"," ") or ""
- if cmd:find("/usr/sbin/dropbear ",1,true)==1 and cmd:find("-P /tmp/hg633-ssh/server.pid",1,true) then return tonumber(p) end
+ if (cmd:find("/usr/sbin/dropbear ",1,true)==1 or cmd:find("/usr/sbin/hg633-dropbear ",1,true)==1) and cmd:find("-P /tmp/hg633-ssh/server.pid",1,true) then return tonumber(p) end
 end
 function addresses(c)
  local a={};if c.interface~="lan" then a[#a+1]="192.168.0.100" end
@@ -71,12 +76,13 @@ function program(c,restart)
   assert(sys.exec("ifconfig br-lan 2>/dev/null"):find("inet addr:"..lan.read().ip,1,true),"LAN is not ready for its SSH listener")
  end
  local parts={};for _,k in ipairs(fields) do parts[#parts+1]=c[k] end
- parts[#parts+1]=table.concat(addresses(c),",");local signature=table.concat(parts,"\n")
+ local binary=fs.access('/usr/sbin/hg633-dropbear') and '/usr/sbin/hg633-dropbear' or '/usr/sbin/dropbear'
+ parts[#parts+1]=table.concat(addresses(c),",");parts[#parts+1]=binary;parts[#parts+1]=root_password_empty() and 'empty-root' or 'password-set';local signature=table.concat(parts,"\n")
  local p=pid()
  if p and not restart and c.enabled=="1" then
   local previous=fs.readfile("/tmp/hg633-ssh/signature")
   if previous==signature then return end
-  local legacy=not previous
+  local legacy=not previous and binary=='/usr/sbin/dropbear'
   for _,k in ipairs(fields) do if c[k]~=defaults()[k] then legacy=false end end
   if legacy then lan.atomic("/tmp/hg633-ssh/signature",signature);return end
  end
@@ -93,7 +99,8 @@ function program(c,restart)
   local path="/etc/dropbear/"..name
   if fs.readfile(path)=="" then assert(fs.rename(path,"/tmp/hg633-ssh/"..name..".empty")) end
  end
- local args={"/usr/sbin/dropbear -F -E -r "..key,"-P /tmp/hg633-ssh/server.pid","-K "..c.keepalive,"-I "..c.idle}
+ local args={binary.." -F -E -r "..key,"-P /tmp/hg633-ssh/server.pid","-K "..c.keepalive,"-I "..c.idle}
+ if binary=='/usr/sbin/hg633-dropbear' and root_password_empty() and c.password_auth=='1' and c.root_login=='1' then args[#args+1]='-B' end
  if c.password_auth=="0" then args[#args+1]="-s" end
  if c.root_login=="0" then args[#args+1]="-w" end
  if c.forwarding=="0" then args[#args+1]="-j -k" end

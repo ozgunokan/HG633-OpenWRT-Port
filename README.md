@@ -4,7 +4,7 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 
 ## İndirme ve kurulum
 
-- [Derlenmiş dosyalar — temiz #52 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261104-r2)
+- [Derlenmiş dosyalar — güncel temiz #52 r3 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r3)
 - [Basit güncelleme ve ilk kurulum](docs/INSTALL.md)
 - [Stok HG633 için sıralı manuel kurulum — yedek, DATA, MAIN ve açılış seçimi](docs/MANUAL-INSTALL-52.md)
 - [Yeni cihazın başlangıç ayarları](docs/CLEAN-DEFAULTS.md)
@@ -22,6 +22,7 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 - SQM, DoH, Zapret, sistem/kernel logları, LED/düğme/USB araçları; açık/koyu tema.
 - Save ve Save & Apply, bekleyen değişiklikler; sekiz ayrı imzalı uygulama paketi için Software kataloğu.
 - Overview/Interfaces IPv6; DHCPv4 MAC'leriyle eşleşen NDP IPv6 istemci adresleri; gerçek Wi-Fi çalışma kanalı görünümü.
+- [DHCP kaydı olmayan LAN cihazları, ISS'den bağımsız yerel IPv6 ve parolasız ilk SSH/PTY girişi](docs/LOCAL-CLIENTS-SSH.md); root parolası yokken LuCI bildirimi.
 
 LAN1 Ethernet WAN; LAN2/LAN3 normal LAN; LAN4 normal modda LAN, bridge modunda aşağı router çıkışıdır. Kalan LAN/Wi-Fi yönetim içindir. `192.168.0.100` kurtarma adresi paylaşılan LAN bridge üzerindedir; ayrı MANAGEMENT arayüzü yoktur.
 

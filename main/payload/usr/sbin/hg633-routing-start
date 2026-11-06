@@ -73,6 +73,7 @@ kill -0 "$lanpid" 2>/dev/null || { cat "$state/lan-dhcp.log"; exit 1; }
 fi
 lua /usr/sbin/hg633-firewall-apply --boot
 echo 1 > /proc/sys/net/ipv4/ip_forward
+lua -e "require('luci.model.hg633clients6').start()" >/tmp/hg633-clients6-start.log 2>&1 || echo HG633_LOCAL_IPV6_START_FAILED
 # Start the confirmed WAN protocol; its DHCP client remains running to renew.
 lua /usr/sbin/hg633-wan-apply --boot
 if ! /bin/sh /usr/sbin/hg633-sqm-start > /tmp/hg633-sqm-start.log 2>&1; then

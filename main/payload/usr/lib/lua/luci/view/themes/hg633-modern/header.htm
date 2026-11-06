@@ -128,3 +128,6 @@
 <% end %><% if has_logout then %><a class="nav-link nav-top-link" id="sidebar-logout" href="<%=pcdata(url(category,'logout'))%>">Log out &#8599;</a><% end %></nav><div class="sidebar-footer"><span class="sidebar-dot"></span> Local management<br /><small>Huawei HG633</small></div></aside>
 <% end %>
 <main class="td-content modern-content" id="maincontent"><noscript><div class="errorbox">Enable JavaScript for live status updates.</div></noscript>
+<% if authed then local p_ok,p_empty=pcall(function() return require('luci.model.hg633admin').root_password_empty() end); if p_ok and p_empty then %>
+<div role="alert" id="root-password-warning" style="padding:14px 18px;margin-bottom:20px;border:1px solid #c68a28;border-radius:6px;background:var(--card,#fff8e5);color:var(--text,#725218)"><strong>No root password is set.</strong> Set a password to protect this router. <a href="<%=pcdata(url('admin','system','admin'))%>">Set password</a></div>
+<% end end %>

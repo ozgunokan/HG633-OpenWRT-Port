@@ -10,7 +10,8 @@ Bu profil **temiz DATA köküne** aittir. Mevcut portun firmware güncellemesi m
 | Statik WAN / özel DNS | Boş |
 | LAN | `192.168.50.1/24`, DHCP `.100–.199`; statik kiralama yok |
 | Zapret | Genel strateji mevcut, kapalı; domain listeleri boş |
-| SQM / DoH / SSH | Kapalı; özel uç nokta/SSH anahtarı dağıtılmaz |
+| SQM / DoH | Kapalı; özel uç nokta dağıtılmaz |
+| SSH — güncel temiz profil | LAN/kurtarmada açık; root parolası boşken giriş ve PTY desteklenir; özel SSH anahtarı dağıtılmaz |
 | SNR | Auto |
 | Wi-Fi | HG633-OpenWrt-2G/5G, kanal 6/36, 20 MHz, bölge PA |
 | Wi-Fi parolası / RF | Hedef kartın kendi fabrika/SLAVE verisinden okunur |
@@ -21,6 +22,6 @@ Tohumda kişisel Wi-Fi parolası/RF bulunmaz. `factory.request` ve birebir `wifi
 
 RF hedef karttan okunur, fabrika alanı değiştirilmez. Bozuk/uyumsuz fabrika verisi veya farklı kart revizyonunda otomatik uyumluluk garantisi yoktur.
 
-SSH kapalıdır. İlk temiz DATA açılışında o kuruluma özel kalıcı host anahtarı üretilir; imaj içinde ortak özel anahtar yoktur. İlk girişte kendi yönetici parolanı belirle.
+Güncel temiz profil SSH'yi açık başlatır; ilk temiz DATA açılışında o kuruluma özel kalıcı host anahtarı üretilir, imaj içinde ortak özel anahtar yoktur. Root parolası yokken LuCI'de bildirim çıkar. Önceki r2 arşivi SSH'yi kapalı başlatır; eski yayın dosyaları geriye dönük değiştirilmez. [SSH ve yerel istemci düzeltmesi](LOCAL-CLIENTS-SSH.md).
 
 Gerçek ARM Lua/UCI ile boş/kapalı WAN, Wi-Fi varsayılanları, izole sahte hedef etiketiyle parola alma ve ikinci çağrıda ayar koruma testleri geçti. Test etiketi yayın arşivine yazılmaz. İkinci kartta ilk kurulum henüz donanımda doğrulanmadı. [Kurulum kapsamı](INSTALL.md).
