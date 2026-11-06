@@ -6,7 +6,7 @@
     "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a",
     "usr/lib/lua/luci/model/hg633reset.lua": "504684a0af9a99ca916ea8f8270c33c51bb7e27064c82f3d7a0887bf7fdb44b1",
     "usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
-    "usr/lib/lua/luci/view/hg633/settings.htm": "570803999c20f31e85ba49b93b3ca2cfc71774e8a52bd323f007717a74263e9d",
+    "usr/lib/lua/luci/view/hg633/settings.htm": "aabde66dee26267ea0e7bfd19fbdf13e3d9ac34003982c9434b8deab5d9bbcb0",
     "usr/sbin/hg633-reset": "ed2a00957bd8f1cb188e7aac9396b288b17a41c714454609f4eb318889f3303a",
     "usr/sbin/hg633-settings": "f1e03fdcbd18f2df755f9449c83d4836e6b279b44723c52fd4b294a0df8cec0f"
   },

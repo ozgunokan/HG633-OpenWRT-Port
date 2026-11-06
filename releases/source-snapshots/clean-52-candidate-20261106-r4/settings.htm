@@ -1,0 +1,38 @@
+<%+header%>
+<% local d=require 'luci.dispatcher' %>
+<div class="dashboard-page settings-page">
+ <div class="dashboard-heading"><div><h2>Backup / Restore</h2><p>Save your HG633 configuration or restore a previous settings backup.</p></div></div>
+ <div class="dashboard-card" id="settings-notice" role="status" hidden></div>
+ <section class="dashboard-card"><div class="card-head"><h3>Configuration backup</h3></div>
+  <p>Includes Wi-Fi, WAN / PPPoE, LAN / DHCP, firewall, SQM, Zapret lists, DNS, NTP and system properties. The archive contains saved network passwords; store it privately.</p>
+  <p>Root password, SSH keys and host identity are not exported. Current SSH access remains unchanged when restoring a backup.</p>
+  <form method="post" action="<%=d.build_url('admin','hg633_settings_download')%>"><input type="hidden" name="token" value="<%=pcdata(d.context.urltoken.stok)%>" /><button type="submit">Download backup</button></form>
+ </section>
+ <section class="dashboard-card"><div class="card-head"><h3>Restore configuration</h3></div>
+  <p>Choose an HG633 settings .tar.gz archive. Validation runs before any settings change. After applying, the router restarts; reconnect and confirm within 10 minutes, or the previous settings return automatically.</p>
+  <form id="settings-upload"><label for="settings-file">Settings archive</label><input id="settings-file" type="file" name="backup" accept=".tar.gz,application/gzip" required /><button type="submit">Upload &amp; review</button></form>
+ </section>
+ <section class="dashboard-card"><div class="card-head"><h3>Reset settings</h3></div>
+  <p>Return to clean first-install defaults at 192.168.50.1. Remove all saved passwords, SSH keys, custom Wi-Fi settings, PPPoE/VLAN settings, lists, logs and recovery backups. WAN, SQM, Zapret and DoH start disabled. Root starts without a password; set one after reconnecting.</p>
+  <p>The device label Wi-Fi key and its own RF calibration are read again from factory storage. Firmware and installed package program files remain. No old settings backup or automatic rollback is retained.</p>
+  <label for="settings-reset-text">Type RESET SETTINGS</label><input id="settings-reset-text" autocomplete="off" /><button type="button" id="settings-reset">Review reset</button>
+ </section>
+ <section class="dashboard-card" id="settings-preview" hidden><h3>Ready to apply</h3><p id="settings-summary"></p><button type="button" id="settings-apply">Apply &amp; restart</button> <button type="button" id="settings-cancel">Cancel</button></section>
+ <section class="dashboard-card" id="settings-confirm" hidden><h3>Confirm restored settings</h3><p id="settings-countdown"></p><button type="button" id="settings-keep">Keep settings</button> <button type="button" id="settings-revert">Restore previous settings</button></section>
+</div>
+<style>.settings-page{max-width:1050px}.settings-page .dashboard-card{margin-bottom:22px}.settings-page p{line-height:1.9;color:#61758a}.settings-page input{margin:12px;max-width:100%;box-sizing:border-box}.settings-page button{margin-top:12px}.settings-page [hidden]{display:none!important}@media(max-width:650px){.settings-page input{display:block;margin:12px 0}}</style>
+<script>
+(function(){'use strict';
+ var base=<% luci.http.write_json(d.build_url('admin')) %>,token=<% luci.http.write_json(d.context.urltoken.stok) %>,id=null,busy=false,factory=false;
+ function el(n){return document.getElementById('settings-'+n);}function note(t){el('notice').textContent=t;el('notice').hidden=false;}
+ function request(path,data,cb){var x=new XMLHttpRequest();x.open(data===null?'GET':'POST',base+'/'+path,true);x.timeout=30000;var sent=false;function done(){if(sent)return;sent=true;var r;try{r=JSON.parse(x.responseText);}catch(e){}cb(r,x.status);}x.onload=x.onerror=x.ontimeout=done;if(typeof data==='string')x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');x.send(data);}
+ function post(action){if(busy)return;busy=true;request('hg633_settings_action','token='+encodeURIComponent(token)+'&id='+encodeURIComponent(id)+'&action='+action,function(s,code){busy=false;if(code!==200||!s){note(s&&s.error||'Connection interrupted. Reconnect after restart.');return;}render(s);if(action==='apply')note(factory?'Resetting to first-install defaults. Reconnect at 192.168.50.1 using the device label Wi-Fi key. Root has no password.':'Restarting. Open this page again after reconnecting and confirm the restored settings within 10 minutes.');});}
+ function render(s){id=s.id;factory=s.kind==='factory-reset';el('preview').hidden=s.state!=='PREPARED';el('confirm').hidden=s.state!=='AWAITING_CONFIRMATION';if(s.state==='PREPARED')el('summary').textContent=factory?'Clean first-install reset ready. All user settings, credentials, keys, lists and backups will be deleted without rollback. LAN: '+s.lan+'. Reconnect with the device label Wi-Fi key and set a new root password.':'Validated settings backup ready. LAN: '+s.lan+'. Current root password and SSH access are preserved. Applying will restart the router.';if(s.state==='AWAITING_CONFIRMATION')el('countdown').textContent=Math.ceil(s.remaining)+' seconds remaining. Verify LAN / Wi-Fi and Internet access, then keep these settings.';if(s.state==='COMMITTED')note('Settings confirmed.');if(s.state==='ROLLED_BACK')note('Previous settings restored.');if(s.error)note(s.error);}
+ function prepare(kind,data){if(busy)return;busy=true;request('hg633_settings_prepare?token='+encodeURIComponent(token)+'&kind='+kind+(kind==='reset'?'&confirmation='+encodeURIComponent(el('reset-text').value):''),data,function(s,code){busy=false;if(code!==200||!s){note(s&&s.error||'Could not validate settings.');return;}render(s);note('Validation passed. Review the scope before applying.');el('preview').scrollIntoView();});}
+ el('upload').onsubmit=function(e){e.preventDefault();var f=el('file').files[0];if(!f||f.size>262144){note('Choose an HG633 backup smaller than 256 KiB.');return;}var data=new FormData();data.append('backup',f);prepare('restore',data);};
+ el('reset').onclick=function(){if(el('reset-text').value!=='RESET SETTINGS'){note('Type RESET SETTINGS to review defaults.');return;}prepare('reset','');};
+ el('apply').onclick=function(){post('apply');};el('cancel').onclick=function(){post('cancel');};el('keep').onclick=function(){post('confirm');};el('revert').onclick=function(){post('revert');};
+ function poll(){request('hg633_settings_status',null,function(s,code){if(code===200&&s)render(s);});}poll();setInterval(poll,3000);
+})();
+</script>
+<%+footer%>

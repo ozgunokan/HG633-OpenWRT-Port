@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-06",
+  "ARM_filesystem_fixture_passed": true,
+  "button_policy_checks": 21,
+  "scope": [
+    "credentials_keys_lists_logs_backups_removed",
+    "web_preview_owner_and_reboot_cancel",
+    "interrupted_cleanup_resumes",
+    "external_symlink_target_not_followed",
+    "firmware_fake_packet_programs_retained",
+    "blank_root_SSH_enabled_WAN_disabled",
+    "target_factory_WiFi_key_adopted"
+  ],
+  "real_ARM_LuCI_template_compile_passed": true,
+  "actual_destructive_reset_on_live_board": false,
+  "kernel_flash_or_reboot": false,
+  "generic_template_matches_clean_release_etc_exactly": true,
+  "native_Zapret_fake_inputs_preserved": 31
+}

@@ -83,8 +83,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9945417,
-    "sha256": "0b8448116381f102c14b64afda422460baad39bd2dd6cec942c09fd5fe7950c2",
+    "bytes": 9945379,
+    "sha256": "67cadad9edb3db4833e7682b42b89e2f75a732f2d7d7c186671d22f482dd849e",
     "release": "factory-reset-52-20261106",
     "application_and_module_files": 241,
     "native_kernel_modules": 30,

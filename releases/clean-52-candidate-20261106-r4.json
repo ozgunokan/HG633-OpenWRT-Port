@@ -13,13 +13,13 @@
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "504684a0af9a99ca916ea8f8270c33c51bb7e27064c82f3d7a0887bf7fdb44b1",
     "main/payload/usr/lib/lua/luci/model/hg633buttonaction.lua": "0168095cde0091b8f58ab2ca24f050ee3b8ae7c31185cdcc6c8c53de7b84ecee",
     "main/payload/usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
-    "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "570803999c20f31e85ba49b93b3ca2cfc71774e8a52bd323f007717a74263e9d",
     "main/payload/usr/sbin/hg633-reset": "ed2a00957bd8f1cb188e7aac9396b288b17a41c714454609f4eb318889f3303a",
     "main/payload/usr/sbin/hg633-settings": "f1e03fdcbd18f2df755f9449c83d4836e6b279b44723c52fd4b294a0df8cec0f",
     "main/payload/usr/sbin/hg633-button": "171e86e2bf9708ad9d625d0d90806b0abd790ca0d2d77682110a22640cb22bf6",
     "tests/factory-reset.lua": "d311fa20d2058e2ccd519504f2f4259dbcae428a7009bdffb789e6eb1887e22e",
     "tests/buttons/reset-policy-action.lua": "01d3d20eb3a6274b6affb400472849af664060f8cf5a12d902d4f15abca9af25",
-    "tests/reports/factory-reset-20261106.json": "a1763cf50b2ad07fa166ad59fcd2a15f11a3b1894ff2a475a5c8067c5e41c68c"
+    "tests/reports/factory-reset-20261106.json": "a1763cf50b2ad07fa166ad59fcd2a15f11a3b1894ff2a475a5c8067c5e41c68c",
+    "releases/source-snapshots/clean-52-candidate-20261106-r4/settings.htm": "570803999c20f31e85ba49b93b3ca2cfc71774e8a52bd323f007717a74263e9d"
   },
   "documentation_snapshots": {
     "README.md": "b8a34bd89d861a7687859875c1069020dcccf8686f5513b089745ae62bc02e5d",
