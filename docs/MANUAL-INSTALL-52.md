@@ -1,6 +1,6 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r3 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r3). r3 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r5 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r5). r5 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
 
 Bu kılavuz stok Huawei yazılımından temiz #52 kurulumu içindir. Kurulum betiği yoktur; aşağıdaki komutlar elle uygulanır. Stok Huawei web arayüzüne bu dosyalar yüklenmez.
 
@@ -325,3 +325,5 @@ PC Ethernet ayarını otomatik IP/DHCP'ye döndürün. Arayüz: **http://192.168
 | `Boot from slave system ...` | MAIN yazımı başarılıysa Hi-Boot'ta `ccs 0`, `rcs`, `reset` uygulayın. |
 
 Bu kılavuz kurtarma için stok yedekleri saklar; farklı NAND geometrisi veya başarısız yazım sonrasında otomatik geri yükleme komutu vermez.
+
+Reset: hold 10 to less than 30 seconds, then release. Clean user defaults, no retained passwords/lists/backups; factory Wi-Fi/RF and firmware stay. See [reset details](FACTORY-RESET.md).

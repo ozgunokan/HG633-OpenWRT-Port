@@ -4,7 +4,7 @@ Huawei HG633 iÃ§in **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6
 
 ## Ä°ndirme ve kurulum
 
-- [DerlenmiÅŸ dosyalar â€” gÃ¼ncel temiz #52 r3 adayÄ±](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r3)
+- [DerlenmiÅŸ dosyalar â€” gÃ¼ncel temiz #52 r5 adayÄ±](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r5)
 - [Basit gÃ¼ncelleme ve ilk kurulum](docs/INSTALL.md)
 - [Stok HG633 iÃ§in sÄ±ralÄ± manuel kurulum â€” yedek, DATA, MAIN ve aÃ§Ä±lÄ±ÅŸ seÃ§imi](docs/MANUAL-INSTALL-52.md)
 - [Yeni cihazÄ±n baÅŸlangÄ±Ã§ ayarlarÄ±](docs/CLEAN-DEFAULTS.md)
