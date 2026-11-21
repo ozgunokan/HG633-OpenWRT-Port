@@ -1,6 +1,6 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r5 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261106-r5). r5 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r6 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r6). r6 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
 
 Bu kılavuz stok Huawei yazılımından temiz #52 kurulumu içindir. Kurulum betiği yoktur; aşağıdaki komutlar elle uygulanır. Stok Huawei web arayüzüne bu dosyalar yüklenmez.
 

@@ -23,6 +23,7 @@ function index()
  local firmware_view=require('nixio.fs').access('/usr/lib/lua/luci/view/hg633/firmware.htm') and 'hg633/firmware' or 'hg633/upgrade'
  entry({"admin", "system", "flashops"}, template(firmware_view), _("Firmware updates"), 70)
  entry({"admin", "system", "applications"}, template("hg633/upgrade"), _("Application updates"), 71)
+ entry({"admin", "system", "reboot"}, call("action_reboot"), _("Reboot"), 90)
 end
 
 
@@ -327,11 +328,20 @@ function action_passwd()
 end
 
 function action_reboot()
-	local reboot = luci.http.formvalue("reboot")
-	luci.template.render("admin_system/reboot", {reboot=reboot})
-	if reboot then
-		luci.sys.reboot()
-	end
+ local reboot, message = false, nil
+ if luci.http.formvalue("reboot") then
+  local context = require("luci.dispatcher").context
+  if luci.http.getenv("REQUEST_METHOD") ~= "POST" or context.authuser ~= "root"
+   or not context.urltoken or luci.http.formvalue("token") ~= context.urltoken.stok then
+   luci.http.status(403);message = "Authenticated POST required."
+  elseif nixio.fs.access('/tmp/hg633-network-change.lock') or nixio.fs.access('/hg633-reset.pending') then
+   luci.http.status(409);message = "Another settings or update operation is running. Try again after it finishes."
+  else reboot = true end
+ end
+ luci.template.render("hg633/reboot", {reboot=reboot,error=message})
+ if reboot then
+  fork_exec("sleep 2; lua /usr/sbin/hg633-button --perform REBOOT >/tmp/hg633-reboot.log 2>&1")
+ end
 end
 
 function fork_exec(command)

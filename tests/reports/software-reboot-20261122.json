@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-22",
+  "real_ARM_legacy_opkg_parser_empty_warning_rows": true,
+  "installed_only_packages_union_and_description_preserved": true,
+  "real_ARM_reboot_GET_POST_token_and_busy_guard": true,
+  "real_ARM_Software_Reboot_templates_compile": true,
+  "live_software_installed_and_available_HTTP_OK": true,
+  "live_System_Reboot_GET_form_OK": true,
+  "live_configuration_and_boot_identity_preserved": true,
+  "actual_reboot_triggered": false,
+  "fresh_DATA_reinstallation_triggered": false,
+  "native_Zapret_fake_inputs_preserved": 31
+}

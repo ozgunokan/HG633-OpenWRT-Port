@@ -1,0 +1,141 @@
+{
+  "release": "clean-52-candidate-20261122-r6",
+  "date": "2026-11-22",
+  "repository": "https://github.com/ozgunokan/HG633-OpenWRT-Port",
+  "stock_web_flash_supported": false,
+  "fresh_hardware_installation_tested": false,
+  "kernel_rebuilt": false,
+  "source_files": {
+    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "463f842b30d27bb381bfd2977d45959104ba4a473b0032ff108631a330d784c0",
+    "main/payload/usr/lib/lua/luci/controller/admin/system.lua": "ed1b6251c329b0750b1e3eb76a069714043dc1e74eed3782fc0e248c8fa0a92b",
+    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "2d547a8d4bfb4e97f152bf11be9ca635e7c069e6236b924d5f4d6d6f13b22143",
+    "tests/opkg-listing.lua": "379e6ec592583674a255db6af24d81a8676e0848735160165dd1c5b22a5f7773",
+    "tests/reboot-page.lua": "49abbda2c29d10b0f0a1d75fd3636a6bfa46c2c0f130101aed018ce24b94396f",
+    "tests/reports/software-reboot-20261122.json": "c56a86f94b4413bb343d7c2eadef7b182c0452c680c1550121cc3aa73d789d2c",
+    "tools/build-clean-software-release.py": "0073cd45d8dbbdb8ee3826b318ef059028e634f04d3aea364779c3dd07a37c81",
+    "tools/publish-software-feed.py": "5a2d7d2f88405972048485423440165e48ac66afd6dd84f5b0c56c8962feb95e",
+    "tools/publish-clean-software.py": "3e679341bc71f384ba1c467f43e6a468a46e4ff640ebd8f78f849b7276b03b12"
+  },
+  "documentation_snapshots": {
+    "README.md": "4b9751959b38ec8e80582bc6db411a644808f19efab4bbe09b7ce73c6c35899a",
+    "docs/INSTALL.md": "8ebf6d633ae63d93cc95f42a8747102b50f36ad7f5518a3e5bf9a2268bd389ba",
+    "docs/MANUAL-INSTALL-52.md": "7694ee52b0a3c0e353f4326b623e1c03a539a478bb50075f3296df778820ef38",
+    "docs/SOFTWARE-REBOOT.md": "780bf50b730a5d878cb087f89a390fc15af964205851f8275996fe3c92e548cb"
+  },
+  "verification": {
+    "scope": "Clean first-install DATA seed candidate; no device access",
+    "files": 983,
+    "bytes": 9760108,
+    "sha256": "e5a2b1dad4f7e6975b29a3a7b10d6de978101af1de5f5d55947385303fb17b7c",
+    "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
+    "Zapret_SQM_DoH_disabled": true,
+    "SNR_auto": true,
+    "LAN_DHCP_enabled": true,
+    "WiFi_factory_request_and_exact_seed_guard": true,
+    "factory_RF_and_host_keys_excluded": true,
+    "fresh_hardware_installation_tested": false,
+    "SSH_enabled_on_LAN_and_recovery": true,
+    "empty_root_SSH_and_PTY_helper_required": true,
+    "root_password_notice": true,
+    "LAN_linklocal_without_ISP_IPv6": true,
+    "release": "clean-52-candidate-20261122-r6",
+    "stock_web_flash_supported": false,
+    "hardware_scope": "Software installed/available and Reboot GET pages validated on the connected device. No reboot/flash or full DATA reinstallation triggered.",
+    "kernel_rebuilt": false,
+    "contains_personal_credentials_or_RF": false,
+    "core_package_version": "1.1795297161.64430ca77fec",
+    "legacy_opkg_parser_regression": true,
+    "reboot_POST_and_token_fixture": true,
+    "old_ARM_LuCI_templates_compile": true
+  },
+  "assets": {
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9760108,
+      "sha256": "e5a2b1dad4f7e6975b29a3a7b10d6de978101af1de5f5d55947385303fb17b7c"
+    },
+    "hg633-main-flash": {
+      "bytes": 5456,
+      "sha256": "41d4e0b136764b0aa3b7d37d9f9dcefcf7a0cb8b08e1b2c871a1cdd6f151b220"
+    },
+    "FACTORY-RESET.md": {
+      "bytes": 2374,
+      "sha256": "cb693420fa98043409478360bca6af9c954e51c25bdb827710beb3906b4f6a1c"
+    },
+    "HG633-clean-52-from49.bin": {
+      "bytes": 9947502,
+      "sha256": "1e099153ac09aa4c8f0e8e4422a34cde78588a40f4a4d46af5930e8b4bebefa1"
+    },
+    "tftpd32.ini": {
+      "bytes": 564,
+      "sha256": "af69076cd6c19e9550ce34bf2768ee1cb27f37eba634017eca581dd8d34c5922"
+    },
+    "LOCAL-CLIENTS-SSH.md": {
+      "bytes": 2661,
+      "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
+    },
+    "HG633-clean-52-from52.bin": {
+      "bytes": 9947501,
+      "sha256": "6e6cee4b40471ed963cec8499f7808180b8ac3e54d07c1bebdf805715e3cd5ac"
+    },
+    "initialize_data": {
+      "bytes": 2432,
+      "sha256": "531560ada61d2dde7740e4e6d36ee696aa831188a5fb7e8b4a22da8661d2ba0c"
+    },
+    "HG633-clean-52.uImage": {
+      "bytes": 3683268,
+      "sha256": "7e823ec89ab865f587d19407385cb1cf167a9d69ff89300f10e936c337164c94"
+    },
+    "EUPL-EN.pdf": {
+      "bytes": 34312,
+      "sha256": "cd5d9e2a925d8daa92d083fd8c1cea48df1bcfffd857f4f93e2148fddc5001ec"
+    },
+    "tftpd64.exe": {
+      "bytes": 439376,
+      "sha256": "43a8a79001510fa969ae31521aef550ff4c9c7771e903792b60a499ecf48b388"
+    },
+    "README.md": {
+      "bytes": 13227,
+      "sha256": "7694ee52b0a3c0e353f4326b623e1c03a539a478bb50075f3296df778820ef38"
+    },
+    "BUILD-VERIFICATION.json": {
+      "bytes": 1145,
+      "sha256": "94808aa8bab7d84ca1d90c49f323c008a17d81364326970bf125a9b24c4bdf76"
+    },
+    "hg633-sha256": {
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
+    },
+    "HG633-clean-52-20261122-r6.zip": {
+      "bytes": 32864899,
+      "sha256": "80b4e53913ec8e936b11c735b079ba432233bb18c160d2507e231cedfa58719f"
+    },
+    "SOFTWARE-REBOOT.md": {
+      "bytes": 1191,
+      "sha256": "780bf50b730a5d878cb087f89a390fc15af964205851f8275996fe3c92e548cb"
+    },
+    "mkvol_root": {
+      "bytes": 2352,
+      "sha256": "652bb56afbe7eea5973d477e3dbc186be85f3fb94f6877148448043838df3e43"
+    },
+    "CLEAN-DEFAULTS.md": {
+      "bytes": 2228,
+      "sha256": "fbebd8c0e1522c91b24ce0732a4689a54ffc6c4b2f6ff234a8d3d7909f53e494"
+    },
+    "HG633-clean-MAIN-tag.bin": {
+      "bytes": 131072,
+      "sha256": "ce43188626ae32384fa3c487f4cfbea6df6c06309765524019e76f4d8a9aa205"
+    },
+    "tftpd32.chm": {
+      "bytes": 364722,
+      "sha256": "810a0f52703d051b30d5ecd219c72b0599964de34d1c1912367271c87d4725bf"
+    },
+    "HG633-clean-MAIN-boot.bin": {
+      "bytes": 4194304,
+      "sha256": "3336eec3f3c279804739b70903790396c7666d1420c7a1febe4919dd2249985d"
+    },
+    "SHA256SUMS": {
+      "bytes": 1785,
+      "sha256": "ef98065f287b37ece5f8de274572a27e01c811c9236bd6036df5f9f4e5c8533b"
+    }
+  }
+}

@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9945379,
-    "sha256": "67cadad9edb3db4833e7682b42b89e2f75a732f2d7d7c186671d22f482dd849e",
-    "release": "factory-reset-52-20261106",
-    "application_and_module_files": 241,
+    "bytes": 9947511,
+    "sha256": "e47477c7243ca04fbddc63c4c09595a2732ab8c6d3ec1c061a6569475da7da4e",
+    "release": "software-reboot-52-20261122",
+    "application_and_module_files": 242,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Generic clean reset defaults and early boot reset worker; no personal firmware published, no flash or reset performed."
+    "note": "Software empty-row parser fix and System Reboot page, matching reviewed staged payload; no kernel flash or reboot for maintenance."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

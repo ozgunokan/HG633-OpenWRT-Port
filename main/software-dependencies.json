@@ -1,8 +1,8 @@
 {
   "scope": "Stock OpenWrt Software UI with eight real signed HG633 opkg/IPK packages",
   "files": {
-    "usr/lib/lua/luci/model/hg633opkg.lua": "1f59995e72aa12d80c5e67c4ddc8f0433851067f5889796bc08f414c818b8858",
-    "usr/lib/lua/luci/controller/admin/system.lua": "53fe14172ca4cac72516c2595b1e8528261386b2042d8814fb720c998be05d19",
+    "usr/lib/lua/luci/model/hg633opkg.lua": "463f842b30d27bb381bfd2977d45959104ba4a473b0032ff108631a330d784c0",
+    "usr/lib/lua/luci/controller/admin/system.lua": "ed1b6251c329b0750b1e3eb76a069714043dc1e74eed3782fc0e248c8fa0a92b",
     "usr/lib/lua/luci/view/admin_system/packages.htm": "96f1fc4fe8f2d4dcc18367eb95b5bb4e0fd3edf9e934108c5e49050c9df36b4d",
     "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
     "usr/share/hg633-packages/policy.json": "db755b5b0697d27fb664d7b6dbc34cc096a27757b8ee12bda0bb6f0f94d4c194",
@@ -11,7 +11,8 @@
     "usr/sbin/hg633-software-fetch": "79a303f3ca04f40a0871a6b9bccdd97d8ffa558cbb59bf7f125128da19399bfb",
     "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
     "etc/opkg.conf": "cbe47a9fb548642612b2a69014e842c1d4f27da4058c281269b24749e0edbd25",
-    "usr/lib/lua/luci/model/hg633upgrade.lua": "50958acc5edfb9be968c6a6626339a40d1e63c320902fa6b00426a2b482ba85c"
+    "usr/lib/lua/luci/model/hg633upgrade.lua": "50958acc5edfb9be968c6a6626339a40d1e63c320902fa6b00426a2b482ba85c",
+    "usr/lib/lua/luci/view/hg633/reboot.htm": "2d547a8d4bfb4e97f152bf11be9ca635e7c069e6236b924d5f4d6d6f13b22143"
   },
   "source_files": {
     "native/software-fetch.c": "a1166c7e2b4eaa8cb17fc9cb60a39253a76af23b66c0c6f011e3c6387a7dd567",

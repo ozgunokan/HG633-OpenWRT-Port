@@ -102,14 +102,22 @@ function install(id)
 end
 function remove(id)return original.remove(id)end
 function overlay_root()return original.overlay_root()end
-function list_installed(pattern,callback)return original.list_installed(pattern,callback)end
+local function package_callback(callback)
+ return function(name,version,description)
+  -- Old LuCI calls back even for empty lines and opkg diagnostic messages.
+  if type(name)=='string' and name:match('^[%w][%w.+_%-]*$') and type(version)=='string' and version~='' then
+   callback(name,version,type(description)=='string' and description or '')
+  end
+ end
+end
+function list_installed(pattern,callback)return original.list_installed(pattern,package_callback(callback))end
 function installed_set()
- local installed={};original.list_installed(nil,function(name)installed[name]=true end);return installed
+ local installed={};list_installed(nil,function(name)installed[name]=true end);return installed
 end
 function list_all(pattern,callback)
  local rows={}
- original.list_all(pattern,function(name,version,description)rows[name]={version=version,description=description}end)
- original.list_installed(pattern,function(name,version,description)
+ original.list_all(pattern,package_callback(function(name,version,description)rows[name]={version=version,description=description}end))
+ list_installed(pattern,function(name,version,description)
   local row=rows[name] or {};row.version=version
   if description and description~=''then row.description=description end;rows[name]=row
  end)
