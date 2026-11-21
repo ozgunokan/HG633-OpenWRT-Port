@@ -1,8 +1,8 @@
 # Kurulum ve güncelleme
 
-[Güncel derlenmiş #52 r6 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r6)
+[Güncel derlenmiş #52 r7 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r7)
 
-r6; boş root parolasıyla SSH/PTY, root parola bildirimi, DHCP kaydı olmayan IPv4 LAN cihazları ve yerel fe80 istemci toplama düzeltmelerini içerir. SSH temiz kurulumda açıktır. Eski r2 dosyaları değiştirilmemiştir. [Ayrıntılar](LOCAL-CLIENTS-SSH.md).
+r7; boş root parolasıyla SSH/PTY, root parola bildirimi, DHCP kaydı olmayan IPv4 LAN cihazları ve yerel fe80 istemci toplama düzeltmelerini içerir. SSH temiz kurulumda açıktır. Eski r2 dosyaları değiştirilmemiştir. [Ayrıntılar](LOCAL-CLIENTS-SSH.md).
 
 **UART/TFTP ile stok cihazda elle kurulum:** [#52 manuel kurulum sırası](MANUAL-INSTALL-52.md). Yedekleme, DATA/UBI hazırlığı, temiz kökün yerleştirilmesi, MAIN boot/tag yazımı ve `ccs 0` seçimi tek dosyada anlatılır. 6 Kasım oturumundaki ikinci kart RAM/DATA adımlarının kanıt kapsamı da bu dosyada ayrı belirtilir; aşağıdaki yayın notları yayın anındaki durumu anlatır.
 

@@ -1,0 +1,145 @@
+{
+  "release": "clean-52-candidate-20261122-r7",
+  "date": "2026-11-22",
+  "repository": "https://github.com/ozgunokan/HG633-OpenWRT-Port",
+  "stock_web_flash_supported": false,
+  "fresh_hardware_installation_tested": false,
+  "kernel_rebuilt": false,
+  "source_files": {
+    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "797860966f00d68023c8955314ef5a12d294021d46fe6678484a753c4100a967",
+    "main/payload/usr/lib/lua/luci/model/hg633opkgbase.lua": "b0f31ee502344536ba4c99bccdca95799bce9d3eca53d5d3fd4e10a58d883f82",
+    "main/payload/usr/lib/lua/luci/model/hg633opkginventory.lua": "ba4401acde09a88c8a7495fac56e1f87ac1b7a497e51732a9e44a17a8dd30d87",
+    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "40fbf9842c1640bbd46b038249f4f74c6fe604689f4bf875a6e8cd0f95e90929",
+    "tools/generate-opkg-base.py": "a03d43c14e4fbb6e0c9107bb95fbc16a3feff5251db5fbab2bc4c496def95fde",
+    "tools/build-clean-root-maintenance.py": "3d5f107c867536257c0e729295d3f81bedb3798e51ff6082b2073f5a2ba7fe4f",
+    "tools/build-clean-package-repair-release.py": "420bc8cc1c96ad31e610882368a1ef4f4a2a2704dea5798ee99c205eaed59bad",
+    "tools/publish-clean-package-repair.py": "901868d62cc9f2afdf131df9788392143ecbdff07445d871a9afddab49823f61",
+    "tests/opkg-listing.lua": "8bb72d2ab69ced610401c939d90c9d98111e8bc559a5c9e4da2962c600cd7271",
+    "tests/opkg-inventory.lua": "2e876a1ecc8a0f037c2a6b759fdbe00fcdc7e90195c61101521a9f02ba3d1174",
+    "tests/opkg-base-architecture.py": "3fbfedef6ff1e4df0c7b1392a35fc121cb96852d56ca8565c13448ac2c8e2aec",
+    "tests/reboot-render.lua": "f2b0762170df6b019349f50ba4afa7def8c17412a1526641fd521621c49bcd7b",
+    "tests/reports/package-inventory-20261122.json": "ea71d7e8646c5089984c18d16a0e96d734e5771a70307aaae5d14f98f1a20369"
+  },
+  "documentation_snapshots": {
+    "README.md": "68cd1baa9d0f604eea9786981e91792aaef5914de46c21783b82ee8714873f1e",
+    "docs/INSTALL.md": "51fc500a0988dd94105989c83bf654dbe385bfc7ed95918af28d871427b2f981",
+    "docs/MANUAL-INSTALL-52.md": "063f7a1835ac42f01008e2cf3aff21bfdb2e60d64d02d6a89e97775692c0d29c",
+    "docs/SOFTWARE-REBOOT.md": "cedbb3286bcd66bec293ab1639857261a47e8455d1c71b6690414ae05c17804c"
+  },
+  "verification": {
+    "scope": "Clean first-install DATA seed candidate; no device access",
+    "files": 985,
+    "bytes": 9763482,
+    "sha256": "32ba554b44a7215f1ad730b628440dcdf8d61eee9e01dd552d0b34d633d6e466",
+    "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
+    "Zapret_SQM_DoH_disabled": true,
+    "SNR_auto": true,
+    "LAN_DHCP_enabled": true,
+    "WiFi_factory_request_and_exact_seed_guard": true,
+    "factory_RF_and_host_keys_excluded": true,
+    "fresh_hardware_installation_tested": false,
+    "SSH_enabled_on_LAN_and_recovery": true,
+    "empty_root_SSH_and_PTY_helper_required": true,
+    "root_password_notice": true,
+    "LAN_linklocal_without_ISP_IPv6": true,
+    "legacy_base_package_architecture": "kirkwood",
+    "release": "clean-52-candidate-20261122-r7",
+    "stock_web_flash_supported": false,
+    "hardware_scope": "Software inventory repair and Reboot rendering checked on the connected device; actual reboot and full DATA reinstallation not triggered.",
+    "kernel_rebuilt": false,
+    "contains_personal_credentials_or_RF": false,
+    "core_package_version": "1.1795297938.921336124b5d",
+    "base_package_architecture_preserved": true,
+    "real_ARM_opkg_install_preserves_all_59_records": true
+  },
+  "assets": {
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9763482,
+      "sha256": "32ba554b44a7215f1ad730b628440dcdf8d61eee9e01dd552d0b34d633d6e466"
+    },
+    "hg633-main-flash": {
+      "bytes": 5456,
+      "sha256": "41d4e0b136764b0aa3b7d37d9f9dcefcf7a0cb8b08e1b2c871a1cdd6f151b220"
+    },
+    "FACTORY-RESET.md": {
+      "bytes": 2374,
+      "sha256": "cb693420fa98043409478360bca6af9c954e51c25bdb827710beb3906b4f6a1c"
+    },
+    "HG633-clean-52-from49.bin": {
+      "bytes": 9955548,
+      "sha256": "c710f6e74a0a3dd97308eff95ea38440a21120e169c9ed19ca54de2174a94f65"
+    },
+    "tftpd32.ini": {
+      "bytes": 564,
+      "sha256": "af69076cd6c19e9550ce34bf2768ee1cb27f37eba634017eca581dd8d34c5922"
+    },
+    "LOCAL-CLIENTS-SSH.md": {
+      "bytes": 2661,
+      "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
+    },
+    "HG633-clean-52-from52.bin": {
+      "bytes": 9955547,
+      "sha256": "15624d301f4c2b032b65d9c0daefd4d2d0a7b187f16e637fff054683766980b5"
+    },
+    "initialize_data": {
+      "bytes": 2432,
+      "sha256": "531560ada61d2dde7740e4e6d36ee696aa831188a5fb7e8b4a22da8661d2ba0c"
+    },
+    "HG633-clean-52.uImage": {
+      "bytes": 3683268,
+      "sha256": "7e823ec89ab865f587d19407385cb1cf167a9d69ff89300f10e936c337164c94"
+    },
+    "EUPL-EN.pdf": {
+      "bytes": 34312,
+      "sha256": "cd5d9e2a925d8daa92d083fd8c1cea48df1bcfffd857f4f93e2148fddc5001ec"
+    },
+    "tftpd64.exe": {
+      "bytes": 439376,
+      "sha256": "43a8a79001510fa969ae31521aef550ff4c9c7771e903792b60a499ecf48b388"
+    },
+    "README.md": {
+      "bytes": 13227,
+      "sha256": "063f7a1835ac42f01008e2cf3aff21bfdb2e60d64d02d6a89e97775692c0d29c"
+    },
+    "BUILD-VERIFICATION.json": {
+      "bytes": 1174,
+      "sha256": "93514ccd7b1d7d236ade5004f04511f5cb4ede3c605b8715bb68b4bb2a055cd3"
+    },
+    "hg633-sha256": {
+      "bytes": 2640,
+      "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
+    },
+    "SOFTWARE-REBOOT.md": {
+      "bytes": 2048,
+      "sha256": "cedbb3286bcd66bec293ab1639857261a47e8455d1c71b6690414ae05c17804c"
+    },
+    "mkvol_root": {
+      "bytes": 2352,
+      "sha256": "652bb56afbe7eea5973d477e3dbc186be85f3fb94f6877148448043838df3e43"
+    },
+    "CLEAN-DEFAULTS.md": {
+      "bytes": 2228,
+      "sha256": "fbebd8c0e1522c91b24ce0732a4689a54ffc6c4b2f6ff234a8d3d7909f53e494"
+    },
+    "HG633-clean-52-20261122-r7.zip": {
+      "bytes": 32873031,
+      "sha256": "ccb6c448132dd4724b8a77311c3dc1129bd79958c7f4b6dd2e3bbaf25127f80b"
+    },
+    "HG633-clean-MAIN-tag.bin": {
+      "bytes": 131072,
+      "sha256": "ce43188626ae32384fa3c487f4cfbea6df6c06309765524019e76f4d8a9aa205"
+    },
+    "tftpd32.chm": {
+      "bytes": 364722,
+      "sha256": "810a0f52703d051b30d5ecd219c72b0599964de34d1c1912367271c87d4725bf"
+    },
+    "HG633-clean-MAIN-boot.bin": {
+      "bytes": 4194304,
+      "sha256": "3336eec3f3c279804739b70903790396c7666d1420c7a1febe4919dd2249985d"
+    },
+    "SHA256SUMS": {
+      "bytes": 1785,
+      "sha256": "6a3c1156b8630995ba7ef391d54adf85f26349e226374421180c7eb7bf710053"
+    }
+  }
+}

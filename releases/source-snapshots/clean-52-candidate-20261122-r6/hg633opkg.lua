@@ -1,0 +1,132 @@
+-- Preserve the stock LuCI/opkg interface; verify the maintained HTTPS feed first.
+module('luci.model.hg633opkg',package.seeall)
+local fs=require'nixio.fs'
+local sys=require'luci.sys'
+local json=require'luci.model.hg633upgradejson'
+local original=require'luci.model.ipkg'
+local upgrade_model=require'luci.model.hg633upgrade'
+local policy=require'luci.model.hg633packages'
+local work='/tmp/hg633-opkg'
+local function q(v)return upgrade_model.q(v)end
+local function read(path)return fs.readfile(path) or ''end
+local function write(path,value)upgrade_model.atomic(path,value)end
+local function hash(s)return type(s)=='string' and #s==64 and s:match('^[0-9a-f]+$')end
+function validate(c)
+ assert(type(c)=='table' and c.schema==3 and type(c.generation)=='number' and c.generation==math.floor(c.generation) and c.generation>0 and c.generation<=2147483647,'Invalid package catalog')
+ local ident=upgrade_model.identity();assert(c.board==ident.board and c.kernel==ident.kernel,'Feed does not match this board/kernel')
+ assert(type(c.packages)=='table' and #c.packages==8,'Expected eight HG633 packages')
+ local seen,paths={},{}
+ for _,p in ipairs(c.packages)do
+  local def=assert(policy.definition(p.id),'Unknown package');assert(not seen[p.id],'Duplicate package');seen[p.id]=true
+  assert(p.name==def.name and type(p.version)=='string' and p.version:match('^1%.%d%d%d%d%d%d%d%d%d%d%.[0-9a-f]+$') and #p.version==25,'Invalid package version')
+  assert(p.filename==p.id..'_'..p.version..'_arm.ipk' and p.architecture=='arm','Invalid IPK identity')
+  assert(type(p.bytes)=='number' and p.bytes==math.floor(p.bytes) and p.bytes>100 and p.bytes<=8650764 and hash(p.sha256),'Invalid IPK checksum/size')
+  assert(type(p.description)=='string' and #p.description<=256 and not p.description:find('[\r\n]'),'Invalid description')
+  local expected={};for id in pairs(def.requires)do expected[id]=true end
+  assert(type(p.requires)=='table','Missing dependencies')
+  for _,id in ipairs(p.requires)do assert(expected[id],'Invalid dependency');expected[id]=nil end
+  assert(next(expected)==nil,'Missing dependency')
+  assert(type(p.files)=='table' and #p.files>0 and #p.files<=256,'Invalid payload inventory')
+  for _,f in ipairs(p.files)do
+   assert(type(f.path)=='string' and not f.path:find('..',1,true) and f.path:sub(1,1)~='/' and policy.owner(f.path)==p.id and not paths[f.path],'Invalid file ownership');paths[f.path]=true
+   assert(f.path~='usr/share/hg633-routing/wifi-rf.json' and not f.path:match('^etc/') and not f.path:match('^root/'),'Private input refused')
+   assert(hash(f.sha256) and type(f.size)=='number' and f.size>=0 and f.size<=2097152 and (f.mode==420 or f.mode==493),'Invalid file metadata')
+  end
+ end
+ return c
+end
+local function loadcatalog()return validate(json.decode(read(work..'/catalog.json')))end
+local function locked(fn)
+ upgrade_model.mkdir(work)
+ if not fs.mkdir(work..'/lock',700)then return 1,'','Another package operation is running.\n'end
+ local ok,a,b,c=pcall(fn)
+ fs.rmdir(work..'/lock')
+ if not ok then return 1,'',tostring(a)..'\n'end
+ return a,b or '',c or ''
+end
+function update()
+ return locked(function()
+  local temp=work..'/catalog.new';fs.unlink(temp)
+  local rc=sys.call('/usr/sbin/hg633-software-fetch catalog '..q(temp)..' >'..q(work..'/fetch.log')..' 2>&1')
+  if rc~=0 then fs.unlink(temp);return 1,'',read(work..'/fetch.log')end
+  local c=validate(json.decode(read(temp)));assert(c.generation>=(tonumber(read('/etc/hg633/software-generation')) or 0),'Older catalog rejected')
+  local lines={}
+  for _,p in ipairs(c.packages)do
+   local entry='Package: '..p.id..'\nVersion: '..p.version..'\nArchitecture: arm\nDescription: '..p.name..'. '..p.description..'\n'
+   if #p.requires>0 then local deps={};for _,id in ipairs(p.requires)do deps[#deps+1]=id..' (>= 1)'end;entry=entry..'Depends: '..table.concat(deps,', ')..'\n'end
+   entry=entry..'Filename: https://github.com/ozgunokan/HG633-Packages/releases/download/'..p.id..'-'..p.version..'/'..p.filename..'\nSize: '..p.bytes..'\nSHA256sum: '..p.sha256..'\n'
+   lines[#lines+1]=entry
+  end
+  upgrade_model.mkdir('/var/opkg-lists');write('/var/opkg-lists/hg633',table.concat(lines,'\n')..'\n')
+  assert(fs.rename(temp,work..'/catalog.json'));write('/etc/hg633/software-generation',tostring(c.generation))
+  return 0,'Downloading HG633 package lists...\nSignature verified. Updated list of available packages in /var/opkg-lists/hg633 (8 packages).\n',''
+ end)
+end
+function install(id)
+ return locked(function()
+  local c=loadcatalog();local byid={};for _,p in ipairs(c.packages)do byid[p.id]=p end
+  if not byid[id]then
+   for _,p in ipairs(c.packages)do
+    local url='https://github.com/ozgunokan/HG633-Packages/releases/download/'..p.id..'-'..p.version..'/'..p.filename
+    if id==p.filename or id==url then id=p.id;break end
+   end
+  end
+  assert(byid[id],'Only packages from the verified HG633 feed can be installed')
+  assert(fs.mkdir('/tmp/hg633-network-change.lock',700),'Another settings/update operation is running')
+  local downloaded={};local ok,a,b,d=pcall(function()
+   local ordered,seen={},{}
+   local function add(name,dependency)
+    if seen[name]then return end;seen[name]=true;local p=assert(byid[name],'Missing dependency')
+    local installed=original.status(name)[name]
+    if dependency and installed and installed.Status and installed.Status.installed and installed.Version:match('^[1-9]')then return end
+    for _,dep in ipairs(p.requires)do add(dep,true)end;ordered[#ordered+1]=p
+   end
+   add(id)
+   local args={}
+   for _,p in ipairs(ordered)do
+    local current=original.status(p.id)[p.id]
+    if not current or not current.Status or not current.Status.installed or current.Version~=p.version then
+     local path=work..'/'..p.filename;fs.unlink(path);downloaded[#downloaded+1]=path
+     assert(sys.call('/usr/sbin/hg633-software-fetch package '..q(p.filename)..' '..q(p.sha256)..' '..q(tostring(p.bytes))..' '..q(path)..' >'..q(work..'/fetch.log')..' 2>&1')==0,'Verified package download failed: '..p.id)
+     args[#args+1]=q(path)
+    end
+   end
+   if #args==0 then return 0,id..' is already up to date.\n',''end
+   local rc=sys.call('opkg --force-overwrite install '..table.concat(args,' ')..' >'..q(work..'/stdout')..' 2>'..q(work..'/stderr'))
+   fs.unlink('/tmp/luci-indexcache');return rc,read(work..'/stdout'),read(work..'/stderr')
+  end)
+  for _,path in ipairs(downloaded)do fs.unlink(path)end
+  fs.rmdir('/tmp/hg633-network-change.lock')
+  if not ok then error(a)end;return a,b,d
+ end)
+end
+function remove(id)return original.remove(id)end
+function overlay_root()return original.overlay_root()end
+local function package_callback(callback)
+ return function(name,version,description)
+  -- Old LuCI calls back even for empty lines and opkg diagnostic messages.
+  if type(name)=='string' and name:match('^[%w][%w.+_%-]*$') and type(version)=='string' and version~='' then
+   callback(name,version,type(description)=='string' and description or '')
+  end
+ end
+end
+function list_installed(pattern,callback)return original.list_installed(pattern,package_callback(callback))end
+function installed_set()
+ local installed={};list_installed(nil,function(name)installed[name]=true end);return installed
+end
+function list_all(pattern,callback)
+ local rows={}
+ original.list_all(pattern,package_callback(function(name,version,description)rows[name]={version=version,description=description}end))
+ list_installed(pattern,function(name,version,description)
+  local row=rows[name] or {};row.version=version
+  if description and description~=''then row.description=description end;rows[name]=row
+ end)
+ local names={};for name in pairs(rows)do names[#names+1]=name end;table.sort(names)
+ for _,name in ipairs(names)do local row=rows[name];callback(name,row.version,row.description or '')end
+end
+function upgrade()
+ local ok,c=pcall(loadcatalog);if not ok then return 1,'','Update package lists first.\n'end
+ local out,err={},{}
+ for _,p in ipairs(c.packages)do if original.installed(p.id)then local rc,o,e=install(p.id);out[#out+1]=o;err[#err+1]=e;if rc~=0 then return rc,table.concat(out),table.concat(err)end end end
+ return 0,table.concat(out),table.concat(err)
+end

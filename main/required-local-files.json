@@ -867,8 +867,8 @@
     },
     {
       "path": "main/payload/usr/share/hg633-routing/factory-defaults.json",
-      "bytes": 142888,
-      "sha256": "3ffbf36b5a7f5db4888631a8de5c21da519061f860df133e421e0ddd5b70156b",
+      "bytes": 142920,
+      "sha256": "29128e55207254fb8a3ead31823750d20c95d6f60718da29a67e9d8f27e18f15",
       "reason": "Generated credential-free clean-profile template; tools/generate-factory-defaults.py from audited clean DATA seed; never capture running device /etc"
     }
   ]

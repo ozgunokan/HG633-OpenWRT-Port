@@ -3,7 +3,7 @@
 <div class="dashboard-page">
  <div class="dashboard-heading"><div><h2>Reboot</h2><p>Restart your HG633.</p></div></div>
  <section class="dashboard-card">
- <% if error then %><p role="alert"><%=pcdata(error)%></p><% end %>
+ <% if type(error)=='string' and error~='' then %><p role="alert"><%=pcdata(error)%></p><% end %>
  <% if reboot then %>
   <p role="status">Reboot requested. Wait for the router to start, then reconnect.</p>
   <script>setTimeout(function(){window.location.href=<% luci.http.write_json(d.build_url('admin')); %>;},60000);</script>

@@ -45,6 +45,7 @@ local function locked(fn)
  return a,b or '',c or ''
 end
 function update()
+ require('luci.model.hg633opkginventory').ensure()
  return locked(function()
   local temp=work..'/catalog.new';fs.unlink(temp)
   local rc=sys.call('/usr/sbin/hg633-software-fetch catalog '..q(temp)..' >'..q(work..'/fetch.log')..' 2>&1')
@@ -63,6 +64,7 @@ function update()
  end)
 end
 function install(id)
+ require('luci.model.hg633opkginventory').ensure()
  return locked(function()
   local c=loadcatalog();local byid={};for _,p in ipairs(c.packages)do byid[p.id]=p end
   if not byid[id]then
@@ -110,11 +112,15 @@ local function package_callback(callback)
   end
  end
 end
-function list_installed(pattern,callback)return original.list_installed(pattern,package_callback(callback))end
+function list_installed(pattern,callback)
+ require('luci.model.hg633opkginventory').ensure()
+ return original.list_installed(pattern,package_callback(callback))
+end
 function installed_set()
  local installed={};list_installed(nil,function(name)installed[name]=true end);return installed
 end
 function list_all(pattern,callback)
+ require('luci.model.hg633opkginventory').ensure()
  local rows={}
  original.list_all(pattern,package_callback(function(name,version,description)rows[name]={version=version,description=description}end))
  list_installed(pattern,function(name,version,description)

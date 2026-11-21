@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9947511,
-    "sha256": "e47477c7243ca04fbddc63c4c09595a2732ab8c6d3ec1c061a6569475da7da4e",
-    "release": "software-reboot-52-20261122",
-    "application_and_module_files": 242,
+    "bytes": 9955559,
+    "sha256": "a76b25774fb9accabd2a3a8e88f320fb2adfffab430c5abaa10849e092777be1",
+    "release": "package-inventory-52-20261122",
+    "application_and_module_files": 244,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Software empty-row parser fix and System Reboot page, matching reviewed staged payload; no kernel flash or reboot for maintenance."
+    "note": "Correct Reboot rendering and preserve/recover public baseline opkg metadata; no flash or reboot."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

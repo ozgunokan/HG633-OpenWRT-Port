@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-22",
+  "live_recovered_missing_base_records": 49,
+  "live_installed_package_count": 59,
+  "live_installed_and_available_base_driver_records_visible": true,
+  "live_reboot_function_artifact_removed": true,
+  "ARM_migration_idempotent_removed_custom_and_busy_cases": true,
+  "ARM_reboot_real_template_empty_warning_and_success_cases": true,
+  "real_ARM_opkg_core_install_preserves_all_59_records": true,
+  "settings_and_boot_identity_preserved": true,
+  "actual_reboot_triggered": false,
+  "fresh_DATA_reinstallation_triggered": false
+}

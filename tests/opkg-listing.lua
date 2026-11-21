@@ -6,6 +6,7 @@ fs.readfile=function(path,...)
  return read(path,...)
 end
 local original=require'luci.model.ipkg'
+package.loaded['luci.model.hg633opkginventory']={ensure=function()end}
 local model=require'luci.model.hg633opkg'
 local available={'Collected errors:','',' * opkg_conf_load: warning','busybox - 1.15.3 - Utilities','bad name - 1 - invalid','hg633-core - 1.2000000000.123456789abc - LuCI'}
 local installed={'','Collected errors:','busybox - 1.15.3','hg633-core - 1.2000000000.123456789abc','local-only - 2.0 - Installed locally','   continuation'}
