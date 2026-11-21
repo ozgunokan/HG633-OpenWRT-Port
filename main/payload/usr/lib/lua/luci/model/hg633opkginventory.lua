@@ -4,6 +4,19 @@ local app=require'luci.model.hg633upgrade'
 local base=require'luci.model.hg633opkgbase'
 local M={}
 local ready=false
+local function status_before_description(text)
+ local records={}
+ for record in (text:gsub('\r\n','\n'):gsub('%s*$','')..'\n\n'):gmatch('(.-)\n\n')do
+  local name,rest=record:match('^(Package: [^\n]+)\n(.*)$')
+  local value=('\n'..record):match('\nStatus: ([^\n]+)')
+  if name and value then
+   rest=rest:gsub('^Status:[^\n]*\n?',''):gsub('\nStatus:[^\n]*','')
+   record=name..'\nStatus: '..value..'\n'..rest
+  end
+  if record~=''then records[#records+1]=record end
+ end
+ return table.concat(records,'\n\n')..'\n\n'
+end
 
 function M.repair(root)
  root=root or ''
@@ -20,6 +33,8 @@ function M.repair(root)
   end
   local status=assert(fs.readfile(path('/usr/lib/opkg/status')),'opkg status missing')
   assert(#status<=1048576,'opkg status too large')
+  local original_status=status
+  status=status_before_description(status)
   local present={}
   for name in ('\n'..status):gmatch('\nPackage: ([^\r\n]+)')do present[name]=true end
   local added={}
@@ -33,13 +48,15 @@ function M.repair(root)
      for key,value in ('\n'..control):gmatch('\n([%w-]+): ([^\r\n]*)')do fields[key]=value end
      if fields.Package==record.package and fields.Version==record.version and fields.Architecture==record.architecture then
       control=control:gsub('\r\n','\n'):gsub('\nStatus:[^\n]*',''):gsub('%s*$','')
-      added[#added+1]=control..'\nStatus: '..record.status
+      added[#added+1]=status_before_description(control..'\nStatus: '..record.status):gsub('%s*$','')
      end
     end
    end
   end
   if #added>0 then
    app.atomic(path('/usr/lib/opkg/status'),status:gsub('%s*$','')..'\n\n'..table.concat(added,'\n\n')..'\n\n',420)
+  elseif status~=original_status then
+   app.atomic(path('/usr/lib/opkg/status'),status,420)
   end
   return #added
  end)

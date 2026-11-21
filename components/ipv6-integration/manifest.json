@@ -83,9 +83,9 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9971954,
-    "sha256": "88632565e7602af26f399543f4fd7017adbc68c662101025b9b439a1aeb75e9f",
-    "release": "automatic-completion-52-20261122",
+    "bytes": 9972681,
+    "sha256": "7a0d35ac3feced9446d6b0f0ae084c58bdd43630b5c22c4b0bb164592d4e47a7",
+    "release": "stable-completion-52-20261122",
     "application_and_module_files": 247,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -93,7 +93,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Automatic update completion through the existing protected journal API plus explicit Reboot confirmation; no kernel flash for this maintenance."
+    "note": "Automatic update completion, explicit reboot confirmation and durable baseline status ordering."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

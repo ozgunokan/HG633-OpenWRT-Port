@@ -1,0 +1,54 @@
+-- Restore base package metadata lost when the legacy architecture was omitted.
+local fs=require'nixio.fs'
+local app=require'luci.model.hg633upgrade'
+local base=require'luci.model.hg633opkgbase'
+local M={}
+local ready=false
+
+function M.repair(root)
+ root=root or ''
+ assert(root==''or root:match('^/tmp/hg633%-inventory%-test[.%-][%w_.%-]+$'),'Invalid inventory test root')
+ local function path(name)return root..name end
+ local work=path('/tmp/hg633-opkg')
+ app.mkdir(work)
+ if not fs.mkdir(work..'/lock',700)then return false end
+ local ok,result=pcall(function()
+  local config=assert(fs.readfile(path('/etc/opkg.conf')),'opkg configuration missing')
+  assert(#config<=32768,'opkg configuration too large')
+  if not ('\n'..config):match('\n%s*arch%s+kirkwood%s+%d+')then
+   app.atomic(path('/etc/opkg.conf'),config:gsub('%s*$','')..'\narch kirkwood 5\n',420)
+  end
+  local status=assert(fs.readfile(path('/usr/lib/opkg/status')),'opkg status missing')
+  assert(#status<=1048576,'opkg status too large')
+  local present={}
+  for name in ('\n'..status):gmatch('\nPackage: ([^\r\n]+)')do present[name]=true end
+  local added={}
+  for _,record in ipairs(base)do
+   local prefix=path('/usr/lib/opkg/info/'..record.package)
+   -- Removed packages lose these markers. Never overwrite an existing record.
+   if not present[record.package]and fs.access(prefix..'.list')and not fs.readlink(prefix..'.control')then
+    local control=fs.readfile(prefix..'.control')
+    if control and #control<=16384 then
+     local fields={}
+     for key,value in ('\n'..control):gmatch('\n([%w-]+): ([^\r\n]*)')do fields[key]=value end
+     if fields.Package==record.package and fields.Version==record.version and fields.Architecture==record.architecture then
+      control=control:gsub('\r\n','\n'):gsub('\nStatus:[^\n]*',''):gsub('%s*$','')
+      added[#added+1]=control..'\nStatus: '..record.status
+     end
+    end
+   end
+  end
+  if #added>0 then
+   app.atomic(path('/usr/lib/opkg/status'),status:gsub('%s*$','')..'\n\n'..table.concat(added,'\n\n')..'\n\n',420)
+  end
+  return #added
+ end)
+ fs.rmdir(work..'/lock')
+ assert(ok,result)
+ return result
+end
+
+function M.ensure()
+ if not ready then ready=M.repair()~=false end
+end
+return M
