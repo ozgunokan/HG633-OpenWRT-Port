@@ -32,3 +32,5 @@ Bakım `.bin` dosyası mevcut ayarları korur. Temiz profil ayrı DATA kökünde
 - Genel switch/VLAN editörü ve dinamik interface ekleme ertelendi.
 
 Kaynak denetimleri donanım testi yerine geçmez. Yalnız kaynak klonuyla eksiksiz fabrika imajı derlemesi doğrulanmış değildir.
+
+2026-11-22: Firewall WAN IPv4/IPv6 ping controls are grouped in General Settings. The IPv6 traffic-rule explanation is scoped to Traffic Rules, so these controls and help texts follow their selected tab.
