@@ -3,15 +3,24 @@
 <div class="dashboard-page">
  <div class="dashboard-heading"><div><h2>Reboot</h2><p>Restart your HG633.</p></div></div>
  <section class="dashboard-card">
- <% if type(error)=='string' and error~='' then %><p role="alert"><%=pcdata(error)%></p><% end %>
+ <% if type(reboot_error)=='string' and reboot_error~='' then %><p role="alert"><%=pcdata(reboot_error)%></p><% end %>
  <% if reboot then %>
   <p role="status">Reboot requested. Wait for the router to start, then reconnect.</p>
   <script>setTimeout(function(){window.location.href=<% luci.http.write_json(d.build_url('admin')); %>;},60000);</script>
- <% else %>
+ <% elseif confirm_reboot then %>
+  <h3>Confirm reboot</h3>
+  <p>Are you sure you want to restart the router?</p>
   <p>Your connection will briefly disconnect while the router restarts.</p>
   <form method="post" action="<%=d.build_url('admin','system','reboot')%>">
    <input type="hidden" name="token" value="<%=pcdata(d.context.urltoken.stok)%>" />
-   <button type="submit" name="reboot" value="1">Reboot</button>
+   <input type="hidden" name="confirm" value="1" />
+   <button type="submit" name="reboot" value="1">Yes, reboot</button>
+   <a href="<%=d.build_url('admin','system','reboot')%>">Cancel</a>
+  </form>
+ <% else %>
+  <p>Open the confirmation page to restart the router.</p>
+  <form method="get" action="<%=d.build_url('admin','system','reboot')%>">
+   <button type="submit" name="confirm" value="1">Reboot</button>
   </form>
  <% end %>
  </section>

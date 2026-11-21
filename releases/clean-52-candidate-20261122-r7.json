@@ -9,7 +9,6 @@
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "797860966f00d68023c8955314ef5a12d294021d46fe6678484a753c4100a967",
     "main/payload/usr/lib/lua/luci/model/hg633opkgbase.lua": "b0f31ee502344536ba4c99bccdca95799bce9d3eca53d5d3fd4e10a58d883f82",
     "main/payload/usr/lib/lua/luci/model/hg633opkginventory.lua": "ba4401acde09a88c8a7495fac56e1f87ac1b7a497e51732a9e44a17a8dd30d87",
-    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "40fbf9842c1640bbd46b038249f4f74c6fe604689f4bf875a6e8cd0f95e90929",
     "tools/generate-opkg-base.py": "a03d43c14e4fbb6e0c9107bb95fbc16a3feff5251db5fbab2bc4c496def95fde",
     "tools/build-clean-root-maintenance.py": "3d5f107c867536257c0e729295d3f81bedb3798e51ff6082b2073f5a2ba7fe4f",
     "tools/build-clean-package-repair-release.py": "420bc8cc1c96ad31e610882368a1ef4f4a2a2704dea5798ee99c205eaed59bad",
@@ -17,8 +16,9 @@
     "tests/opkg-listing.lua": "8bb72d2ab69ced610401c939d90c9d98111e8bc559a5c9e4da2962c600cd7271",
     "tests/opkg-inventory.lua": "2e876a1ecc8a0f037c2a6b759fdbe00fcdc7e90195c61101521a9f02ba3d1174",
     "tests/opkg-base-architecture.py": "3fbfedef6ff1e4df0c7b1392a35fc121cb96852d56ca8565c13448ac2c8e2aec",
-    "tests/reboot-render.lua": "f2b0762170df6b019349f50ba4afa7def8c17412a1526641fd521621c49bcd7b",
-    "tests/reports/package-inventory-20261122.json": "ea71d7e8646c5089984c18d16a0e96d734e5771a70307aaae5d14f98f1a20369"
+    "tests/reports/package-inventory-20261122.json": "ea71d7e8646c5089984c18d16a0e96d734e5771a70307aaae5d14f98f1a20369",
+    "releases/source-snapshots/clean-52-candidate-20261122-r7/reboot.htm": "40fbf9842c1640bbd46b038249f4f74c6fe604689f4bf875a6e8cd0f95e90929",
+    "releases/source-snapshots/clean-52-candidate-20261122-r7/reboot-render.lua": "f2b0762170df6b019349f50ba4afa7def8c17412a1526641fd521621c49bcd7b"
   },
   "documentation_snapshots": {
     "README.md": "68cd1baa9d0f604eea9786981e91792aaef5914de46c21783b82ee8714873f1e",

@@ -11,3 +11,11 @@ System now includes Reboot. Opening the page displays a form. An authenticated r
 The clean configuration now retains the kirkwood architecture used by the 49 original base package records, alongside arm for the maintained HG633 components. Omitting it caused opkg to drop those records when writing status. The repair uses 51 public baseline package identities and restores only missing records whose existing control version/architecture and list marker match. Explicitly removed packages and custom versions are preserved. Live repair restored 49 missing records, returning the installed count to 59. Both Software tabs were checked. A real ARM opkg core installation also preserved all 59 records.
 
 The Reboot view now renders only string warning messages, avoiding the Lua global error function when the warning is empty. Real template rendering covers empty, warning and reboot-requested states.
+
+## Explicit reboot confirmation and automatic firmware completion
+
+System Reboot first opens a review page. Only the authenticated Yes, reboot POST with its confirmation field starts the existing reboot worker. Cancel returns to the initial page. A real HTTP-confirmed reboot returned with a new boot identity and HTTP/SSH access in 64.8 seconds.
+
+Firmware installation completes automatically after the expected kernel, every journaled payload checksum, routing startup and owned web-server process are verified. A startup helper uses the existing protected firmware commit API and watcher to finish the transaction and release its update lock. It waits for services for up to 120 seconds. Incorrect kernel, damaged payload or failed startup never requests a commit. The old engine retains recovery handling. The firmware page has no post-install Keep/Confirm step. These helper and view paths are delivered by the maintained IPKs and normal from49/from52 firmware packages, including updates of existing installations. No protected updater engine replacement is required.
+
+Automatic finalization was tested in real ARM Lua against isolated journals, including existing journal commit, failure guards and idempotence. No additional firmware flash or full DATA installation was used for this maintenance.

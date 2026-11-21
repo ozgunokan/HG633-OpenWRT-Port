@@ -1,0 +1,12 @@
+#!/usr/bin/lua
+local finish=require'luci.model.hg633updatefinish'
+for attempt=1,120 do
+ local ok,result=pcall(finish.request)
+ if not ok then io.stderr:write(tostring(result)..'\n');os.exit(1)end
+ if result~='WAIT'then
+  if result then print('FIRMWARE_BOOT_AND_PAYLOAD_VERIFIED_AUTOMATIC_COMPLETION_REQUESTED')end
+  os.exit(0)
+ end
+ require'nixio'.nanosleep(1,0)
+end
+io.stderr:write('Update services did not become ready\n');os.exit(1)

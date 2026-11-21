@@ -17,8 +17,11 @@ assert(loadfile(controller))()
 local system=require'luci.controller.admin.system'
 system.fork_exec=function(command)queued[#queued+1]=command end
 system.action_reboot();assert(#queued==0 and not rendered.scope.reboot and rendered.name=='hg633/reboot')
+fields={confirm='1'};system.action_reboot();assert(rendered.scope.confirm_reboot and #queued==0,'Review GET must not reboot')
 fields={reboot='1',token='fixture-token'};system.action_reboot();assert(code==403 and #queued==0)
 method='POST';fields.token='wrong';system.action_reboot();assert(code==403 and #queued==0)
+fields.token='fixture-token';system.action_reboot();assert(code==400 and #queued==0,'Explicit confirmation is required')
+fields.confirm='1'
 fields.token='fixture-token';blocked=true;system.action_reboot();assert(code==409 and #queued==0)
 blocked=false;code=200;system.action_reboot();assert(code==200 and rendered.scope.reboot and #queued==1)
 assert(queued[1]:find('hg633-button --perform REBOOT',1,true))

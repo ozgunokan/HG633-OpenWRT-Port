@@ -3,7 +3,7 @@
     "usr/lib/lua/luci/model/hg633button.lua": "e0a9b1a0a0be49907d60735336ee32fef33f2955f7c798c00fad239f56d80ae6",
     "usr/lib/lua/luci/model/hg633buttonaction.lua": "0168095cde0091b8f58ab2ca24f050ee3b8ae7c31185cdcc6c8c53de7b84ecee",
     "usr/sbin/hg633-button": "171e86e2bf9708ad9d625d0d90806b0abd790ca0d2d77682110a22640cb22bf6",
-    "usr/sbin/hg633-web-start": "e4ad71c82ac8b6ee02b70c9f0d9dc31782b16157267b8771753e963aec2b8a8a",
+    "usr/sbin/hg633-web-start": "48fefbc7ecdb5d8eb393a62fa324747fec50c994cc47af430c99c4e2d429cce9",
     "usr/lib/lua/luci/model/hg633reset.lua": "504684a0af9a99ca916ea8f8270c33c51bb7e27064c82f3d7a0887bf7fdb44b1",
     "usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
     "usr/lib/lua/luci/view/hg633/settings.htm": "aabde66dee26267ea0e7bfd19fbdf13e3d9ac34003982c9434b8deab5d9bbcb0",

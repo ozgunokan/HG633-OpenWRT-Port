@@ -6,15 +6,15 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/admin/system.lua": "ed1b6251c329b0750b1e3eb76a069714043dc1e74eed3782fc0e248c8fa0a92b",
-    "tests/reboot-page.lua": "49abbda2c29d10b0f0a1d75fd3636a6bfa46c2c0f130101aed018ce24b94396f",
     "tests/reports/software-reboot-20261122.json": "c56a86f94b4413bb343d7c2eadef7b182c0452c680c1550121cc3aa73d789d2c",
     "tools/build-clean-software-release.py": "0073cd45d8dbbdb8ee3826b318ef059028e634f04d3aea364779c3dd07a37c81",
     "tools/publish-software-feed.py": "5a2d7d2f88405972048485423440165e48ac66afd6dd84f5b0c56c8962feb95e",
     "tools/publish-clean-software.py": "3e679341bc71f384ba1c467f43e6a468a46e4ff640ebd8f78f849b7276b03b12",
     "releases/source-snapshots/clean-52-candidate-20261122-r6/hg633opkg.lua": "463f842b30d27bb381bfd2977d45959104ba4a473b0032ff108631a330d784c0",
     "releases/source-snapshots/clean-52-candidate-20261122-r6/reboot.htm": "2d547a8d4bfb4e97f152bf11be9ca635e7c069e6236b924d5f4d6d6f13b22143",
-    "releases/source-snapshots/clean-52-candidate-20261122-r6/opkg-listing.lua": "379e6ec592583674a255db6af24d81a8676e0848735160165dd1c5b22a5f7773"
+    "releases/source-snapshots/clean-52-candidate-20261122-r6/opkg-listing.lua": "379e6ec592583674a255db6af24d81a8676e0848735160165dd1c5b22a5f7773",
+    "releases/source-snapshots/clean-52-candidate-20261122-r6/system.lua": "ed1b6251c329b0750b1e3eb76a069714043dc1e74eed3782fc0e248c8fa0a92b",
+    "releases/source-snapshots/clean-52-candidate-20261122-r6/reboot-page.lua": "49abbda2c29d10b0f0a1d75fd3636a6bfa46c2c0f130101aed018ce24b94396f"
   },
   "documentation_snapshots": {
     "README.md": "4b9751959b38ec8e80582bc6db411a644808f19efab4bbe09b7ce73c6c35899a",

@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9955559,
-    "sha256": "a76b25774fb9accabd2a3a8e88f320fb2adfffab430c5abaa10849e092777be1",
-    "release": "package-inventory-52-20261122",
-    "application_and_module_files": 244,
+    "bytes": 9971954,
+    "sha256": "88632565e7602af26f399543f4fd7017adbc68c662101025b9b439a1aeb75e9f",
+    "release": "automatic-completion-52-20261122",
+    "application_and_module_files": 247,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Correct Reboot rendering and preserve/recover public baseline opkg metadata; no flash or reboot."
+    "note": "Automatic update completion through the existing protected journal API plus explicit Reboot confirmation; no kernel flash for this maintenance."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
