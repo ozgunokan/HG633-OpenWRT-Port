@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-22",
+  "scope": "One connected HG633, Ethernet management, stock Realtek 8812E driver DFS version 1.0.21",
+  "factory_RF_readback_passed": true,
+  "channel100_80MHz": {
+    "driver_accepted_width": true,
+    "CAC_completed": false,
+    "driver_reported_radar": true,
+    "kernel_event": "rtl8192cd_dfs_det_chk 592 DFS detected",
+    "rollback_to_prior_settings_passed": true,
+    "actual_radar_or_false_positive_determined": false
+  },
+  "channel52_80MHz": {
+    "CAC_completed_twice": true,
+    "radar": 0,
+    "disable_DFS": 0,
+    "CAC_enable": 1,
+    "TX_unpaused": true,
+    "saved_configuration": true,
+    "stable_after_commit_seconds": 30
+  },
+  "other_settings_preserved": true,
+  "DFS_bypass_or_threshold_change": false,
+  "kernel_or_driver_rebuild_or_flash": false,
+  "remaining": "Channel 100 radar classification is not resolved; no claim of universal DFS-channel operation or certified radar testing."
+}

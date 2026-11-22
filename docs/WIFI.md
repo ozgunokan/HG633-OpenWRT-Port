@@ -21,3 +21,9 @@ The earlier unimplemented note is superseded: live factory-page recovery now mat
 
 ## Automatic own-board RF - 2026-11-02
 Radio startup and settings apply now preflight the current board's factory RF source. No personal RF profile is shipped in the seed or shared package; copied DATA profiles are recovered again on the next boot. Factory key provisioning remains separately guarded. See [factory recovery](FACTORY-WIFI.md) for matching layout and validation limits.
+
+## DFS hardware investigation - 2026-11-22
+
+The earlier live profile above is historical. The currently connected board passed factory RF readback. Channel 100/80 MHz was accepted by the stock 8812E driver (DFS 1.0.21), but the kernel reported `rtl8192cd_dfs_det_chk 592 DFS detected` during CAC and the guarded worker restored the prior settings. This does not distinguish actual radar from a false positive.
+
+Channel 52/80 MHz completed CAC twice with radar=0, disable_DFS=0, CAC_enable=1 and transmission unpaused. The second run was committed and observed for another 30 seconds. Other radio settings and factory RF were preserved. No radar bypass, threshold change, driver/kernel patch, flash or reboot was performed. This establishes a working DFS configuration on this board; it does not resolve channel 100 or prove that every DFS channel works. See [sanitized hardware report](../tests/reports/dfs-investigation-20261122.json).
