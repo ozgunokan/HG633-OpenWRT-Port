@@ -20,7 +20,20 @@
     "stable_after_commit_seconds": 30
   },
   "other_settings_preserved": true,
-  "DFS_bypass_or_threshold_change": false,
   "kernel_or_driver_rebuild_or_flash": false,
-  "remaining": "Channel 100 radar classification is not resolved; no claim of universal DFS-channel operation or certified radar testing."
+  "remaining": "Channel 100 radar classification is not resolved; no claim of universal DFS-channel operation or certified radar testing.",
+  "temporary_DFS_switch_test": {
+    "requested_channel": 100,
+    "width_MHz": 80,
+    "disable_DFS_readback": 1,
+    "CAC_enable_readback": 0,
+    "actual_channel_in_all_six_samples": 36,
+    "actual_width_MHz": 80,
+    "conclusion": "DFS/CAC switches disable scanning, but driver selects non-DFS channel 36 instead of requested channel 100.",
+    "exact_original_module_reloaded": true,
+    "saved_config_unchanged": true,
+    "original_52_80_DFS_enabled_CAC_complete_restored": true,
+    "reboot": false
+  },
+  "permanent_DFS_bypass_or_threshold_change": false
 }
