@@ -63,9 +63,9 @@ if ok and ready then
  m.atomic(m.workdir.."/deadline",tostring(os.time()+90))
  m.state("AWAITING_CONFIRMATION")
  for second=1,90 do
-  if m.cac_seconds(cfg.wl1)>0 then
+  if m.cac_seconds(cfg.wl1)>0 or (cfg.wl1.enabled=="1" and cfg.wl1.dfs_protection=="0") then
    local live=m.runtime("wl1")
-   if live.channel~=tonumber(cfg.wl1.channel) or live.txpaused~=0 or live.radar~=0 then failure("confirmation_lost");ok=false;break end
+   if live.channel~=tonumber(cfg.wl1.channel) or live.width~=tonumber(cfg.wl1.width) or live.txpaused~=0 or live.radar~=0 then failure("confirmation_lost");ok=false;break end
   end
   if fs.readfile(m.workdir.."/revert")==id then failure("cancelled");break end
   if fs.readfile(m.workdir.."/confirm")==id then

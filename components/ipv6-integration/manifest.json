@@ -64,7 +64,7 @@
     "tests/wifi/channel-display.lua": "f6ceaa993f2f1af3fa681f2ea6962a2bd99e0a64399e2e362274f253768c89dd",
     "tests/wifi/channel-display.js": "afb57af50a75fc1c7a28d9e0690af73a1f397840ef953b8759ccf24d0d4c0693",
     "main/payload/usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
-    "main/payload/usr/lib/lua/luci/view/hg633/wifi-settings.htm": "5cb069cc1d040d5146febba3b1f0f3ab6fced1ff95152c96cd673eb7fe4ff5d8",
+    "main/payload/usr/lib/lua/luci/view/hg633/wifi-settings.htm": "42d4ca60ade1b36d1188620741fb57bc01af2d05f917d4ba34515e8e56586454",
     "tests/reports/wifi-channel-display-20261104.json": "e3bafc3918c58afc4357b57940287bacb93bccd5847268b2ad04c3ac3af44ffc",
     "tests/reports/overview-offline-20261104.json": "5166a7e9cc1c5140016cc35c08687d1cde49c5d13c1b16e094ac5a2a7957e0d1",
     "tests/reports/overview-linklocal-20261104.json": "868def1c361810b1e15f164a24a2748fc6c96091f8bbd153d0d9a3690eb47b2d",
@@ -83,9 +83,9 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9972774,
-    "sha256": "d33d70aa775c6c62ae4e976229bd0a3e391fbf06707fd72789776e24dba67073",
-    "release": "firewall-layout-52-20261122",
+    "bytes": 9974388,
+    "sha256": "b91c8b10e3c68a03161415590525e637b0857c82e4ae29f15f4199ac3ee67be0",
+    "release": "wifi-radar-52-20261122",
     "application_and_module_files": 247,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -93,7 +93,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "Firewall ping controls belong to General Settings; IPv6 traffic-rule help belongs to Traffic Rules. No firewall restart or firmware flash required for the live view change."
+    "note": "Wi-Fi radar protection option; normal protection remains the fresh-install default. Explicit off mode retains DFS channels while setting separate CAC/detector/debug controls."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

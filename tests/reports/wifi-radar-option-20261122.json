@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-22",
+  "persistent_channel": 100,
+  "width_MHz": 80,
+  "saved_radar_protection": "0",
+  "wifi_start_restored_saved_profile": true,
+  "actual_runtime_channel_width_and_TX_ready": true,
+  "driver_controls": {
+    "disable_DFS": 0,
+    "CAC_enable": 0,
+    "det_off": 1,
+    "dfsdbgmode": 1
+  },
+  "factory_RF_verify_passed": true,
+  "configuration_bytes_and_boot_id_unchanged_by_wifi_start": true,
+  "UI_checkbox_matches_saved_state": true,
+  "ARM_default_on_explicit_off_on_off_on_policy_tests_passed": true,
+  "client_throughput_and_long_term_stability_tested": false,
+  "firmware_flash_or_device_reboot": false,
+  "fresh_seed_radar_protection_default": "1"
+}
