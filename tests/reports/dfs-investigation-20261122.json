@@ -21,7 +21,7 @@
   },
   "other_settings_preserved": true,
   "kernel_or_driver_rebuild_or_flash": false,
-  "remaining": "Channel 100 radar classification is not resolved; no claim of universal DFS-channel operation or certified radar testing.",
+  "remaining": "A short driver-readback test can retain channel 100/80 MHz in a detector/CAC test mode. Real radar versus false classification, client throughput and long-term operation remain unverified. No persistent bypass feature was installed.",
   "temporary_DFS_switch_test": {
     "requested_channel": 100,
     "width_MHz": 80,
@@ -35,5 +35,30 @@
     "original_52_80_DFS_enabled_CAC_complete_restored": true,
     "reboot": false
   },
-  "permanent_DFS_bypass_or_threshold_change": false
+  "permanent_DFS_bypass_or_threshold_change": false,
+  "independent_DFS_CAC_detector_test": {
+    "requested_channel": 100,
+    "width_MHz": 80,
+    "samples": 6,
+    "observation_seconds": 12,
+    "all_samples": {
+      "det_off": 1,
+      "up": true,
+      "txpaused": 0,
+      "cac": 0,
+      "width": 80,
+      "radar": 0,
+      "channel": 100,
+      "dfs": 0,
+      "dfsdbgmode": 1
+    },
+    "mechanism": "Keep DFS channels listed (disable_DFS=0); independently use CAC_enable=0, det_off=1 and dfsdbgmode=1.",
+    "driver_active_channel_100_80_readback_passed": true,
+    "independent_client_reception_or_throughput_tested": false,
+    "long_term_stability_tested": false,
+    "radar_zero_not_evidence_of_no_radar_when_detector_disabled": true,
+    "test_in_memory_only_no_installed_source_or_saved_config_changes": true,
+    "restored_52_80_with_DFS_and_CAC_enabled": true,
+    "det_off_and_dfsdbgmode_restored_to_zero": true
+  }
 }

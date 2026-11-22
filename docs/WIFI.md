@@ -31,3 +31,9 @@ Channel 52/80 MHz completed CAC twice with radar=0, disable_DFS=0, CAC_enable=1 
 ### Temporary DFS/CAC switch verification - 2026-11-22
 
 An explicitly requested, short, memory-only test set disable_DFS=1 and CAC_enable=0 while requesting channel 100/80 MHz. Both switches read back as requested, but all six samples reported actual channel 36/80 MHz. Thus the switches disable scanning but do not make this stock driver operate on channel 100. No country table, power limit or radar threshold was changed. The exact original Lua module was reloaded, the saved configuration remained byte-identical, and channel 52/80 MHz was restored with DFS enabled and CAC completed. No permanent bypass or new firmware was installed.
+
+### Independent CAC/detector test - 2026-11-22
+
+The fallback result above applies to disable_DFS=1, which also excludes DFS channels. A separate memory-only test kept disable_DFS=0 and independently set CAC_enable=0, det_off=1 and dfsdbgmode=1 before radio startup. All six samples over 12 seconds reported channel 100, currentWorkingBW 80 MHz, interface up and TX unpaused. This verifies a driver test mode that retains the requested channel; it is not a client reception/throughput test or long-term validation. Radar=0 while detection is disabled cannot establish absence of radar.
+
+The exact original module and saved configuration were preserved. Channel 52/80 MHz was restored with DFS/CAC enabled and completed CAC; det_off and dfsdbgmode were read back as zero. No persistent bypass feature, binary driver patch, firmware update or reboot was installed for this investigation.
