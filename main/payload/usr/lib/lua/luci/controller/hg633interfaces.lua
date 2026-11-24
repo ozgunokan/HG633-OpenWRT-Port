@@ -1,6 +1,7 @@
 module("luci.controller.hg633interfaces",package.seeall)
 function index()
  entry({"admin","hg633_interfaces_status"},call("snapshot")).leaf=true
+ entry({"admin","hg633_wan_action"},call("wan_action")).leaf=true
  entry({"admin","network","network","devices"},template("hg633/devices"),nil).leaf=true
  entry({"admin","network","network","globals"},template("hg633/network-globals"),nil).leaf=true
 end
@@ -49,7 +50,7 @@ function data()
  local wcfg=wan.read(fs.access(wan.active.."/network") and wan.active or nil)
  local wan_carrier=links["eth0.2"];if wcfg.uplink=="dsl" then wan_carrier=require("luci.model.hg633dslwan").line()=="ShowTime" end
  local interfaces={{name="lan",device="br-lan",protocol="Static address",state=devices["br-lan"] and devices["br-lan"].up and "UP" or "DOWN",role="LAN2, LAN3, LAN4, Wi-Fi",editable=true},
-  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or wcfg.protocol=="bridge" and "DSL bridge" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true}}
+  {name="wan",device=link.logical(),carrier=wan_carrier,protocol=wcfg.protocol=="pppoe" and "PPPoE" or wcfg.protocol=="static" and "Static address" or wcfg.protocol=="bridge" and "DSL bridge" or "DHCP client",state=trim(read("/tmp/hg633-routing/wan.state")),enabled=wan.read().enabled=="1",role=wcfg.uplink=="dsl" and "DSL / VDSL" or "LAN1",editable=true}}
  local lease=read("/tmp/hg633-routing/wan.lease");local gateway=lease:match("gateway=([%d%.]+)")
  local uptime=tonumber(read("/proc/uptime"):match("^[%d%.]+")) or 0
  local since=tonumber((fs.readfile("/tmp/hg633-routing/wan-up-since")))
@@ -87,4 +88,29 @@ function data()
 end
 function snapshot()
  luci.http.header("Cache-Control","no-store");luci.http.prepare_content("application/json");luci.http.write(require("luci.hg633json").encode(data()))
+end
+
+-- Immediate WAN Restart/Stop/Enable from Interfaces. Stop/Enable persist the
+-- saved enabled state; the WAN settings page no longer edits it.
+function wan_action()
+ local http=require "luci.http";local ctx=require("luci.dispatcher").context
+ local function out(d,c) if c then http.status(c) end;http.header("Cache-Control","no-store");http.prepare_content("application/json");http.write(require("luci.hg633json").encode(d)) end
+ if http.getenv("REQUEST_METHOD")~="POST" or ctx.authuser~="root" or not ctx.urltoken.stok or http.formvalue("token")~=ctx.urltoken.stok then out({error="Authenticated POST required."},403);return end
+ local action=http.formvalue("action")
+ if action~="restart" and action~="stop" and action~="enable" then out({error="Unknown WAN action."},400);return end
+ local wan=require "luci.model.hg633wan"
+ if fs.access("/tmp/hg633-lan-apply/lock") or fs.access("/tmp/hg633-wifi-apply/lock") then out({error="Wait for the current network update to finish."},409);return end
+ fs.mkdir(wan.workdir,700)
+ if not fs.mkdir(wan.workdir.."/lock",700) then out({error="A WAN change is already in progress."},409);return end
+ if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(wan.workdir.."/lock");out({error="Another network update is in progress."},409);return end
+ local old=wan.read();local c=wan.read()
+ if action=="stop" then c.enabled="0" elseif action=="enable" then c.enabled="1" end
+ local ok,err=pcall(function()
+  local valid,why=wan.validate(c);assert(valid,why)
+  wan.program(c)
+  if c.enabled~=old.enabled then fs.mkdir(wan.configdir,700);wan.write(wan.configdir.."/network",c);assert(sys.call("sync")==0) end
+ end)
+ if not ok and action~="restart" then pcall(wan.program,old) end
+ fs.rmdir("/tmp/hg633-network-change.lock");fs.rmdir(wan.workdir.."/lock")
+ if ok then out({ok=true,enabled=c.enabled=="1"}) else out({error=(tostring(err):gsub("^[^:]*:%d+: ",""))},500) end
 end

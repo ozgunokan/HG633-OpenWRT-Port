@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-25 — WAN Restart / Stop / Enable Interfaces'te
+
+- WAN ayar sayfasındaki Enabled kutusu kaldırıldı; WAN formu ve bekleyen değişiklikler artık açık/kapalı durumunu değiştirmiyor.
+- Interfaces'teki WAN kartında Edit'in yanına Restart ve Stop/Enable düğmeleri eklendi (`hg633_wan_action`, yetkili POST). WAN açıkken düğme Stop, durdurulunca Enable gösteriyor; Stop/Enable kayıtlı durumu kalıcı değiştiriyor, başarısız olursa önceki durum geri yükleniyor.
+- Kod varsayılanı WAN açık. Fabrika sıfırlama şablonu (özel yerel girdi) hâlâ `enabled '0'` üretiyor; değiştirmek için `tools/generate-factory-defaults.py` ve tohum dosyası güncellenmeli.
+
 ## 2026-11-25 — DSL WAN uygulaması senkron beklemeden kaydediliyor
 
 - DSL seçiliyken Save & Apply artık hat senkronunu (ShowTime) beklemiyor: ayarlar hemen uygulanıp onaylanıyor ve kalıcı kaydediliyor. WAN durumu `WAITING_FOR_DSL` olarak Interfaces'te görünüyor.
