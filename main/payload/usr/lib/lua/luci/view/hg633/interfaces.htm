@@ -3,8 +3,8 @@
 <div class="dashboard-head"><div><h2>Interfaces</h2><p class="page-subtitle">Addresses, delegated prefixes and traffic.</p></div><span class="badge" id="interfaces-refresh">Refreshing</span></div>
 <div id="interfaces-error" class="dashboard-error" hidden></div>
 <style>
-#interface-wan .interface-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
-#interface-wan .interface-actions .interface-edit{min-width:96px;text-align:center;margin:0;box-sizing:border-box}
+#interfaces-list .interface-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:0 0 96px;width:96px}
+#interfaces-list .interface-actions .interface-edit{display:block;width:100%;min-width:0;text-align:center;margin:0;box-sizing:border-box}
 #interface-wan .interface-edit[data-wan-action=toggle][data-enabled="1"]{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 #interface-wan .interface-edit[data-wan-action=toggle][data-enabled="1"]:hover{background:#a93226!important;border-color:#a93226!important}
 #interface-wan .interface-edit[data-wan-action=toggle][data-enabled="0"]{background:#1e8e3e!important;border-color:#1e8e3e!important;color:#fff!important}
