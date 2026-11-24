@@ -206,6 +206,15 @@ end
 local function query(port,transport)
  return sys.call("/usr/sbin/hg633-dns-check 127.0.0.1 "..port.." example.com "..transport.." >"..runtime.."/query-"..port.."-"..transport..".log 2>&1")==0
 end
+-- A freshly started engine needs a moment for its first HTTPS/TLS setup.
+-- Retry briefly before declaring the encrypted resolver unusable.
+local function verify(port)
+ for i=1,6 do
+  if query(port,'udp') and query(port,'tcp') then return true end
+  nx.nanosleep(1,0)
+ end
+ return false
+end
 local function probe_ipv6(c)
  -- Probe a separate loopback port before replacing working IPv4 engines.
  -- An unavailable IPv6 provider must not interrupt encrypted IPv4 DNS.
@@ -215,7 +224,7 @@ local function probe_ipv6(c)
  local ok,result=pcall(function()
   local command=engine_command(c,1,6):gsub(' %-p 5053 ',' -p 5055 ',1)
   start(path,command,runtime..'/probe6.log')
-  return owned(path,prefix) and query(5055,'udp') and query(5055,'tcp') or false
+  return owned(path,prefix) and verify(5055) or false
  end)
  stop(path,prefix)
  return ok and result or false
@@ -272,12 +281,12 @@ local function program(c)
    ipv6_failed(c);family=4
   end
   engine_start(c,family)
-  local verified=query(5053,'udp') and query(5053,'tcp')
+  local verified=verify(5053)
   if not verified and c.transport=='auto' and family==6 then
    -- Change only the HTTPS address family. DNS stays certificate-verified
    -- and never falls back to ordinary port-53 upstreams.
    ipv6_failed(c)
-   family=4;engine_start(c,family);verified=query(5053,'udp') and query(5053,'tcp')
+   family=4;engine_start(c,family);verified=verify(5053)
   end
   assert(verified,'Encrypted primary resolver did not pass UDP/TCP checks')
   frontend(c,true)
