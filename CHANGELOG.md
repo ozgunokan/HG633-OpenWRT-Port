@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 2026-11-25 — DSL WAN uygulaması senkron beklemeden kaydediliyor
+
+- DSL seçiliyken Save & Apply artık hat senkronunu (ShowTime) beklemiyor: ayarlar hemen uygulanıp onaylanıyor ve kalıcı kaydediliyor. WAN durumu `WAITING_FOR_DSL` olarak Interfaces'te görünüyor.
+- Arka plandaki `hg633-wan-apply --dsl-watch` hat senkron olana kadar süre sınırı olmadan bekliyor, ShowTime gelince PPPoE/bridge'i başlatıyor. Yeni bir WAN değişikliği gelirse bekleme iptal ediliyor. Hazırlık hatalarında 10 saniyede bir yeniden deniyor.
+- Açılışta da DSL senkronu 120 saniyede gelmezse WAN artık kalıcı olarak düşmüyor; aynı izleyici devreye giriyor.
+- Bekleyen değişiklikler Save & Apply ile başarıyla uygulanınca WAN/WAN6 sayfasından Interfaces sayfasına dönülüyor.
+- Not: `clean-52-candidate-20261122-r11` kaydındaki kaynak sabitleri güncellendi; o sürümün paketleri yeniden üretilmedi.
+
 ## 2026-11-24 — #52 kernel uyum ve LAN DNS düzeltmeleri
 
 - DSL WAN: `prepare.sh` artık kurulu IPv6 kernel'inde (#52, `ipv6-kernel-version`) #52 için derlenmiş `hg633-ipv6-dsl-compat.ko` modülünü seçiyor; #49 ile WAN enable'ı `WRONG_KERNEL_ABORT` ile geri alınmıyor. ipcdrv/tri_ctl içe aktarımları #52 System.map `__ksymtab` kayıtlarıyla doğrulandı; cihazda `DSL_RUNTIME_READY_NO_AUTOBOOT` alındı (hat bağlı değilken).

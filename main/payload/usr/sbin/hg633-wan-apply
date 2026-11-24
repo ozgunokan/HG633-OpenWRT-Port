@@ -6,6 +6,7 @@ local lan=require "luci.model.hg633lan"
 local mode=arg and arg[1]
 if mode=="--ppp-event" then m.ppp_event(arg[2]);os.exit(0) end
 if mode=="--ppp-watch" then m.ppp_watch(arg[2],arg[3]);os.exit(0) end
+if mode=="--dsl-watch" then m.dsl_watch(arg[2]);os.exit(0) end
 if mode=="--dhcp-event" then m.event(arg[2]);os.exit(0) end
 if mode=="--boot" then
  if m.read().uplink=="dsl" then

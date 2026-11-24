@@ -189,6 +189,15 @@ function program(c)
  lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)
  require("luci.model.hg633wanbridge").stop()
  run("ifconfig eth0.2 0.0.0.0 up")
+ if c.uplink=="dsl" and c.enabled=="1" and not require("luci.model.hg633dslwan").ready(c) then
+  -- DSL training can take minutes or the line may be unplugged. Keep these
+  -- settings active now; a background watcher finishes once DSL is ShowTime.
+  fs.unlink("/tmp/hg633-routing/wan.lease");fs.unlink("/tmp/hg633-routing/wan-up-since")
+  write(active.."/network",c);resolver(dnslist(c.dns));firewall_sync()
+  lan.atomic("/tmp/hg633-routing/wan.state","WAITING_FOR_DSL\n")
+  run("lua /usr/sbin/hg633-wan-apply --dsl-watch "..id.." >/tmp/hg633-dsl-wan-watch.log 2>&1 </dev/null &")
+  return
+ end
  local lower=link.configure(c);link.capture(c.uplink~="dsl" and c.enabled=="1" and c.protocol=="pppoe")
  fs.unlink("/tmp/hg633-routing/wan.lease");fs.unlink("/tmp/hg633-routing/wan-up-since")
  write(active.."/network",c);resolver(dnslist(c.dns))
@@ -209,6 +218,24 @@ function program(c)
   require("nixio").nanosleep(1,0)
   local p=(fs.readfile("/tmp/hg633-routing/wan.started.pid") or ""):match("^%d+");assert(p and owned(p),"WAN client did not start")
   if c.protocol=="pppoe" then run("lua /usr/sbin/hg633-wan-apply --ppp-watch "..id.." "..p.." >/dev/null 2>&1 </dev/null &") end
+ end
+end
+
+function dsl_watch(id)
+ assert(id:match("^%x+$"))
+ local dsl=require("luci.model.hg633dslwan")
+ local function alive() return fs.readfile(active.."/runid")==id end
+ while alive() do
+  local c=read(active)
+  local ok,err=pcall(dsl.prepare,c,alive)
+  if ok and alive() then
+   local done,why=pcall(program,c)
+   if done then return end
+   print(tostring(why));lan.atomic("/tmp/hg633-routing/wan.state","FAILED\n");return
+  end
+  if not alive() then return end
+  print(tostring(err));lan.atomic("/tmp/hg633-routing/wan.state","WAITING_FOR_DSL\n")
+  require("nixio").nanosleep(10,0)
  end
 end
 

@@ -58,7 +58,9 @@ local function cpu(s)
  assert(fid and fid>=2 and fid<=383,'Invalid DSL CPU flow ID; reboot required')
  s.fid=fid;s.rule_pending=nil;save(s)
 end
-function prepare(c)
+-- alive: optional callback; when given, wait for ShowTime without a deadline
+-- until it returns false (a newer WAN change took over).
+function prepare(c,alive)
  ensure(c);fs.mkdir(root,700)
  assert(fs.mkdir(root..'/lock',700),'DSL lifecycle is busy')
  local ok,result=pcall(function()
@@ -71,7 +73,8 @@ function prepare(c)
    while true do
     local report=tri('get-dsl-status')
     if report:find('state: ShowTime',1,true) then break end
-    assert(tonumber(read('/proc/uptime'):match('^[%d.]+'))<deadline,'DSL sync timeout; check the telephone line')
+    if alive then assert(alive(),'DSL wait cancelled by a newer WAN change')
+    else assert(tonumber(read('/proc/uptime'):match('^[%d.]+'))<deadline,'DSL sync timeout; check the telephone line') end
     nx.nanosleep(2,0)
    end
    assert(tri('get-layer2-mode'):lower():find('ptm',1,true),'Negotiated DSL transport is not PTM')
@@ -101,6 +104,9 @@ function prepare(c)
   cpu(s);return s.lower
  end)
  fs.rmdir(root..'/lock');assert(ok,result);return result
+end
+function ready(c)
+ local s=state();return s and s.stage=='ready' and s.lower==lower(c) and own(s) or false
 end
 function pause()
  local s=state();if not s then return end

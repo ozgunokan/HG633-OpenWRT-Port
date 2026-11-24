@@ -37,7 +37,7 @@
  api.apply=function(done){
   if(active){if(done)done(false,'An apply is already running.');return;}
   active=true;show();text('Applying saved changes...');render({items:items,count:items.length});
-  function finish(ok,error){request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){window.location.reload();},1000);});}
+  function finish(ok,error){request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){var h=window.location.href,i=h.replace(/\/admin\/network\/network\/wan6?(?=[?#]|$)/,'/admin/network/network');if(i!==h)window.location.href=i;else window.location.reload();},1000);});}
   function next(){request('hg633_changes_action',{action:'next'},function(d,c){
    if(c!==200||!d){finish(false,d&&d.error||'Connection lost. Reconnect and retry Save & Apply.');return;}
    if(d.complete){finish(true);return;}
