@@ -174,6 +174,10 @@ local function entropy_start()
   assert(owned(runtime.."/entropy.pid",entropy.." "),"TLS entropy service failed")
  end
 end
+-- Other HTTPS helpers (Software catalog/package fetch) seed TLS from
+-- /dev/random, which blocks indefinitely while DoH and its entropy service
+-- are off. Let them start the same service.
+function tls_entropy() mkdir(runtime);entropy_start() end
 local function engine_prefix(i) return engine.." -a 127.0.0.1 -p "..(5052+i).." " end
 local function engines_stop()
  for i=1,2 do stop(runtime.."/engine"..i..".pid",engine_prefix(i)) end

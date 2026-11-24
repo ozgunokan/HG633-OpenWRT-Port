@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2026-11-25 — Software indirmeleri DoH kapalıyken takılmıyor
+
+- `hg633-software-fetch` TLS tohumunu `/dev/random`'dan okuyor; çekirdek entropisi 0 iken ve entropi servisi yalnızca DoH açıkken çalıştığından Software katalog/paket indirmesi süresiz bekliyordu. `hg633opkg` artık indirmeden önce DoH modülündeki aynı entropi servisini (`tls_entropy`) başlatıyor. Cihazda: entropi 0 → 3328, imzalı katalog ve dört paket indirildi.
+- Not: firmware güncellemesi opkg paket kayıtlarını güncellemiyor; r12 firmware sonrası core/network/dsl/doh eski sürümde görünüyordu. Bu cihazda kayıtlar Software kurulum yoluyla eşitlendi.
+
 ## 2026-11-25 — clean-52-candidate-20261125-r12
 
 - r11 + bu tarihteki DSL/WAN/DNS/Interfaces düzeltmeleri ile derlenmiş temiz #52 adayı (from49/from52 .bin, temiz DATA kökü, MAIN boot/tag) ve imzalı v3-ipv6-52 paket katalogu.

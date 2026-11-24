@@ -8,7 +8,7 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633interfaces.lua": "b5df1d05513ee24d98ceada78b73bddc74e66d0b0721a9d0d81d7431e50bab86",
     "main/payload/usr/lib/lua/luci/controller/hg633wan.lua": "3246e0fdf990cee8e4980395407b9f088f1b6f722095dc884892be55b367be47",
-    "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "b283994eaf44ae4d473672a13e1531b3bd86dc4247fce33cf3b0ec88cf01323d",
+    "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "12117dc2d6c8c3d13d70cafac6e9d75a7f658739c6af0f943df767470b258cb1",
     "main/payload/usr/lib/lua/luci/model/hg633dslwan.lua": "54424c2fdec583f04f18b3db43fac4b2475e70a19ec3bffc53a4d30f7f407cb0",
     "main/payload/usr/lib/lua/luci/model/hg633offload.lua": "64a075cf091692d370b14cf2b59796e3a1e05fe3a2c94acc0595b14c97526aa5",
     "main/payload/usr/lib/lua/luci/model/hg633upgradejson.lua": "30435b4452962ed742f66363d51d0cfa93b2965ba3af21cfee1d493121e1d1e8",
@@ -22,7 +22,7 @@
     "main/dsl-bridge-dependencies.json": "b895f9da3ec98c6cbed0ed41fc3bfa6cb85920bfa135774689d50cebcdf2f559",
     "main/dsl-wan-dependencies.json": "8019062cde9279a9b66a37ca5cf29dc4faf688a908eba0bc1621f62555c3d77a",
     "main/pending-settings-dependencies.json": "f816a765ea78ad67e2a414e9820846523b5014bfb72adcda84bc961ce2a83d21",
-    "main/wan6-dependencies.json": "7ed445839833e1d47b7442a0b9cf69282e54ca0d299d1765ffd3caa2c70e26d6",
+    "main/wan6-dependencies.json": "633f9b73ac0a100d638d1369cc497d8f4a865fa78ec3243654922a853c9c3966",
     "main/wifi-dfs-diagnostics-dependencies.json": "fab4cfb2f188efc706e94aadb15ea5e8398857cb4a734495e9d7a3a0e256218b",
     "tools/build-clean-fixes-release.py": "49126be7193f6392bed994daf8fb7d88f74c9edd2d80c927bdb9dc0f929d7411",
     "tools/publish-clean-fixes.py": "46d58c05b7d44184b39b09e8d1d5024777b69dea285534f121938d38f80578c6",

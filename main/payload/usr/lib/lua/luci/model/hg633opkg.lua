@@ -45,7 +45,7 @@ local function locked(fn)
  return a,b or '',c or ''
 end
 function update()
- require('luci.model.hg633opkginventory').ensure()
+ require('luci.model.hg633opkginventory').ensure();pcall(function() require('luci.model.hg633doh').tls_entropy() end)
  return locked(function()
   local temp=work..'/catalog.new';fs.unlink(temp)
   local rc=sys.call('/usr/sbin/hg633-software-fetch catalog '..q(temp)..' >'..q(work..'/fetch.log')..' 2>&1')
@@ -64,7 +64,7 @@ function update()
  end)
 end
 function install(id)
- require('luci.model.hg633opkginventory').ensure()
+ require('luci.model.hg633opkginventory').ensure();pcall(function() require('luci.model.hg633doh').tls_entropy() end)
  return locked(function()
   local c=loadcatalog();local byid={};for _,p in ipairs(c.packages)do byid[p.id]=p end
   if not byid[id]then

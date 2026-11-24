@@ -6,7 +6,7 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "797860966f00d68023c8955314ef5a12d294021d46fe6678484a753c4100a967",
+    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "7d64c8fa6bfdde5c725514ca19d5acf977149a290f96aeb7bea89078390c8339",
     "main/payload/usr/lib/lua/luci/model/hg633opkgbase.lua": "b0f31ee502344536ba4c99bccdca95799bce9d3eca53d5d3fd4e10a58d883f82",
     "tools/generate-opkg-base.py": "a03d43c14e4fbb6e0c9107bb95fbc16a3feff5251db5fbab2bc4c496def95fde",
     "tools/build-clean-root-maintenance.py": "3d5f107c867536257c0e729295d3f81bedb3798e51ff6082b2073f5a2ba7fe4f",
