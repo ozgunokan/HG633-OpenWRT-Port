@@ -83,9 +83,9 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9981671,
-    "sha256": "fcc52585a549e55aa3fb14344a808f1dc81aee7a1a79502ba262cfe7a959c900",
-    "release": "fixes-52-20261125",
+    "bytes": 9982616,
+    "sha256": "5e7026c634367b1f70e81e7584032e8d99e7fb80dbf3418c9f0f93ca7d324710",
+    "release": "fixes-r13-52-20261125",
     "application_and_module_files": 247,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -93,7 +93,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r12: DSL #52 compat selection and non-blocking DSL WAN commit, Interfaces WAN Restart/Stop/Enable, LAN DNS without DoH, DoH first-check retry, UTF-8 pending records, #52 offload pin."
+    "note": "r13: TLS entropy before Software downloads; SSH recovery-only listener until LAN is ready at boot. Includes r12 fixes."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

@@ -1,6 +1,6 @@
 # Kurulum ve güncelleme
 
-[Güncel derlenmiş #52 r12 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r12)
+[Güncel derlenmiş #52 r13 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r13)
 
 r9; boş root parolasıyla SSH/PTY, root parola bildirimi, DHCP kaydı olmayan IPv4 LAN cihazları ve yerel fe80 istemci toplama düzeltmelerini içerir. SSH temiz kurulumda açıktır. Eski r2 dosyaları değiştirilmemiştir. [Ayrıntılar](LOCAL-CLIENTS-SSH.md).
 

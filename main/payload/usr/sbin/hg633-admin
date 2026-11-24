@@ -3,7 +3,17 @@ local m=require "luci.model.hg633admin"
 local fs=require "nixio.fs"
 local nx=require "nixio"
 local lan=require "luci.model.hg633lan"
-if arg[1]=="--start" then m.program(m.read(),false);print(m.pid() and "HG633_SSH_RUNNING" or "HG633_SSH_DISABLED");os.exit(0) end
+if arg[1]=="--start" then
+ local c=m.read()
+ -- Boot starts SSH before routing-start gives br-lan its address. Serve the
+ -- recovery address now; hg633-web-start reconciles the LAN listener later.
+ if c.enabled=="1" and c.interface~="management" and not require("luci.sys").exec("ifconfig br-lan 2>/dev/null"):find("inet addr:"..lan.read().ip,1,true) then
+  if c.interface=="lan" then print("HG633_SSH_DEFERRED_UNTIL_LAN");os.exit(0) end
+  c.interface="management";m.program(c,false)
+  print(m.pid() and "HG633_SSH_RUNNING_RECOVERY_ONLY_UNTIL_LAN" or "HG633_SSH_DISABLED");os.exit(0)
+ end
+ m.program(c,false);print(m.pid() and "HG633_SSH_RUNNING" or "HG633_SSH_DISABLED");os.exit(0)
+end
 assert(arg[1]=="--apply","Usage: hg633-admin --start | --apply")
 local old=m.read();local candidate=m.read(m.workdir)
 local id=fs.readfile(m.workdir.."/id");assert(id and fs.access(m.workdir.."/lock"))

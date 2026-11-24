@@ -1,6 +1,12 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r12 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r12). r12 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r13 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r13). r13 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r13'te değişenler (r12'ye göre):**
+
+- Software sayfasında katalog/paket indirmesi DoH kapalıyken takılmıyor (TLS entropi servisi indirmeden önce başlatılıyor).
+- Açılışta SSH, LAN hazır olmadan önce yalnız kurtarma adresinde (192.168.0.100) başlar; LAN adresi birkaç saniye sonra eklenir. Önceki sürümde günlüğe hata düşüyordu.
+- Firmware güncellemesinden sonra Software sayfası paket sürümlerini eski gösterebilir; dosyalar günceldir. Kayıtları eşitlemek için ilgili paketleri Software'den kurmak yeterlidir.
 
 **r12'de değişenler (r11'e göre):**
 

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-25 — clean-52-candidate-20261125-r13
+
+- Açılışta SSH, routing-start br-lan adresini vermeden önce çalıştığı için `LAN is not ready for its SSH listener` hatası günlüğe düşüyordu. Artık LAN hazır değilse SSH önce yalnız kurtarma adresinde (192.168.0.100) başlar; hg633-web-start uzlaştırması LAN dinleyicisini ekler. Cihazda iki dal da denendi.
+- r13: r12 + Software indirme entropi düzeltmesi + SSH açılış düzeltmesi. Değişen paketler: hg633-core, hg633-doh.
+- Kurulum belgesine (sürüm README'si) r13 notları ve firmware sonrası paket kayıtları açıklaması eklendi.
+
 ## 2026-11-25 — Software indirmeleri DoH kapalıyken takılmıyor
 
 - `hg633-software-fetch` TLS tohumunu `/dev/random`'dan okuyor; çekirdek entropisi 0 iken ve entropi servisi yalnızca DoH açıkken çalıştığından Software katalog/paket indirmesi süresiz bekliyordu. `hg633opkg` artık indirmeden önce DoH modülündeki aynı entropi servisini (`tls_entropy`) başlatıyor. Cihazda: entropi 0 → 3328, imzalı katalog ve dört paket indirildi.
