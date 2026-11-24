@@ -257,6 +257,12 @@ local function nat_apply(c)
  atomic(runtime.."/nat-cidr",cidr)
  assert(sys.call("iptables -t nat -I PREROUTING 1 -i br-lan -s "..cidr.." -j HG633_DNS >/dev/null 2>&1")==0,"DNS redirect attachment failed")
 end
+-- DHCP may advertise the router itself as DNS while DoH is off. Keep the
+-- plain local forwarder running then, otherwise LAN clients get no DNS.
+local function local_dns_needed()
+ if fs.access(configdir.."/frontend-used") then return true end
+ local c=lan.read();return (" "..(c.dns or "").." "):find(" "..c.ip.." ",1,true)~=nil
+end
 local function program(c)
  local ok,why=validate(c);assert(ok,why);mkdir(runtime)
  if c.enabled=="1" then
@@ -281,7 +287,7 @@ local function program(c)
   atomic(runtime.."/last-check",tostring(os.time()));state("ENCRYPTED")
  else
   nat_apply(c);atomic(runtime.."/active","0")
-  if fs.access(configdir.."/frontend-used") or owned(runtime.."/frontend.pid",frontprefix) then frontend(c,false) end
+  if local_dns_needed() or owned(runtime.."/frontend.pid",frontprefix) then frontend(c,false) end
   resolver(false);renew_dhcp();engines_stop();stop(runtime.."/entropy.pid",entropy.." ");state("DISABLED")
  end
 end
@@ -305,10 +311,10 @@ function refresh()
  mkdir(runtime)
  if fs.access(runtime.."/change.lock") or fs.access(runtime.."/service.lock") then return end
  local c=read();local same=fs.readfile(runtime.."/signature")==signature(c)
- if c.enabled=="0" and not fs.access(configdir.."/frontend-used") and not owned(runtime.."/frontend.pid",frontprefix) then if not same then resolver(false);atomic(runtime..'/signature',signature(c)) end;state("DISABLED");return end
+ if c.enabled=="0" and not local_dns_needed() and not owned(runtime.."/frontend.pid",frontprefix) then if not same then resolver(false);atomic(runtime..'/signature',signature(c)) end;state("DISABLED");return end
  local ready=owned(runtime.."/frontend.pid",frontprefix) and owned(runtime.."/engine1.pid",engine_prefix(1)) and owned(runtime.."/entropy.pid",entropy.." ")
  if endpoint(c,tonumber((fs.readfile(runtime..'/engine-family') or '4'))).ips[2] then ready=ready and owned(runtime.."/engine2.pid",engine_prefix(2)) end
- if not same or (c.enabled=="1" and not ready) then
+ if not same or (c.enabled=="1" and not ready) or (c.enabled~="1" and local_dns_needed() and not owned(runtime.."/frontend.pid",frontprefix)) then
   local ok,err=pcall(apply,c)
   if not ok then
    if c.enabled=="1" then resolver(true) end
@@ -325,5 +331,6 @@ function refresh()
 end
 function uptime() return tonumber((fs.readfile("/proc/uptime") or "0"):match("^[%d%.]+")) or 0 end
 function snapshot()
- local c=read();return {ipv6_listener=fs.readfile(runtime..'/ipv6-listen'),upstream_transport=fs.readfile(runtime..'/engine-family')=='6' and 'IPv6 HTTPS' or 'IPv4 HTTPS',ipv6_available=ipv6_available(),ipv6_retry_seconds=retry_remaining(c),settings=c,providers=providers(),state=state(),active=enabled(),clock_valid=require("luci.model.hg633time").clockvalid(),lan_ip=lan.read().ip,primary_running=owned(runtime.."/engine1.pid",engine_prefix(1))~=nil,secondary_running=owned(runtime.."/engine2.pid",engine_prefix(2))~=nil,cache_running=owned(runtime.."/frontend.pid",frontprefix)~=nil,error=fs.readfile(runtime.."/error") or "",last_check=tonumber((fs.readfile(runtime.."/last-check") or "0")) or 0,transaction=fs.readfile(runtime.."/transaction") or "IDLE",id=fs.readfile(runtime.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(runtime.."/deadline") or "0")) or 0)-uptime())),log=((fs.readfile(runtime.."/engine1.log") or "")..(fs.readfile(runtime.."/engine2.log") or "")):sub(-6000)}
+ local c=read();return {ipv6_listener=fs.readfile(runtime..'/ipv6-listen'),upstream_transport=fs.readfile(runtime..'/engine-family')=='6' and 'IPv6 HTTPS' or 'IPv4 HTTPS',ipv6_available=ipv6_available(),ipv6_retry_seconds=retry_remaining(c),settings=c,providers=providers(),state=state(),active=enabled(),clock_valid=require("luci.model.hg633time").clockvalid(),lan_ip=lan.read().ip,primary_running=owned(runtime.."/engine1.pid",engine_prefix(1))~=nil,secondary_running=owned(runtime.."/engine2.pid",engine_prefix(2))~=nil,cache_running=owned(runtime.."/frontend.pid",frontprefix)~=nil,error=fs.readfile(runtime.."/error") or "",last_check=tonumber((fs.readfile(runtime.."/last-check") or "0")) or 0,transaction=fs.readfile(runtime.."/transaction") or "IDLE",id=fs.readfile(runtime.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(runtime.."/deadline") or "0")) or 0)-uptime())),
+ log=((fs.readfile(runtime.."/engine1.log") or "")..(fs.readfile(runtime.."/engine2.log") or "")):gsub("[^\n]*HTTP/3 is not supported by current libcurl[^\n]*\n?",""):sub(-6000)}
 end

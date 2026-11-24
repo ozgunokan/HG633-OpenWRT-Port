@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 2026-11-24 — #52 kernel uyum ve LAN DNS düzeltmeleri
+
+- DSL WAN: `prepare.sh` artık kurulu IPv6 kernel'inde (#52, `ipv6-kernel-version`) #52 için derlenmiş `hg633-ipv6-dsl-compat.ko` modülünü seçiyor; #49 ile WAN enable'ı `WRONG_KERNEL_ABORT` ile geri alınmıyor. ipcdrv/tri_ctl içe aktarımları #52 System.map `__ksymtab` kayıtlarıyla doğrulandı; cihazda `DSL_RUNTIME_READY_NO_AUTOBOOT` alındı (hat bağlı değilken).
+- Offload: kernel/modül kontrolü #49 + 5b8abc… veya IPv6 kernel + 2ff73a… çiftini kabul ediyor (önceden #52'de hızlandırma hiç etkinleşemiyordu).
+- JSON okuyucu: kodlayıcının yazdığı UTF-8 metinleri (Türkçe karakter, • vb.) kabul ediyor; bekleyen WAN kaydı yüzünden `/admin/network/network/wan` sayfasının `Invalid JSON string` ile çökmesi giderildi. Kontrol karakterleri hâlâ reddediliyor.
+- DoH kapalıyken LAN DHCP modemin kendi adresini DNS olarak dağıtıyorsa yerel düz DNS yönlendiricisi (port 53, WAN DNS'lerine) her durumda çalışıyor ve düşerse yeniden başlatılıyor; önceden yalnızca DoH bir kez açılmışsa çalışıyordu ve istemciler DNS'siz kalıyordu.
+- DoH tanılamasında https-dns-proxy'nin zararsız "HTTP/3 is not supported by current libcurl" başlangıç notu gizleniyor (motor HTTP/2 kullanıyor).
+
 ## 2026-10-26 — İlk kaynak aktarımı
 
 - #49 kernel kaynak farkları ve yapılandırma; RPS/SQM/ABI referansları.

@@ -36,7 +36,7 @@ function M.decode(s)
     local map={['"']='"',['\\']='\\',['/']='/',b='\b',f='\f',n='\n',r='\r',t='\t'}
     if e=='u' then local h=s:sub(pos,pos+3);assert(#h==4 and h:match('^%x+$'));local v=tonumber(h,16);assert(v<128,"Non-ASCII manifest string");c=string.char(v);pos=pos+4
     else c=assert(map[e],"Invalid JSON escape") end
-   else assert(c:byte()>=32 and c:byte()<128,"Invalid JSON string") end
+   else assert(c:byte()>=32,"Invalid JSON string") end
    out[#out+1]=c
   end
   error("Unterminated JSON string")

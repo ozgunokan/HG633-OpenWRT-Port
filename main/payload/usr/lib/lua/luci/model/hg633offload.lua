@@ -100,8 +100,12 @@ end
 local function candidate(ignore_features)
  assert(policy()=='auto' or policy()=='hardware','Acceleration is disabled by the user')
  assert(read('/tmp/hg633-wifi/state'):match('^READY'),'Waiting for bridge initialization')
- assert(read('/proc/version'):gsub('%s+$','')=="Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #49 SMP PREEMPT Sat Oct 24 21:19:01 +03 2026",'Matching offload kernel required')
- assert(sys.exec('/usr/sbin/hg633-sha256 '..module_path):match('^(%x+)')=='5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc','Matching native offload module required')
+ -- Reviewed pairs: baseline #49 kernel/module, or the installed IPv6 kernel
+ -- (/usr/share/hg633-routing/ipv6-kernel-version) with its rebuilt module.
+ local kernel=read('/proc/version'):gsub('%s+$','');local ipv6=read('/usr/share/hg633-routing/ipv6-kernel-version'):gsub('%s+$','')
+ local module=sys.exec('/usr/sbin/hg633-sha256 '..module_path):match('^(%x+)')
+ assert(kernel=="Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #49 SMP PREEMPT Sat Oct 24 21:19:01 +03 2026" or ipv6~='' and kernel==ipv6,'Matching offload kernel required')
+ assert(kernel==ipv6 and module=='2ff73a486f0332ddfa96f10b8609a8beb9389b2a7c62ebad282cd3fc7cd9c1b7' or kernel~=ipv6 and module=='5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc','Matching native offload module required')
  assert(not fs.access('/tmp/hg633-network-change.lock') and not fs.access('/tmp/hg633-firewall-kernel.lock'),'Network transaction is active')
  assert((tonumber(read(runtime..'/not-before')) or 0)<=app.now(),'Network state is settling')
  if not ignore_features then
