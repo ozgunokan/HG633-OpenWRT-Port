@@ -4,7 +4,7 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 
 ## İndirme ve kurulum
 
-- [Derlenmiş dosyalar — güncel temiz #52 r11 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r11)
+- [Derlenmiş dosyalar — güncel temiz #52 r12 adayı](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r12)
 - [Basit güncelleme ve ilk kurulum](docs/INSTALL.md)
 - [Stok HG633 için sıralı manuel kurulum — yedek, DATA, MAIN ve açılış seçimi](docs/MANUAL-INSTALL-52.md)
 - [Yeni cihazın başlangıç ayarları](docs/CLEAN-DEFAULTS.md)
@@ -15,7 +15,7 @@ Huawei HG633 için **OpenWrt Backfire 10.03.1 + Huawei Linux 2.6.30 / #52 IPv6**
 
 ## Mevcut özellikler
 
-- VDSL PPPoE, WAN VLAN, LAN DHCP; Auto / 1–45 dB SNR hedefi. Kullanıcı 20 dB hedefini gerçek hatta doğruladı: marj yükseldi, hız düştü.
+- VDSL PPPoE, WAN VLAN, LAN DHCP; Auto / 1–45 dB SNR hedefi. DSL WAN ayarları hat senkronunu beklemeden kaydedilir; senkron gelince PPPoE kendiliğinden başlar. Interfaces'ten WAN Restart ve Stop/Enable. Kullanıcı 20 dB hedefini gerçek hatta doğruladı: marj yükseldi, hız düştü.
 - LAN4 DSL bridge: sağlayıcı VLAN'ını modem sonlandırabilir; aşağı router yalnız PPPoE kullanabilir. Ayrı etiketli çıkış da desteklenir.
 - Ethernet WAN IPv6, DHCPv6-PD, LAN RA, IPv6 firewall; DoH ve Zapret çift yığın desteği.
 - 2.4/5 GHz Wi-Fi, hedef cihazdan etiket parolası ve RF kalibrasyonu alma.

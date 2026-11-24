@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 2026-11-25 — clean-52-candidate-20261125-r12
+
+- r11 + bu tarihteki DSL/WAN/DNS/Interfaces düzeltmeleri ile derlenmiş temiz #52 adayı (from49/from52 .bin, temiz DATA kökü, MAIN boot/tag) ve imzalı v3-ipv6-52 paket katalogu.
+- Kurulum belgelerindeki `wget` satırları `S=IP:port` + `http://$S/...` biçimine çevrildi; Markdown görüntüleyicilerinin adresleri `<...>` içine alıp kabukta `syntax error: unexpected newline` hatasına yol açması engellendi.
+- Sürüm README'sine (docs/MANUAL-INSTALL-52.md) r12 değişiklik özeti eklendi; README/INSTALL bağlantıları r12'ye güncellendi.
+- r12 uygulama değişiklikleri çalışan cihazda denendi; tam firmware flaşı, yeniden başlatma, DSL hat senkronu ve yeni DATA kurulumu bu sürüm için yapılmadı.
+
 ## 2026-11-25 — WAN Restart / Stop / Enable Interfaces'te
 
 - WAN ayar sayfasındaki Enabled kutusu kaldırıldı; WAN formu ve bekleyen değişiklikler artık açık/kapalı durumunu değiştirmiyor.

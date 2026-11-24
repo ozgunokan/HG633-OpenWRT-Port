@@ -1,6 +1,6 @@
 # Kurulum ve güncelleme
 
-[Güncel derlenmiş #52 r11 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r11)
+[Güncel derlenmiş #52 r12 dosyalarını indir](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r12)
 
 r9; boş root parolasıyla SSH/PTY, root parola bildirimi, DHCP kaydı olmayan IPv4 LAN cihazları ve yerel fe80 istemci toplama düzeltmelerini içerir. SSH temiz kurulumda açıktır. Eski r2 dosyaları değiştirilmemiştir. [Ayrıntılar](LOCAL-CLIENTS-SSH.md).
 
@@ -61,9 +61,10 @@ python -m http.server 8000 --bind 192.168.0.10
 
 ```sh
 cd /tmp
-wget http://192.168.0.10:8000/HG633-clean-DATA-root.tar.gz
-wget http://192.168.0.10:8000/hg633-sha256
-wget http://192.168.0.10:8000/install-clean-data.sh
+S=192.168.0.10:8000
+wget http://$S/HG633-clean-DATA-root.tar.gz
+wget http://$S/hg633-sha256
+wget http://$S/install-clean-data.sh
 chmod 700 hg633-sha256
 sh install-clean-data.sh HG633-clean-DATA-root.tar.gz
 ```

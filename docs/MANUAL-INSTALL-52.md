@@ -1,6 +1,14 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r9 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261122-r11). r9 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r12 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261125-r12). r12 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r12'de değişenler (r11'e göre):**
+
+- DSL WAN #52 kernel'inde çalışır (`WRONG_KERNEL_ABORT` giderildi). Save & Apply hat senkronunu beklemez: ayarlar hemen kaydedilir, Interfaces'te `WAITING_FOR_DSL` görünür, hat senkron olunca PPPoE kendiliğinden başlar.
+- Interfaces'te WAN için Restart ve Stop/Enable düğmeleri; WAN sayfasındaki Enabled kutusu kaldırıldı.
+- DoH kapalıyken modem LAN'a DNS hizmeti verir (önceden istemciler DNS'siz kalabiliyordu); DoH açılışında ilk doğrulama hatası (RETRYING) giderildi.
+- Türkçe/özel karakter girilince WAN sayfasının `Invalid JSON string` ile çökmesi giderildi; #52'de donanım hızlandırma kontrolü düzeltildi.
+- Aşağıdaki `wget` satırları, Markdown görüntüleyicilerinin adresleri `<...>` içine almasından etkilenmeyecek biçimde yazıldı.
 
 Bu kılavuz stok Huawei yazılımından temiz #52 kurulumu içindir. Kurulum betiği yoktur; aşağıdaki komutlar elle uygulanır. Stok Huawei web arayüzüne bu dosyalar yüklenmez.
 
@@ -87,17 +95,18 @@ bootm 0xc3000000
 
 ```sh
 cd /tmp
-wget -O initialize_data http://192.168.0.10:8001/initialize_data
-wget -O mkvol_root http://192.168.0.10:8001/mkvol_root
-wget -O hg633-main-flash http://192.168.0.10:8001/hg633-main-flash
-wget -O hg633-sha256 http://192.168.0.10:8001/hg633-sha256
-wget -O HG633-clean-DATA-root.tar.gz http://192.168.0.10:8001/HG633-clean-DATA-root.tar.gz
-wget -O HG633-clean-MAIN-boot.bin http://192.168.0.10:8001/HG633-clean-MAIN-boot.bin
-wget -O HG633-clean-MAIN-tag.bin http://192.168.0.10:8001/HG633-clean-MAIN-tag.bin
+S=192.168.0.10:8001
+wget -O initialize_data http://$S/initialize_data
+wget -O mkvol_root http://$S/mkvol_root
+wget -O hg633-main-flash http://$S/hg633-main-flash
+wget -O hg633-sha256 http://$S/hg633-sha256
+wget -O HG633-clean-DATA-root.tar.gz http://$S/HG633-clean-DATA-root.tar.gz
+wget -O HG633-clean-MAIN-boot.bin http://$S/HG633-clean-MAIN-boot.bin
+wget -O HG633-clean-MAIN-tag.bin http://$S/HG633-clean-MAIN-tag.bin
 chmod 700 initialize_data mkvol_root hg633-main-flash hg633-sha256
 ```
 
-URL'lerin etrafına `<` ve `>` koymayın. Bir indirme hata verirse o dosyayı indirmeden ilerlemeyin. RAM'den tekrar açılış yaparsanız `/tmp` dosyalarını yeniden indirin.
+Satırları olduğu gibi kopyalayın; IP:port `S` değişkeninde tutulduğu için Markdown görüntüleyicileri onu `<...>` içine alıp bozamaz. Bilgisayarın IP'si farklıysa yalnızca `S=` satırını değiştirin. Bir indirme hata verirse o dosyayı indirmeden ilerlemeyin. RAM'den tekrar açılış yaparsanız `/tmp` dosyalarını yeniden indirin.
 
 ## 4. Yedekle — yedek zaten tamamsa 5. adıma geç
 
