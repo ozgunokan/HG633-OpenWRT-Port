@@ -2,6 +2,14 @@
 <div class="network-tabs"><a class="active" href="<%=luci.dispatcher.build_url('admin','network','network')%>">Interfaces</a><a href="<%=luci.dispatcher.build_url('admin','network','network','devices')%>">Devices</a><a href="<%=luci.dispatcher.build_url('admin','network','network','globals')%>">Global network options</a></div>
 <div class="dashboard-head"><div><h2>Interfaces</h2><p class="page-subtitle">Addresses, delegated prefixes and traffic.</p></div><span class="badge" id="interfaces-refresh">Refreshing</span></div>
 <div id="interfaces-error" class="dashboard-error" hidden></div>
+<style>
+#interface-wan .interface-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#interface-wan .interface-actions .interface-edit{min-width:96px;text-align:center;margin:0;box-sizing:border-box}
+#interface-wan .interface-edit[data-wan-action=toggle][data-enabled="1"]{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
+#interface-wan .interface-edit[data-wan-action=toggle][data-enabled="1"]:hover{background:#a93226!important;border-color:#a93226!important}
+#interface-wan .interface-edit[data-wan-action=toggle][data-enabled="0"]{background:#1e8e3e!important;border-color:#1e8e3e!important;color:#fff!important}
+#interface-wan .interface-edit[data-wan-action=toggle][data-enabled="0"]:hover{background:#18763a!important;border-color:#18763a!important}
+</style>
 <div id="interfaces-list"><% for _,name in ipairs({'lan','wan','wan6'}) do %>
 <section class="dashboard-card interface-row" id="interface-<%=name%>"<% if name=="wan6" then %> hidden<% end %>>
  <div class="interface-identity"><strong class="interface-label"><%=name:upper()%></strong><div class="interface-icon" aria-hidden="true">&#8644;</div><div class="interface-members">Loading</div><div class="interface-device"></div></div>

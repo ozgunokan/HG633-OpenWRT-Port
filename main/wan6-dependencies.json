@@ -4,7 +4,7 @@
     "usr/lib/lua/luci/model/hg633wan6.lua": "f7f2396611befe4404049fb565dcddb54028105ba9158c5704c776d0b9c0ff62",
     "usr/lib/lua/luci/controller/hg633wan6.lua": "28787b1e8891b8657ead8cd99ef7d71bf56dd9f96666319efebb2d0d9847f300",
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "b5df1d05513ee24d98ceada78b73bddc74e66d0b0721a9d0d81d7431e50bab86",
-    "usr/lib/lua/luci/view/hg633/interfaces.htm": "d19eba3cb0db6b97b8b44007bef3a2552e022732b2789633406cf1a9c210e934",
+    "usr/lib/lua/luci/view/hg633/interfaces.htm": "a187c46ccbc588dc2e0d1cf1e61bb6c6106add043ea0649736008048a2fa817c",
     "usr/lib/lua/luci/view/hg633/wan6-settings.htm": "92af2b51d541feb2d5f7216208d4dd26c5b30233b7e134448a0b9bddd5fab4d6",
     "usr/lib/lua/luci/model/hg633doh.lua": "0bb14d1bcc3a701a05b31e92ead4bd8e4407b4941838529f187972cbfaba026f",
     "usr/lib/lua/luci/model/hg633zapret.lua": "c9f8a0db0a709eaf75b214dc2417874aabf3f07cab266d7fd860e813f3f52842",
