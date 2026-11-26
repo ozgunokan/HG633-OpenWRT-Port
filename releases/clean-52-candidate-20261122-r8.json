@@ -6,8 +6,8 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/admin/system.lua": "e681b979d2bff721e38686f5caedc02475cb968b26b0858ac1e1d330e3e15b70",
-    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "783e94f7839eeef9bfbdc5eba27a6a9dfb8d8aeff1c38de2bd894aed16e0db6f",
+    "main/payload/usr/lib/lua/luci/controller/admin/system.lua": "a35493cca431e4d48f0273f2de353c151b73c2cda7b833a1f61d3326378affa9",
+    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "e1c89eb7803e06e38a4ae3617aace2697c36f76ce0c28cfc4c67fb71a9c8f2af",
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "7e5dfea8a6402e8acd1d16141c1fc69ef60d0a340f174733b5f001f2e62b4a1e",
     "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "926f5e99e4966a01f13547dc02369017ff90e47516fe2217553ac79783981eb2",
     "main/payload/usr/sbin/hg633-finish-update": "2edc487a6ca247438a3e5dd8f6f1251e6d53050fd9ef56cd0588300e417d8528",

@@ -15,7 +15,7 @@ function offload_policy()
  if c.mode=='hardware' then local he=m.hardware_error();if he then json({error=he},400);return end end
  if require('luci.model.hg633changes').capture('offload',c,{mode=m.policy()}) then return end
  if fs.access("/tmp/hg633-network-change.lock") then json({error="Another network change is active"},409);return end
- local worked,result=pcall(m.configure,c);if not worked then json({error=(tostring(result):gsub('^[^:]*%.lua:%d+: ',''))},409);return end;json(result)
+ local worked,result=pcall(m.configure,c);if not worked then json({error=(tostring(result):gsub('[^%s;:]*%.lua:%d+: ',''))},409);return end;json(result)
 end
 function index()
  entry({"admin","network","firewall"},call("page"),_("Firewall"),30)

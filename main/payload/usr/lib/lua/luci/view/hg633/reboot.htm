@@ -1,7 +1,7 @@
 <%+header%>
 <% local d=require 'luci.dispatcher'; %>
 <div class="dashboard-page">
- <div class="dashboard-heading"><div><h2>Reboot</h2><p>Restart your HG633.</p></div></div>
+ <div class="dashboard-heading"><div><h2>Reboot / Reset</h2><p>Restart your HG633 or return it to factory defaults.</p></div></div>
  <section class="dashboard-card">
  <% if type(reboot_error)=='string' and reboot_error~='' then %><p role="alert"><%=pcdata(reboot_error)%></p><% end %>
  <% if reboot then %>
@@ -24,5 +24,27 @@
   </form>
  <% end %>
  </section>
+ <section class="dashboard-card reset-card" id="reset-card">
+  <h3>Reset to factory defaults</h3>
+  <p>Return to clean first-install defaults at 192.168.50.1. All saved passwords, SSH keys, Wi-Fi, PPPoE/VLAN, firewall, DNS and other settings, lists, logs and recovery backups are deleted. WAN, SQM, Zapret and DoH start disabled; root starts without a password. Firmware and installed packages remain.</p>
+  <p>Download a backup first from <a href="<%=d.build_url('admin','system','backup')%>">Backup / Restore</a> if you may need your settings again. There is no automatic rollback.</p>
+  <div id="reset-step1"><label for="reset-text">Type RESET SETTINGS</label> <input id="reset-text" autocomplete="off" /> <button type="button" id="reset-review" class="reset-danger">Reset to defaults</button></div>
+  <div id="reset-step2" hidden><p role="alert"><strong>The router will erase its settings and restart now.</strong> Reconnect at 192.168.50.1 with the Wi-Fi key on the device label.</p><button type="button" id="reset-apply" class="reset-danger">Yes, reset to defaults</button> <button type="button" id="reset-cancel">Cancel</button></div>
+  <p id="reset-note" role="status" hidden></p>
+ </section>
 </div>
+<style>.reset-card{margin-top:22px}.reset-card p{line-height:1.8}.reset-card input{margin:0 8px}.reset-card [hidden]{display:none!important}.reset-card .reset-danger{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}.reset-card .reset-danger:hover{background:#a93226!important}#reset-note{font-weight:600}</style>
+<script>
+(function(){'use strict';
+ var base=<% luci.http.write_json(d.build_url('admin')) %>,token=<% luci.http.write_json(d.context.urltoken.stok) %>,id=null,busy=false;
+ function el(n){return document.getElementById('reset-'+n);}
+ function note(t){el('note').textContent=t;el('note').hidden=!t;}
+ function req(path,body,cb){var x=new XMLHttpRequest();x.open('POST',base+'/'+path,true);x.timeout=30000;x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');var done=false;function fin(){if(done)return;done=true;var r;try{r=JSON.parse(x.responseText);}catch(e){}cb(r,x.status);}x.onload=x.onerror=x.ontimeout=fin;x.send(body);}
+ function step(two){el('step1').hidden=two;el('step2').hidden=!two;}
+ el('review').onclick=function(){if(busy)return;if(el('text').value!=='RESET SETTINGS'){note('Type RESET SETTINGS to continue.');return;}busy=true;note('');
+  req('hg633_settings_prepare?token='+encodeURIComponent(token)+'&kind=reset&confirmation='+encodeURIComponent(el('text').value),'',function(s,code){busy=false;if(code!==200||!s||!s.id){note(s&&s.error||'Could not prepare the reset.');return;}id=s.id;step(true);});};
+ el('cancel').onclick=function(){if(busy||!id)return;busy=true;req('hg633_settings_action','token='+encodeURIComponent(token)+'&id='+encodeURIComponent(id)+'&action=cancel',function(s,code){busy=false;id=null;step(false);note(code===200?'Reset cancelled. Nothing was changed.':(s&&s.error||'Could not cancel.'));});};
+ el('apply').onclick=function(){if(busy||!id)return;busy=true;el('apply').disabled=true;el('cancel').disabled=true;req('hg633_settings_action','token='+encodeURIComponent(token)+'&id='+encodeURIComponent(id)+'&action=apply',function(s,code){if(code!==200&&code!==0){busy=false;el('apply').disabled=false;el('cancel').disabled=false;note(s&&s.error||'Reset failed.');return;}note('Resetting to factory defaults. The router restarts now; reconnect at 192.168.50.1 with the label Wi-Fi key and set a root password.');});};
+})();
+</script>
 <%+footer%>

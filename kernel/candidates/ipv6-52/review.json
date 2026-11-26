@@ -108,8 +108,8 @@
       "sha256": "087bb0074ab1e586e7c280178bcc04f8aafcbbe3209f5a3261a5cd65711cfbf6"
     },
     "lifecycle/hg633_offload_lifecycle.ko": {
-      "bytes": 14508,
-      "sha256": "2ff73a486f0332ddfa96f10b8609a8beb9389b2a7c62ebad282cd3fc7cd9c1b7"
+      "bytes": 19384,
+      "sha256": "952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203"
     }
   },
   "source_input_sha256": {
@@ -155,7 +155,7 @@
     "hg633-ubi-stage/ubi/wl.c": "63dec66c1cd5607d4ab70b555c1c880a8cab24ae4a1e8888ed1850f4de2a5349",
     "HG633-OpenWRT-Port/components/factory-wifi/factory_ro.c": "4cd9937e9b6441ef97e95cf801aa03dda3f5147c01d8099942f0667a11281541",
     "HG633-OpenWRT-Port/components/factory-wifi/Makefile": "85ac626573a1288f9c22d384e59160fee2cf7e10e3199173a557607b7a349a50",
-    "HG633-OpenWRT-Port/components/offload/lifecycle/native.c": "71556f3054e52d6757b6d59573b3103c109b81ed6db28c10c2214b1f1bccdc13"
+    "HG633-OpenWRT-Port/components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b"
   },
   "strong_import_closure": true,
   "MAIN_maintenance_ABI_preserved": true,

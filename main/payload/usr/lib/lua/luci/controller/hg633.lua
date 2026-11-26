@@ -58,6 +58,8 @@ function snapshot()
  data.wan_device=link.logical(cfg)
  data.wan_lower_device=link.lower(cfg)
  data.wan_vlan=cfg.vlan
+ local okd,dinfo=pcall(function() return require('luci.model.hg633dnsinfo').info() end)
+ data.dns=okd and dinfo or nil
  data.wanip=link.address();if data.wanip=="" then data.wanip="-" end
  local six=require'luci.model.hg633wan6'
  local v6=type(wan.ipv6_status)=='function' and wan.ipv6_status() or {state='UNSUPPORTED_KERNEL'}
@@ -77,7 +79,7 @@ function snapshot()
  end
  local dsl_ok,dsl=pcall(function() return require('luci.model.hg633dsl').overview() end)
  data.dsl=dsl_ok and dsl or {available=false,ready=false,synchronized=false,state='Unavailable'}
- local roles={"WAN","LAN","LAN","LAN"};local interfaces={"eth0.2","eth0.3","eth0.4","eth0.5"}
+ local roles={require("nixio.fs").access("/sys/class/net/br-lan/brif/eth0.2") and "LAN" or "WAN","LAN","LAN","LAN"};local interfaces={"eth0.2","eth0.3","eth0.4","eth0.5"}
  for i=1,4 do
   -- BMSR link is latch-low: the first read clears a previous link-down indication.
   local cmd="/v/hc /v/cli/api/ecs/mdio/read_inner -v phy_addr "..i.." reg_addr 1 2>/dev/null"

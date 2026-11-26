@@ -21,6 +21,8 @@ local function acquire(wait)
  end
  return false
 end
+-- User-facing reasons: drop Lua 'file.lua:NN: ' error prefixes (nested too).
+local function plain(s) return (tostring(s or ''):gsub('[^%s;:]*%.lua:%d+: ','')) end
 local function unlock() fs.unlink(runtime..'/lock/pid');fs.rmdir(runtime..'/lock') end
 local function atomic(p,s) app.atomic(p,s) end
 local function loaded(name) return ('\n'..read('/proc/modules')):find('\n'..name..' ',1,true)~=nil end
@@ -77,20 +79,23 @@ local function stop_unlocked(reason)
  local s=read(runtime..'/context')
  if s~='' then
   local c=require('luci.model.hg633upgradejson').decode(s)
-  assert(c.lower=='eth0.2.35' and c.up_port==4097,'Unexpected saved acceleration context')
+  assert((c.lower=='eth0.2.35' or c.lower=='dsl_wan.35') and c.up_port==4097,'Unexpected saved acceleration context')
   cli('/v/cli/api/intf/setppp','ifname '..c.lower..' pppname pppoe-wan enable 0 sessionid 65535')
   cli('/v/cli/api/intf/setfwd','ifname '..c.lower..' fwd 0')
   cli('/v/cli/api/intf/setip','ifname '..c.lower..' ip 0.0.0.0')
-  cli('/v/cli/hg633/offload_up_port_set','port '..c.up_port)
+  if c.lower=='eth0.2.35' then cli('/v/cli/hg633/offload_up_port_set','port '..c.up_port) end
   if c.lan_mode then
    assert(c.lan_mode==1 or c.lan_mode==2,'Invalid saved LAN context')
-   cli('/v/cli/api/intf/setfwd','ifname eth0.5 fwd 0')
-   cli('/v/cli/api/intf/setip','ifname eth0.5 ip 0.0.0.0')
+   for _,dev in ipairs(c.lan_devs or {'eth0.5'}) do
+    assert(dev=='eth0.2' or dev=='eth0.3' or dev=='eth0.4' or dev=='eth0.5','Invalid saved LAN device')
+    cli('/v/cli/api/intf/setfwd','ifname '..dev..' fwd 0')
+    cli('/v/cli/api/intf/setip','ifname '..dev..' ip 0.0.0.0')
+   end
   end
   fs.unlink(runtime..'/context')
  end
  if loaded('hg633_offload_lifecycle') then command('rmmod hg633_offload_lifecycle') end
- fs.unlink(runtime..'/signature');atomic(runtime..'/state','DISABLED');atomic(runtime..'/reason',reason or 'Disabled')
+ fs.unlink(runtime..'/signature');atomic(runtime..'/state','DISABLED');atomic(runtime..'/reason',plain(reason or 'Disabled'))
 end
 function fence(reason)
  assert(acquire(true),'Acceleration state is changing; retry')
@@ -105,7 +110,10 @@ local function candidate(ignore_features)
  local kernel=read('/proc/version'):gsub('%s+$','');local ipv6=read('/usr/share/hg633-routing/ipv6-kernel-version'):gsub('%s+$','')
  local module=sys.exec('/usr/sbin/hg633-sha256 '..module_path):match('^(%x+)')
  assert(kernel=="Linux version 2.6.30 (dragon@dragon-virtual-machine) (gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) ) #49 SMP PREEMPT Sat Oct 24 21:19:01 +03 2026" or ipv6~='' and kernel==ipv6,'Matching offload kernel required')
- assert(kernel==ipv6 and module=='2ff73a486f0332ddfa96f10b8609a8beb9389b2a7c62ebad282cd3fc7cd9c1b7' or kernel~=ipv6 and module=='5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc','Matching native offload module required')
+ -- 2ff73a…: Ethernet/LAN4 build; b8c7b7a8…: Ethernet+DSL, LAN2+LAN4, 32 flows;
+ -- 45ea707b…: adds LAN3 (eth0.4, CFE port 10); 3bb2bd26…: also LAN1 (eth0.2,
+ -- port 8) when DSL is the uplink; 952b3681…: also UDP (vendor link refresh).
+ assert(kernel==ipv6 and (module=='2ff73a486f0332ddfa96f10b8609a8beb9389b2a7c62ebad282cd3fc7cd9c1b7' or module=='b8c7b7a8ad23da39261b2718805aaa5f6727f038a5be90c3c98befe8598b2476' or module=='45ea707b848766d91c1f45739c334f9b969c9c8f8e193c2e93fd2243bf4a74ff' or (module=='3bb2bd2660cd92efd468291caa6c91bb617cd10143f28fb4f47aae1b1dfec326' or module=='952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203')) or kernel~=ipv6 and module=='5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc','Matching native offload module required')
  assert(not fs.access('/tmp/hg633-network-change.lock') and not fs.access('/tmp/hg633-firewall-kernel.lock'),'Network transaction is active')
  assert((tonumber(read(runtime..'/not-before')) or 0)<=app.now(),'Network state is settling')
  if not ignore_features then
@@ -113,17 +121,38 @@ local function candidate(ignore_features)
   assert(require('luci.model.hg633zapret').read().enabled=='0','Zapret needs the netfilter packet path')
  end
  local w=require('luci.model.hg633wan').read();local c=lan.read()
- assert(w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Only the qualified Ethernet PPPoE/VLAN35 path is enabled')
+ assert(w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Hardware path needs PPPoE on VLAN 35 (Ethernet or DSL)')
+ local dsl=w.uplink=='dsl'
+ -- DSL needs the rebuilt module (WAN port/rule parameters).
+ if dsl then assert(module=='b8c7b7a8ad23da39261b2718805aaa5f6727f038a5be90c3c98befe8598b2476' or module=='45ea707b848766d91c1f45739c334f9b969c9c8f8e193c2e93fd2243bf4a74ff' or (module=='3bb2bd2660cd92efd468291caa6c91bb617cd10143f28fb4f47aae1b1dfec326' or module=='952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203'),'DSL hardware path needs the updated acceleration module') end
+ local want=dsl and 'dsl_wan.35' or 'eth0.2.35'
  assert(read('/tmp/hg633-routing/wan.state'):match('^CONNECTED'),'WAN is not connected')
- local lower=read('/tmp/hg633-wan-lowerdev'):gsub('%s+$','');assert(lower=='eth0.2.35','WAN lower device changed')
+ local lower=read('/tmp/hg633-wan-lowerdev'):gsub('%s+$','');assert(lower==want,'WAN lower device changed')
  local ip=sys.exec('ifconfig pppoe-wan'):match('inet addr:([%d%.]+)');assert(lan.ipnum(ip),'WAN address missing')
- local sid=read('/proc/net/pppoe'):match('(%x+)%s+[%x:]+%s+eth0%.2%.35')
+ local sid=read('/proc/net/pppoe'):match('(%x+)%s+[%x:]+%s+'..want:gsub('%.','%%.'))
  assert(sid and tonumber(sid,16)>0 and tonumber(sid,16)<65535,'PPP session missing')
  local n=tonumber(sid,16);local session=(n%256)*256+math.floor(n/256)
  assert(lan.validate(c));local net=lan.subnet(c);local mask=lan.ipnum(c.netmask);assert(net and mask)
  local function index(dev) return assert(tonumber(read('/sys/class/net/'..dev..'/ifindex')),'Interface absent: '..dev) end
- local value={lower=lower,ip=ip,wan_ip=lan.ipnum(ip),session=session,net=net,mask=mask,lan1=index('eth0.3'),lan2=index('eth0.5'),port1=9,port2=11,cpu_lan_mask=2560,wan=index('pppoe-wan'),up_port=4097}
- value.lan1=index('eth0.5');value.lan2=value.lan1;value.port1=11;value.port2=11;value.lan_mode=1;value.lan_ip=c.ip
+ local value={lower=lower,ip=ip,wan_ip=lan.ipnum(ip),session=session,net=net,mask=mask,lan1=index('eth0.3'),lan2=index('eth0.5'),port1=9,port2=11,cpu_lan_mask=2560,wan=index('pppoe-wan'),up_port=4097,dsl=dsl}
+ -- LAN2 (eth0.3, CFE port 9) + LAN4 (eth0.5, port 11). Wi-Fi is not in the
+ -- CFE switch path and stays on the CPU.
+ value.lan1=index('eth0.3');value.port1=9;value.lan2=index('eth0.5');value.port2=11;value.lan_devs={'eth0.3','eth0.5'}
+ -- LAN3 (eth0.4, port 10) joins only once hg633-lan3-start committed it to
+ -- br-lan; its bridged-LAN CPU rule fid is recorded there. The recovery
+ -- address rule on port 10 is not touched.
+ if (module=='45ea707b848766d91c1f45739c334f9b969c9c8f8e193c2e93fd2243bf4a74ff' or (module=='3bb2bd2660cd92efd468291caa6c91bb617cd10143f28fb4f47aae1b1dfec326' or module=='952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203')) and fs.access('/sys/class/net/br-lan/brif/eth0.4') and fs.access('/tmp/hg633-lan3/committed') then
+  local fid=tonumber(read('/tmp/hg633-lan3/fid'):match('^(%d+)%s*$') or '')
+  if fid and fid>=2 and fid<=383 then value.lan3=index('eth0.4');value.lan3_fid=fid;value.lan_devs[#value.lan_devs+1]='eth0.4' end
+ end
+ -- LAN1 (eth0.2, port 8) is a LAN port only while DSL is the uplink and
+ -- hg633wan has bridged it (owned CPU rule fid under /tmp/hg633-lan1).
+ if dsl and (module=='3bb2bd2660cd92efd468291caa6c91bb617cd10143f28fb4f47aae1b1dfec326' or module=='952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203') and fs.access('/sys/class/net/br-lan/brif/eth0.2') and fs.access('/tmp/hg633-lan1/joined') then
+  local fid=tonumber(read('/tmp/hg633-lan1/fid'):match('^(%d+)%s*$') or '')
+  if fid and fid>=2 and fid<=383 and fid~=value.lan3_fid then value.lan4=index('eth0.2');value.lan4_fid=fid;value.lan_devs[#value.lan_devs+1]='eth0.2' end
+ end
+ value.udp=module=='952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203' or nil
+ value.lan_mode=1;value.lan_ip=c.ip
  return value
 end
 function refresh()
@@ -140,17 +169,20 @@ function refresh()
    assert(tonumber(up:match('alias%(port%s*%)%s*=%s*(%x+)') or '',16)==c.up_port,'Unexpected WAN uplink bitmap')
    atomic(runtime..'/context',require('luci.model.hg633upgradejson').encode(c))
    if c.lan_mode then
-    local before=cli('/v/cli/debug/app/res/dump_intf','ifname eth0.5')
-    assert(before:match('fwd mode%s+0') and before:match('IPv4 addr%s+0%.0%.0%.0'),'LAN context already owned')
-    cli('/v/cli/api/intf/setip','ifname eth0.5 ip '..c.lan_ip)
-    cli('/v/cli/api/intf/setfwd','ifname eth0.5 fwd '..c.lan_mode)
+    for _,dev in ipairs(c.lan_devs) do
+     local before=cli('/v/cli/debug/app/res/dump_intf','ifname '..dev)
+     assert(before:match('fwd mode%s+0') and before:match('IPv4 addr%s+0%.0%.0%.0'),'LAN context already owned: '..dev)
+     cli('/v/cli/api/intf/setip','ifname '..dev..' ip '..c.lan_ip)
+     cli('/v/cli/api/intf/setfwd','ifname '..dev..' fwd '..c.lan_mode)
+    end
    end
-   command('insmod '..module_path..' lan_net='..c.net..' lan_mask='..c.mask..' lan_if1='..c.lan1..' lan_if2='..c.lan2..' lan_port1='..c.port1..' lan_port2='..c.port2..' cpu_lan_mask='..c.cpu_lan_mask..' wan_ip='..c.wan_ip..' vlan=35')
+   command('insmod '..module_path..' lan_net='..c.net..' lan_mask='..c.mask..' lan_if1='..c.lan1..' lan_if2='..c.lan2..' lan_port1='..c.port1..' lan_port2='..c.port2..' cpu_lan_mask='..c.cpu_lan_mask..' wan_ip='..c.wan_ip..' vlan=35'..(c.lan3 and ' lan_if3='..c.lan3..' lan_port3=10 lan3_cpu_fid='..c.lan3_fid or '') ..(c.udp and ' udp_enable=1' or '')..(c.lan4 and ' lan_if4='..c.lan4..' lan_port4=8 lan4_cpu_fid='..c.lan4_fid or '')..(c.dsl and ' wan_port_mask=1 tag_mode=1 wan_rule=671090753' or ''))
    command('insmod /vendor/modules/hi_kcfe_lrn_napt.ko')
    cli('/v/cli/debug/app/res/setcap','srvname napt cap 0');assert(cap()==0)
    -- SDK creates the SNAT L3 object only when this is already an uplink.
    -- Setting the bitmap after setip/setfwd leaves only a downlink HW handle.
-   cli('/v/cli/hg633/offload_up_port_set','port 4353')
+   -- xDSL port 0 is already an uplink (bitmap 0x1001); Ethernet adds port 8.
+   if not c.dsl then cli('/v/cli/hg633/offload_up_port_set','port 4353') end
    cli('/v/cli/api/intf/setppp','ifname '..c.lower..' pppname pppoe-wan enable 1 sessionid '..c.session)
    cli('/v/cli/api/intf/setip','ifname '..c.lower..' ip '..c.ip)
    cli('/v/cli/api/intf/setfwd','ifname '..c.lower..' fwd 1')
@@ -161,16 +193,16 @@ function refresh()
    atomic(runtime..'/signature',signature)
   else assert(fs.writefile(parameter,'1\n'),'Native heartbeat failed') end
   assert(read('/proc/hg633_offload_lifecycle'):match('active=1\n'),'Native acceleration inactive')
-  atomic(runtime..'/state','ACTIVE');atomic(runtime..'/reason','LAN4 IPv4 SNAT TCP hardware path; LAN2, Wi-Fi and other traffic use CPU')
+  atomic(runtime..'/state','ACTIVE');atomic(runtime..'/reason',((c.lan4 and 'LAN1+' or '')..(c.lan3 and 'LAN2+LAN3+LAN4' or 'LAN2+LAN4'))..' IPv4 SNAT '..(c.udp and 'TCP/UDP' or 'TCP')..' hardware path ('..(c.dsl and 'DSL' or 'Ethernet')..' WAN); Wi-Fi'..(c.lan3 and '' or ', LAN3')..' and other traffic use CPU')
  end)
  if not ok then
   local closed,err=pcall(stop_unlocked,'Activation failed')
-  atomic(runtime..'/state',closed and 'DISABLED' or 'RECOVERY_FAILED');atomic(runtime..'/reason',tostring(why)..(closed and '' or '; '..tostring(err)))
+  atomic(runtime..'/state',closed and 'DISABLED' or 'RECOVERY_FAILED');atomic(runtime..'/reason',plain(tostring(why)..(closed and '' or '; '..tostring(err))))
  end
  unlock()
 end
 function snapshot()
- return {generation=tonumber(read(runtime..'/generation')) or 0,mode=policy(),state=read(runtime..'/state')~='' and read(runtime..'/state') or 'DISABLED',reason=read(runtime..'/reason'),native=read('/proc/hg633_offload_lifecycle'),rps=read('/proc/sys/net/core/hg633_wan_rx_cpu0'),learner_loaded=loaded('hi_kcfe_lrn_napt'),hardware_blocked=hardware_error() or ''}
+ return {generation=tonumber(read(runtime..'/generation')) or 0,mode=policy(),state=read(runtime..'/state')~='' and read(runtime..'/state') or 'DISABLED',reason=plain(read(runtime..'/reason')),native=read('/proc/hg633_offload_lifecycle'),rps=read('/proc/sys/net/core/hg633_wan_rx_cpu0'),learner_loaded=loaded('hi_kcfe_lrn_napt'),hardware_blocked=hardware_error() or ''}
 end
 function cfe_snapshot(name)
  assert(name=='eth0.2.35' or name=='eth0.3' or name=='eth0.4' or name=='eth0.5','Unsupported CFE diagnostic interface')
@@ -187,13 +219,13 @@ function validate(c)
 end
 function encode(c) assert(validate(c));return "config offload 'main'\n\toption mode '"..c.mode.."'\n" end
 -- Reasons the explicit hardware mode cannot be selected now. The native
--- path is qualified only for Ethernet WAN PPPoE on VLAN 35 (eth0.2.35).
+-- path supports PPPoE on VLAN 35 over Ethernet (eth0.2.35) or DSL (dsl_wan.35).
 function hardware_blockers()
  local out={}
  if require('luci.model.hg633sqm').read().enabled~='0' then out[#out+1]='SQM is enabled' end
  if require('luci.model.hg633zapret').read().enabled~='0' then out[#out+1]='Zapret is enabled' end
  local w=require('luci.model.hg633wan').read()
- if not (w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35') then out[#out+1]='WAN is not Ethernet PPPoE with VLAN 35 (hardware path is not available on DSL or other WAN types)' end
+ if not (w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35') then out[#out+1]='WAN is not PPPoE with VLAN 35 (Ethernet or DSL)' end
  return out
 end
 function hardware_error()

@@ -22,9 +22,9 @@
     "hg633_status": 0.481
   },
   "source_sha256": {
-    "main/payload/usr/lib/lua/luci/model/hg633dsl.lua": "6b593f98ce1b51edd4296eb3d89cb187be1043d8f80f1184e1d3120c4a9c4f05",
+    "main/payload/usr/lib/lua/luci/model/hg633dsl.lua": "c034a99dd1af03dc3e2d47bc450a04f023157e94c85dad50af7b752188da0baa",
     "main/payload/usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
-    "main/payload/usr/lib/lua/luci/controller/hg633.lua": "7d06b9e567d1a431b796bf7c7c5017c4a856191a26446884060f3bb5b297c364",
-    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "128da6ce5ebb2a7ccf9f98965775fb0846beb9a13b68d504c7f0c539c77a6f82"
+    "main/payload/usr/lib/lua/luci/controller/hg633.lua": "3e1e73d2e11ae7de255d5cc30dc02d92a3fbe4a77fb73faf5db5541e3af57027",
+    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258"
   }
 }

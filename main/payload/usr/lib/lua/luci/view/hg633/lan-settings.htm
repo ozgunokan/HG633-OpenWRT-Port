@@ -8,7 +8,7 @@
 <section class="dashboard-card"><div class="card-head"><h3>LAN address</h3></div>
 <% for _,f in ipairs({{"ip","IPv4 address"},{"netmask","IPv4 netmask"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="15" /></div><% end %>
 <p class="lan-help">Address changes disconnect LAN clients. Use the shared LAN recovery address at <a href="http://192.168.0.100/cgi-bin/luci/">192.168.0.100</a> before applying an address change.</p>
-<p class="lan-help">WAN remains on LAN1. LAN2, LAN3 and LAN4 share the LAN subnet and DHCP service.</p>
+<p class="lan-help">With Ethernet WAN, LAN1 is the WAN port and LAN2, LAN3 and LAN4 share the LAN subnet and DHCP service. With DSL WAN, LAN1 is also a LAN port.</p>
 </section></div>
 <div class="lan-panel" id="lan-dhcp-panel" hidden><section class="dashboard-card"><div class="card-head"><h3>DHCP server</h3><label class="lan-toggle"><input type="checkbox" id="lan-dhcp"<% if settings.dhcp=="1" then %> checked<% end %> /> Enabled</label></div>
 <% for _,f in ipairs({{"start","First client address"},{"stop","Last client address"},{"lease","Lease time (seconds)"},{"dns","DNS servers"}}) do %><div class="lan-field"><label for="lan-<%=f[1]%>"><%=f[2]%></label><input id="lan-<%=f[1]%>" name="<%=f[1]%>" value="<%=pcdata(settings[f[1]])%>" required maxlength="64" /></div><% end %>

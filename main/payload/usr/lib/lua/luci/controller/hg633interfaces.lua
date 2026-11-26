@@ -81,6 +81,8 @@ function data()
  interfaces[1].prefixes=connected and v6.lan and #interfaces[1].ipv6>0 and {cidr(v6.lan.prefix)} or {}
  interfaces[2].connected6=connected
  for k,value in pairs(dns)do interfaces[2][k]=value end
+ local okd,dinfo=pcall(function() return require('luci.model.hg633dnsinfo').info() end)
+ if okd then interfaces[2].dnsinfo=dinfo end
  local w6={name='wan6',device=link.logical(),protocol='DHCPv6 client',state=wcfg.ipv6=='1' and v6.state or 'DISABLED',role='IPv6 on WAN',editable=true,carrier=wan_carrier,ipv6=interfaces[2].ipv6,gateway6=interfaces[2].gateway6,connected6=connected,dns4=dns.dns4,dns4_label=dns.dns4_label,dns6=dns.dns6,dns6_label=dns.dns6_label,prefixes={},mac=interfaces[2].mac,uptime=interfaces[2].uptime}
  for _,p in ipairs(v6.delegated_prefixes or {})do w6.prefixes[#w6.prefixes+1]=cidr(p.text) end
  table.insert(interfaces,3,w6)

@@ -56,22 +56,41 @@ function parse(reports)
   if line and (not sync or v=='-512' or v=='1023' or v=='32767' or v=='65535' or v=='4294967295') then return 'Unavailable' end
   return v
  end
+ -- Vendor tools print 32-bit counters as signed ints; show them unsigned.
+ local function counter(id,v)
+  if id~='status' and type(v)=='string' and v:match('^%-%d+$') then local n=tonumber(v);if n and n<0 and n>=-2147483648 then return string.format('%.0f',n+4294967296) end end
+  return v
+ end
+ -- SNRMpb: per-band 16-bit values printed /10, unit 1/256 dB (upstream bands
+ -- wrap negative). Decoded bands match the overall SNR margin. Near-zero
+ -- entries are bands not used by the profile.
+ local function bands(v)
+  if type(v)~='string' or v=='Unavailable' then return v end
+  local out={}
+  for t in v:gmatch('%S+') do local x=tonumber(t)
+   if not x then return v end
+   local raw=math.floor(x*10+0.5);if raw<0 then raw=raw+65536 end
+   local db=raw/2560;out[#out+1]=db<0.5 and '-' or string.format('%.1f',db)
+  end
+  return table.concat(out,' / ')
+ end
  local function group(title,description)
   local g={title=title,description=description,rows={}};d.groups[#d.groups+1]=g;return g
  end
  local function row(g,label,id,key,important,line,unit)
-  use(id,key);g.rows[#g.rows+1]={label=label,value=clean(get(id,key),line),important=important or false,unit=unit or '',source=id..': '..key}
+  use(id,key);g.rows[#g.rows+1]={label=label,value=counter(id,clean(get(id,key),line)),important=important or false,unit=unit or '',source=id..': '..key}
  end
  local function pair(g,label,id,ds,us,important,line,unit,optional)
   local function display(key)
    local v=clean(get(id,key),line);local n=tonumber(v)
    if optional and (not n or n~=n or n<0 or n>=1023) then return 'Unavailable' end
    if unit=='dB' then return n and string.format('%.1f',n/10) or 'Unavailable' end
-   return v
+   if unit=='band dB' then return bands(v) end
+   return counter(id,v)
   end
   use(id,ds);use(id,us);local down,up=display(ds),display(us)
   if optional and down=='Unavailable' and up=='Unavailable' then return end
-  g.rows[#g.rows+1]={label=label,down=down,up=up,important=important or false,unit=unit or '',source=id..': '..ds..' / '..us}
+  g.rows[#g.rows+1]={label=label,down=down,up=up,important=important or false,unit=unit=='band dB' and 'dB' or unit or '',source=id..': '..ds..' / '..us}
  end
  local g=group('1. Connection and line quality','Downstream is DSLAM to router; upstream is router to DSLAM. Physical readings require ShowTime.')
  row(g,'DSL line state','status','state',true)
@@ -103,7 +122,7 @@ function parse(reports)
  pair(g,'Trellis','status','Downstream Trellis','Upstream Trellis',false,true)
  pair(g,'Line coding','status','Downstream line coding','Upstream line coding',false,true)
  pair(g,'Actual SNR mode','status','Downstream Actual SNRMode','Upstream Actual SNRMode',false,true)
- pair(g,'SNR margin per band','status','Downstream SNRMpb','Upstream SNRMpb',false,true,'driver dB')
+ pair(g,'SNR margin per band','status','Downstream SNRMpb','Upstream SNRMpb',false,true,'band dB')
  row(g,'Local vendor ID','status','AturVendor');row(g,'Local country code','status','AturCountry')
  row(g,'Remote DSLAM vendor ID','status','AtucVendor',false,true);row(g,'Remote country code','status','AtucCountry',false,true)
  local traffic=group('4. PTM, ATM and internal Ethernet','Transport counters come from the DSL processor. They do not represent your separate Ethernet WAN.')

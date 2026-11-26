@@ -15,7 +15,13 @@ function index()
  entry({'admin','hg633_firmware_status'},call('status')).leaf=true
  entry({'admin','hg633_firmware_action'},call('action')).leaf=true
 end
-function status() json(m.status()) end
+-- Optional factory reset after a kept update: flagged in the transaction
+-- directory (moves to previous/ on commit) and run by hg633-firmware --watch.
+local function resetflag(s)
+ for _,dir in ipairs({m.pending(),m.base()..'/previous'}) do if s.id and fs.readfile(dir..'/factory-reset')==s.id then return true end end
+ return false
+end
+function status() local s=m.status();s.factory_reset=resetflag(s);json(s) end
 function upload()
  if not post(true) then json({error='Authenticated POST required'},403);return end
  if not m.available() then json({error='Maintenance bootstrap must be installed before kernel firmware updates'},409);return end
@@ -44,10 +50,12 @@ function action()
   assert(fs.access(m.pending()) and m.journal().id==id,'Wrong firmware transaction')
   if action=='apply' or action=='cancel' then
    assert(m.state()=='PREPARED' and fs.readfile(m.pending()..'/owner')==ctx().authsession,'No owned verified firmware is ready')
-   if action=='cancel' then m.cancel() else m.state('QUEUED');assert(sys.call('lua /usr/sbin/hg633-firmware --apply-staged > /tmp/hg633-firmware-worker.log 2>&1 </dev/null &')==0) end
+   if action=='cancel' then m.cancel() else
+    if http.formvalue('reset')=='1' then app.atomic(m.pending()..'/factory-reset',id) else fs.unlink(m.pending()..'/factory-reset') end
+    m.state('QUEUED');assert(sys.call('lua /usr/sbin/hg633-firmware --apply-staged > /tmp/hg633-firmware-worker.log 2>&1 </dev/null &')==0) end
   elseif action=='confirm' then m.commit(id)
   elseif action=='revert' then assert(m.state()=='AWAITING_CONFIRMATION');app.atomic(m.pending()..'/revert',id)
   else error('Unknown firmware action') end
  end)
- if not ok then json({error=tostring(err)},409) else json(m.status()) end
+ if not ok then json({error=tostring(err)},409) else local s=m.status();s.factory_reset=resetflag(s);json(s) end
 end

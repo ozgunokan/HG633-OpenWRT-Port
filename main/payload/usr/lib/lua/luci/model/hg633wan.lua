@@ -87,6 +87,51 @@ function write(path,c)
  lan.atomic(path,table.concat(out,"\n").."\n")
 end
 local function run(cmd) assert(sys.call(cmd)==0,"WAN operation failed") end
+-- With a DSL uplink the Ethernet WAN jack (LAN1, eth0.2, CFE port 8) joins
+-- br-lan. Like hg633-lan3-start for port 10, a port-8 CPU rule for the bridge
+-- MAC is owned under /tmp/hg633-lan1; an Ethernet uplink detaches it again.
+local lan1dir="/tmp/hg633-lan1"
+local function lan1cfe(args)
+ local out=sys.exec("/v/hc /v/cli/"..args.." 2>&1")
+ assert(not out:find("ERROR CODE",1,true) and not out:find("invalid filepath",1,true),"LAN1 CFE command failed")
+ return out
+end
+local function brmac() return (fs.readfile("/sys/class/net/br-lan/address") or ""):gsub("%s","") end
+function lan1_detach()
+ if not fs.access(lan1dir.."/fid") then assert(not fs.access("/sys/class/net/eth0.2/brport"),"WAN is still bridged");return end
+ if fs.access("/sys/class/net/br-lan/brif/eth0.2") then run("/usr/sbin/brctl delif br-lan eth0.2") end
+ run("ifconfig eth0.2 0.0.0.0 up")
+ local fid=tonumber(fs.readfile(lan1dir.."/fid") or "")
+ if fid then lan1cfe("hg633/local_cpu_delete -v fid "..fid) end
+ fs.unlink(lan1dir.."/joined");fs.unlink(lan1dir.."/fid")
+end
+function lan1_attach()
+ if fs.access(lan1dir.."/joined") then assert(fs.access("/sys/class/net/br-lan/brif/eth0.2"),"LAN1 bridge membership lost");return end
+ assert(not fs.access("/sys/class/net/eth0.2/brport") and not fs.access(lan1dir.."/fid"),"LAN1 is owned by another configuration")
+ -- Remove a leftover Ethernet WAN VLAN child before eth0.2 becomes a bridge port.
+ local owned=(fs.readfile("/tmp/hg633-wan-owned-vlan") or ""):gsub("%s","")
+ if owned:match("^eth0%.2%.%d+$") then
+  if fs.access("/sys/class/net/"..owned) then
+   run("ifconfig "..owned.." down")
+   if fs.access("/proc/net/vlan/"..owned) then run("vconfig rem "..owned) else lan1cfe("api/intf/delete -v ifname "..owned) end
+  end
+  fs.unlink("/tmp/hg633-wan-owned-vlan");fs.unlink("/tmp/hg633-wan-vlan-kind")
+ end
+ local mac=brmac();assert(mac:match("^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$"),"LAN bridge MAC unavailable")
+ fs.mkdir(lan1dir,700)
+ -- eth0.2's lower MAC must not replace the live bridge/next-hop MAC.
+ run("ifconfig br-lan hw ether "..mac)
+ local out=lan1cfe("hg633/local_cpu_set -v mask 9 igr 256 dmac "..mac.." fwd 1 priority 7 srvc_name normal")
+ local fid=tonumber(out:match("alias%(fid%s*%)%s*=%s*(%x+)") or "",16)
+ assert(fid and fid>=2 and fid<=383,"LAN1 flow id invalid")
+ lan.atomic(lan1dir.."/fid",tostring(fid))
+ local ok,err=pcall(function()
+  run("ifconfig eth0.2 0.0.0.0 up");run("/usr/sbin/brctl addif br-lan eth0.2")
+  assert(brmac()==mac,"LAN bridge MAC changed")
+ end)
+ if not ok then pcall(lan1_detach);error(err,0) end
+ lan.atomic(lan1dir.."/joined","1")
+end
 local function uptime() return tonumber(sys.exec("cut -d. -f1 /proc/uptime")) or 0 end
 local function cmdline(pid) return fs.readfile("/proc/"..pid.."/cmdline") or "" end
 local function owned(pid)
@@ -176,7 +221,7 @@ function program(c)
  require('luci.model.hg633offload').before_change('WAN settings changed')
  assert(validate(c))
  assert(lan.recovery_ready(),"Recovery address is unavailable")
- assert(not fs.access("/sys/class/net/eth0.2/brport"),"WAN is still bridged")
+ if c.uplink~="dsl" then lan1_detach() end
  -- Load and validate capabilities before disturbing the current protocol.
  link.ensure(c)
  if c.protocol=="bridge" and c.enabled=="1" then require("luci.model.hg633wanbridge").preflight(c)end
@@ -189,6 +234,7 @@ function program(c)
  lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)
  require("luci.model.hg633wanbridge").stop()
  run("ifconfig eth0.2 0.0.0.0 up")
+ if c.uplink=="dsl" then lan1_attach() end
  if c.uplink=="dsl" and c.enabled=="1" and not require("luci.model.hg633dslwan").ready(c) then
   -- DSL training can take minutes or the line may be unplugged. Keep these
   -- settings active now; a background watcher finishes once DSL is ShowTime.

@@ -12,6 +12,11 @@ local root='/tmp/hg633-leds'
 local pins={power=90,dsl=89,internet=88,wlan=79,lan=84,usb=86}
 local order={'power','dsl','internet','wlan','lan','usb'}
 local levels={};local lastlinks=false;local tick=0
+-- Internet activity blink: the WAN lower device (dsl_wan.35 / eth0.2[.vid])
+-- counts hardware-forwarded traffic too, unlike pppoe-wan. Sampled every
+-- 125 ms; while bytes move the LED toggles, otherwise it follows status.
+local blink={on=false,dev=nil,last=nil,active=false,phase=true,idle=0}
+local BLINK_BYTES=256
 local function read(path) return fs.readfile(path) or '' end
 local function atomic(path,text)
  local f=assert(nx.open(path..'.new','w',600));assert(f:writeall(text));f:close();assert(fs.rename(path..'.new',path))
@@ -100,10 +105,15 @@ local function refresh()
  local radio,wlan_reason=policy.safe(wlan_live)
  local delegated=dsl_owned()
  local states={power=true,dsl=false,internet=internet,wlan=radio,lan=lastlinks,usb=policy.safe(usb)}
+ blink.on=internet
+ local okc,wcfg=pcall(wanmodel.read);local okd,lower=pcall(function() return okc and wanlink.lower(wcfg) end)
+ blink.dev=okd and type(lower)=='string' and lower:match('^[%w_.%-]+$') and lower or nil
  local wc=wanmodel.read();if wc.uplink=='dsl' and not delegated then local line=require('luci.model.hg633dslwan').line();states.dsl=line=='ShowTime' or ((line=='Training' or line=='Hankshake' or line=='Handshake' or line=='NoSignal') and tick%2==0) end
  local rows={'HG633_FRONT_PANEL_LED_STATE','DSL_FIELD_OWNER_V1'}
  for _,name in ipairs(order) do
-  local ok,result=pcall(policy.drive,name,states[name],delegated,levels,function(n,on) led(n,on,true) end,reconcile)
+  local ok,result
+  if name=='internet' and blink.active and states.internet then ok,result=true,'activity'
+  else ok,result=pcall(policy.drive,name,states[name],delegated,levels,function(n,on) led(n,on,true) end,reconcile) end
   rows[#rows+1]=name..' gpio='..pins[name]..' state='..(ok and result or 'error')..' readback='..tostring(levels[name] or 'unowned')
   if not ok then rows[#rows+1]=name..'_error='..tostring(result) end
  end
@@ -114,10 +124,41 @@ end
 if arg[1]=='--status' then io.write(read(root..'/state'));os.exit(0) end
 assert(arg[1]=='--watch','Usage: hg633-leds --watch | --status')
 fs.mkdir(root,700)
-local previous
+local function counter(dev)
+ local rx=tonumber((read('/sys/class/net/'..dev..'/statistics/rx_bytes'):gsub('%s','')))
+ local tx=tonumber((read('/sys/class/net/'..dev..'/statistics/tx_bytes'):gsub('%s','')))
+ return rx and tx and rx+tx or nil
+end
+-- Write-only fast path for blinking; refresh() still reconciles with readback.
+local function fastled(on)
+ local level=on and 0 or 1
+ if levels.internet==level then return end
+ local out=sys.exec('/v/hc /v/cli/hg633/leds/write -v gpio '..pins.internet..' level '..level..' 2>/dev/null')
+ if not out:find('ERROR CODE',1,true) then levels.internet=level end
+end
+local function activity()
+ if not (blink.on and blink.dev) then
+  if blink.active then blink.active=false end
+  blink.last=nil;return
+ end
+ local b=counter(blink.dev)
+ local moved=b and blink.last and b>blink.last and b-blink.last>=BLINK_BYTES
+ blink.last=b
+ if moved then blink.active=true;blink.idle=0;blink.phase=not blink.phase;fastled(blink.phase)
+ elseif blink.active then
+  blink.idle=blink.idle+1
+  if blink.idle>=2 then blink.active=false;blink.phase=true;fastled(true) end
+ end
+end
+local previous;local sub=0
 while true do
- local ok,err=pcall(refresh)
- if not ok and tostring(err)~=previous then io.stderr:write(tostring(err)..'\n');io.stderr:flush() end
- previous=not ok and tostring(err) or nil
- nx.nanosleep(1,0)
+ if sub%8==0 then
+  local ok,err=pcall(refresh)
+  if not ok and tostring(err)~=previous then io.stderr:write(tostring(err)..'\n');io.stderr:flush() end
+  previous=not ok and tostring(err) or nil
+ end
+ local ok,err=pcall(activity)
+ if not ok then blink.active=false end
+ sub=sub+1
+ nx.nanosleep(0,125000000)
 end

@@ -24,7 +24,7 @@ function index()
  if require('nixio.fs').access('/usr/lib/lua/luci/view/hg633/update.htm')then firmware_view='hg633/update'end
  entry({"admin", "system", "flashops"}, template(firmware_view), _("Firmware updates"), 70)
  entry({"admin", "system", "applications"}, template("hg633/upgrade"), _("Application updates"), 71)
- entry({"admin", "system", "reboot"}, call("action_reboot"), _("Reboot"), 90)
+ entry({"admin", "system", "reboot"}, call("action_reboot"), _("Reboot / Reset"), 90)
 end
 
 
