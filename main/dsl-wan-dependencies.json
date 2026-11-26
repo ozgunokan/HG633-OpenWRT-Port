@@ -10,7 +10,7 @@
     "usr/lib/lua/luci/controller/hg633.lua": "c5f9154be49c088ef980733e5ad56ec578bba6d18501db42d4d41f80c337dc60",
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "29f2b4aa4f2ae5701adffb1e35b721f9b22d87e10083bfdc238b9604024e0580",
     "usr/lib/lua/luci/view/hg633/overview.htm": "cca46d3de08ca50e082461c5d32534f7bb67bd2f5bad7def6dd20fbaa320c518",
-    "usr/lib/lua/luci/model/hg633offload.lua": "64a075cf091692d370b14cf2b59796e3a1e05fe3a2c94acc0595b14c97526aa5",
+    "usr/lib/lua/luci/model/hg633offload.lua": "fbc8e33b3bcfdca4d55887f17dab9071be1496870767f89426b88c946be26bb7",
     "usr/sbin/hg633-wan-apply": "17917060262a4a184c3069de5fd73ac69bafbd6175ccd816ee469cc6a5da17ed",
     "usr/sbin/hg633-leds": "883730f505fb1aceb2456d0e06a709a7cf251dfae7aa9876994c5a4aae73ed5d",
     "usr/share/hg633-dsl-runtime/exec.sh": "60d2c436ff56846349f59994b09921176908e7020cca5f317596e233cf022b30",
@@ -95,7 +95,7 @@
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "52bbe42a905cd0bf5f8d3070bf68164f2efd0a4e7d38489037e3b6081d3fa5e7",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
-    "www/luci-static/hg633-modern/changes.js": "a1ae09bf944221951f12ddafdc8980fd22403e901acaefb380fad3f87e3c6039"
+    "www/luci-static/hg633-modern/changes.js": "7ed20bed6a865ab4fa89ee03994d4cdc13192078f1ae923d3c2bb4cf87162994"
   },
   "real_line_router_https_verified": true,
   "real_wifi_client_https_via_temporary_dsl_nat_verified": true,

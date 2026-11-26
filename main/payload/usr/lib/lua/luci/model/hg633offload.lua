@@ -170,7 +170,7 @@ function refresh()
  unlock()
 end
 function snapshot()
- return {generation=tonumber(read(runtime..'/generation')) or 0,mode=policy(),state=read(runtime..'/state')~='' and read(runtime..'/state') or 'DISABLED',reason=read(runtime..'/reason'),native=read('/proc/hg633_offload_lifecycle'),rps=read('/proc/sys/net/core/hg633_wan_rx_cpu0'),learner_loaded=loaded('hi_kcfe_lrn_napt')}
+ return {generation=tonumber(read(runtime..'/generation')) or 0,mode=policy(),state=read(runtime..'/state')~='' and read(runtime..'/state') or 'DISABLED',reason=read(runtime..'/reason'),native=read('/proc/hg633_offload_lifecycle'),rps=read('/proc/sys/net/core/hg633_wan_rx_cpu0'),learner_loaded=loaded('hi_kcfe_lrn_napt'),hardware_blocked=hardware_error() or ''}
 end
 function cfe_snapshot(name)
  assert(name=='eth0.2.35' or name=='eth0.3' or name=='eth0.4' or name=='eth0.5','Unsupported CFE diagnostic interface')
@@ -186,11 +186,23 @@ function validate(c)
  return true
 end
 function encode(c) assert(validate(c));return "config offload 'main'\n\toption mode '"..c.mode.."'\n" end
+-- Reasons the explicit hardware mode cannot be selected now. The native
+-- path is qualified only for Ethernet WAN PPPoE on VLAN 35 (eth0.2.35).
+function hardware_blockers()
+ local out={}
+ if require('luci.model.hg633sqm').read().enabled~='0' then out[#out+1]='SQM is enabled' end
+ if require('luci.model.hg633zapret').read().enabled~='0' then out[#out+1]='Zapret is enabled' end
+ local w=require('luci.model.hg633wan').read()
+ if not (w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35') then out[#out+1]='WAN is not Ethernet PPPoE with VLAN 35 (hardware path is not available on DSL or other WAN types)' end
+ return out
+end
+function hardware_error()
+ local b=hardware_blockers();if #b==0 then return nil end
+ return 'Hardware mode is unavailable: '..table.concat(b,'; ')..'. Use Automatic; it enables hardware forwarding by itself when compatible.'
+end
 function configure(c)
  assert(validate(c));if c.mode=='hardware' then
-  assert(require('luci.model.hg633sqm').read().enabled=='0','Disable SQM before selecting hardware offloading')
-  assert(require('luci.model.hg633zapret').read().enabled=='0','Disable Zapret before selecting hardware offloading')
-  local w=require('luci.model.hg633wan').read();assert(w.uplink~='dsl' and w.enabled=='1' and w.protocol=='pppoe' and w.vlan=='35','Hardware mode requires Ethernet PPPoE with VLAN 35')
+  local e=hardware_error();assert(not e,e)
  end;fence('Acceleration policy changed');app.mkdir(configdir);app.atomic(configdir..'/offload',encode(c));refresh();return snapshot()
 end
 function before_change(reason)

@@ -10,7 +10,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "7d64c8fa6bfdde5c725514ca19d5acf977149a290f96aeb7bea89078390c8339",
     "main/payload/usr/sbin/hg633-admin": "7d06761407924c21e387b99a5ba9c8f4d74e319786fdcd178514be22c01e1729",
     "main/software-dependencies.json": "89d58c7966da0830523458dfc3257aa669eb2bd1298a8d45f3d4259c07409959",
-    "main/wan6-dependencies.json": "633f9b73ac0a100d638d1369cc497d8f4a865fa78ec3243654922a853c9c3966",
+    "main/wan6-dependencies.json": "559181778c6e2c113d298c4916290a87126a641ee613121eefa68df5e452fbd5",
     "tools/build-clean-r13-release.py": "cd5e06c5286fc0fe5eed853c8122a9a6981d87d0b3c811145ef60092b6064e5e",
     "tools/publish-clean-r13.py": "3f529b23530d3d44df259f8bec12833bb70f08cd7a97a1fb9d3fe1882aaba032",
     "components/ipv6-integration/manifest.json": "6c6af98b14c95933c548c1b745fe1dbc11f2256373b01d068e936749e596339f",

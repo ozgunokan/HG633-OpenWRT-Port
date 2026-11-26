@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-26 — Acceleration ayarı Save'de doğrulanıyor
+
+- "Hardware" modu yalnızca SQM/Zapret kapalıyken ve WAN Ethernet PPPoE VLAN 35 iken kullanılabiliyor; bu koşullar önceden yalnızca Save & Apply'da kontrol ediliyor, değişiklik bekleyenlerde takılı kalıyordu. Artık Save anında açık bir mesajla reddediliyor (`hardware_blockers`/`hardware_error`), Acceleration sayfasında Hardware seçeneği uygun değilken devre dışı görünüyor ve sebebi yazıyor.
+- Bekleyen değişiklikler penceresi hata metinlerinden Lua dosya yollarını temizliyor.
+- DSL için donanım hızlandırma ayrı bir aday çalışma olarak hazırlanıyor; bu sürümde DSL'de Hardware seçilemez, Automatic CPU yolunu kullanır.
+
 ## 2026-11-25 — clean-52-candidate-20261125-r13
 
 - Açılışta SSH, routing-start br-lan adresini vermeden önce çalıştığı için `LAN is not ready for its SSH listener` hatası günlüğe düşüyordu. Artık LAN hazır değilse SSH önce yalnız kurtarma adresinde (192.168.0.100) başlar; hg633-web-start uzlaştırması LAN dinleyicisini ekler. Cihazda iki dal da denendi.
