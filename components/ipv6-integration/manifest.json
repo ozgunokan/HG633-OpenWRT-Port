@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 9982616,
-    "sha256": "5e7026c634367b1f70e81e7584032e8d99e7fb80dbf3418c9f0f93ca7d324710",
-    "release": "fixes-r13-52-20261125",
-    "application_and_module_files": 247,
+    "bytes": 10004538,
+    "sha256": "e54bbdb196e3603cce22498256733453e2223c2e1b6d3d493eaf777d5a040362",
+    "release": "r14-52-20261127",
+    "application_and_module_files": 248,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r13: TLS entropy before Software downloads; SSH recovery-only listener until LAN is ready at boot. Includes r12 fixes."
+    "note": "r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

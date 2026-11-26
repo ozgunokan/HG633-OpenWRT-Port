@@ -1,10 +1,19 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r14
+
+- Donanım hızlandırma: hg633_offload_lifecycle modülü (952b3681…) DSL WAN (port maskesi/kural/tag parametreleri), LAN3 (port 10; yalnız köprülenmiş LAN CPU kuralı, kurtarma kuralına dokunulmaz), DSL uplink'te LAN1 (port 8) ve isteğe bağlı UDP'yi destekliyor. UDP için FIN seçicisi yok; akış her iki yönden kabul edilir, vendor NAPT bağlantılarının ct tazelemesi ve 60 sn'lik epoch ömrü sınırlar. 64 akış yuvası.
+- Ölçümler (DSL, LAN2): TCP 100 MB indirmede CPU'dan geçen PPPoE verisi 63–68 MB → 0 MB, CPU %19–20 → %8; UDP iperf3'te CPU %21–34 → %9, softirq %12–13 → %0; 240 sn UDP yüklemede 0 kayıp (epoch geçişleri dahil).
+- DSL uplink'te LAN1 br-lan'a kendi port 8 CPU kuralıyla katılıyor; Ethernet uplink'e dönüşte ayrılıyor.
+- Arayüz: Interfaces/Status'ta WAN DNS (DoH/ISP/Manual); güncelleme sonrasında isteğe bağlı fabrika ayarı; Reboot / Reset sayfası; DSL sayaçları işaretsiz, bant SNR marjı çözülmüş; Acceleration sebeplerinde Lua yolu yok.
+- Internet LED'i WAN alt cihaz sayacıyla (donanım yolunu da sayar) trafik varken yanıp söner.
+- Kaynak/sürüm sabitleri güncellendi; 20b4d0a'dan beri eski kalan r12/r13 entegrasyon manifesti sabitleri düzeltildi.
+
 ## 2026-11-26 — Acceleration ayarı Save'de doğrulanıyor
 
 - "Hardware" modu yalnızca SQM/Zapret kapalıyken ve WAN Ethernet PPPoE VLAN 35 iken kullanılabiliyor; bu koşullar önceden yalnızca Save & Apply'da kontrol ediliyor, değişiklik bekleyenlerde takılı kalıyordu. Artık Save anında açık bir mesajla reddediliyor (`hardware_blockers`/`hardware_error`), Acceleration sayfasında Hardware seçeneği uygun değilken devre dışı görünüyor ve sebebi yazıyor.
 - Bekleyen değişiklikler penceresi hata metinlerinden Lua dosya yollarını temizliyor.
-- DSL için donanım hızlandırma ayrı bir aday çalışma olarak hazırlanıyor; bu sürümde DSL'de Hardware seçilemez, Automatic CPU yolunu kullanır.
+- DSL için donanım hızlandırma ayrı bir aday çalışma olarak hazırlanıyor; bu sürümde DSL'de Hardware seçilemez, Automatic CPU yolunu kullanır. (r14'te DSL desteklendi.)
 
 ## 2026-11-25 — clean-52-candidate-20261125-r13
 
