@@ -5,7 +5,8 @@
 3. İlgili `main/*-dependencies.json` hashlerini gerçek derleme girdileri üzerinden güncelleyin. Hataları susturmak için kontrolü kaldırmayın.
 4. `python3 tools/check-source.py` ve tam girdilerle `python3 tools/check-inputs.py` çalıştırın.
 5. Kernel/native değişikliklerini önce RAM'de, ardından geri dönüş yolu korunarak kalıcı sürümde sınayın. UI değişikliği için tüm firmware'i gereksiz yere yeniden yazmayın.
-6. `docs/STATUS.md` ve aşağıdaki değişiklik kaydını güncelleyin. Commit ve normal push kullanın; mevcut geçmişin üzerine force push yapmayın.
+6. Paket/eklenti eklerken veya dosya kümesini değiştirirken [docs/PACKAGE-CHECKLIST.md](docs/PACKAGE-CHECKLIST.md) listesindeki her yeri güncelleyin; `tools/check-addons.py` (check-source içinden) eklenti listelerinin uyumunu denetler.
+7. `docs/STATUS.md` ve aşağıdaki değişiklik kaydını güncelleyin. Commit ve normal push kullanın; mevcut geçmişin üzerine force push yapmayın.
 
 Özel dosyalar gitignore'a rağmen ayrıca denetlenir. NAND yedeği, root seed, özel anahtar, PPP/Wi-Fi hesabı, öğrenilmiş domain listesi, kullanıcı capture/logları veya kişisel imaj bir commit'e yanlışlıkla girerse sadece sonraki commit'te silmek yeterli değildir; yayınlamadan geçmiş temizlenmelidir.
 
