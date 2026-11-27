@@ -33,12 +33,18 @@ function M.reset_after(id)
  local flag='/etc/hg633/reset-after-update'
  local want=(fs.readfile(flag)or''):match('^(%x+)%s*$')
  if not id or not want or want~=id then return false end
+ -- previous/ still holds the last committed journal until the watcher
+ -- renames this one into place: wait for this journal id, not just the state.
  local base=firmware.base()..'/previous'
+ local function done()
+  local ok,j=pcall(firmware.journal,base)
+  return ok and j.id==id and firmware.state(nil,base)=='COMMITTED'
+ end
  for i=1,120 do
-  if firmware.state(nil,base)=='COMMITTED' then break end
+  if done() then break end
   require'nixio'.nanosleep(1,0)
  end
- assert(firmware.state(nil,base)=='COMMITTED' and firmware.journal(base).id==id,'Update did not finish; factory reset not started')
+ assert(done(),'Update did not finish; factory reset not started')
  fs.unlink(flag)
  local reset=require'luci.model.hg633reset';local owner='update-'..id
  local s=reset.prepare('web',owner);reset.arm(s.id,owner);reset.queue()
