@@ -50,12 +50,12 @@
     var id=s.id,deadline=Date.now()+900000;
     function poll(){request(spec[1],null,function(status,sc){
      if(Date.now()>deadline){finish(false,'Apply timed out; inspect runtime status before retrying.');return;}
-     if(sc!==200||!status||status.id!==id){text('Reconnecting... Keep this window open. Previous settings return if contact cannot be restored.');setTimeout(poll,2000);return;}
+     if(sc!==200||!status||status.id!==id){text('Reconnecting to the router... Keep this window open. If the router cannot be reached again, the previous settings return automatically.');setTimeout(poll,2000);return;}
      var state=status.transaction||status.state;
      if(state==='COMMITTED'){ack();return;}
      if(['ROLLED_BACK','FAILED_ROLLED_BACK','RECOVERY_FAILED'].indexOf(state)>=0){finish(false,'Could not apply '+sectionLabel(d.kind)+': '+(status.error||state)+'.');return;}
      if(state==='AWAITING_CONFIRMATION'){
-      text('Connection restored; completing '+sectionLabel(d.kind)+'...');request(spec[2],{id:id},function(r,rc){if(rc!==200){text('Waiting for the router...');}setTimeout(poll,1000);});
+      text('Router reachable again; confirming the new '+sectionLabel(d.kind)+' settings...');request(spec[2],{id:id},function(r,rc){if(rc!==200){text('Waiting for the router...');}setTimeout(poll,1000);});
      }else{ text(state==='DFS_CAC'?'Wi-Fi is listening for radar. Keep this window open.':'Applying '+sectionLabel(d.kind)+'...');setTimeout(poll,1500); }
     });}poll();
    });
