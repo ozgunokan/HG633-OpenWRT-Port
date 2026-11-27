@@ -84,6 +84,10 @@ sabit kabul eden yeni kod yazmayın; `/sys/class/mtd/mtd0/size` ve
 her zaman `hg633-expand/boot-*` tabanından derlenir; genişletme bilmeyen eski
 açılış genişletilmiş cihazı açamaz. Ayrıntı: `docs/STORAGE-EXPANSION.md`.
 
+## Arayüz değişiklikleri
+
+Sayfa betiğine kod eklerken sayfanın kapalı fonksiyon bloğunun (IIFE) içine ekleyin. Sunucu çıktısında öğenin bulunması yetmez: betiği çalıştırıp (tarayıcı veya DOM taklidi) öğenin gerçekten göründüğünü doğrulayın.
+
 ## Yayın
 
 Yayın kullanıcının açık onayıyla yapılır. Sıra: kaynak push → `publish-clean-rNN`

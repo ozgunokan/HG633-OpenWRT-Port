@@ -15,7 +15,7 @@
     "usr/lib/lua/luci/view/hg633/reboot.htm": "f39c4dc3562e0b6e40fa79180875db63a2fb41e6fc7d1a3c2c07e5a300102ffa",
     "usr/lib/lua/luci/model/hg633opkgbase.lua": "b0f31ee502344536ba4c99bccdca95799bce9d3eca53d5d3fd4e10a58d883f82",
     "usr/lib/lua/luci/model/hg633opkginventory.lua": "d9d3fa3ccc3c5526834b24ebc90869ed9d761e1077fb345101a528e2e9c3b3f9",
-    "usr/lib/lua/luci/view/hg633/update.htm": "23cf4d9f4431cba2a3eb661f502174ee3cf5678cc3faf6f5105b100a52f8c31f",
+    "usr/lib/lua/luci/view/hg633/update.htm": "9f7a895309d480b793fe4e6fd6baeffe5f2601ef31697fc726fbb127ea083774",
     "usr/lib/lua/luci/model/hg633updatefinish.lua": "716b617bd59e88a8076aff628645fa06d28065650d604dbb79078006d8f3b6e6",
     "usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea"

@@ -1,6 +1,10 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r21 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r21). r21 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r22 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r22). r22 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r22'de değişenler (r21'e göre):**
+
+- r21'deki Storage kartı sayfada hiç görünmüyordu (kartın betiği sayfa betiğinin dışında kalmıştı). Düzeltildi; depolama genişletme Firmware updates sayfasından başlatılabilir.
 
 **r21'de değişenler (r20'ye göre):**
 

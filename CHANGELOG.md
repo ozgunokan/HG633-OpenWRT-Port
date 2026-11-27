@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r22
+
+- Storage kartı: düğme betiği sayfa betiğinin kapsamı dışına eklenmişti, `el` tanımsız olduğu için kart gizli kalıyordu. Betik sayfa kapsamına taşındı. Sayfa betiği bir DOM taklidiyle çalıştırılıp kartın ve düğmenin göründüğü doğrulandı.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r21
 
 - Depolama genişletme (`docs/STORAGE-EXPANSION.md`): genişletmeyi bilen `hg633_data_ubi.ko`, `hg633-ext-erase`, `hg633-ubi-grow`, geri dönüşlü `storage-prepare.sh`, iki DATA boyutunu kabul eden `hg633_factory_ro.ko`, Firmware updates sayfasında Storage kartı ve genişletilmiş cihazda r21 öncesi firmware reddi. Aynı #52 kernel; yalnız initramfs değişti.

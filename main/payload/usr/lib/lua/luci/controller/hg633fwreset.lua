@@ -8,7 +8,7 @@
 --  * preparing the uploaded update in a background job, so a closed page or
 --    an HTTP timeout cannot cut the preparation off half way.
 module('luci.controller.hg633fwreset',package.seeall)
-RELEASE='clean-52-candidate-20261127-r21'
+RELEASE='clean-52-candidate-20261127-r22'
 FLAG='/etc/hg633/reset-after-update'
 function index()
  entry({'admin','hg633_fwreset'},call('set')).leaf=true
