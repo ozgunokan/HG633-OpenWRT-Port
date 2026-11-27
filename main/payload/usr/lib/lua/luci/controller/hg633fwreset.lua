@@ -38,21 +38,24 @@ end
 -- for the new and the current MAIN images plus changed files. The recovery
 -- copy of the release before the current one (firmware-update/previous) is
 -- only kept for manual UART recovery; it is removed when space is short and no
--- update is pending. The update being installed still keeps its own rollback.
+-- update is pending. Leftovers of an interrupted preparation are always removed. The update being installed still keeps its own rollback.
 local MAIN=4325376
 local function free() local v=fs.statvfs('/');return v and v.bavail*v.frsize or 0 end
 -- minimum: images only (every update); worst case: every file changes.
 function needed(size) return 2*MAIN+4194304+1048576,2*MAIN+4194304+2*math.max(0,size-MAIN)+1048576 end
 function make_space(size)
  local need,worst=needed(size);local freed=0
- if free()<worst then
-  local fw=require 'luci.model.hg633firmware';local st=fw.state()
-  if st=='IDLE' or st=='ROLLED_BACK' then
-   local before=free();local base=fw.base()
-   assert(require('luci.sys').call("rm -rf '"..base.."/previous' '"..base.."/staging' && sync")==0,'Could not remove the old recovery copy')
-   freed=free()-before
-  end
+ local fw=require 'luci.model.hg633firmware';local st=fw.state();local base=fw.base();local before=free()
+ local idle=(st=='IDLE' or st=='ROLLED_BACK') and not fs.access('/tmp/hg633-network-change.lock')
+ -- A preparation that was cut off (closed page, timeout) leaves staging/
+ -- behind (up to ~10 MB); the updater checks space before clearing it.
+ if idle and fs.access(base..'/staging') then
+  assert(require('luci.sys').call("rm -rf '"..base.."/staging' && sync")==0,'Could not remove an interrupted update')
  end
+ if idle and free()<worst then
+  assert(require('luci.sys').call("rm -rf '"..base.."/previous' && sync")==0,'Could not remove the old recovery copy')
+ end
+ freed=free()-before
  -- The updater makes the exact check with the files that really change.
  local f=free();return {free=f,need=need,freed=freed,ok=f>=need}
 end
