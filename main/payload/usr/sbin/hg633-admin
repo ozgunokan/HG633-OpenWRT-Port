@@ -22,6 +22,8 @@ local ok,why=pcall(m.program,candidate,true);if not ok then print(tostring(why))
 local committed=false
 if ok then
  local deadline=m.uptime()+120;lan.atomic(m.workdir.."/deadline",tostring(deadline));m.state("AWAITING_CONFIRMATION")
+ -- Save & Apply finishes without a second confirmation (no browser round trip).
+ lan.atomic(m.workdir.."/confirm",id)
  while m.uptime()<deadline do
   if fs.readfile(m.workdir.."/revert")==id then break end
   if fs.readfile(m.workdir.."/confirm")==id then

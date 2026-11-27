@@ -19,6 +19,8 @@ elseif arg[1]=="--apply" then
  local committed=false
  if ok then
   local deadline=m.uptime()+120;m.atomic(dir.."/deadline",tostring(deadline));transaction("AWAITING_CONFIRMATION")
+  -- Save & Apply finishes without a second confirmation (no browser round trip).
+  m.atomic(dir.."/confirm",id)
   while m.uptime()<deadline do
    if fs.readfile(dir.."/revert")==id then break end
    if fs.readfile(dir.."/confirm")==id then

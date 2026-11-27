@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r19 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r19). r19 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r20 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r20). r20 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r20'de değişenler (r19'a göre):**
+
+- Save & Apply ikinci onay beklemez: WAN, LAN, Wi-Fi, güvenlik duvarı, DNS/DoH, yönetim ayarları ve yedekten geri yükleme uygulandığı anda kalıcı olur. Önceden tarayıcı ayar uygulandıktan sonra router'a yeniden ulaşıp onay göndermek zorundaydı; Wi-Fi adı/şifresi değişince bağlantı koptuğu için onay gidemiyor ve ayar "geri yüklendi" diye eskiye dönüyordu.
+- Bunun bedeli: router'a artık ulaşılamayacak bir ayar (ör. yanlış LAN adresi) da kalıcı olur ve kendiliğinden geri alınmaz. Böyle bir durumda Reset düğmesiyle fabrika ayarına dönülür.
 
 **r19'da değişenler (r17'ye göre; r18 ayrıca yayınlanmadı):**
 

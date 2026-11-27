@@ -26,7 +26,7 @@
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "52bbe42a905cd0bf5f8d3070bf68164f2efd0a4e7d38489037e3b6081d3fa5e7",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
-    "www/luci-static/hg633-modern/changes.js": "0fbdfb5feb7924a45baf35197fb82f4c6dcccd4a832095c16ec051aee192d313"
+    "www/luci-static/hg633-modern/changes.js": "d0b739243d64c20e32e121b352f39d6b8e1e2ea5d8938568dbfcd0582ffefafe"
   },
   "verification": {
     "feature": "Shared pending settings and automatic authenticated apply confirmation",

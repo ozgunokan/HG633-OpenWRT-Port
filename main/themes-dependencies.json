@@ -3,7 +3,7 @@
     "usr/lib/lua/luci/view/hg633/time.htm": "4f2397c9686f83b27976de0c8faf8274a3eae64c95f53848ce2b3f9b097721c3",
     "usr/lib/lua/luci/model/hg633theme.lua": "2605d51b26439e7af6cb912192fa264188732ee82e7346da0d4c5025a962419d",
     "usr/lib/lua/luci/controller/hg633theme.lua": "e44803fb92b77d8fb13ba454f2eed1baabb9644c8bf2264510617bd8d87e1aaa",
-    "usr/lib/lua/luci/model/hg633settings.lua": "5e601b2e5c3de2ce8674f7bad7d603e61f6106b36c4919285b9bb5629417591a",
+    "usr/lib/lua/luci/model/hg633settings.lua": "f38db013a9d555e17db4897658539d0afaa666315d0d7993086f18d787c274b3",
     "usr/lib/lua/luci/view/hg633/themes.htm": "2c1179f40ba3e09f713908ebe76c4be6e3a5531180523f6940daa8bfe7c6e8e7",
     "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "52bbe42a905cd0bf5f8d3070bf68164f2efd0a4e7d38489037e3b6081d3fa5e7",
     "www/luci-static/hg633-modern/dark.css": "a9daecebc6431d32097eb8726605e263bf624abb679865028325f620758b970a",

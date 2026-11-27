@@ -62,6 +62,8 @@ end
 if ok and ready then
  m.atomic(m.workdir.."/deadline",tostring(os.time()+90))
  m.state("AWAITING_CONFIRMATION")
+ -- Save & Apply finishes without a second confirmation (no browser round trip).
+ m.atomic(m.workdir.."/confirm",id)
  for second=1,90 do
   if m.cac_seconds(cfg.wl1)>0 or (cfg.wl1.enabled=="1" and cfg.wl1.dfs_protection=="0") then
    local live=m.runtime("wl1")

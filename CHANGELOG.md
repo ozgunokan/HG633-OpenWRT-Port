@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r20
+
+- İkinci onay kaldırıldı: `hg633-admin`, `hg633-doh`, `hg633-firewall-apply`, `hg633-lan-apply`, `hg633-wan-apply`, `hg633-wifi-apply` uygulama başarılı olunca onay dosyasını kendileri yazar; `hg633settings.bootrecover` geri yüklenen ayarları yeniden başlatmadan sonra kendisi onaylar. Uygulama başarısız olursa (sürücü reddi, DFS, komut hatası) eski ayara dönüş aynen çalışır; yalnız tarayıcıdan onay gelmemesi artık geri dönüş sebebi değildir. Arayüz metinlerinden "onaylamazsanız geri döner" ifadeleri çıkarıldı.
+- Evdeki cihazda: güvenlik duvarı ve Wi-Fi uygulaması tarayıcı onayı olmadan COMMITTED oldu; yedekten geri yükleme yeniden başlatmadan sonra kendiliğinden COMMITTED oldu; internet her adımda çalıştı. NextDNS kaydı Türkçe karakterli profil/istemci adlarıyla (ı, İ, ü, ş, Ç, Ğ) web uç noktası üzerinden sorunsuz kaydedildi.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r19
 
 r18 yayın sırasında durduruldu; düzeltmeleri bu sürümde.

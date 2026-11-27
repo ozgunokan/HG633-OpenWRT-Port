@@ -50,7 +50,7 @@
     var id=s.id,deadline=Date.now()+900000;
     function poll(){request(spec[1],null,function(status,sc){
      if(Date.now()>deadline){finish(false,'Apply timed out; inspect runtime status before retrying.');return;}
-     if(sc!==200||!status||status.id!==id){text('Reconnecting to the router... Keep this window open. If the router cannot be reached again, the previous settings return automatically.');setTimeout(poll,2000);return;}
+     if(sc!==200||!status||status.id!==id){text('Reconnecting to the router... Keep this window open.');setTimeout(poll,2000);return;}
      var state=status.transaction||status.state;
      if(state==='COMMITTED'){ack();return;}
      if(['ROLLED_BACK','FAILED_ROLLED_BACK','RECOVERY_FAILED'].indexOf(state)>=0){finish(false,'Could not apply '+sectionLabel(d.kind)+': '+(status.error||state)+'.');return;}

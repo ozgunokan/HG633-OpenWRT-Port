@@ -171,6 +171,8 @@ function bootrecover()
  if s=='PREPARED' then remove(pending());return end
  if s=='AWAITING_BOOT' then
   assert(fs.mkdir('/tmp/hg633-network-change.lock',700));state('AWAITING_CONFIRMATION');atom(pending()..'/deadline',tostring(math.floor(app.now())+600))
+  -- Restored settings are kept without a second confirmation.
+  atom(pending()..'/confirm',journals(pending()).id)
   assert(sys.call('lua /usr/sbin/hg633-settings --watch >/tmp/hg633-settings-watch.log 2>&1 </dev/null &')==0);return
  end
  restore();return 'REBOOT'

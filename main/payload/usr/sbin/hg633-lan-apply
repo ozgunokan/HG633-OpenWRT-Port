@@ -22,6 +22,8 @@ local committed=false
 if ok then
  local deadline=tonumber(sys.exec("cut -d. -f1 /proc/uptime"))+120
  m.atomic(m.workdir.."/deadline",tostring(deadline));m.state("AWAITING_CONFIRMATION")
+ -- Save & Apply finishes without a second confirmation (no browser round trip).
+ m.atomic(m.workdir.."/confirm",id)
  while tonumber(sys.exec("cut -d. -f1 /proc/uptime"))<deadline do
   if fs.readfile(m.workdir.."/revert")==id then break end
   if fs.readfile(m.workdir.."/confirm")==id then
