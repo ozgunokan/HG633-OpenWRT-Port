@@ -1,10 +1,10 @@
 -- Optional factory reset after a successful firmware update, and the shipped
 -- release name for the Firmware updates page. The protected updater files are
 -- never replaced by updates, so this lives outside them: the request is a
--- small flag naming the prepared update journal; hg633-finish-update acts on
--- it after the update completed automatically.
+-- small flag naming the prepared update journal; the reset runs during the
+-- first start of the updated software (hg633updatefinish.early_reset).
 module('luci.controller.hg633fwreset',package.seeall)
-RELEASE='clean-52-candidate-20261127-r15'
+RELEASE='clean-52-candidate-20261127-r17'
 FLAG='/etc/hg633/reset-after-update'
 function index()
  entry({'admin','hg633_fwreset'},call('set')).leaf=true

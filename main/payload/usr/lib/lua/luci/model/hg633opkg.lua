@@ -103,16 +103,18 @@ function install(id)
     for _,dep in ipairs(p.requires)do add(dep,true)end;ordered[#ordered+1]=p
    end
    add(id)
-   local args={}
+   local args,changes={},{}
    for _,p in ipairs(ordered)do
     local current=original.status(p.id)[p.id]
     if not current or not current.Status or not current.Status.installed or current.Version~=p.version then
      local path=work..'/'..p.filename;fs.unlink(path);downloaded[#downloaded+1]=path
      assert(sys.call('/usr/sbin/hg633-software-fetch package '..q(p.filename)..' '..q(p.sha256)..' '..q(tostring(p.bytes))..' '..q(path)..' >'..q(work..'/fetch.log')..' 2>&1')==0,'Verified package download failed: '..p.id)
-     args[#args+1]=q(path)
+     args[#args+1]=q(path);changes[p.id]={};for _,f in ipairs(p.files)do changes[p.id][#changes[p.id]+1]=f.path end
     end
    end
    if #args==0 then return 0,id..' is already up to date.\n',''end
+   -- Keep the firmware copy of what this changes, for a real factory reset.
+   require('luci.model.hg633pristine').preserve(changes)
    local rc=sys.call('opkg --force-overwrite install '..table.concat(args,' ')..' >'..q(work..'/stdout')..' 2>'..q(work..'/stderr'))
    fs.unlink('/tmp/luci-indexcache');return rc,read(work..'/stdout'),read(work..'/stderr')
   end)
@@ -121,7 +123,12 @@ function install(id)
   if not ok then error(a)end;return a,b,d
  end)
 end
-function remove(id)pcall(function() require('luci.model.hg633addons').stop(id) end);return original.remove(id)end
+function remove(id)
+ pcall(function() require('luci.model.hg633addons').stop(id) end)
+ local ok,err=pcall(function() require('luci.model.hg633pristine').preserve({[id]={}}) end)
+ if not ok then return 1,'',tostring(err):gsub('^[^:]*%.lua:%d+: ','')..'\n' end
+ return original.remove(id)
+end
 function overlay_root()return original.overlay_root()end
 local function package_callback(callback)
  return function(name,version,description)

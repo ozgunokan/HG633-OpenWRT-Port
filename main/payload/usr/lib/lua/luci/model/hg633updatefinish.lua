@@ -50,4 +50,85 @@ function M.reset_after(id)
  local s=reset.prepare('web',owner);reset.arm(s.id,owner);reset.queue()
  return true
 end
+-- Reset-after-update in one start: during the first start of the updated
+-- software (before networking, from hg633-settings --boot-recover) the
+-- settings are reset in place. The update journal stays, and the settings
+-- from before are kept in it; network-start.sh puts them back if this update
+-- does not finish (rollback, power loss), and they are dropped once it has.
+local GUARD_BEGIN='# hg633-update-reset-guard begin'
+local GUARD_END='# hg633-update-reset-guard end'
+local GUARD=GUARD_BEGIN..[[
+
+P=/etc/hg633/firmware-update/pending
+if [ -f $P/settings-before-reset.tar ]; then
+ case "$(cat $P/state 2>/dev/null)" in
+ AWAITING_CONFIRMATION|ROLLED_BACK|RESTORING*|RECOVERY_FAILED)
+  for f in /etc/* /etc/.[!.]*; do { [ -e "$f" ] || [ -L "$f" ]; } || continue; [ "$f" = /etc/hg633 ] || rm -rf "$f"; done
+  for f in /etc/hg633/* /etc/hg633/.[!.]*; do { [ -e "$f" ] || [ -L "$f" ]; } || continue; [ "$f" = /etc/hg633/firmware-update ] || rm -rf "$f"; done
+  rm -rf /root /home /srv /data /logs /backup /backups /usr/local /var /opt/zapret/config /opt/zapret/config.bak /opt/zapret/config.old /opt/zapret/hg633-strategy.txt /usr/share/hg633-routing/wifi-rf.json
+  rm -f /opt/zapret/ipset/*.txt /opt/zapret/ipset/*.list /opt/zapret/ipset/*.log /opt/zapret/ipset/*.bak
+  if tar -xf $P/settings-before-reset.tar -C /; then
+   rm -f $P/settings-before-reset.tar; sync; echo HG633_SETTINGS_BEFORE_UPDATE_RESTORED
+   rmdir /tmp/hg633-network.lock; exec /bin/sh /etc/hg633/network-start.sh
+  fi
+ ;;
+ esac
+fi
+]]..GUARD_END..'\n'
+local function q(v)return app.q(v)end
+local function settings_paths()
+ local out={'etc'}
+ for _,p in ipairs({'root','home','srv','data','logs','backup','backups','usr/local','var','opt/zapret/config','opt/zapret/config.bak','opt/zapret/config.old','opt/zapret/hg633-strategy.txt','usr/share/hg633-routing/wifi-rf.json'})do
+  if fs.lstat('/'..p)then out[#out+1]=p end
+ end
+ for name in fs.dir('/opt/zapret/ipset')or function()end do
+  if name:match('%.txt$')or name:match('%.list$')or name:match('%.log$')or name:match('%.bak$')then out[#out+1]='opt/zapret/ipset/'..name end
+ end
+ return out
+end
+function M.early_reset()
+ local want=(fs.readfile('/etc/hg633/reset-after-update')or''):match('^(%x+)%s*$')
+ if not want or firmware.state()~='AWAITING_CONFIRMATION' then return false end
+ local j=firmware.journal();if j.id~=want then return false end
+ if (fs.readfile('/proc/version')or''):gsub('%s+$','')~=j.target_kernel then return false end
+ local reset=require'luci.model.hg633reset';if reset.pending()then return false end
+ local dir=firmware.pending();local tar=dir..'/settings-before-reset.tar'
+ local ex='/tmp/hg633-reset-exclude';app.atomic(ex,'etc/hg633/firmware-update\netc/hg633/reset-after-update\n',420)
+ local args={};for _,p in ipairs(settings_paths())do args[#args+1]=q(p)end
+ fs.unlink(tar..'.new')
+ assert(require'luci.sys'.call('tar -cf '..q(tar..'.new')..' -X '..q(ex)..' -C / '..table.concat(args,' '))==0,'Could not keep the current settings')
+ assert(fs.rename(tar..'.new',tar));app.atomic(dir..'/reset-during-update',want,420);assert(require'luci.sys'.call('sync')==0)
+ local owner='update-'..want;reset.prepare('web',owner,want);reset.apply()
+ local script='/etc/hg633/network-start.sh';local s=assert(fs.readfile(script))
+ local at=s:find('exec > /tmp/hg633-network.log 2>&1\n',1,true)
+ if at then local e=at+#'exec > /tmp/hg633-network.log 2>&1\n';app.atomic(script,s:sub(1,e-1)..GUARD..s:sub(e),493)end
+ assert(require'luci.sys'.call('sync')==0)
+ return true
+end
+local function committed(id)
+ local base=firmware.base()..'/previous'
+ local ok,j=pcall(firmware.journal,base)
+ return ok and j.id==id and firmware.state(nil,base)=='COMMITTED'
+end
+-- After the update finished: drop the kept settings and the guard, then put
+-- programs back to the firmware (add-ons removed). No restart.
+function M.after_update(id)
+ if not id then return false end
+ local prev=firmware.base()..'/previous'
+ local marker=(fs.readfile(firmware.pending()..'/reset-during-update')or fs.readfile(prev..'/reset-during-update')or''):match('^(%x+)')
+ if marker~=id then return M.reset_after(id)end
+ for i=1,120 do if committed(id)then break end;require'nixio'.nanosleep(1,0)end
+ assert(committed(id),'Update did not finish')
+ fs.unlink(prev..'/settings-before-reset.tar')
+ -- The request is still there: the reset did not run at start; do it now.
+ if fs.access('/etc/hg633/reset-after-update')then fs.unlink(prev..'/reset-during-update');return M.reset_after(id)end
+ local script='/etc/hg633/network-start.sh';local s=fs.readfile(script)or''
+ local a=s:find(GUARD_BEGIN,1,true);local b=s:find(GUARD_END..'\n',1,true)
+ if a and b then app.atomic(script,s:sub(1,a-1)..s:sub(b+#GUARD_END+1),493)end
+ local lock='/tmp/hg633-opkg/lock';app.mkdir('/tmp/hg633-opkg')
+ for i=1,60 do if fs.mkdir(lock,700)then break end;require'nixio'.nanosleep(1,0);if i==60 then error('Package manager busy')end end
+ local ok,why=pcall(require('luci.model.hg633pristine').restore)
+ fs.rmdir(lock);fs.unlink(prev..'/reset-during-update');assert(require'luci.sys'.call('sync')==0)
+ assert(ok,why);return 'RESET'
+end
 return M

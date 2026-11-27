@@ -8,8 +8,8 @@ for attempt=1,120 do
  if result~='WAIT'then
   if result then
    print('FIRMWARE_BOOT_AND_PAYLOAD_VERIFIED_AUTOMATIC_COMPLETION_REQUESTED')
-   local rok,reset=pcall(finish.reset_after,id)
-   if not rok then io.stderr:write(tostring(reset)..'\n') elseif reset then print('FACTORY_RESET_AFTER_UPDATE_QUEUED') end
+   local rok,reset=pcall(finish.after_update,id)
+   if not rok then io.stderr:write(tostring(reset)..'\n') elseif reset=='RESET' then print('FACTORY_RESET_DURING_UPDATE_FINISHED') elseif reset then print('FACTORY_RESET_AFTER_UPDATE_QUEUED') end
   end
   os.exit(0)
  end

@@ -20,7 +20,7 @@
     "main/payload/usr/lib/lua/luci/view/hg633/interfaces.htm": "797ea339195ea15410705d4a06085474b2074be9d4e4486a3eacb79a3cdd945a",
     "main/payload/usr/lib/lua/luci/view/hg633/lan-settings.htm": "9cd1e2bbab2f1594293c16768972e47037afb526d16fafa8385ae7560a08dc5b",
     "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258",
-    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "e1c89eb7803e06e38a4ae3617aace2697c36f76ce0c28cfc4c67fb71a9c8f2af",
+    "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "f39c4dc3562e0b6e40fa79180875db63a2fb41e6fc7d1a3c2c07e5a300102ffa",
     "main/payload/usr/sbin/hg633-firmware": "01b69573e0af6999fbaad5a96645cda0abbd88a21c80e66c229fd21d377dd68c",
     "main/payload/usr/sbin/hg633-leds": "2cd1b268d8d061457d606dae7a70feb9fe3394f67f34c6f530f68f45f9e3e78c",
     "main/payload/www/luci-static/hg633-modern/changes.js": "0fbdfb5feb7924a45baf35197fb82f4c6dcccd4a832095c16ec051aee192d313",
@@ -30,14 +30,14 @@
     "main/dsl-wan-dependencies.json": "7841b74921199b9759a993fbe98a7d67dc3d48e42872e145fb3a44ac6f0c877b",
     "main/led-state-dependencies.json": "256b4066325f30190a62a032e40ca7f64eaedd7e295ba823d6892e87ebf457d1",
     "main/pending-settings-dependencies.json": "5c9f985c748a841cc67349e5a200dbf91581b5cbf6bb024d0b212cbe4aa8a492",
-    "main/software-dependencies.json": "a1a8f6f47fed60d62ef8fb8d42522ada8d286420dfc8ab2d7e3a4ce1cdfc7cca",
+    "main/software-dependencies.json": "74e122505a3354c74a5da69a20de99ff6d31121efa47ebbe3e0f9cb61e01ba60",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/wan6-dependencies.json": "a3802711fa0d7746592f1cc21b8395fbda8e8340b02a93221a32a1a971091c0c",
     "main/wifi-dfs-diagnostics-dependencies.json": "1e2d7e1b4bd42876c4f2deb29d3cef543394183528a5daf8c06112bad2c3964a",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r14-release.py": "98990ecce5a28420444f40bebbec08af90463745cea170c93981091f6ef45a05",
     "tools/publish-clean-r14.py": "d92191d860aeeedc2be62e199632c596f5f388c86652702ec79196ca86d8cd50",
-    "components/ipv6-integration/manifest.json": "e6cc493d8d6559aa1472add7b87ec31604c09b666170ed38ddde02ded086178e"
+    "components/ipv6-integration/manifest.json": "cf7ad044521f306dbfb9ae591a3cc9245315d63556af1ed3038c84d734987aef"
   },
   "documentation_snapshots": {
     "README.md": "be15c2371b6fa9e9b3c2ce85c2f0d1fc128b449f42973fc7f3f9ef32dcbe4544",

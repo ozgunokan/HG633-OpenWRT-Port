@@ -1,6 +1,12 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r16 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r16). r16 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r17 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r17). r17 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r17'de değişenler (r16'ya göre):**
+
+- Fabrika ayarına dönüş artık gerçek sıfırlama: ayarların yanında System > Software'den kurulan eklentiler (NextDNS, Gecikme Haritası) kaldırılır, Software'den güncellenen paketler kurulu firmware'in sürümüne döner. Cihazda yalnızca firmware'in getirdiği yazılım kalır. Reset düğmesi, Reboot / Reset sayfası ve güncelleme sonrası sıfırlama için geçerlidir.
+- Firmware güncellemesindeki "Reset to factory defaults" seçeneği artık yeni yazılımın ilk açılışında, ağ başlamadan yapılır; cihaz yalnızca bir kez yeniden başlar (önceden açılıp güncellemeyi tamamladıktan sonra bir kez daha yeniden başlıyordu). Güncelleme tutmazsa eski yazılım ve eski ayarlar geri gelir.
+- Firmware, kurduğu dosyaların listesini (`factory-files.json`) taşır; Software bir paketi ilk kez değiştirmeden önce firmware'deki asıl dosyaları saklar. Bu yüzden r17 firmware'e güncellemeden yalnız Software'den r17 çekirdeğini kuran cihazlarda sıfırlama eklentileri kaldırır ama paketleri geri alamaz; tam davranış için r17 firmware kurulmalıdır.
 
 **r16'da değişenler (r15'e göre):**
 

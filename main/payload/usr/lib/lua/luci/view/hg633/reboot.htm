@@ -26,7 +26,7 @@
  </section>
  <section class="dashboard-card reset-card" id="reset-card">
   <h3>Reset to factory defaults</h3>
-  <p>Return to clean first-install defaults at 192.168.50.1. All saved passwords, SSH keys, Wi-Fi, PPPoE/VLAN, firewall, DNS and other settings, lists, logs and recovery backups are deleted. WAN, SQM, Zapret and DoH start disabled; root starts without a password. Firmware and installed packages remain.</p>
+  <p>Return to clean first-install defaults at 192.168.50.1. All saved passwords, SSH keys, Wi-Fi, PPPoE/VLAN, firewall, DNS and other settings, lists, logs and recovery backups are deleted. WAN, SQM, Zapret and DoH start disabled; root starts without a password. Software returns to the installed firmware: add-ons are removed and updated packages go back to the firmware version.</p>
   <p>Download a backup first from <a href="<%=d.build_url('admin','system','backup')%>">Backup / Restore</a> if you may need your settings again. There is no automatic rollback.</p>
   <div id="reset-step1"><label for="reset-text">Type RESET SETTINGS</label> <input id="reset-text" autocomplete="off" /> <button type="button" id="reset-review" class="reset-danger">Reset to defaults</button></div>
   <div id="reset-step2" hidden><p role="alert"><strong>The router will erase its settings and restart now.</strong> Reconnect at 192.168.50.1 with the Wi-Fi key on the device label.</p><button type="button" id="reset-apply" class="reset-danger">Yes, reset to defaults</button> <button type="button" id="reset-cancel">Cancel</button></div>

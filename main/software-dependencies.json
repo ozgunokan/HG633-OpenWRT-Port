@@ -1,7 +1,7 @@
 {
   "scope": "Stock OpenWrt Software UI with eight real signed HG633 opkg/IPK packages",
   "files": {
-    "usr/lib/lua/luci/model/hg633opkg.lua": "04355e20084f1052c0e136df7a6c2332e3ebc483f88794495ce6c12a28070b39",
+    "usr/lib/lua/luci/model/hg633opkg.lua": "30d3b834635db0fafea9c499724decc161924a2179fdc6026fad86943bb6e64f",
     "usr/lib/lua/luci/controller/admin/system.lua": "a35493cca431e4d48f0273f2de353c151b73c2cda7b833a1f61d3326378affa9",
     "usr/lib/lua/luci/view/admin_system/packages.htm": "96f1fc4fe8f2d4dcc18367eb95b5bb4e0fd3edf9e934108c5e49050c9df36b4d",
     "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
@@ -12,12 +12,12 @@
     "usr/share/hg633-doh/ca-certificates.crt": "796f1389bfea13c0ed78f663b765baaff54a508e5483786bd6ece73c5e3e3cbe",
     "etc/opkg.conf": "cbe47a9fb548642612b2a69014e842c1d4f27da4058c281269b24749e0edbd25",
     "usr/lib/lua/luci/model/hg633upgrade.lua": "50958acc5edfb9be968c6a6626339a40d1e63c320902fa6b00426a2b482ba85c",
-    "usr/lib/lua/luci/view/hg633/reboot.htm": "e1c89eb7803e06e38a4ae3617aace2697c36f76ce0c28cfc4c67fb71a9c8f2af",
+    "usr/lib/lua/luci/view/hg633/reboot.htm": "f39c4dc3562e0b6e40fa79180875db63a2fb41e6fc7d1a3c2c07e5a300102ffa",
     "usr/lib/lua/luci/model/hg633opkgbase.lua": "b0f31ee502344536ba4c99bccdca95799bce9d3eca53d5d3fd4e10a58d883f82",
     "usr/lib/lua/luci/model/hg633opkginventory.lua": "ae2c063fcd1d26c395e7ed7cde931f3e800747fbfaea62da31052b3738cde519",
-    "usr/lib/lua/luci/view/hg633/update.htm": "d596d2f2164120ebeb425558987c515b14765f8f422f0d3f91d5a807903f889a",
-    "usr/lib/lua/luci/model/hg633updatefinish.lua": "0854c74a61b8708f79501063e3780eb03a80e3addddd639d2aa8ee1415b9c2d0",
-    "usr/sbin/hg633-finish-update": "f36925f233608cc211bdac29f1dd0ae6c02a75679c962003b0fe960fa0dd6f7c",
+    "usr/lib/lua/luci/view/hg633/update.htm": "d9ffa7b49ede9ae8b9cc8a964f80e648c0a8a8dfe62ae411838cc925703b24fb",
+    "usr/lib/lua/luci/model/hg633updatefinish.lua": "0925060889fd1b992cd4772bb07ef36b5461f31cfa4a399eb0f543ed7048899f",
+    "usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea"
   },
   "source_files": {

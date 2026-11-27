@@ -71,14 +71,19 @@ function M.status()
  local j=get_intent();if not j then return nil end
  return {state=j.state,id=j.id,kind='factory-reset',lan='192.168.50.1',remaining=0}
 end
-function M.prepare(source,owner)
+-- update_id: reset during the first start of the firmware update with this
+-- journal id (reset-after-update). The update journal is kept so the update
+-- can still finish or roll back.
+function M.prepare(source,owner,update_id)
  assert(source=='physical' or source=='web','Invalid reset source');assert(not M.pending(),'Factory reset already pending')
  local checked=M.check()
  for _,name in ipairs({'update','firmware-update','settings-recovery'})do
   local s=(read('/etc/hg633/'..name..'/pending/state')or''):gsub('%s+$','')
-  assert(s=='' or s=='COMMITTED' or s=='ROLLED_BACK','Another persistent transaction is pending')
+  local during_update=update_id and name=='firmware-update' and s=='AWAITING_CONFIRMATION'
+  assert(s=='' or s=='COMMITTED' or s=='ROLLED_BACK' or during_update,'Another persistent transaction is pending')
  end
  local j={format=1,id=sys.uniqueid(16),source=source,owner=owner,state=source=='physical' and 'REQUESTED' or 'PREPARED',defaults_sha256=checked.sha256}
+ if update_id then j.keep_update=true;j.state='REQUESTED' end
  write_intent(j);return M.status()
 end
 function M.arm(id,owner)
@@ -114,7 +119,12 @@ function M.apply()
  j.state='CLEANING';write_intent(j)
  -- Restartable purge; do not keep old settings, keys, logs or recovery archives.
  local children={};for name in fs.dir(path('/etc'))do if name~='.'and name~='..'then children[#children+1]=name end end
- for _,name in ipairs(children)do remove_tree(path('/etc/'..name))end
+ for _,name in ipairs(children)do
+  if j.keep_update and name=='hg633' and fs.lstat(path('/etc/hg633')).type=='dir' and not fs.readlink(path('/etc/hg633'))then
+   local inner={};for n in fs.dir(path('/etc/hg633'))do if n~='.'and n~='..'and n~='firmware-update'then inner[#inner+1]=n end end
+   for _,n in ipairs(inner)do remove_tree(path('/etc/hg633/'..n))end
+  else remove_tree(path('/etc/'..name))end
+ end
  for _,base in ipairs(user_roots)do remove_tree(path(base))end
  -- Old upstream host lists/config are data; bundled executable/fake files stay.
  for _,base in ipairs({'/opt/zapret/ipset'})do
@@ -129,9 +139,16 @@ function M.apply()
   elseif e.kind=='link'then assert(fs.symlink(e.target,p))
   else atomic(p,e.data,tonumber(string.format('%o',e.mode)));assert(fs.readfile(p)==e.data,'Reset readback mismatch')end
  end
- if type(j.installed_release)=='string' and j.installed_release:match('^[%w_.%-]+$') then mkdir(path('/etc/hg633/firmware-update'),700);atomic(path('/etc/hg633/firmware-update/installed-release'),j.installed_release,644) end
+ if not j.keep_update and type(j.installed_release)=='string' and j.installed_release:match('^[%w_.%-]+$') then mkdir(path('/etc/hg633/firmware-update'),700);atomic(path('/etc/hg633/firmware-update/installed-release'),j.installed_release,644) end
  mkdir(path('/root'),700);assert(fs.chmod(path('/root'),700));assert(fs.symlink('/tmp',path('/var')))
  if b.strategy then atomic(path('/opt/zapret/hg633-strategy.txt'),decode(b.strategy),644)end
+ -- Programs too: add-ons go, Software package changes return to the firmware
+ -- version. During an update this waits until the update has finished.
+ if not j.keep_update then
+  local pristine=require'luci.model.hg633pristine';pristine.root=M.root
+  local ok,why=pcall(pristine.restore)
+  if not ok then atomic(path('/etc/hg633/pristine-error'),tostring(why),644)end
+ end
  sync();assert(fs.unlink(path(intent)));sync();return true
 end
 function M.bootrecover()

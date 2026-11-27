@@ -24,6 +24,7 @@ def build(source,repo,output,kernel,candidate_firmware=None):
  for path in sorted(source.rglob('*')):
   rel=path.relative_to(source).as_posix()
   if not path.is_file() or not (allowed(rel) or rel in modules):continue
+  if rel=='usr/share/hg633-routing/factory-files.json':continue # firmware file list; never in a package
   assert not path.is_symlink() and rel not in seen;seen.add(rel)
   assert rel!='usr/share/hg633-routing/wifi-rf.json' and not rel.startswith(('etc/','root/'))
   data=path.read_bytes();digest=hashlib.sha256(data).hexdigest();reviewed=repo/'main/payload'/rel

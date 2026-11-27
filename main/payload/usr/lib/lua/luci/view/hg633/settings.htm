@@ -14,7 +14,7 @@
  </section>
  <section class="dashboard-card"><div class="card-head"><h3>Reset settings</h3></div>
   <p>Return to clean first-install defaults at 192.168.50.1. Remove all saved passwords, SSH keys, custom Wi-Fi settings, PPPoE/VLAN settings, lists, logs and recovery backups. WAN, SQM, Zapret and DoH start disabled. Root starts without a password; set one after reconnecting.</p>
-  <p>The device label Wi-Fi key and its own RF calibration are read again from factory storage. Firmware and installed package program files remain. No old settings backup or automatic rollback is retained.</p>
+  <p>The device label Wi-Fi key and its own RF calibration are read again from factory storage. Software returns to the installed firmware: add-ons installed from System &gt; Software are removed and updated packages go back to the firmware version. No old settings backup or automatic rollback is retained.</p>
   <label for="settings-reset-text">Type RESET SETTINGS</label><input id="settings-reset-text" autocomplete="off" /><button type="button" id="settings-reset">Review reset</button>
  </section>
  <section class="dashboard-card" id="settings-preview" hidden><h3>Ready to apply</h3><p id="settings-summary"></p><button type="button" id="settings-apply">Apply &amp; restart</button> <button type="button" id="settings-cancel">Cancel</button></section>

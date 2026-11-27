@@ -4,7 +4,7 @@ Hold the physical Reset button for 10 to less than 30 seconds, then release. Sho
 
 Reset restores clean configuration at **192.168.50.1**. It removes saved passwords, SSH keys/host identity, custom Wi-Fi names and keys, PPPoE/VLAN settings, learned/custom lists, histories, logs and recovery backups. No old settings backup or automatic rollback is kept. Root starts without a password; SSH is enabled on LAN. Set a new root password after reconnecting.
 
-WAN, SQM, Zapret and DoH start disabled. The label Wi-Fi key and RF calibration are read again from **this device's own factory storage**. Factory NAND regions are never written. Firmware and installed package program files remain; reset does not downgrade firmware.
+WAN, SQM, Zapret and DoH start disabled. The label Wi-Fi key and RF calibration are read again from **this device's own factory storage**. Factory NAND regions are never written. Software returns to the installed firmware: add-ons installed from System > Software are removed and packages updated from Software go back to the firmware version (from the firmware file list `factory-files.json` and the firmware copies kept before the first Software change). Reset does not downgrade firmware.
 
 Backup / Restore uses the same clean reset engine. Reviewing a web reset does not erase anything; Apply arms it and restarts. Uploaded backup restoration keeps its separate existing confirmation/rollback process.
 

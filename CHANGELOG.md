@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r17
+
+- Gerçek fabrika ayarı: `hg633pristine.lua`. Firmware, güncellenebilir dosyalarının SHA-256 listesini `usr/share/hg633-routing/factory-files.json` olarak taşır (hiçbir IPK'ya girmez). Software bir ana paketi ilk kez kurmadan/güncellemeden/kaldırmadan önce etkilenen dosyaların firmware kopyası ve paketin opkg kaydı `/usr/share/hg633-pristine` altında saklanır. Sıfırlama (açılışta, ağdan önce) eklentileri ve dosyalarını kaldırır, saklanan dosyaları ve kayıtları geri koyar, deposu boşaltır. Yeni firmware listesi eski depoyu geçersiz kılar.
+- Güncellemede sıfırlama tek açılışta: `hg633-settings --boot-recover` yeni sürümün ilk açılışında güncelleme günlüğünü koruyarak ayarları sıfırlar; önceki ayarlar günlükte tar olarak tutulur ve `network-start.sh` içine geçici bir koruma eklenir. Güncelleme tamamlanınca koruma ve yedek silinir, eklentiler kaldırılır; tamamlanmazsa (geri alma, elektrik kesintisi) koruma eski ayarları geri koyar ve açılışı eski betikle sürdürür.
+- Evdeki cihazda denendi: r17 adayı "Reset to factory defaults" ile kuruldu, tek açılışta tamamlandı, ayarlar sıfırlandı, NextDNS kaldırıldı, koruma ve yedek silindi. Reboot / Reset yolu: Software'den değiştirilmiş hg633-system ve kurulu NextDNS ile sıfırlama; paket kaydı firmware sürümüne döndü, 251 firmware dosyasının hepsi listeyle eşleşti, eklenti kaldırıldı. Geri alma koruması ROLLED_BACK durumunda eski ayarları geri koydu ve cihaz eski ayarlarla internete çıktı.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r16
 
 - İsteğe bağlı eklentiler: System > Software ayrıca imzalı `v3-ipv6-52-addons` kataloğunu okur (bulunamazsa ana paket güncellemesi etkilenmez). `hg633addons.lua` şema, kart/çekirdek kimliği, sürüm biçimi, boyut, dosya modu ve eklenti başına yol listesini denetler; `etc/`, `root/` ve `.ko` reddedilir. Eklentiler `/usr/share/hg633-addons/<id>/start|stop` ile `hg633-web-start` tarafından başlatılır, kaldırılırken önce durdurulur. `hg633-software-fetch` eklenti kataloğu ve paket adlarını tanıyacak şekilde yeniden derlendi (9c6a7fc6…).
