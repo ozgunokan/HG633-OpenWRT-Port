@@ -1,6 +1,14 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r22 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r22). r22 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r23 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r23). r23 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r23'te değişenler (r22'ye göre):**
+
+- Status > Realtime Graphs > Load: sayfa betiği hatası giderildi; 15 dakikalık yük artık 1 dakikalık değeri göstermiyor.
+- Realtime Graphs > Traffic: giden trafik 0 görünüyordu (bu çekirdeğin /proc/net/dev fazladan sütunu). Düzeltildi; sekmelerde yalnız açık arayüzler var.
+- Realtime Graphs > Connections: bu cihazda hep 0 olan Transfer sütunu gizlendi.
+- Backup / Restore: her açılışta görünen eski "Settings confirmed." kutusu kaldırıldı; sıfırlama alanı hizalandı.
+- NextDNS eklentisi: sayfa yüklenirken eklenen profil/cihaz kaybolmuyor.
 
 **r22'de değişenler (r21'e göre):**
 

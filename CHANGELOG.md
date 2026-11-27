@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r23
+
+- Tüm LuCI sayfaları başsız tarayıcıyla (`tools/test/luci-crawl.py`) hem evdeki hem DSL'li cihazda tarandı; sekmeler tıklandı, eklenti sayfaları kurulu hâlde denendi.
+- Realtime Load: stok Backfire betiğindeki tanımsız `update_graph` çağrısı ve boş veri hatası giderildi; 15 dakikalık anlık değer 15 dakikalık veriden okunuyor.
+- Realtime Traffic: HG633 çekirdeği /proc/net/dev'e fazladan RX "broadcast" sütunu ekliyor; luci-bwc gönderilen baytı 0 okuyordu. Denetleyici satırları düzeltiyor. Sekmelerde yalnız açık arayüzler (wds/kapalı SSID/tunl0 yok).
+- Realtime Connections: conntrack sayaçları kapalıyken Transfer sütunu gizleniyor.
+- Backup / Restore: kalıcı COMMITTED durumu her açılışta "Settings confirmed." gösteriyordu; not yalnızca sayfada durum değişince çıkıyor. Sıfırlama metin kutusu hizalandı.
+- NextDNS eklentisi: ilk durum yanıtı gelmeden eklenen profil/cihaz silinmiyor.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r22
 
 - Storage kartı: düğme betiği sayfa betiğinin kapsamı dışına eklenmişti, `el` tanımsız olduğu için kart gizli kalıyordu. Betik sayfa kapsamına taşındı. Sayfa betiği bir DOM taklidiyle çalıştırılıp kartın ve düğmenin göründüğü doğrulandı.

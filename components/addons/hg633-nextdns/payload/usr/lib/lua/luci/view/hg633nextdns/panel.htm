@@ -112,6 +112,7 @@ var profiles = [];
 var clients = [];
 var leases = [];
 var statusData = {};
+var edited = false;
 
 function toast(msg, isErr) {
     var el = document.getElementById('nd_toast');
@@ -296,7 +297,7 @@ function load(initial) {
     return api({ act: 'status' }).then(function (d) {
         if (d.status !== 'ok') { toast(d.msg || 'Durum alınamadı.', true); return; }
         statusData = d.data || {};
-        if (initial) {
+        if (initial && !edited) {
             profiles = arr(statusData.config_profiles).map(function (p) { return { name: p.name, id: p.id }; });
             clients = arr(statusData.config_clients).map(function (c) { return { name: c.name, ip: c.ip, profile: c.profile }; });
             leases = arr(statusData.leases);
@@ -313,6 +314,7 @@ document.getElementById('btn_add_prof').addEventListener('click', function () {
     if (profiles.length >= 8) { toast('En fazla 8 profil eklenebilir.', true); return; }
     if (profiles.some(function (p) { return p.id === id; })) { toast('Bu ID zaten ekli.', true); return; }
     profiles.push({ name: name, id: id });
+    edited = true;
     document.getElementById('np_name').value = '';
     document.getElementById('np_id').value = '';
     renderAll();
@@ -325,6 +327,7 @@ document.getElementById('btn_add_client').addEventListener('click', function () 
     if (!ip || !prof) { toast('IP ve profil seçimi gerekli.', true); return; }
     if (clients.some(function (c) { return c.ip === ip; })) { toast('Bu IP zaten eşlenmiş.', true); return; }
     clients.push({ name: name, ip: ip, profile: prof });
+    edited = true;
     document.getElementById('nc_name').value = '';
     document.getElementById('nc_ip').value = '';
     renderAll();

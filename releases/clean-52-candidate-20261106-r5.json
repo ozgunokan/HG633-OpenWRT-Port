@@ -13,7 +13,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "672f95bf344da32f348aaa94644711cb51a8bab15bdf75a44fcb49bf9c93abec",
     "main/payload/usr/lib/lua/luci/model/hg633buttonaction.lua": "0168095cde0091b8f58ab2ca24f050ee3b8ae7c31185cdcc6c8c53de7b84ecee",
     "main/payload/usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
-    "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "a1f4fa7652b594be0be2cab4c75824329b32f6e2fc91751f6a6e3ba2c5c506d4",
+    "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "38cef2d61f2edd16850a08c3d7253480253f317f7c229beddd1eb34424c31b61",
     "main/payload/usr/sbin/hg633-reset": "ed2a00957bd8f1cb188e7aac9396b288b17a41c714454609f4eb318889f3303a",
     "main/payload/usr/sbin/hg633-settings": "9e5263d2d534f2c7f765bb932b55be079e5c06d454dd92e804f5fefff1d51616",
     "main/payload/usr/sbin/hg633-button": "171e86e2bf9708ad9d625d0d90806b0abd790ca0d2d77682110a22640cb22bf6",

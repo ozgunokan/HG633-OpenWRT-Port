@@ -86,6 +86,8 @@ açılış genişletilmiş cihazı açamaz. Ayrıntı: `docs/STORAGE-EXPANSION.m
 
 ## Arayüz değişiklikleri
 
+Sürümden önce `tools/test/luci-crawl.py` ile tüm menü sayfalarını tarayın (betik hatası, HTTP hatası, takılı "Loading...", Lua hatası sıfır olmalı) ve Status > Realtime Graphs sayfalarını dahil edin. Eklenti değişikliğinde eklentileri kurup sayfalarını da tarayın.
+
 Sayfa betiğine kod eklerken sayfanın kapalı fonksiyon bloğunun (IIFE) içine ekleyin. Sunucu çıktısında öğenin bulunması yetmez: betiği çalıştırıp (tarayıcı veya DOM taklidi) öğenin gerçekten göründüğünü doğrulayın.
 
 ## Yayın

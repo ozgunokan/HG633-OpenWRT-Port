@@ -55,6 +55,9 @@ function action_bandwidth()
 
 	luci.http.prepare_content("application/json")
 
+	-- The HG633 kernel adds an RX "broadcast" column to /proc/net/dev, so
+	-- luci-bwc reports it as TX bytes and TX bytes as TX packets.
+	local shifted = (require("nixio.fs").readfile("/proc/net/dev") or ""):find("broadcast|", 1, true)
 	local bwc = io.popen("luci-bwc -i %q 2>/dev/null" % iface)
 	if bwc then
 		luci.http.write("[")
@@ -62,6 +65,9 @@ function action_bandwidth()
 		while true do
 			local ln = bwc:read("*l")
 			if not ln then break end
+			if shifted then
+				ln = ln:gsub("^(%s*%[%s*%d+,%s*%d+,%s*%d+,%s*)%d+,%s*(%d+)", "%1%2, 0")
+			end
 			luci.http.write(ln)
 		end
 
