@@ -33,6 +33,7 @@ denetlenebilen kısmı yakalar; geri kalanı bu listeyle elle kontrol edilir.
 7. **Belgeler:** `components/addons/README.md` (kaynak, değişiklikler),
    `docs/MANUAL-INSTALL-52.md`, `docs/SOFTWARE-FEED.md`, `CHANGELOG.md`.
 8. **Cihaz testi** (hepsi):
+   - Fabrika ayarlı cihazda "Update lists" sonrası eklenti LuCI listesinde görünüyor (yalnız Lua/CLI ile kurup geçmeyin).
    - Software'den kurulum, panel açılıyor, açılışta başlıyor, kapalıyken başlamıyor.
    - Kaldırma: önce `stop`, sonra dosyalar gidiyor.
    - Fabrika ayarı eklentiyi ve dosyalarını kaldırıyor (`hg633pristine`).

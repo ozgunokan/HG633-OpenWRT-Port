@@ -29,7 +29,13 @@ function M.repair(root)
   local config=assert(fs.readfile(path('/etc/opkg.conf')),'opkg configuration missing')
   assert(#config<=32768,'opkg configuration too large')
   if not ('\n'..config):match('\n%s*arch%s+kirkwood%s+%d+')then
-   app.atomic(path('/etc/opkg.conf'),config:gsub('%s*$','')..'\narch kirkwood 5\n',420)
+   config=config:gsub('%s*$','')..'\narch kirkwood 5\n';app.atomic(path('/etc/opkg.conf'),config,420)
+  end
+  -- opkg reads /var/opkg-lists/<name> only for a configured source. Without
+  -- it LuCI Software showed installed packages only: no add-ons, no updates.
+  -- The list itself is written by hg633opkg.update after the signature check.
+  if not ('\n'..config):match('\n%s*src/?g?z?%s+hg633%s')then
+   config=config:gsub('%s*$','')..'\nsrc hg633 https://github.com/ozgunokan/HG633-Packages\n';app.atomic(path('/etc/opkg.conf'),config,420)
   end
   local status=assert(fs.readfile(path('/usr/lib/opkg/status')),'opkg status missing')
   assert(#status<=1048576,'opkg status too large')

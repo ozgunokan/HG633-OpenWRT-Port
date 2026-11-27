@@ -19,7 +19,7 @@
     "main/payload/usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "main/payload/usr/sbin/hg633-settings": "4808a0f96e6d7a03c01f762c5567770bfd0732077db294be19fc2ea0f9fdb085",
     "main/reset-button-dependencies.json": "949e2c367c7ca5decc546bcc07ce5f816067c5fe4fb94da87969e479fdf8cadd",
-    "main/software-dependencies.json": "65524d84824b9ab8900b587bfe7ce15d2e7f9aea8d375749fe08dde6b67afc66",
+    "main/software-dependencies.json": "2de5d40f37457ddacd7f4b5b47dedae94bf75e7fd861079b7aa1be0d3455ea5b",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
