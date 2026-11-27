@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 10004538,
-    "sha256": "e54bbdb196e3603cce22498256733453e2223c2e1b6d3d493eaf777d5a040362",
-    "release": "r14-52-20261127",
-    "application_and_module_files": 248,
+    "bytes": 10010757,
+    "sha256": "56da6c340dd665636e7485e6ef63ce4615da2b4469c7c51289b4d26fa9dd1104",
+    "release": "r15-52-20261127",
+    "application_and_module_files": 249,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
+    "note": "r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,

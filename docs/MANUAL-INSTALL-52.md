@@ -1,13 +1,19 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r14 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r14). r14 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r15 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r15). r15 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r15'te değişenler (r14'e göre):**
+
+- System > Firmware updates sayfasında doğrulanan güncellemenin altında isteğe bağlı "Reset to factory defaults (Recommended)" seçeneği var. Sıfırlama, yeni yazılım düzgün açılıp güncelleme otomatik tamamlandıktan hemen sonra yapılır; güncelleme başarısız olursa eski sürüm ve ayarlar geri gelir. Cihazı WAN üzerinden uzaktan yönetiyorsanız seçmeyin (WAN kapalı başlar, LAN 192.168.50.1 olur).
+- "Verify update" yalnızca doğrular; sayfa artık bunu açıkça söylüyor. Kurmak için ardından "Install & restart" basılmalıdır. Kurulumdan sonra onay (Keep) adımı yoktur; güncelleme açılış kontrollerinden sonra kendiliğinden tamamlanır.
+- Fabrika ayarına dönüş (Reset düğmesi, Reboot / Reset sayfası veya güncelleme sonrası) kurulu sürüm kaydını korur; Firmware updates sayfasında sürüm boş görünmez.
 
 **r14'te değişenler (r13'e göre):**
 
 - Donanım hızlandırma (Acceleration) artık tüm kablolu LAN portlarında çalışıyor: LAN2, LAN3, LAN4 ve WAN DSL iken LAN1. Ethernet PPPoE'nin yanında DSL (PPPoE, VLAN 35) üzerinden de çalışıyor ve UDP'yi de kapsıyor (QUIC, oyun, VPN). Wi-Fi donanım yolunda olmadığı için CPU'da kalır; SQM veya Zapret açıkken hızlandırma devreye girmez.
 - WAN DSL iken LAN1 normal bir LAN portu olur; Ethernet WAN'a dönülünce yeniden WAN portu olur.
 - Interfaces (WAN kartı) ve Status sayfasında kullanılan DNS gösterilir: DoH açıkken "DoH (sağlayıcı)" ve DoH adresleri, değilse ISP veya elle girilen sunucular.
-- Firmware güncellemesinde isteğe bağlı "Reset to factory defaults (Recommended)" seçeneği: sıfırlama, yeni yazılım düzgün açılıp güncelleme otomatik tamamlandıktan hemen sonra yapılır; güncelleme başarısız olursa eski sürüm ve ayarlar geri gelir. Not: Firmware sayfasında "Verify update" yalnızca doğrular; kurmak için ardından "Install & restart" basılmalıdır. Cihazı WAN üzerinden uzaktan yönetiyorsanız seçmeyin (WAN kapalı başlar).
+- Firmware güncellemesinde isteğe bağlı "Reset to factory defaults (Recommended)" seçeneği eklendi; ancak r14'te bu seçenek, güncelleyicinin hiç değiştirmediği dosyalarda olduğu için kurulu cihazlara ulaşmadı. r15'te düzeltildi.
 - System > Reboot / Reset sayfasında Reboot'un yanında korumalı "Reset to defaults" (RESET SETTINGS yazıp onaylayarak).
 - Internet ışığı WAN trafiği varken yanıp söner (donanım hızlandırmalı trafik dahil).
 - DSL sayfası: büyük sayaçlar artık negatif görünmüyor; bant başına SNR marjı dB olarak gösteriliyor.

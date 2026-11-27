@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r15
+
+- r14'teki "güncellemeden sonra fabrika ayarı" seçeneği kurulu cihazlara ulaşmıyordu: güncelleyici adında "firmware"/"upgrade" geçen yolları hiç değiştirmez ve Firmware updates menüsü `hg633/update.htm` sayfasını açar. firmware.htm, hg633firmware.lua ve hg633-firmware r13 haline döndürüldü; seçenek update.htm, yeni hg633fwreset denetleyicisi ve hg633-finish-update içinde yeniden yapıldı. İstek `/etc/hg633/reset-after-update` dosyasında hazırlanan güncelleme kimliğiyle tutulur; otomatik tamamlamadan sonra bu kimlik kalıcı kayda geçince sıfırlama başlatılır (önceki kayıtla yarış durumu giderildi).
+- Fabrika ayarı kurulu sürüm kaydını (`installed-release`) korur. Kayıt yoksa sayfa gömülü sürüm adını gösterir.
+- Verify sonrası kart "not installed yet" diyor ve ne yapılacağını söylüyor.
+- Evdeki fabrika ayarlı cihazda uçtan uca denendi: r15 firmware sıfırlama isteğiyle kuruldu, kendiliğinden tamamlandı, ardından sıfırlama çalıştı, sürüm kaydı korundu; sayfa uç noktası (yetkisiz/hazırlanmamış/ayarla/kaldır) ayrıca denendi.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r14
 
 - Donanım hızlandırma: hg633_offload_lifecycle modülü (952b3681…) DSL WAN (port maskesi/kural/tag parametreleri), LAN3 (port 10; yalnız köprülenmiş LAN CPU kuralı, kurtarma kuralına dokunulmaz), DSL uplink'te LAN1 (port 8) ve isteğe bağlı UDP'yi destekliyor. UDP için FIN seçicisi yok; akış her iki yönden kabul edilir, vendor NAPT bağlantılarının ct tazelemesi ve 60 sn'lik epoch ömrü sınırlar. 64 akış yuvası.
