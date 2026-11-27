@@ -14,12 +14,19 @@
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "d596d2f2164120ebeb425558987c515b14765f8f422f0d3f91d5a807903f889a",
     "main/payload/usr/sbin/hg633-finish-update": "f36925f233608cc211bdac29f1dd0ae6c02a75679c962003b0fe960fa0dd6f7c",
     "main/payload/usr/sbin/hg633-firmware": "01b69573e0af6999fbaad5a96645cda0abbd88a21c80e66c229fd21d377dd68c",
+    "main/payload/www/luci-static/hg633-modern/changes.js": "0fbdfb5feb7924a45baf35197fb82f4c6dcccd4a832095c16ec051aee192d313",
+    "main/action-layout-dependencies.json": "a2a6e3eca5ba01037db32038308a13e4ee0107964775c1384ddd2649c5cc8735",
+    "main/dsl-bridge-dependencies.json": "8e2ef1fe0391d98d2f702766ca421881ea1b8b5690b9fa37712b6c3fffc7ddc7",
+    "main/dsl-wan-dependencies.json": "7841b74921199b9759a993fbe98a7d67dc3d48e42872e145fb3a44ac6f0c877b",
+    "main/pending-settings-dependencies.json": "5c9f985c748a841cc67349e5a200dbf91581b5cbf6bb024d0b212cbe4aa8a492",
     "main/reset-button-dependencies.json": "d32de4f6969c0de61ac5baf74534c00ab313a60bfd56916cfc0714c6b8a5c223",
     "main/software-dependencies.json": "66515f1090814b81583625607affb693c13ca3ef77fac78f74caaecf24dc1fea",
+    "main/wan6-dependencies.json": "a3802711fa0d7746592f1cc21b8395fbda8e8340b02a93221a32a1a971091c0c",
+    "main/wifi-dfs-diagnostics-dependencies.json": "1e2d7e1b4bd42876c4f2deb29d3cef543394183528a5daf8c06112bad2c3964a",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "febe864611753927999d093230edc79bbf744f9fc6112bb3e83c0fdb46ade80c"
+    "components/ipv6-integration/manifest.json": "43c80418f8087e6bec1a6ad3917f97341fdb3045c64ff702dbc8cba9f8aebf6c"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",
@@ -30,8 +37,8 @@
   "verification": {
     "scope": "Clean first-install DATA seed candidate; no device access",
     "files": 990,
-    "bytes": 9774832,
-    "sha256": "03c5a424713498b2125dda5938aecf9e0408fccb44b3c88ac65b6a48721fd77b",
+    "bytes": 9774859,
+    "sha256": "5dc23b4e6474dfaaf584333282d388649e975452b290b8fa9e7e4d32a5da71e6",
     "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
     "Zapret_SQM_DoH_disabled": true,
     "SNR_auto": true,
@@ -46,10 +53,10 @@
     "legacy_base_package_architecture": "kirkwood",
     "release": "clean-52-candidate-20261127-r15",
     "stock_web_flash_supported": false,
-    "hardware_scope": "r15 application files were installed as a whole firmware package (from52) on a factory-reset HG633 #52 through the updater transaction with the reset-after-update request set, completed automatically and the factory reset then ran; the installed-release record was kept. r14 items as recorded for r14 (exercised on the running r13 device with DSL PPPoE VLAN 35). No fresh DATA installation or Ethernet-WAN regression performed.",
+    "hardware_scope": "r15 application files were installed as a whole firmware package (from52) on a factory-reset HG633 #52 through the updater transaction with the reset-after-update request set; the update completed automatically, the factory reset then ran and the installed-release record was kept. The page endpoint was exercised for unauthenticated, unprepared, set and clear requests. The published image differs from the tested one only by the Save & Apply progress wording in changes.js, which was installed and checked on the same device. r14 items as recorded for r14. No fresh DATA installation or Ethernet-WAN regression performed.",
     "kernel_rebuilt": false,
     "contains_personal_credentials_or_RF": false,
-    "core_package_version": "1.1795757059.9e3b9a185e6a",
+    "core_package_version": "1.1795757446.0dfee8e3a805",
     "fresh_radar_protection_default_enabled": true,
     "ARM_radar_on_off_on_policy_test_passed": true,
     "persistent_radar_option_validation": {
@@ -76,8 +83,8 @@
   },
   "assets": {
     "HG633-clean-DATA-root.tar.gz": {
-      "bytes": 9774832,
-      "sha256": "03c5a424713498b2125dda5938aecf9e0408fccb44b3c88ac65b6a48721fd77b"
+      "bytes": 9774859,
+      "sha256": "5dc23b4e6474dfaaf584333282d388649e975452b290b8fa9e7e4d32a5da71e6"
     },
     "hg633-main-flash": {
       "bytes": 5456,
@@ -92,8 +99,8 @@
       "sha256": "21f58a80092b1b00e8f123e4f4dcbd8ffe498a91ded5989b1d44cd98291d001c"
     },
     "HG633-clean-52-from49.bin": {
-      "bytes": 10010761,
-      "sha256": "9cc0570b40d4132bf47f37dd016fd61e733fb6b995678301c57e7ad346a1a4ea"
+      "bytes": 10010822,
+      "sha256": "9b766d5f888d3155e6a09e45c433ab6c75ce2b12c149fb51c34bbfebe1b24fc6"
     },
     "tftpd32.ini": {
       "bytes": 564,
@@ -104,8 +111,8 @@
       "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
     },
     "HG633-clean-52-from52.bin": {
-      "bytes": 10010760,
-      "sha256": "d65acda3aa2c2f6d759aeb541fb3d85a382c1e2ad952615db67758b28213bca1"
+      "bytes": 10010821,
+      "sha256": "715afa16a8f2017464e52ef7e8d5b12573cf7a84d6ca3ad0a2bf94de55f758dc"
     },
     "initialize_data": {
       "bytes": 2432,
@@ -128,8 +135,8 @@
       "sha256": "f92888de6964f11eec4db1617ce72c20685cd3b76ea40888488787d95b9d1123"
     },
     "BUILD-VERIFICATION.json": {
-      "bytes": 2222,
-      "sha256": "a9473f8c52401b415d7b7332998e55a5661d8abe131173f7fd8f80969b9afb8f"
+      "bytes": 2418,
+      "sha256": "739fb1f930fc3f6b163b9f3425c23be126c4530d2b1e299a6b2195814e8121e4"
     },
     "hg633-sha256": {
       "bytes": 2640,
@@ -144,8 +151,8 @@
       "sha256": "652bb56afbe7eea5973d477e3dbc186be85f3fb94f6877148448043838df3e43"
     },
     "HG633-clean-52-20261127-r15.zip": {
-      "bytes": 32926531,
-      "sha256": "e4a49811f222e2ce43260ec56230c9a74128a02c0052fd9e01ac64a0ed9491e4"
+      "bytes": 32927243,
+      "sha256": "9d7998695a29c03cc56ab1996c0cea76d6f993d4b028a221c917354b1d9d638f"
     },
     "CLEAN-DEFAULTS.md": {
       "bytes": 2228,
@@ -165,7 +172,7 @@
     },
     "SHA256SUMS": {
       "bytes": 1860,
-      "sha256": "236e3f2b3ad9993848f38add3e0d7eab02cf25ea5044ecf33eda16b7734329ce"
+      "sha256": "5d2641d5f6cc98b5c28fbbb848f09475d87b83eaa3694cba30321ea36e24b3dd"
     }
   }
 }
