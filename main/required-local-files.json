@@ -63,8 +63,8 @@
     },
     {
       "path": "main/payload/lib/modules/hg633_factory_ro.ko",
-      "bytes": 6080,
-      "sha256": "d5aa2e2d1d5e3738262c335774220c11a9379f850fcf27ca0a1c8614e59a8f63",
+      "bytes": 6108,
+      "sha256": "b653d9e003f3ac61e0b2366988b1c12933197388d3fd8fed1e189aad209cd64f",
       "reason": "Own factory reader; build components/factory-wifi with matching prepared kernel; native binary omitted"
     },
     {
@@ -870,6 +870,12 @@
       "bytes": 142920,
       "sha256": "29128e55207254fb8a3ead31823750d20c95d6f60718da29a67e9d8f27e18f15",
       "reason": "Generated credential-free clean-profile template; tools/generate-factory-defaults.py from audited clean DATA seed; never capture running device /etc"
+    },
+    {
+      "path": "main/payload/usr/sbin/hg633-ext-erase",
+      "bytes": 4656,
+      "sha256": "a1e2a731f55b4d0a925f2d8e8e8eb2fcda6f0ed363a459bd40b1d0e1f718c218",
+      "reason": "native binary; build components/storage-integration/ext_erase.c (raw syscalls, no libc) with arm-linux-gnueabi-gcc -nostdlib -static, then strip"
     }
   ]
 }

@@ -1,5 +1,6 @@
 /* Read-only view of the existing NAND MTD master. Never initializes a controller.
  * Uses the exact Linux 2.6.30 mtd_part prefix; rejects any unexpected geometry.
+ * DATA is 0x580000..0x2460000, or ..0x7460000 with the storage extension.
  * The master->read callback acquires the already-running vendor NAND lock.
  */
 #include <linux/module.h>
@@ -42,7 +43,7 @@ static struct miscdevice rf_dev={.minor=MISC_DYNAMIC_MINOR,.name="hg633_rf_ro",.
 static int __init start_ro(void){
  struct part_prefix p;struct mtd_info m;int rc;
  part=get_mtd_device_nm("hg633-data-ubi");if(IS_ERR(part))return PTR_ERR(part);
- if(probe_kernel_read(&p,part,sizeof(p))||p.offset!=0x580000ULL||p.mtd.size!=0x1ee0000ULL||!p.master){rc=-EINVAL;goto bad;}
+ if(probe_kernel_read(&p,part,sizeof(p))||p.offset!=0x580000ULL||(p.mtd.size!=0x1ee0000ULL&&p.mtd.size!=0x6ee0000ULL)||!p.master){rc=-EINVAL;goto bad;}
  if(probe_kernel_read(&m,p.master,sizeof(m))||m.type!=MTD_NANDFLASH||m.size!=0x8000000ULL||m.erasesize!=0x20000||m.writesize!=2048||!m.read||!m.priv||part->priv!=NULL||m.owner!=part->owner){rc=-EINVAL;goto bad;}
  master=p.master;rc=misc_register(&dev);if(rc)goto bad;
  rc=misc_register(&rf_dev);if(rc){misc_deregister(&dev);goto bad;}

@@ -6,16 +6,16 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "056af7eef504ad2b4d34337d391b576fbe9d27f6b5ac1b30857ecc6b39dfe25d",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3d79258927c6723443b9325df2bea7ee48c668c66b1cf222a31e66bb447affe0",
     "main/payload/usr/lib/lua/luci/model/hg633opkginventory.lua": "d9d3fa3ccc3c5526834b24ebc90869ed9d761e1077fb345101a528e2e9c3b3f9",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "ab7cd26d2241b5003d63fca9651eefd8af42d59e883e8a4cca22318461bb5698",
-    "main/software-dependencies.json": "266576ed00f6fce1c721854fdbb9b834c36ae9ebc1e96446e1023ee538044edc",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "23cf4d9f4431cba2a3eb661f502174ee3cf5678cc3faf6f5105b100a52f8c31f",
+    "main/software-dependencies.json": "6794417a15f35caad3f21cb8a06fd0020bd2268c9357ba52fd9b7920a34435f3",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
     "tools/build-clean-r18-release.py": "a5006dfa5ec4079ba652ac20413845d07ef3b6994075c5001e564bcba44040af",
     "tools/publish-clean-r18.py": "ab12328b2ce66a6543c5f66991b54b54957c58adba11db294589e6b74db6542f",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "4fcab3a8a8a79eb1331254b6a70f5450d296a0a20b494b702a33d9c041dd44d3"
+    "components/ipv6-integration/manifest.json": "448f9599f6248bd7f39b7798e44d283731491a79cb373ab78e6612b7c3c47584"
   },
   "documentation_snapshots": {
     "README.md": "ccaf635bb65ef88afbfacbd886c5f5c94aad7e9c850896e714bb16d4b7930e92",

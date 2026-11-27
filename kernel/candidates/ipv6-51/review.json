@@ -154,7 +154,7 @@
     "hg633-ubi-stage/ubi/vmt.c": "95ddbcebfb259a3a122c97fabd88cbdb9dda44fc63aa785473977e04c46c81f8",
     "hg633-ubi-stage/ubi/vtbl.c": "6c44c242233a606801648aca19e4721c18abcf1f709754b9cea81c3701f20358",
     "hg633-ubi-stage/ubi/wl.c": "63dec66c1cd5607d4ab70b555c1c880a8cab24ae4a1e8888ed1850f4de2a5349",
-    "HG633-OpenWRT-Port/components/factory-wifi/factory_ro.c": "4cd9937e9b6441ef97e95cf801aa03dda3f5147c01d8099942f0667a11281541",
+    "HG633-OpenWRT-Port/components/factory-wifi/factory_ro.c": "5c7dbd93ea241067961570989cc017c8526eaa863b61fe67b1ecd412b3c1f8ec",
     "HG633-OpenWRT-Port/components/factory-wifi/Makefile": "85ac626573a1288f9c22d384e59160fee2cf7e10e3199173a557607b7a349a50",
     "HG633-OpenWRT-Port/components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b"
   },

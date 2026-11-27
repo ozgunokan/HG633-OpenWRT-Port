@@ -8,7 +8,7 @@
 --  * preparing the uploaded update in a background job, so a closed page or
 --    an HTTP timeout cannot cut the preparation off half way.
 module('luci.controller.hg633fwreset',package.seeall)
-RELEASE='clean-52-candidate-20261127-r20'
+RELEASE='clean-52-candidate-20261127-r21'
 FLAG='/etc/hg633/reset-after-update'
 function index()
  entry({'admin','hg633_fwreset'},call('set')).leaf=true
@@ -16,6 +16,8 @@ function index()
  entry({'admin','hg633_fwspace'},call('space')).leaf=true
  entry({'admin','hg633_fwprepare'},call('prepare')).leaf=true
  entry({'admin','hg633_fwprepare_status'},call('prepare_status')).leaf=true
+ entry({'admin','hg633_storage_status'},call('storage_status')).leaf=true
+ entry({'admin','hg633_storage_expand'},call('storage_expand')).leaf=true
 end
 local fs=require 'nixio.fs'
 local http=require 'luci.http'
@@ -124,6 +126,10 @@ function worker()
  local ok,r=pcall(function()
   local st=assert(fs.stat(path),'Upload missing')
   make_space(st.size,true)
+  if extended() then
+   local n=tonumber((package_release(path) or ''):match('%-r(%d+)%-'))
+   assert(n and n>=21,'This firmware does not support the expanded storage; the router could not start with it. Use r21 or newer.')
+  end
   local j=fw.prepare(path,(fs.readfile(JOB..'/sha') or ''):match('^(%x+)'))
   app.atomic(fw.pending()..'/owner',fs.readfile(JOB..'/owner') or '')
   return {id=j.id,state='PREPARED',release=j.release,files=#j.files,kind='firmware',available=true}
@@ -134,4 +140,61 @@ end
 function prepare_status()
  if ctx().authuser~='root' then json({error='Authentication required'},403);return end
  json(readjob())
+end
+
+-- Storage extension -----------------------------------------------------------
+-- The SLAVE bank and the unused 45 MB after it (0x2460000..0x7460000) can be
+-- added to DATA: hg633-ext-erase erases them through the driver's explicit
+-- window, and at the next start the driver and the boot script use the whole
+-- 0x580000..0x7460000 range (the root volume grows before it is mounted).
+local PARAM='/sys/module/hg633_data_ubi/parameters/'
+local SJOB='/tmp/hg633-storage-expand'
+local function param(name) return tonumber((fs.readfile(PARAM..name) or ''):match('^%s*(%-?%d+)')) end
+function extended() return param('ext_state')==1 end
+function package_release(path)
+ local f=io.open(path,'rb');if not f then return nil end
+ local magic=f:read(8);local n=f:read(4);local rel
+ if magic=='HG633FW1' and n and #n==4 then
+  local a,b,c,d=n:byte(1,4);local len=((a*256+b)*256+c)*256+d
+  if len>0 and len<=262144 then local raw=f:read(len) or '';rel=raw:match('"release"%s*:%s*"([%w_.%-]+)"') end
+ end
+ f:close();return rel
+end
+local function sjob(t) require('luci.model.hg633upgrade').atomic(SJOB..'/status',require('luci.model.hg633upgradejson').encode(t),420) end
+function storage_status()
+ if ctx().authuser~='root' then json({error='Authentication required'},403);return end
+ local v=fs.statvfs('/');local mtd=tonumber(fs.readfile('/sys/class/mtd/mtd0/size') or '') or 0
+ local ok,job=pcall(function() return require('luci.model.hg633upgradejson').decode(fs.readfile(SJOB..'/status') or '') end)
+ json({supported=param('ext_state')~=nil,extended=extended(),data_bytes=mtd,root_total=v and v.blocks*v.frsize or 0,root_free=v and v.bavail*v.frsize or 0,
+  ext_ubi=param('ext_blocks_ubi'),ext_erased=param('ext_blocks_erased'),ext_other=param('ext_blocks_other'),ext_bad=param('ext_blocks_bad'),job=(ok and type(job)=='table') and job or {state='IDLE'}})
+end
+function storage_expand()
+ if not post() then json({error='Authenticated POST required'},403);return end
+ if http.formvalue('confirmation')~='EXPAND STORAGE' then json({error='Type EXPAND STORAGE to confirm.'},400);return end
+ if param('ext_state')==nil then json({error='Install r21 or newer firmware first.'},409);return end
+ if extended() then json({error='Storage is already expanded.'},409);return end
+ local fw=require 'luci.model.hg633firmware'
+ if fs.access(fw.pending()) and fw.state()~='ROLLED_BACK' then json({error='Finish or cancel the pending firmware update first.'},409);return end
+ if not fs.mkdir(LOCK,700) then json({error='Another network/update operation is pending'},409);return end
+ local sys=require 'luci.sys';sys.call("rm -rf '"..SJOB.."'");fs.mkdir(SJOB,700);sjob({state='ERASING'})
+ if sys.call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.dispatcher]];require[[luci.controller.hg633fwreset]].expand_worker()\"' >"..SJOB.."/worker.log 2>&1 </dev/null &")~=0 then fs.rmdir(LOCK);sjob({state='FAILED',error='Could not start.'});json({error='Could not start.'},500);return end
+ json({state='ERASING'})
+end
+function expand_worker()
+ local sys=require 'luci.sys'
+ local function w(name,v) local f=io.open(PARAM..name,'w');assert(f,'Driver parameter '..name..' unavailable');f:write(v);f:close() end
+ local ok,err=pcall(function()
+  w('ext_access','1')
+  local n
+  for i=0,15 do if (fs.readfile('/sys/class/mtd/mtd'..i..'/name') or '')=='hg633-ext\n' then n=i;break end end
+  assert(n,'The extension partition did not appear.')
+  if not fs.access('/dev/mtd'..n) then assert(sys.call('mknod /dev/mtd'..n..' c 90 '..(2*n))==0,'Device node failed') end
+  w('ext_write_enable','1')
+  local rc=sys.call('/usr/sbin/hg633-ext-erase --erase >'..SJOB..'/erase.log 2>&1')
+  pcall(w,'ext_write_enable','0')
+  assert(rc==0,'Erase stopped: '..((fs.readfile(SJOB..'/erase.log') or ''):match('([^\n]+)\n?$') or 'unknown error'))
+ end)
+ if not ok then fs.rmdir(LOCK);sjob({state='FAILED',error=clean(err)});return end
+ sjob({state='REBOOTING',log=fs.readfile(SJOB..'/erase.log') or ''})
+ sys.call("sync; sh -c 'trap \"\" HUP; sleep 3; exec /sbin/reboot -f' >/dev/null 2>&1 </dev/null &")
 end

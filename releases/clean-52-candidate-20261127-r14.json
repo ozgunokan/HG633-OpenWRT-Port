@@ -30,14 +30,14 @@
     "main/dsl-wan-dependencies.json": "fdb67e1e37a1548e380e84a0c169abc46d7186b0593a49de4a4c592ed96739e9",
     "main/led-state-dependencies.json": "256b4066325f30190a62a032e40ca7f64eaedd7e295ba823d6892e87ebf457d1",
     "main/pending-settings-dependencies.json": "ae9e5f79e1b73fe9b96d60d7d046c3cce93cdb6caf8c186d527e37a709e71720",
-    "main/software-dependencies.json": "266576ed00f6fce1c721854fdbb9b834c36ae9ebc1e96446e1023ee538044edc",
+    "main/software-dependencies.json": "6794417a15f35caad3f21cb8a06fd0020bd2268c9357ba52fd9b7920a34435f3",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/wan6-dependencies.json": "9c59ce3cd75169756849cf799420882269f58225b7d19589d53ffcee9f1804f7",
     "main/wifi-dfs-diagnostics-dependencies.json": "cf8114ca07247d03d52fce7060f01783761d19d0446403e66c22cb682459e783",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r14-release.py": "98990ecce5a28420444f40bebbec08af90463745cea170c93981091f6ef45a05",
     "tools/publish-clean-r14.py": "d92191d860aeeedc2be62e199632c596f5f388c86652702ec79196ca86d8cd50",
-    "components/ipv6-integration/manifest.json": "4fcab3a8a8a79eb1331254b6a70f5450d296a0a20b494b702a33d9c041dd44d3"
+    "components/ipv6-integration/manifest.json": "448f9599f6248bd7f39b7798e44d283731491a79cb373ab78e6612b7c3c47584"
   },
   "documentation_snapshots": {
     "README.md": "be15c2371b6fa9e9b3c2ce85c2f0d1fc128b449f42973fc7f3f9ef32dcbe4544",

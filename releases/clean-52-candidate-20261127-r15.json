@@ -7,11 +7,11 @@
   "kernel_rebuilt": false,
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633firmware.lua": "758ef87360696666f9be1dcb2bba45cc4601bd6d600dc2f23b76b7d947f88744",
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "056af7eef504ad2b4d34337d391b576fbe9d27f6b5ac1b30857ecc6b39dfe25d",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3d79258927c6723443b9325df2bea7ee48c668c66b1cf222a31e66bb447affe0",
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "672f95bf344da32f348aaa94644711cb51a8bab15bdf75a44fcb49bf9c93abec",
     "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "716b617bd59e88a8076aff628645fa06d28065650d604dbb79078006d8f3b6e6",
     "main/payload/usr/lib/lua/luci/view/hg633/firmware.htm": "32660138fbf3ec14c1fe37da76b17575c0ff931985157706805f8f0150a98b8b",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "ab7cd26d2241b5003d63fca9651eefd8af42d59e883e8a4cca22318461bb5698",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "23cf4d9f4431cba2a3eb661f502174ee3cf5678cc3faf6f5105b100a52f8c31f",
     "main/payload/usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "main/payload/usr/sbin/hg633-firmware": "01b69573e0af6999fbaad5a96645cda0abbd88a21c80e66c229fd21d377dd68c",
     "main/payload/www/luci-static/hg633-modern/changes.js": "d0b739243d64c20e32e121b352f39d6b8e1e2ea5d8938568dbfcd0582ffefafe",
@@ -20,13 +20,13 @@
     "main/dsl-wan-dependencies.json": "fdb67e1e37a1548e380e84a0c169abc46d7186b0593a49de4a4c592ed96739e9",
     "main/pending-settings-dependencies.json": "ae9e5f79e1b73fe9b96d60d7d046c3cce93cdb6caf8c186d527e37a709e71720",
     "main/reset-button-dependencies.json": "5a469737e856fb693893d07c31b5a66238298bfcf0594227da564b79f7032747",
-    "main/software-dependencies.json": "266576ed00f6fce1c721854fdbb9b834c36ae9ebc1e96446e1023ee538044edc",
+    "main/software-dependencies.json": "6794417a15f35caad3f21cb8a06fd0020bd2268c9357ba52fd9b7920a34435f3",
     "main/wan6-dependencies.json": "9c59ce3cd75169756849cf799420882269f58225b7d19589d53ffcee9f1804f7",
     "main/wifi-dfs-diagnostics-dependencies.json": "cf8114ca07247d03d52fce7060f01783761d19d0446403e66c22cb682459e783",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "4fcab3a8a8a79eb1331254b6a70f5450d296a0a20b494b702a33d9c041dd44d3"
+    "components/ipv6-integration/manifest.json": "448f9599f6248bd7f39b7798e44d283731491a79cb373ab78e6612b7c3c47584"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",

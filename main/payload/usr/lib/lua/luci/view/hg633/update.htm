@@ -20,6 +20,7 @@
  </section>
  <aside class="fw-side">
   <section class="dashboard-card"><div class="card-head"><h3>Installed software</h3><span class="badge up" id="fw-installed-badge">Current</span></div><dl class="fw-summary"><div><dt>Version</dt><dd id="fw-version">Loading...</dd></div><div><dt>Last update</dt><dd id="fw-result">Loading...</dd></div><div><dt>Rollback copy</dt><dd id="fw-backup">Checking...</dd></div></dl></section>
+  <section class="dashboard-card" id="st-card" hidden><div class="card-head"><h3>Storage</h3><span class="badge" id="st-badge"></span></div><p class="fw-help" id="st-info"></p><div id="st-expand" hidden><p class="fw-help">Adds the stock SLAVE system bank and the unused 45 MB after it to this system: storage grows from about 30 MB to about 106 MB. The stock Huawei backup system is erased and cannot return without UART and a backup. The label Wi-Fi key, RF calibration and boot settings are not touched. The router restarts once.</p><div class="fw-field"><label for="st-confirm">Type EXPAND STORAGE to confirm</label><input type="text" id="st-confirm" autocomplete="off" /></div><div class="fw-buttons"><button type="button" id="st-go" class="fw-secondary">Expand storage</button></div></div></section>
   <section class="dashboard-card"><div class="card-head"><h3>About update files</h3></div><p class="fw-help"><strong>.bin</strong> is the firmware package for this HG633 port. It contains the MAIN kernel, bootstrap, native kernel modules and network applications.</p><p class="fw-help">Use releases built for this HG633 port. Generic OpenWrt images and raw uImage/JFFS2 files are not accepted. The SLAVE bank and bootloader are preserved.</p><div class="fw-preserved"><span class="fw-check" aria-hidden="true">&#10003;</span><span>Network settings, Wi-Fi passwords and SSH access are kept unless you choose a factory reset.</span></div></section>
  </aside>
 </div>
@@ -51,6 +52,13 @@ function render(d){
  if(lastState!==d.state){if(d.state==='COMMITTED'&&lastState==='AWAITING_CONFIRMATION')notice('Update installed and kept.',true);else if(d.state==='ROLLED_BACK')notice('The previous software was restored.'+(d.error?' '+d.error:''),!d.error);lastState=d.state;}
  controls();
 }
+
+function storage(){fetch(base+'/hg633_storage_status',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!d.supported)return;var c=el('st-card');c.hidden=false;var mb=function(v){return (v/1048576).toFixed(0)+' MB';};
+el('st-badge').textContent=d.extended?'Expanded':'Standard';el('st-badge').className='badge'+(d.extended?' up':'');
+var j=d.job||{};var t='System storage: '+mb(d.root_total)+', '+mb(d.root_free)+' free.';
+if(j.state==='ERASING')t+=' Erasing the SLAVE bank... keep the router powered.';else if(j.state==='REBOOTING')t+=' Restarting with the expanded storage...';else if(j.state==='FAILED')t+=' Expansion stopped: '+(j.error||'')+' Nothing was added; the system keeps running as before.';
+el('st-info').textContent=t;el('st-expand').hidden=!!d.extended||j.state==='ERASING'||j.state==='REBOOTING';
+if(j.state==='ERASING'||j.state==='REBOOTING')setTimeout(storage,3000);}).catch(function(){setTimeout(storage,5000);});}
 function refresh(){fetch(base+'/hg633_fwprepare_status',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.state==='PREPARING')preparing();}).catch(function(){});fetch(base+'/hg633_fwreset_status',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(x){if(x)extra=x;}).catch(function(){});fetch(base+'/hg633_firmware_status',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw Error('Sign in again to check the update.');return r.json();}).then(render).catch(function(){el('fw-state').textContent='Reconnecting';});}
 el('fw-file').addEventListener('change',function(){var f=this.files[0];el('fw-filename').textContent=f?f.name:'No file selected';el('fw-filesize').textContent=f?(f.size/1024).toFixed(1)+' KiB - HG633 firmware package':'HG633 firmware package - .bin';if(!busy&&!locked())notice('');});
 el('fw-form').addEventListener('submit',function(e){e.preventDefault();if(busy||locked())return;var file=el('fw-file').files[0],hash=el('fw-sha').value.trim();if(!file||file.size>12845068||!/^[0-9a-fA-F]{64}$/.test(hash)){notice('Select an HG633 firmware package under 12.25 MiB and paste its 64-character SHA256 checksum.');return;}
@@ -64,5 +72,7 @@ function upload(file,hash){el('fw-progress-wrap').hidden=false;el('fw-progress')
 }
 el('fw-apply').onclick=function(){post('apply');};el('fw-cancel').onclick=function(){post('cancel');};refresh();setInterval(refresh,3000);
 })();
+
+(function(){var b=el('st-go');if(!b)return;b.addEventListener('click',function(){if(el('st-confirm').value.trim()!=='EXPAND STORAGE'){notice('Type EXPAND STORAGE to confirm.');return;}b.disabled=true;fetch(base+'/hg633_storage_expand',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'token='+encodeURIComponent(token)+'&confirmation='+encodeURIComponent('EXPAND STORAGE')}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error(d.error||'Could not start.');notice('Erasing the SLAVE bank. The router restarts by itself when it is done; reconnect afterwards.',true);storage();});}).catch(function(e){notice(clean(e.message));}).finally(function(){b.disabled=false;});});storage();})();
 </script>
 <%+footer%>
