@@ -844,7 +844,7 @@
     {
       "path": "main/payload/usr/sbin/hg633-software-fetch",
       "bytes": 1059168,
-      "sha256": "9c6a7fc6fdb530a71fc8f3f399fcf08e18f229df8e161a309df0486d648c1f4c",
+      "sha256": "45492c5ddf52f3508fbc70a715124698054210de7693dc6a876ce83d0637dc3d",
       "reason": "native binary; matching static TLS build/input required; source in main/native/software-fetch.c"
     },
     {

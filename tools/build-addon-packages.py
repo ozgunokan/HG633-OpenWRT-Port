@@ -13,6 +13,9 @@ ADDONS={
  'hg633-gecikme-haritasi':{'name':'Gecikme Haritasi','requires':['hg633-core','hg633-doh','hg633-network'],
   'description':'Gecikmeharitasi.net latency/route analysis with an optional probe service (off by default). Add-on, adapted from 3.1.5-2.',
   'binaries':{'usr/libexec/gecikme-haritasi/curl.bin':'curl'}},
+ 'hg633-cloudflared':{'name':'Cloudflare Tunnel','requires':['hg633-core','hg633-doh','hg633-network'],
+  'description':'Cloudflare Tunnel connector (cloudflared 2026.11.2, HTTP/2) for access without open ports. Refuses to run while root has no password.',
+  'binaries':{'usr/libexec/hg633-cloudflared/cloudflared':'cloudflared'}}
 }
 def mode(path):
  return 493 if path.startswith(('usr/sbin/','usr/bin/','usr/libexec/','usr/share/hg633-addons/')) else 420

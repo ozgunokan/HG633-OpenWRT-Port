@@ -9,13 +9,13 @@
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "0433a1e30233381578de6edbcd18a0af9488bb86ef165f1e53130afeea5fb29a",
     "main/payload/usr/lib/lua/luci/model/hg633opkginventory.lua": "d9d3fa3ccc3c5526834b24ebc90869ed9d761e1077fb345101a528e2e9c3b3f9",
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "9f7a895309d480b793fe4e6fd6baeffe5f2601ef31697fc726fbb127ea083774",
-    "main/software-dependencies.json": "5885c917b572215865efb11c188157f8ad8ae3f64bc3d3d12644462a0c134b55",
+    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
+    "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r18-release.py": "a5006dfa5ec4079ba652ac20413845d07ef3b6994075c5001e564bcba44040af",
     "tools/publish-clean-r18.py": "ab12328b2ce66a6543c5f66991b54b54957c58adba11db294589e6b74db6542f",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5733760e3d1aad017ad2f58dd93594f7337919555cbc57e20c543b91a18c9103"
+    "components/ipv6-integration/manifest.json": "b83339695af4593610877ff002284c22d7826942f3f7cec3bdbfbfce291943a9"
   },
   "documentation_snapshots": {
     "README.md": "ccaf635bb65ef88afbfacbd886c5f5c94aad7e9c850896e714bb16d4b7930e92",

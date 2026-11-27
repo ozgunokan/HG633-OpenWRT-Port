@@ -1,0 +1,11 @@
+--- a/src/internal/runtime/syscall/linux/defs_linux_arm.go	2026-11-28 01:39:50.322256446 +0300
++++ b/src/internal/runtime/syscall/linux/defs_linux_arm.go	2026-11-28 01:39:50.324638361 +0300
+@@ -10,7 +10,7 @@
+ 	SYS_MPROTECT      = 125
+ 	SYS_PRCTL         = 172
+ 	SYS_EPOLL_CTL     = 251
+-	SYS_EPOLL_PWAIT   = 346
++	SYS_EPOLL_PWAIT   = 252 // HG633: epoll_wait; the 2.6.30 ARM kernel has no epoll_pwait
+ 	SYS_EPOLL_CREATE1 = 357
+ 	SYS_EPOLL_PWAIT2  = 441
+ 	SYS_EVENTFD2      = 356

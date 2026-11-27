@@ -1,0 +1,137 @@
+<%+header%>
+<style>
+    .cf-card { background: rgba(128,128,128,.07); border: 1px solid rgba(128,128,128,.22); border-radius: 8px; padding: 14px 16px; }
+    .cf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 20px 0; }
+    .cf-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; opacity: .65; }
+    .cf-value { font-size: 18px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+    .cf-sub { font-size: 12px; opacity: .75; margin-top: 4px; word-break: break-word; }
+    .cf-section { margin: 22px 0; }
+    .cf-section h3 { margin: 0 0 10px 0; font-size: 15px; }
+    .cf-form label.cf-l { display: block; font-weight: 600; font-size: 13px; margin: 14px 0 6px; }
+    .cf-form input[type=text], .cf-form input[type=password], .cf-form select { width: 100%; max-width: 560px; box-sizing: border-box; padding: 7px 9px; }
+    .cf-btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; color: #fff; background: #3498db; }
+    .cf-btn.green { background: #2ecc71; } .cf-btn.gray { background: #7f8c8d; }
+    .cf-btn:disabled { opacity: .55; cursor: default; }
+    .cf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+    .cf-log { background: rgba(0,0,0,.45); color: #f4d7d7; font-family: monospace; font-size: 11.5px; padding: 10px; border-radius: 6px; max-height: 200px; overflow: auto; white-space: pre-wrap; }
+    .cf-toast { display: none; padding: 9px 12px; border-radius: 6px; margin: 10px 0; font-size: 13px; }
+    .cf-note { font-size: 12px; opacity: .75; line-height: 1.55; }
+    .cf-warn { border: 1px solid #e67e22; background: rgba(230,126,34,.1); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 12px 0; }
+    .cf-form [hidden] { display: none !important; }
+</style>
+
+<h2 name="content">Cloudflare Tunnel</h2>
+<p class="cf-note">
+    Yönlendiriciye port açmadan dışarıdan erişim. <b>Token</b> modunda Cloudflare Zero Trust panelinde oluşturduğunuz tünel
+    kullanılır; adresler (Routes / Public hostname) o panelden eklenir, örn. <code>http://192.168.50.1:80</code>.
+    <b>Quick</b> modunda hesap gerekmez; her başlatmada değişen geçici bir <code>trycloudflare.com</code> adresi verilir.
+</p>
+
+<div id="cf_pw" class="cf-warn" hidden>
+    <b>Root parolası yok.</b> Tünel LuCI'yi internete açacağı için parola belirlenmeden başlatılmaz.
+    <a href="<%=luci.dispatcher.build_url('admin','system','admin')%>">Parola belirleyin</a>; mümkünse Cloudflare Access ile
+    ek doğrulama da ekleyin.
+</div>
+<div id="cf_toast" class="cf-toast"></div>
+
+<div class="cf-grid">
+    <div class="cf-card"><div class="cf-label">Servis</div><div class="cf-value" id="st_state">-</div><div class="cf-sub" id="st_state_sub">-</div></div>
+    <div class="cf-card"><div class="cf-label">Bağlantılar</div><div class="cf-value" id="st_conn">-</div><div class="cf-sub" id="st_loc">-</div></div>
+    <div class="cf-card"><div class="cf-label">Adres</div><div class="cf-value" id="st_url" style="font-size:14px">-</div><div class="cf-sub" id="st_url_sub">-</div></div>
+    <div class="cf-card"><div class="cf-label">Bellek</div><div class="cf-value" id="st_mem">-</div><div class="cf-sub">cloudflared (RSS)</div></div>
+</div>
+
+<div class="cf-section cf-form">
+    <h3>Ayarlar</h3>
+    <label><input type="checkbox" id="cf_enabled"> <b>Tüneli etkinleştir</b></label>
+    <label class="cf-l" for="cf_mode">Mod</label>
+    <select id="cf_mode">
+        <option value="token">Token (kendi domaininiz, sabit adres)</option>
+        <option value="quick">Quick (hesapsız, geçici trycloudflare.com adresi)</option>
+    </select>
+    <div id="cf_token_box">
+        <label class="cf-l" for="cf_token">Tünel token'ı</label>
+        <input type="password" id="cf_token" autocomplete="off" placeholder="eyJ... (Cloudflare panelindeki kurulum komutunu da yapıştırabilirsiniz)">
+        <p class="cf-note" id="cf_token_note">Kayıtlı token gösterilmez. Değiştirmek için yenisini yazın; boş bırakırsanız mevcut token kalır.</p>
+    </div>
+    <div id="cf_target_box">
+        <label class="cf-l" for="cf_target">Yerel hedef</label>
+        <input type="text" id="cf_target" placeholder="http://192.168.50.1:80">
+        <p class="cf-note">Quick modunda dışarıya açılacak yerel adres.</p>
+    </div>
+    <div class="cf-row">
+        <button class="cf-btn green" id="btn_save" type="button">Kaydet ve Uygula</button>
+        <button class="cf-btn gray" id="btn_restart" type="button">Yeniden Başlat</button>
+    </div>
+    <p class="cf-note">Bu çekirdekte QUIC çalışmadığı için bağlantı HTTP/2 ile kurulur. Tünel yaklaşık 20-25 MB RAM kullanır.</p>
+</div>
+
+<div class="cf-section">
+    <h3>Son uyarılar ve hatalar</h3>
+    <pre class="cf-log" id="cf_log">-</pre>
+</div>
+
+<script type="text/javascript">
+(function () {
+    var actionUrl = '<%=luci.dispatcher.build_url("admin", "services", "hg633cloudflared", "action")%>';
+    var csrfToken = '<%=luci.dispatcher.context.urltoken.stok%>';
+    var loaded = false, busy = false;
+    function el(id) { return document.getElementById(id); }
+    function toast(msg, isErr) {
+        var t = el('cf_toast'); t.style.display = 'block';
+        t.style.background = isErr ? 'rgba(231,76,60,.16)' : 'rgba(46,204,113,.16)';
+        t.style.border = '1px solid ' + (isErr ? '#e74c3c' : '#2ecc71');
+        t.style.color = isErr ? '#e74c3c' : '#27ae60'; t.textContent = msg;
+        setTimeout(function () { t.style.display = 'none'; }, 7000);
+    }
+    function api(params) {
+        var body = new URLSearchParams(params); body.append('token', csrfToken || '');
+        return fetch(actionUrl, { method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: body.toString() })
+            .then(function (r) { return r.json(); });
+    }
+    function modeView() {
+        var q = el('cf_mode').value === 'quick';
+        el('cf_token_box').hidden = q; el('cf_target_box').hidden = !q;
+    }
+    function render(d) {
+        var st = el('st_state');
+        if (!d.enabled) { st.textContent = 'Kapalı'; st.style.color = '#7f8c8d'; }
+        else if (!d.password) { st.textContent = 'Bekliyor'; st.style.color = '#e67e22'; }
+        else if (d.running && d.connections > 0) { st.textContent = 'Bağlı'; st.style.color = '#2ecc71'; }
+        else if (d.running || d.supervisor) { st.textContent = 'Bağlanıyor'; st.style.color = '#f39c12'; }
+        else { st.textContent = 'Durdu'; st.style.color = '#e74c3c'; }
+        el('st_state_sub').textContent = 'Mod: ' + (d.mode === 'quick' ? 'Quick' : 'Token');
+        el('st_conn').textContent = d.running ? String(d.connections) : '-';
+        el('st_loc').textContent = d.locations || 'Cloudflare veri merkezi';
+        el('st_url').textContent = d.mode === 'quick' ? (d.url || '-') : 'Cloudflare panelindeki Routes';
+        el('st_url_sub').textContent = d.mode === 'quick' ? 'Her başlatmada değişir' : (d.token_set ? 'Token kayıtlı' : 'Token yok');
+        el('st_mem').textContent = d.rss_kb ? (Math.round(d.rss_kb / 102.4) / 10 + ' MB') : '-';
+        el('cf_pw').hidden = !!d.password;
+        el('cf_log').textContent = (d.errors && d.errors.length) ? d.errors.join('\n') : '(yok)';
+        if (!loaded) {
+            loaded = true;
+            el('cf_enabled').checked = !!d.enabled;
+            el('cf_mode').value = d.mode === 'quick' ? 'quick' : 'token';
+            el('cf_target').value = d.target || '';
+            el('cf_token_note').textContent = d.token_set ? 'Kayıtlı bir token var (gösterilmez). Değiştirmek için yenisini yazın; boş bırakırsanız mevcut token kalır.' : 'Henüz token kaydedilmedi.';
+            modeView();
+        }
+    }
+    function load() { api({ cmd: 'status' }).then(function (j) { if (j && j.ok) render(j.data); }).catch(function () {}); }
+    el('cf_mode').addEventListener('change', modeView);
+    el('btn_save').addEventListener('click', function () {
+        if (busy) return; busy = true; el('btn_save').disabled = true;
+        api({ cmd: 'save', enabled: el('cf_enabled').checked ? '1' : '0', mode: el('cf_mode').value,
+              target: el('cf_target').value, tunnel_token: el('cf_token').value })
+            .then(function (j) { toast(j.msg || (j.ok ? 'Kaydedildi.' : 'Hata.'), !j.ok); if (j.ok) { el('cf_token').value = ''; loaded = false; render(j.data); } })
+            .catch(function () { toast('İstek gönderilemedi.', true); })
+            .then(function () { busy = false; el('btn_save').disabled = false; });
+    });
+    el('btn_restart').addEventListener('click', function () {
+        api({ cmd: 'restart' }).then(function (j) { toast(j.msg || 'Tamam', !j.ok); if (j.ok) render(j.data); });
+    });
+    load(); setInterval(load, 5000);
+})();
+</script>
+<%+footer%>

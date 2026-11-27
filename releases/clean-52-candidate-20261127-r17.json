@@ -7,7 +7,7 @@
   "kernel_rebuilt": false,
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "0433a1e30233381578de6edbcd18a0af9488bb86ef165f1e53130afeea5fb29a",
-    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "fa79e51b92b20e109ac6c7254491e6aa4e23a2ff3573efc3400290d24cc310f8",
+    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "a21aa3634648b66cbe274985ce08efab36d27a2f29a4a747c61e25a929e28203",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "6c1a585622af541dcb06b0a33a03e7234dbe8efbcaa710f386664a02aaeb8210",
     "main/payload/usr/lib/lua/luci/model/hg633pristine.lua": "22c0c12d4fc8786154c5d519c038f9d1bdaef7e64137c4788560aab814fb6af1",
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "4b32d8f250245ea8312b938e9638c2a67ad1773c235d4f0f42ad6cf93855c25a",
@@ -19,13 +19,13 @@
     "main/payload/usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "main/payload/usr/sbin/hg633-settings": "a0d89aad5e9c9b88df1947759d09e980d505c984c905da369d63ebff6a32bf65",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "5885c917b572215865efb11c188157f8ad8ae3f64bc3d3d12644462a0c134b55",
+    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
+    "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
     "tools/publish-clean-r17.py": "ba4bd0c998d74e67be21ac78eb40e6b9cc94b5b84de5c3b37305faf02b1ffe9d",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5733760e3d1aad017ad2f58dd93594f7337919555cbc57e20c543b91a18c9103"
+    "components/ipv6-integration/manifest.json": "b83339695af4593610877ff002284c22d7826942f3f7cec3bdbfbfce291943a9"
   },
   "documentation_snapshots": {
     "README.md": "2343d83332e3991649935532f5a751548d6d632285adb5a6b6ea5161caebf7f2",

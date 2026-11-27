@@ -20,13 +20,13 @@
     "main/dsl-wan-dependencies.json": "5d647e758cac84605904cbe222ad469c1a828d7909d0ec10c3330aae845d37ae",
     "main/pending-settings-dependencies.json": "6ecff79617956449a3cd6643f3620605a413af4a910ad3d79dab49dd75457a2e",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "5885c917b572215865efb11c188157f8ad8ae3f64bc3d3d12644462a0c134b55",
+    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
     "main/wan6-dependencies.json": "4398c609ca014c4a7da483816a7169c5918876915114707a41c81ad8d4587fea",
     "main/wifi-dfs-diagnostics-dependencies.json": "98134f7a85d87cd5975ee355a32ae63fb4fa50f9df63d793e1516c6b8fe45de5",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "5733760e3d1aad017ad2f58dd93594f7337919555cbc57e20c543b91a18c9103"
+    "components/ipv6-integration/manifest.json": "b83339695af4593610877ff002284c22d7826942f3f7cec3bdbfbfce291943a9"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",

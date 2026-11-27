@@ -61,7 +61,7 @@ static int catalog(const char *path,int addons){
  FILE*f=create(path);if(!f){perror("create");return -1;}int ok=fwrite(data,1,a.used,f)==a.used && fflush(f)==0 && fsync(fileno(f))==0;int closed=fclose(f);if(!ok||closed){unlink(path);return -1;}return 0;
 }
 static int package(const char *name,const char *expected,const char *size,const char *path){
- const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system","nextdns","gecikme-haritasi"};
+ const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system","nextdns","gecikme-haritasi","cloudflared"};
  size_t n=strlen(name);int valid=0;char tag[100]={0};
  for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);i++){
   char prefix[48];snprintf(prefix,sizeof(prefix),"hg633-%s_1.",names[i]);size_t k=strlen(prefix);
@@ -72,7 +72,7 @@ static int package(const char *name,const char *expected,const char *size,const 
   }
  }
  if(!valid||!hex(expected,64))return -1;
- char *end;errno=0;unsigned long limit=strtoul(size,&end,10);if(errno||!*size||*end||limit<12||limit>8650764)return -1;
+ char *end;errno=0;unsigned long limit=strtoul(size,&end,10);if(errno||!*size||*end||limit<12||limit>16777216)return -1;
  char url[256];snprintf(url,sizeof(url),"https://github.com/ozgunokan/HG633-Packages/releases/download/%s/%s",tag,name);
  FILE*f=create(path);if(!f)return -1;mbedtls_sha256_context sha;mbedtls_sha256_init(&sha);int rc=mbedtls_sha256_starts(&sha,0);
  struct sink s={f,NULL,0,limit,&sha};if(!rc)rc=fetch(url,&s);unsigned char hash[32]={0};if(!rc)rc=mbedtls_sha256_finish(&sha,hash);mbedtls_sha256_free(&sha);

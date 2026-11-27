@@ -1,0 +1,69 @@
+#!/bin/sh
+# HG633 add-on hg633-cloudflared: supervisor for the Cloudflare Tunnel
+# connector. Settings: /etc/config/hg633-cloudflared (created by LuCI).
+#   mode token : named tunnel, routes are set in the Cloudflare dashboard
+#   mode quick : temporary trycloudflare.com address for the target URL
+# The tunnel only starts when root has a password: it publishes the target
+# (normally LuCI) to the Internet.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+BIN=/usr/libexec/hg633-cloudflared/cloudflared
+RUN=/tmp/hg633-cloudflared
+LOG=$RUN/log
+CA=/usr/share/hg633-doh/ca-certificates.crt
+mkdir -p "$RUN"; chmod 700 "$RUN"
+
+get() { uci -q get "hg633-cloudflared.main.$1" 2>/dev/null; }
+
+root_has_password() {
+ f=$(awk -F: '$1=="root"{print $2; exit}' /etc/passwd 2>/dev/null)
+ case "$f" in ''|'!'|'*') return 1 ;; esac
+ return 0
+}
+
+note() { echo "$(date '+%Y-%m-%d %H:%M:%S') hg633-cloudflared: $*" >> "$LOG"; }
+
+run_once() {
+ MODE=$(get mode); MODE=${MODE:-token}
+ export SSL_CERT_FILE=$CA
+ rm -f "$RUN/url"
+ if [ "$MODE" = "quick" ]; then
+  TARGET=$(get target); TARGET=${TARGET:-http://192.168.50.1:80}
+  case "$TARGET" in http://*|https://*) ;; *) note "invalid target"; return 1 ;; esac
+  "$BIN" tunnel --no-autoupdate --protocol http2 --url "$TARGET" >> "$LOG" 2>&1 </dev/null &
+ else
+  TUNNEL_TOKEN=$(get token)
+  [ -n "$TUNNEL_TOKEN" ] || { note "no tunnel token"; return 1; }
+  export TUNNEL_TOKEN
+  "$BIN" tunnel --no-autoupdate --protocol http2 run >> "$LOG" 2>&1 </dev/null &
+  unset TUNNEL_TOKEN
+ fi
+ CPID=$!
+ echo "$CPID" > "$RUN/cloudflared.pid"
+ while kill -0 "$CPID" 2>/dev/null; do
+  sleep 10
+  [ "$MODE" = "quick" ] && [ ! -s "$RUN/url" ] && grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG" 2>/dev/null | tail -1 > "$RUN/url"
+  # Keep the log small (RAM disk); the process appends, so truncation is safe.
+  s=$(wc -c < "$LOG" 2>/dev/null); [ "${s:-0}" -gt 131072 ] && tail -c 32768 "$LOG" > "$LOG.tmp" && cat "$LOG.tmp" > "$LOG" && rm -f "$LOG.tmp"
+ done
+ rm -f "$RUN/cloudflared.pid"
+ return 0
+}
+
+case "$1" in
+ --supervise)
+  echo $$ > "$RUN/supervisor.pid"
+  : > "$LOG"; chmod 600 "$LOG"
+  delay=10
+  while [ "$(get enabled)" = "1" ]; do
+   if ! root_has_password; then note "root has no password; tunnel not started (Administration > Router password)"; sleep 30; continue; fi
+   started=$(date +%s)
+   run_once
+   [ $(( $(date +%s) - started )) -gt 300 ] && delay=10
+   note "cloudflared exited; restarting in ${delay}s"
+   sleep "$delay"; [ "$delay" -lt 120 ] && delay=$((delay*2))
+  done
+  rm -f "$RUN/supervisor.pid" "$RUN/url"
+  ;;
+ *) echo "usage: $0 --supervise"; exit 1 ;;
+esac

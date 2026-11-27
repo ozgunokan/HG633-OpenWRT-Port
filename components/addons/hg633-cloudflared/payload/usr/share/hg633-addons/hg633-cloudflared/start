@@ -1,0 +1,14 @@
+#!/bin/sh
+# HG633 add-on hg633-cloudflared: start the supervisor when enabled (boot hook
+# from hg633-web-start and LuCI). Idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+RUN=/tmp/hg633-cloudflared
+[ "$(uci -q get hg633-cloudflared.main.enabled 2>/dev/null)" = "1" ] || exit 0
+P=$(cat "$RUN/supervisor.pid" 2>/dev/null | tr -d ' \t\r\n')
+case "$P" in ''|*[!0-9]*) ;; *)
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q "hg633-cloudflared --supervise"; then exit 0; fi ;;
+esac
+mkdir -p "$RUN"
+( /bin/sh /usr/sbin/hg633-cloudflared --supervise </dev/null >/dev/null 2>&1 & )
+exit 0

@@ -30,13 +30,13 @@
     "main/dsl-wan-dependencies.json": "5d647e758cac84605904cbe222ad469c1a828d7909d0ec10c3330aae845d37ae",
     "main/pending-settings-dependencies.json": "6ecff79617956449a3cd6643f3620605a413af4a910ad3d79dab49dd75457a2e",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "5885c917b572215865efb11c188157f8ad8ae3f64bc3d3d12644462a0c134b55",
+    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
     "main/themes-dependencies.json": "e0ca908abab7c8a578685d36348e9eb375387a4d2dfead843546101542c54a48",
     "main/wan6-dependencies.json": "4398c609ca014c4a7da483816a7169c5918876915114707a41c81ad8d4587fea",
     "main/wifi-dfs-diagnostics-dependencies.json": "98134f7a85d87cd5975ee355a32ae63fb4fa50f9df63d793e1516c6b8fe45de5",
     "main/wifi-rf-dependencies.json": "9d7c2d00bb73fdbc74a95f7c86d00b0d35ee53db626c08d62167efeb75129dff",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
+    "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r24-release.py": "b85bce03e57f28727cf188c973435982009c7c1c797bdf667d565a48822e7494",
     "tools/publish-clean-r24.py": "fc383c50972ee67eff9c3e1efdfd483667588721f3a634c6206931d995e2e683",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
@@ -47,7 +47,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5733760e3d1aad017ad2f58dd93594f7337919555cbc57e20c543b91a18c9103"
+    "components/ipv6-integration/manifest.json": "b83339695af4593610877ff002284c22d7826942f3f7cec3bdbfbfce291943a9"
   },
   "documentation_snapshots": {
     "README.md": "cb9e0a23d60eb538b15fe402fb2402dc30432c252996699fd48a22e7ab2e6d8f",

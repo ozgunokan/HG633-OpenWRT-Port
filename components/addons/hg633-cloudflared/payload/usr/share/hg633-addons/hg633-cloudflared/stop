@@ -1,0 +1,13 @@
+#!/bin/sh
+# HG633 add-on hg633-cloudflared: stop the supervisor and the connector.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+RUN=/tmp/hg633-cloudflared
+for f in supervisor cloudflared; do
+ P=$(cat "$RUN/$f.pid" 2>/dev/null | tr -d ' \t\r\n')
+ case "$P" in ''|*[!0-9]*) continue ;; esac
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q -e "hg633-cloudflared --supervise" -e "/usr/libexec/hg633-cloudflared/cloudflared"; then kill "$P" 2>/dev/null; fi
+ rm -f "$RUN/$f.pid"
+done
+rm -f "$RUN/url"
+exit 0

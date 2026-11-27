@@ -12,6 +12,9 @@ local defs={
   prefixes={'usr/sbin/hg633-nextdns','usr/lib/lua/luci/controller/hg633nextdns.lua','usr/lib/lua/luci/view/hg633nextdns/','usr/share/hg633-addons/hg633-nextdns/'}},
  ['hg633-gecikme-haritasi']={name='Gecikme Haritasi',requires={'hg633-core','hg633-network','hg633-doh'},
   prefixes={'usr/bin/gecikme_','usr/libexec/gecikme-haritasi/','usr/lib/lua/luci/controller/gecikme_haritasi.lua','usr/lib/lua/luci/view/gecikme_haritasi/','usr/share/hg633-addons/hg633-gecikme-haritasi/'}},
+ -- cloudflared is one static Go binary (about 25 MB, 11 MB packed).
+ ['hg633-cloudflared']={name='Cloudflare Tunnel',requires={'hg633-core','hg633-network','hg633-doh'},max_bytes=16777216,max_file=33554432,
+  prefixes={'usr/sbin/hg633-cloudflared','usr/libexec/hg633-cloudflared/','usr/lib/lua/luci/controller/hg633cloudflared.lua','usr/lib/lua/luci/view/hg633cloudflared/','usr/share/hg633-addons/hg633-cloudflared/'}},
 }
 function definition(id)return defs[id]end
 function ids()local out={};for id in pairs(defs)do out[#out+1]=id end;table.sort(out);return out end
@@ -29,7 +32,7 @@ function validate(c)
   local def=assert(defs[p.id],'Unknown add-on');assert(not seen[p.id],'Duplicate add-on');seen[p.id]=true
   assert(p.name==def.name and type(p.version)=='string' and p.version:match('^1%.%d%d%d%d%d%d%d%d%d%d%.[0-9a-f]+$') and #p.version==25,'Invalid add-on version')
   assert(p.filename==p.id..'_'..p.version..'_arm.ipk' and p.architecture=='arm','Invalid add-on IPK identity')
-  assert(type(p.bytes)=='number' and p.bytes==math.floor(p.bytes) and p.bytes>100 and p.bytes<=8650764 and hash(p.sha256),'Invalid add-on checksum/size')
+  assert(type(p.bytes)=='number' and p.bytes==math.floor(p.bytes) and p.bytes>100 and p.bytes<=(def.max_bytes or 8650764) and hash(p.sha256),'Invalid add-on checksum/size')
   assert(type(p.description)=='string' and #p.description<=256 and not p.description:find('[\r\n]'),'Invalid add-on description')
   local expected={};for _,id in ipairs(def.requires)do expected[id]=true end
   assert(type(p.requires)=='table','Missing add-on dependencies')
@@ -39,7 +42,7 @@ function validate(c)
   for _,f in ipairs(p.files)do
    assert(type(f.path)=='string' and not f.path:find('..',1,true) and f.path:sub(1,1)~='/' and owned(p.id,f.path) and not paths[f.path],'Invalid add-on file ownership: '..tostring(f.path));paths[f.path]=true
    assert(not f.path:match('^etc/') and not f.path:match('^root/') and not f.path:match('%.ko$'),'Add-on path refused')
-   assert(hash(f.sha256) and type(f.size)=='number' and f.size>=0 and f.size<=2097152 and (f.mode==420 or f.mode==493),'Invalid add-on file metadata')
+   assert(hash(f.sha256) and type(f.size)=='number' and f.size>=0 and f.size<=(def.max_file or 2097152) and (f.mode==420 or f.mode==493),'Invalid add-on file metadata')
   end
  end
  return c
@@ -55,6 +58,7 @@ end
 -- settings files; Gecikme Haritasi also has its scheduled analysis line.
 local settings={
  ['hg633-nextdns']={files={'etc/config/nextdns-hg633'}},
+ ['hg633-cloudflared']={files={'etc/config/hg633-cloudflared'}},
  ['hg633-gecikme-haritasi']={prefix='etc/config/gecikme_haritasi',cron='^0 %d%d? %*/%d%d? %* %* /usr/bin/gecikme_haritasi%.sh >/dev/null 2>&1$'},
 }
 local CRON='etc/crontabs/root'
