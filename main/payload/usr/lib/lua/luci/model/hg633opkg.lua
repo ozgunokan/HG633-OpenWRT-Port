@@ -51,7 +51,7 @@ local function locked(fn)
  if not fs.mkdir(work..'/lock',700)then return 1,'','Another package operation is running.\n'end
  local ok,a,b,c=pcall(fn)
  fs.rmdir(work..'/lock')
- if not ok then return 1,'',tostring(a)..'\n'end
+ if not ok then local msg=tostring(a);repeat local n;msg,n=msg:gsub('^[^:%s]*%.lua:%d+: ','') until n==0;return 1,'',msg..'\n' end
  return a,b or '',c or ''
 end
 function update()
@@ -113,6 +113,15 @@ function install(id)
     end
    end
    if #args==0 then return 0,id..' is already up to date.\n',''end
+   -- New add-ons must leave room for the next firmware update.
+   local adding=0;local addon=a and {} or nil
+   if a then for _,p in ipairs(a.packages)do addon[p.id]=true end end
+   for _,p in ipairs(ordered)do if addon and addon[p.id] and not original.installed(p.id)then for _,f in ipairs(p.files)do adding=adding+f.size end end end
+   if adding>0 then
+    local space=require'luci.model.hg633updatefinish';local left=space.update_free()-adding
+    local mb=function(v)return string.format('%.1f MB',v/1048576)end
+    assert(left>=space.UPDATE_RESERVE,'Not enough flash space: after installing this add-on '..mb(math.max(0,left))..' would be left, but firmware updates need '..mb(space.UPDATE_RESERVE)..'. Remove add-ons you do not use first.')
+   end
    -- Keep the firmware copy of what this changes, for a real factory reset.
    require('luci.model.hg633pristine').preserve(changes)
    local rc=sys.call('opkg --force-overwrite install '..table.concat(args,' ')..' >'..q(work..'/stdout')..' 2>'..q(work..'/stderr'))

@@ -1,9 +1,12 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r18 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r18). r18 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r19 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r19). r19 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
 
-**r18'de değişenler (r17'ye göre):**
+**r19'da değişenler (r17'ye göre; r18 ayrıca yayınlanmadı):**
 
+- Firmware güncellemesi artık yükleme bittikten sonra arka planda hazırlanır; sayfa "Verifying and preparing" diye bekler, kapatılsa bile hazırlık tamamlanır ve sayfa yeniden açılınca sonucu gösterir. Önceden hazırlık web isteğinin içinde yapıldığı için zaman aşımında yarıda kesilip 10 MB'a varan kalıntı bırakabiliyordu.
+- Her açılışta, bekleyen güncelleme yoksa yarım kalmış güncelleme hazırlığı silinir.
+- Firmware güncellemesi her zaman yaklaşık 13,3 MB boş yer ister. System > Software, bir eklenti kurulduktan sonra bu kadar yer kalmayacaksa kurulumu durdurur ve yer azaldığında sayfada uyarı gösterir. Hata mesajlarında Lua dosya yolu görünmez.
 - Firmware güncellemesi "Insufficient DATA space for firmware staging and rollback" hatasıyla duruyordu: her güncellemeden sonra bir önceki sürümün kurtarma kopyası (~4,3 MB, `/etc/hg633/firmware-update/previous`) silinmeden kalıyor ve flash dolunca yeni güncellemeye yer kalmıyordu. Firmware updates sayfası artık yüklemeden önce boş yeri denetliyor; yer dar ise bu eski kopyayı kendisi siliyor. Kurulacak güncellemenin kendi geri dönüşü etkilenmez. Yarıda kesilmiş bir hazırlığın bıraktığı `staging` klasörü (~10 MB) de her seferinde silinir; güncelleyici boş yeri bu klasörü temizlemeden önce ölçtüğü için bu kalıntı her denemeyi aynı hatayla durduruyordu. Yine de yetmezse "X MB gerekli, Y MB boş" diye anlaşılır bir mesaj gösterir (Lua dosya yolu görünmez).
 - System > Software listesi eklentileri ve ana paketlerin yeni sürümlerini göstermiyordu (yalnız kurulu paketler görünüyordu): opkg ayarında HG633 listesinin kaynağı tanımlı değildi. Çekirdek bu satırı (`src hg633 ...`) artık kendisi ekler; fabrika ayarından sonra da Software sayfası açılınca geri gelir. Eklentiler "Update lists" sonrası listede görünür ve oradan kurulur.
 - Eski sürümdeki cihazlar bu düzeltmeyi almak için önce System > Software'den hg633-core'u güncelleyebilir, sonra firmware'i kurar. Ya da bekleyen güncelleme yokken SSH ile `rm -rf /etc/hg633/firmware-update/staging /etc/hg633/firmware-update/previous` çalıştırıp güncellemeyi yeniden dener.

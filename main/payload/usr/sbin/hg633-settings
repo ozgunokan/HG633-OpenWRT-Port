@@ -15,6 +15,8 @@ local ok,why=pcall(function()
  if arg[1]=='--boot-recover' then
   local eok,ewhy=pcall(function() require('luci.model.hg633updatefinish').early_reset() end)
   if not eok then io.stderr:write('Reset during update: '..tostring(ewhy)..'\n') end
+  local cok,cwhy=pcall(function() if require('luci.model.hg633updatefinish').boot_cleanup() then print('HG633_INTERRUPTED_UPDATE_REMOVED') end end)
+  if not cok then io.stderr:write('Update cleanup: '..tostring(cwhy)..'\n') end
   require('luci.model.hg633reset').bootrecover();if m.bootrecover()=='REBOOT' then reboot() end
  elseif arg[1]=='--apply' then active=true;nx.nanosleep(3,0);m.install();reboot()
  elseif arg[1]=='--watch' then

@@ -131,4 +131,26 @@ function M.after_update(id)
  fs.rmdir(lock);fs.unlink(prev..'/reset-during-update');assert(require'luci.sys'.call('sync')==0)
  assert(ok,why);return 'RESET'
 end
+-- Flash space ----------------------------------------------------------------
+-- Every firmware update needs room for two MAIN image sets (~13.3 MB). Before
+-- an update the interrupted staging/ and the old recovery copy previous/ are
+-- removed when needed, so they count as free for an update.
+local MAIN=4325376
+M.UPDATE_RESERVE=2*MAIN+4194304+1048576
+local function dirsize(p)
+ local st=fs.lstat(p);if not st then return 0 end
+ if st.type~='dir' then return st.size or 0 end
+ local total=0;for n in fs.dir(p) or function()end do if n~='.' and n~='..' then total=total+dirsize(p..'/'..n) end end
+ return total
+end
+function M.free() local v=fs.statvfs('/');return v and v.bavail*v.frsize or 0 end
+function M.update_free() local b=firmware.base();return M.free()+dirsize(b..'/staging')+dirsize(b..'/previous') end
+-- At every start (before networking): an interrupted preparation leaves
+-- staging/ behind (up to ~10 MB); remove it when no update is pending.
+function M.boot_cleanup()
+ local b=firmware.base()..'/staging'
+ if fs.access(firmware.pending()) or not fs.access(b) then return false end
+ assert(require'luci.sys'.call("rm -rf '"..b.."' && sync")==0,'Could not remove an interrupted update')
+ return true
+end
 return M

@@ -1,6 +1,15 @@
 # Değişiklikler
 
-## 2026-11-27 — clean-52-candidate-20261127-r18
+## 2026-11-27 — clean-52-candidate-20261127-r19
+
+r18 yayın sırasında durduruldu; düzeltmeleri bu sürümde.
+
+- Firmware güncellemesi arka planda hazırlanır: `hg633_fwprepare` yüklemeyi `/tmp/hg633-fwprep` altına alır, `prepare`'i HUP'a bağışık ayrı bir işlemde çalıştırır, sayfa `hg633_fwprepare_status` ile bekler. İşlem ölürse durum FAILED olur ve kilit bırakılır. Korumalı denetleyiciler değişmediği için iptal/kurulum aynı `hg633_firmware_action` ile devam eder (sahip kaydı aynı).
+- `hg633-settings --boot-recover` her açılışta, bekleyen güncelleme yoksa yarım kalmış `staging` klasörünü siler.
+- Yer koruması: `hg633updatefinish.UPDATE_RESERVE` (~13,3 MB) ve `update_free` (boş yer + silinebilir `staging`/`previous`). Software yeni bir eklentiyi bu sınırın altına düşürecekse kurmaz; Software sayfası sınırın altında uyarı gösterir; hata metinlerinden Lua yolları atılır.
+- Evdeki cihazda: HTTP yüklemesi 4 sn'de döndü, hazırlık arka planda ~30 sn'de bitti ve iptal edildi; hazırlık işlemi öldürülünce durum FAILED oldu, kilit kalktı, kalan 4 MB `staging` sonraki açılışta silindi; flash doldurulunca Gecikme Haritası kurulumu reddedildi ve Software sayfası uyarı gösterdi.
+
+## 2026-11-27 — clean-52-candidate-20261127-r18 (yayınlanmadı, r19'a dahil)
 
 - Firmware güncellemesinde yer sorunu: `hg633firmware.prepare` yeni ve mevcut MAIN imajları ile değişen dosyalar için ~13 MB boş yer ister; bir önceki güncellemenin kurtarma kopyası (`firmware-update/previous`, ~4,3 MB) hiç silinmediği için eklentiler ve Software kopyalarıyla birlikte cihazlar bu sınırın altına düşüyordu. Güncelleyici dosyaları kendini güncelleyemediğinden düzeltme `hg633fwreset.lua` içindeki yeni `hg633_fwspace` uç noktasında: yüklemeden önce, bekleyen güncelleme ve kilit yoksa yarıda kalmış hazırlığın `staging` klasörü her zaman, en kötü durum için yer yoksa `previous` de silinir (bir kullanıcı cihazında kesilmiş hazırlık 10 MB `staging` bırakmış, boş yer 7,2 MB'a düşmüştü; `prepare` yeri `staging`'i temizlemeden ölçtüğü için her deneme aynı hatayı veriyordu); en az gereken yer yine yoksa yükleme başlamaz. Sayfa hata metinlerinden Lua yolunu atar.
 - Software listesi: `/etc/opkg.conf` içinde `src hg633` olmadığı için opkg `/var/opkg-lists/hg633` dosyasını hiç okumuyor, LuCI yalnız kurulu paketleri gösteriyordu (eklentiler ve ana paket güncellemeleri görünmüyordu). `hg633opkginventory.repair` satırı ekliyor (her Software işleminde, fabrika ayarından sonra da). Evdeki cihazda: fabrika ayarlı cihazda liste 8 paket gösterirken düzeltmeden sonra iki eklenti ve üç güncel ana paket sürümü göründü; NextDNS listeden kurulup kaldırıldı.

@@ -68,6 +68,14 @@ Yeni bir ayar dosyası `/etc` altına giriyorsa:
 - Güncellemede sıfırlama koruması (`hg633updatefinish.lua` GUARD) aynı yolları
   geri koyar; `/etc` dışına ayar yazılıyorsa oraya da eklenir.
 
+## Düşük boş yer testi (her sürümde)
+
+Firmware güncellemesi ~13,3 MB boş yer ister (`hg633updatefinish.UPDATE_RESERVE`).
+Her sürümden önce cihazı yapay olarak doldurup deneyin: güncelleme yine
+hazırlanıyor mu, yarım kalan hazırlık açılışta siliniyor mu, Software yeni
+eklentiyi reddedip uyarı gösteriyor mu. Yeni bir eklenti eklerken boyutunu
+bu bütçeye göre değerlendirin.
+
 ## Yayın
 
 Yayın kullanıcının açık onayıyla yapılır. Sıra: kaynak push → `publish-clean-rNN`

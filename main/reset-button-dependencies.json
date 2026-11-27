@@ -8,7 +8,7 @@
     "usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
     "usr/lib/lua/luci/view/hg633/settings.htm": "e5ef8e0bbc1ca66a87948563cf8a18c24224ac554eeb73d52541e4c794d8b129",
     "usr/sbin/hg633-reset": "ed2a00957bd8f1cb188e7aac9396b288b17a41c714454609f4eb318889f3303a",
-    "usr/sbin/hg633-settings": "4808a0f96e6d7a03c01f762c5567770bfd0732077db294be19fc2ea0f9fdb085"
+    "usr/sbin/hg633-settings": "9e5263d2d534f2c7f765bb932b55be079e5c06d454dd92e804f5fefff1d51616"
   },
   "GPIO": 25,
   "input_only": true,
