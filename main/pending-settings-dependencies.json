@@ -16,7 +16,7 @@
     "usr/lib/lua/luci/view/hg633/admin.htm": "6c6a4c72af34d0da62fabdfd7da220269a3f453eb6e0d56f0b68e0490fbcddfb",
     "usr/lib/lua/luci/view/hg633/changes.htm": "1fd47152ddf1d4b1024344ff8ab99a113722c367e7a943ba7339c8cb387c8b26",
     "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
-    "usr/lib/lua/luci/view/hg633/firewall-settings.htm": "1e13a0e5a4bd3741e781b6606ff81c2aa5d6a1a352692146894433a5265a55ab",
+    "usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
     "usr/lib/lua/luci/view/hg633/lan-settings.htm": "9cd1e2bbab2f1594293c16768972e47037afb526d16fafa8385ae7560a08dc5b",
     "usr/lib/lua/luci/view/hg633/sqm.htm": "c11cac037d8dc280ad6ea3c45263436d6d99b17e8efb681bdeee52f4489f0ef4",
     "usr/lib/lua/luci/view/hg633/themes.htm": "2c1179f40ba3e09f713908ebe76c4be6e3a5531180523f6940daa8bfe7c6e8e7",

@@ -9,7 +9,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633wifi.lua": "41311237d53f30d6fe954b29a28976488f753179bc0d6ac782bd232ac01aa2e7",
     "main/payload/usr/lib/lua/luci/view/hg633/wifi-settings.htm": "42d4ca60ade1b36d1188620741fb57bc01af2d05f917d4ba34515e8e56586454",
     "main/payload/usr/sbin/hg633-wifi-apply": "61f4359d35b073aca530b2a957aa057aed1edac978f599fa1476923bc9bf2302",
-    "main/pending-settings-dependencies.json": "ef4a8756e0d3a0888e2bb8fc326d0fddd9ebfeb182eede0b0c3feede1a4abc04",
+    "main/pending-settings-dependencies.json": "6ecff79617956449a3cd6643f3620605a413af4a910ad3d79dab49dd75457a2e",
     "main/wifi-dfs-diagnostics-dependencies.json": "98134f7a85d87cd5975ee355a32ae63fb4fa50f9df63d793e1516c6b8fe45de5",
     "main/wifi-performance-dependencies.json": "2bc9ec233399546db32559a75f08f18fba8b32da6079cf55e3c28b66c725ec5d",
     "main/wifi-rf-dependencies.json": "9d7c2d00bb73fdbc74a95f7c86d00b0d35ee53db626c08d62167efeb75129dff",

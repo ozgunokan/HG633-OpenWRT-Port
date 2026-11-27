@@ -21,7 +21,7 @@
     "main/action-layout-dependencies.json": "b03359b1c62369bf4758fc1087c0bab8c1690aa645e0eee429ca496494353977",
     "main/dsl-bridge-dependencies.json": "2b99ec5b165b686de3cca92581074adfdb0172f607b451202dbd7d603ca87920",
     "main/dsl-wan-dependencies.json": "5d647e758cac84605904cbe222ad469c1a828d7909d0ec10c3330aae845d37ae",
-    "main/pending-settings-dependencies.json": "ef4a8756e0d3a0888e2bb8fc326d0fddd9ebfeb182eede0b0c3feede1a4abc04",
+    "main/pending-settings-dependencies.json": "6ecff79617956449a3cd6643f3620605a413af4a910ad3d79dab49dd75457a2e",
     "main/wan6-dependencies.json": "4398c609ca014c4a7da483816a7169c5918876915114707a41c81ad8d4587fea",
     "main/wifi-dfs-diagnostics-dependencies.json": "98134f7a85d87cd5975ee355a32ae63fb4fa50f9df63d793e1516c6b8fe45de5",
     "tools/build-clean-fixes-release.py": "49126be7193f6392bed994daf8fb7d88f74c9edd2d80c927bdb9dc0f929d7411",
