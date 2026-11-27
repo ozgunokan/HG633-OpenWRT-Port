@@ -2,7 +2,7 @@ module('luci.model.hg633dsl',package.seeall)
 local fs=require 'nixio.fs'
 local nx=require 'nixio'
 local sys=require 'luci.sys'
-local json=require 'luci.model.hg633upgradejson'
+local json=require 'luci.model.hg633jsonlib'
 local encode=require('luci.hg633json').encode
 runtime='/tmp/hg633-dsl-status'
 local function read(p) return fs.readfile(p) or '' end

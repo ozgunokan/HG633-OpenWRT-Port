@@ -3,7 +3,7 @@ local fs=require'nixio.fs'
 local sys=require'luci.sys'
 local nx=require'nixio'
 local app=require'luci.model.hg633upgrade'
-local json=require'luci.model.hg633upgradejson'
+local json=require'luci.model.hg633jsonlib'
 local M={root=''}
 local bundle='/usr/share/hg633-routing/factory-defaults.json'
 local intent='/hg633-reset.pending'

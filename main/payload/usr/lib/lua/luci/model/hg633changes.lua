@@ -1,7 +1,7 @@
 module('luci.model.hg633changes',package.seeall)
 local fs=require 'nixio.fs'
 local nx=require 'nixio'
-local codec=require 'luci.model.hg633upgradejson'
+local codec=require 'luci.model.hg633jsonlib'
 local function now() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
 root='/tmp/hg633-pending-changes'
 order={'system','time','theme','sqm','zapret','doh','firewall','offload','admin','wan','snr','wifi','lan'}

@@ -3,7 +3,7 @@ module("luci.controller.hg633nextdns", package.seeall)
 -- control through /usr/share/hg633-addons/hg633-nextdns/{start,stop}.
 
 local jsonc = { stringify = function(v) return require("luci.hg633json").encode(v) end,
-  parse = function(s) local ok, v = pcall(require("luci.model.hg633upgradejson").decode, s or ""); return ok and v or nil end }
+  parse = function(s) local ok, v = pcall((function() local ok, m = pcall(require, "luci.model.hg633jsonlib"); return ok and m or require("luci.model.hg633upgradejson") end)().decode, s or ""); return ok and v or nil end }
 local BIN = "/usr/sbin/hg633-nextdns"
 local CTL = "/usr/share/hg633-addons/hg633-nextdns/"
 local CFG = "nextdns-hg633"

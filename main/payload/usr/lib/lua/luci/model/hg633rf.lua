@@ -3,7 +3,7 @@
 local M={}
 local fs=require 'nixio.fs'
 local sys=require 'luci.sys'
-local json=require 'luci.model.hg633upgradejson'
+local json=require 'luci.model.hg633jsonlib'
 local keysets={
  wl0={'pwrlevelCCK_A','pwrlevelCCK_B','pwrlevelHT40_1S_A','pwrlevelHT40_1S_B','pwrdiffHT40_2S','pwrdiffHT20','pwrdiffOFDM','ther','xcap'},
  wl1={'pwrlevel5GHT40_1S_A','pwrlevel5GHT40_1S_B','pwrdiff_5G_20BW1S_OFDM1T_A','pwrdiff_5G_40BW2S_20BW2S_A','pwrdiff_5G_80BW1S_160BW1S_A','pwrdiff_5G_80BW2S_160BW2S_A','pwrdiff_5G_20BW1S_OFDM1T_B','pwrdiff_5G_40BW2S_20BW2S_B','pwrdiff_5G_80BW1S_160BW1S_B','pwrdiff_5G_80BW2S_160BW2S_B','ther','xcap'}

@@ -1,6 +1,6 @@
 #!/usr/bin/lua
 local m=require'luci.model.hg633reset'
-local j=require'luci.model.hg633upgradejson'
+local j=require'luci.model.hg633jsonlib'
 if arg[1]=='--check'then print(j.encode(m.check()))
 elseif arg[1]=='--status'then print(j.encode(m.status()or{state='IDLE'}))
 elseif arg[1]=='--reboot'then

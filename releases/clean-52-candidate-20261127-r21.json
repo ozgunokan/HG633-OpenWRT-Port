@@ -6,9 +6,9 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "13705cf9a60e3add3295cfed420c7340e2d522f596efef2cdfda65f9744d9681",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "9dc0afdb18fbc763844210fc38f1ee2509185d2bd83b6764e134ccc52dbd040b",
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "9f7a895309d480b793fe4e6fd6baeffe5f2601ef31697fc726fbb127ea083774",
-    "main/software-dependencies.json": "a136e6e6316f7021a6cf308f5f393f54bf661a9a4ee4112feda45b60b572c102",
+    "main/software-dependencies.json": "5885c917b572215865efb11c188157f8ad8ae3f64bc3d3d12644462a0c134b55",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "87edf6745b376e25a62bc949fe94fc838c402796dcc57cb2dc58428e80f44a75",
     "tools/build-clean-r21-release.py": "5e94055fac97be7cefb1ce3c280a84d4aa654ae5c380ebd046bb949ccea15aaf",

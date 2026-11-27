@@ -78,7 +78,7 @@ local function stop_unlocked(reason)
  native_off()
  local s=read(runtime..'/context')
  if s~='' then
-  local c=require('luci.model.hg633upgradejson').decode(s)
+  local c=require('luci.model.hg633jsonlib').decode(s)
   assert((c.lower=='eth0.2.35' or c.lower=='dsl_wan.35') and c.up_port==4097,'Unexpected saved acceleration context')
   cli('/v/cli/api/intf/setppp','ifname '..c.lower..' pppname pppoe-wan enable 0 sessionid 65535')
   cli('/v/cli/api/intf/setfwd','ifname '..c.lower..' fwd 0')
@@ -160,14 +160,14 @@ function refresh()
  local ok,why=pcall(function()
   local good,c=pcall(candidate)
   if not good then stop_unlocked(tostring(c));return end
-  local signature=require('luci.model.hg633upgradejson').encode(c)
+  local signature=require('luci.model.hg633jsonlib').encode(c)
   if read(runtime..'/signature')~=signature or not fs.access(parameter) or not read('/proc/hg633_offload_lifecycle'):match('active=1\n') then
    stop_unlocked('Preparing new WAN generation');install_cli()
    local ctx=cli('/v/cli/debug/app/res/dump_intf','ifname '..c.lower)
    assert(ctx:match('fwd mode%s+0') and ctx:match('IPv4 addr%s+0%.0%.0%.0') and ctx:match('ppp_en%s+0') and ctx:match('session%s+65535'),'CFE WAN context already owned')
    local up=cli('/v/cli/debug/sdk/sd56xx/level_0/port/get_up_port','')
    assert(tonumber(up:match('alias%(port%s*%)%s*=%s*(%x+)') or '',16)==c.up_port,'Unexpected WAN uplink bitmap')
-   atomic(runtime..'/context',require('luci.model.hg633upgradejson').encode(c))
+   atomic(runtime..'/context',require('luci.model.hg633jsonlib').encode(c))
    if c.lan_mode then
     for _,dev in ipairs(c.lan_devs) do
      local before=cli('/v/cli/debug/app/res/dump_intf','ifname '..dev)

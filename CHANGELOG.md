@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r24
+
+- `hg633upgradejson.lua` yolunda "upgrade" geçtiği için firmware güncellemeleri bu dosyayı hiç değiştirmiyor. 24 Kasım'dan önce kurulan cihazlarda okuyucu yalnız ASCII kabul ediyordu: Türkçe karakterli ayar yedeği "Invalid JSON string" ile reddediliyor, NextDNS kaydı "Gecersiz veri" veriyordu. Okuyucunun güncellenebilir kopyası `luci.model.hg633jsonlib` eklendi; güncellenebilir tüm modüller onu kullanıyor. Eklentiler yeni modül yoksa eskisine düşüyor.
+- Eski okuyucu ev cihazında taklit edilerek iki hata tekrarlandı, düzeltmeyle ikisinin de geçtiği doğrulandı.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r23
 
 - Tüm LuCI sayfaları başsız tarayıcıyla (`tools/test/luci-crawl.py`) hem evdeki hem DSL'li cihazda tarandı; sekmeler tıklandı, eklenti sayfaları kurulu hâlde denendi.

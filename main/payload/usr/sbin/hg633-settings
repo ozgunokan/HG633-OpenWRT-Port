@@ -27,7 +27,7 @@ local ok,why=pcall(function()
    if fs.readfile(m.pending()..'/revert')==s.id or s.remaining<=0 then m.restore();fs.rmdir('/tmp/hg633-network-change.lock');reboot();return end
    nx.nanosleep(1,0)
   end
- elseif arg[1]=='--status' then print(require('luci.model.hg633upgradejson').encode(m.status()))
+ elseif arg[1]=='--status' then print(require('luci.model.hg633jsonlib').encode(m.status()))
  else error('Usage: hg633-settings --status | --boot-recover | --apply | --watch') end
 end)
 if not ok then

@@ -6,7 +6,7 @@ local fs=require 'nixio.fs'
 local http=require 'luci.http'
 local sys=require 'luci.sys'
 local function ctx() return require('luci.dispatcher').context end
-local function response(s,code) if code then http.status(code) end;http.header('Cache-Control','no-store');http.prepare_content('application/json');http.write(require('luci.model.hg633upgradejson').encode(s)) end
+local function response(s,code) if code then http.status(code) end;http.header('Cache-Control','no-store');http.prepare_content('application/json');http.write(require('luci.model.hg633jsonlib').encode(s)) end
 local function post(query) return http.getenv('REQUEST_METHOD')=='POST' and ctx().authuser=='root' and ctx().urltoken and http.formvalue('token',query)==ctx().urltoken.stok end
 function index()
  entry({'admin','system','backup'},template('hg633/settings'),_('Backup / Restore'),72)

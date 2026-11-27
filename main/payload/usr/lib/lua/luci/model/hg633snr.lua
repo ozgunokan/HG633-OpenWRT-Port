@@ -94,7 +94,7 @@ end
 
 -- Browser changes are queued so a full DSL retrain never holds an HTTP request.
 local web='/tmp/hg633-snr-web'
-local codec=require 'luci.model.hg633upgradejson'
+local codec=require 'luci.model.hg633jsonlib'
 local function webread()
  local text=fs.readfile(web..'/state.json');if not text then return nil end
  local d=codec.decode(text);assert(type(d)=='table' and type(d.id)=='string' and d.id:match('^%x+$') and #d.id==32 and validate(d.target),'Invalid SNR operation state')

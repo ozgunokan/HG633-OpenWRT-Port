@@ -84,6 +84,10 @@ sabit kabul eden yeni kod yazmayın; `/sys/class/mtd/mtd0/size` ve
 her zaman `hg633-expand/boot-*` tabanından derlenir; genişletme bilmeyen eski
 açılış genişletilmiş cihazı açamaz. Ayrıntı: `docs/STORAGE-EXPANSION.md`.
 
+## Korunan yollar
+
+Yolunda `firmware` veya `upgrade` geçen dosyalar ilk kurulumdaki hâlinde kalır; düzeltme oraya yapılırsa eski cihazlara hiç ulaşmaz. Yeni mantığı ve ortak kütüphaneleri güncellenebilir yollara koyun. JSON için `luci.model.hg633jsonlib` kullanın, `hg633upgradejson` yalnız korunan dosyalarda kalır.
+
 ## Arayüz değişiklikleri
 
 Sürümden önce `tools/test/luci-crawl.py` ile tüm menü sayfalarını tarayın (betik hatası, HTTP hatası, takılı "Loading...", Lua hatası sıfır olmalı) ve Status > Realtime Graphs sayfalarını dahil edin. Eklenti değişikliğinde eklentileri kurup sayfalarını da tarayın.

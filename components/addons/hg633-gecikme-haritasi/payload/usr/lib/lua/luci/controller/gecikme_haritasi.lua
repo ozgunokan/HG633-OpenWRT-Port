@@ -5,7 +5,7 @@ module("luci.controller.gecikme_haritasi", package.seeall)
 -- Gecerli JSON ureten yerel cikis fonksiyonu:
 -- HG633 add-on: JSON via the device's own encoders (no luci.jsonc on Backfire).
 local jsonc = { stringify = function(v) return require("luci.hg633json").encode(v) end,
-  parse = function(t) local ok, v = pcall(require("luci.model.hg633upgradejson").decode, t or ""); return ok and v or nil end }
+  parse = function(t) local ok, v = pcall((function() local ok, m = pcall(require, "luci.model.hg633jsonlib"); return ok and m or require("luci.model.hg633upgradejson") end)().decode, t or ""); return ok and v or nil end }
 
 local function json_out(data)
     local http = require "luci.http"

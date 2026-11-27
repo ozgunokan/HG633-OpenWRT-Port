@@ -3,7 +3,7 @@ local M={}
 local fs=require'nixio.fs'
 local sys=require'luci.sys'
 local lan=require'luci.model.hg633lan'
-local json=require'luci.model.hg633upgradejson'
+local json=require'luci.model.hg633jsonlib'
 local root='/tmp/hg633-dsl-bridge'
 local function read(p)return fs.readfile(p)or''end
 local function trim(s)return(s:gsub('%s+$',''))end

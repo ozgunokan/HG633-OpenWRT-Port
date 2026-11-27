@@ -74,7 +74,7 @@ function endpoint(c,family)
 end
 function ipv6_available()
  local raw=fs.readfile('/tmp/hg633-ipv6/status.json')
- local ok,s=pcall(require('luci.model.hg633upgradejson').decode,raw or '{}')
+ local ok,s=pcall(require('luci.model.hg633jsonlib').decode,raw or '{}')
  return ok and s.state=='ROUTED' and type(s.addresses)=='table' and #s.addresses>0 or false
 end
 function retry_key(c)
@@ -136,7 +136,7 @@ local function ipv6_listeners()
  local ok,six=pcall(require,'luci.model.hg633wan6');if not ok then return {},nil end
  local text=fs.readfile('/proc/net/if_inet6') or '';local list,lanaddr={},nil
  for _,a in ipairs(six.kernel_addresses(text,'lo')) do if a.address=='::1' then list[#list+1]='::1' end end
- local raw=fs.readfile('/tmp/hg633-ipv6/status.json');local valid,state=pcall(require('luci.model.hg633upgradejson').decode,raw or '{}')
+ local raw=fs.readfile('/tmp/hg633-ipv6/status.json');local valid,state=pcall(require('luci.model.hg633jsonlib').decode,raw or '{}')
  if valid and state.lan then
   local expected=state.lan.address:match('^([^/]+)')
   local decoded=require('luci.model.hg633ipv6plan').address(expected)

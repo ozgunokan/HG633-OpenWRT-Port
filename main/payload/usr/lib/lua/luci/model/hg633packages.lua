@@ -1,6 +1,6 @@
 module('luci.model.hg633packages',package.seeall)
 local fs=require'nixio.fs'
-local json=require'luci.model.hg633upgradejson'
+local json=require'luci.model.hg633jsonlib'
 local policy=json.decode(assert(fs.readfile('/usr/share/hg633-packages/policy.json'),'Package ownership policy missing'))
 local byid={};for _,p in ipairs(policy.packages)do byid[p.id]=p end
 function definition(id)return byid[id]end

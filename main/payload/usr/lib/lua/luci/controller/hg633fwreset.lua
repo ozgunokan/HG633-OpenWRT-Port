@@ -8,7 +8,7 @@
 --  * preparing the uploaded update in a background job, so a closed page or
 --    an HTTP timeout cannot cut the preparation off half way.
 module('luci.controller.hg633fwreset',package.seeall)
-RELEASE='clean-52-candidate-20261127-r23'
+RELEASE='clean-52-candidate-20261127-r24'
 FLAG='/etc/hg633/reset-after-update'
 function index()
  entry({'admin','hg633_fwreset'},call('set')).leaf=true
@@ -24,7 +24,7 @@ local http=require 'luci.http'
 local JOB='/tmp/hg633-fwprep'
 local LOCK='/tmp/hg633-network-change.lock'
 local function ctx() return require('luci.dispatcher').context end
-local function json(d,c) if c then http.status(c) end;http.header('Cache-Control','no-store');http.prepare_content('application/json');http.write(require('luci.model.hg633upgradejson').encode(d)) end
+local function json(d,c) if c then http.status(c) end;http.header('Cache-Control','no-store');http.prepare_content('application/json');http.write(require('luci.model.hg633jsonlib').encode(d)) end
 local function clean(e) return (tostring(e):gsub('^[^:]*%.lua:%d+: ','')) end
 local function post(query)
  local c=ctx();return http.getenv('REQUEST_METHOD')=='POST' and c.authuser=='root' and c.urltoken and c.urltoken.stok and http.formvalue('token',query)==c.urltoken.stok
@@ -80,10 +80,10 @@ end
 
 -- Background preparation -----------------------------------------------------
 local function writejob(t)
- require('luci.model.hg633upgrade').atomic(JOB..'/status',require('luci.model.hg633upgradejson').encode(t),420)
+ require('luci.model.hg633upgrade').atomic(JOB..'/status',require('luci.model.hg633jsonlib').encode(t),420)
 end
 local function readjob()
- local ok,t=pcall(function() return require('luci.model.hg633upgradejson').decode(fs.readfile(JOB..'/status') or '') end)
+ local ok,t=pcall(function() return require('luci.model.hg633jsonlib').decode(fs.readfile(JOB..'/status') or '') end)
  if not ok or type(t)~='table' then return {state='IDLE'} end
  if t.state=='PREPARING' then
   local pid=(fs.readfile(JOB..'/pid') or ''):match('^(%d+)')
@@ -160,11 +160,11 @@ function package_release(path)
  end
  f:close();return rel
 end
-local function sjob(t) require('luci.model.hg633upgrade').atomic(SJOB..'/status',require('luci.model.hg633upgradejson').encode(t),420) end
+local function sjob(t) require('luci.model.hg633upgrade').atomic(SJOB..'/status',require('luci.model.hg633jsonlib').encode(t),420) end
 function storage_status()
  if ctx().authuser~='root' then json({error='Authentication required'},403);return end
  local v=fs.statvfs('/');local mtd=tonumber(fs.readfile('/sys/class/mtd/mtd0/size') or '') or 0
- local ok,job=pcall(function() return require('luci.model.hg633upgradejson').decode(fs.readfile(SJOB..'/status') or '') end)
+ local ok,job=pcall(function() return require('luci.model.hg633jsonlib').decode(fs.readfile(SJOB..'/status') or '') end)
  json({supported=param('ext_state')~=nil,extended=extended(),data_bytes=mtd,root_total=v and v.blocks*v.frsize or 0,root_free=v and v.bavail*v.frsize or 0,
   ext_ubi=param('ext_blocks_ubi'),ext_erased=param('ext_blocks_erased'),ext_other=param('ext_blocks_other'),ext_bad=param('ext_blocks_bad'),job=(ok and type(job)=='table') and job or {state='IDLE'}})
 end

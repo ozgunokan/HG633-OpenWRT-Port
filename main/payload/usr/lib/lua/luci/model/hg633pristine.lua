@@ -12,7 +12,7 @@ local fs=require'nixio.fs'
 local nx=require'nixio'
 local sys=require'luci.sys'
 local app=require'luci.model.hg633upgrade'
-local json=require'luci.model.hg633upgradejson'
+local json=require'luci.model.hg633jsonlib'
 local M={root=''}
 local MANIFEST='/usr/share/hg633-routing/factory-files.json'
 local STORE='/usr/share/hg633-pristine'

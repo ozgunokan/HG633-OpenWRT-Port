@@ -419,7 +419,7 @@ end
 local function profile_status(c)
     local out = {}
     local healthy = {}
-    for _, h in ipairs((function() local ok, d = pcall(function() return require("luci.model.hg633upgradejson").decode(fs.readfile(RUN .. "/signature") or "") end); return ok and type(d) == "table" and type(d.h) == "table" and d.h or {} end)()) do healthy[h] = true end
+    for _, h in ipairs((function() local ok, d = pcall(function() return (function() local ok, m = pcall(require, "luci.model.hg633jsonlib"); return ok and m or require("luci.model.hg633upgradejson") end)().decode(fs.readfile(RUN .. "/signature") or "") end); return ok and type(d) == "table" and type(d.h) == "table" and d.h or {} end)()) do healthy[h] = true end
     for _, p in ipairs(c.profiles) do
         local pid = engine_alive(p)
         out[#out + 1] = {

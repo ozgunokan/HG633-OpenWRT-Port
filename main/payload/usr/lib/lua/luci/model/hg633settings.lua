@@ -3,7 +3,7 @@ local fs=require 'nixio.fs'
 local sys=require 'luci.sys'
 local nx=require 'nixio'
 local app=require 'luci.model.hg633upgrade'
-local json=require 'luci.model.hg633upgradejson'
+local json=require 'luci.model.hg633jsonlib'
 root='' -- isolated test filesystem only
 local names={'wifi','wan','lan','firewall','sqm','zapret','doh','time','admin','offload','theme'}
 local paths={wifi='wifi-config/wifi',wan='wan-config/network',lan='lan-config/network',firewall='firewall-config/firewall',sqm='sqm-config/sqm',zapret='zapret-config/zapret',doh='doh-config/doh',time='time-config/time',admin='admin-config/ssh',offload='offload-config/offload',theme='theme-config/theme'}

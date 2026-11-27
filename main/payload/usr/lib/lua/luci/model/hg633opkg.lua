@@ -2,7 +2,7 @@
 module('luci.model.hg633opkg',package.seeall)
 local fs=require'nixio.fs'
 local sys=require'luci.sys'
-local json=require'luci.model.hg633upgradejson'
+local json=require'luci.model.hg633jsonlib'
 local original=require'luci.model.ipkg'
 local upgrade_model=require'luci.model.hg633upgrade'
 local policy=require'luci.model.hg633packages'

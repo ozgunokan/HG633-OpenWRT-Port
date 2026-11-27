@@ -11,7 +11,7 @@
     "usr/lib/lua/luci/controller/hg633wan.lua": "3246e0fdf990cee8e4980395407b9f088f1b6f722095dc884892be55b367be47",
     "usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
     "usr/lib/lua/luci/controller/hg633zapret.lua": "8b6f69e6f32269eed83d081dd59a8f58e7fcfbd0d91c1c4af63710848388fbbd",
-    "usr/lib/lua/luci/model/hg633changes.lua": "d771f03ad0330122aa35b2ef8bda70ed1a7e9ddda5896813d164147c17f440cc",
+    "usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
     "usr/lib/lua/luci/model/hg633time.lua": "3b09ed7c12584c7f30a683e9a08479dee3083bbffadd96f883bf8ba6ad4bb258",
     "usr/lib/lua/luci/view/hg633/admin.htm": "6c6a4c72af34d0da62fabdfd7da220269a3f453eb6e0d56f0b68e0490fbcddfb",
     "usr/lib/lua/luci/view/hg633/changes.htm": "1fd47152ddf1d4b1024344ff8ab99a113722c367e7a943ba7339c8cb387c8b26",

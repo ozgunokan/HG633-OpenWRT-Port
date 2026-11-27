@@ -1,6 +1,10 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r23 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r23). r23 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r24 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r24). r24 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r24'te değişenler (r23'e göre):**
+
+- 24 Kasım 2026'dan önce kurulmuş cihazlarda Türkçe karakter içeren ayar yedekleri geri yüklenemiyordu ("Invalid JSON string") ve NextDNS profil/cihaz adları kaydedilemiyordu ("Gecersiz veri"). Düzeltildi.
 
 **r23'te değişenler (r22'ye göre):**
 

@@ -1,10 +1,10 @@
 {
   "scope": "Stock OpenWrt Software UI with eight real signed HG633 opkg/IPK packages",
   "files": {
-    "usr/lib/lua/luci/model/hg633opkg.lua": "8f84ac477ff829dc57ec3184622394f8f67821bcff3e3c88df9794741ebb0b85",
+    "usr/lib/lua/luci/model/hg633opkg.lua": "6c1a585622af541dcb06b0a33a03e7234dbe8efbcaa710f386664a02aaeb8210",
     "usr/lib/lua/luci/controller/admin/system.lua": "a35493cca431e4d48f0273f2de353c151b73c2cda7b833a1f61d3326378affa9",
     "usr/lib/lua/luci/view/admin_system/packages.htm": "5d340ce5d98969236678e2eb4aa15d7b82a1763ae0c5f261706c8bca05231247",
-    "usr/lib/lua/luci/model/hg633packages.lua": "4fb02128389c69f8a2b05c7710b4b1538edcd7de46d87168b7022e3b348bcdf7",
+    "usr/lib/lua/luci/model/hg633packages.lua": "9b575807a1d63b99e7ae98c1bff434bd975116a847e0502a444ed923e794ccd8",
     "usr/share/hg633-packages/policy.json": "db755b5b0697d27fb664d7b6dbc34cc096a27757b8ee12bda0bb6f0f94d4c194",
     "usr/share/hg633-packages/core-abi": "d905852a3ce7d7da8e963a215ed18b00bc6332b9e5cc31782b7d2036738b98ff",
     "usr/share/hg633-packages/network-abi": "fe1952a3ded797e3a2f867e5cf674bcf8cc0fda7be3aa10ea43e12c5c75c3282",

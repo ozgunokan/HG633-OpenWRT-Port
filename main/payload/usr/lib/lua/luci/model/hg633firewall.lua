@@ -243,7 +243,7 @@ function program(c)
   local applied=false
   repeat
    local raw=fs.readfile('/tmp/hg633-ipv6/status.json') or '{}'
-   local good,v=pcall(require('luci.model.hg633upgradejson').decode,raw)
+   local good,v=pcall(require('luci.model.hg633jsonlib').decode,raw)
    if good and v.firewall_revision==revision then applied=true;break end
    require'nixio'.nanosleep(0,100000000)
   until (tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0)>=deadline
