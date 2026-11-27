@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## 2026-11-28 — clean-52-candidate-20261128-r25
+
+- Firewall sayfası: r20'den kalan "Save & apply starts a 120-second trial. Confirm to keep changes…" yazısı güncel davranışa göre değiştirildi.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r24
 
 - `hg633upgradejson.lua` yolunda "upgrade" geçtiği için firmware güncellemeleri bu dosyayı hiç değiştirmiyor. 24 Kasım'dan önce kurulan cihazlarda okuyucu yalnız ASCII kabul ediyordu: Türkçe karakterli ayar yedeği "Invalid JSON string" ile reddediliyor, NextDNS kaydı "Gecersiz veri" veriyordu. Okuyucunun güncellenebilir kopyası `luci.model.hg633jsonlib` eklendi; güncellenebilir tüm modüller onu kullanıyor. Eklentiler yeni modül yoksa eskisine düşüyor.

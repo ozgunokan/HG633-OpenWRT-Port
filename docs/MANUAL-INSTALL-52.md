@@ -1,6 +1,10 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r24 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r24). r24 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r25 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261128-r25). r25 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r25'te değişenler (r24'e göre):**
+
+- Firewall sayfasındaki eski "120 saniyelik deneme / onaylayın" yazısı kaldırıldı; Save & Apply değişiklikleri hemen uygular.
 
 **r24'te değişenler (r23'e göre):**
 
