@@ -83,9 +83,9 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 10063521,
-    "sha256": "75762ac03c3c25def9ef47eea19353ce666a9be7db6d55abf829644be80b7455",
-    "release": "r17-52-20261127",
+    "bytes": 10067090,
+    "sha256": "877086ef793364d79693f4c009fb5f0908ce51e0eef5e0def81cb5899623364e",
+    "release": "r18-52-20261127",
     "application_and_module_files": 252,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -93,7 +93,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r17: real factory reset (add-ons removed, Software package changes returned to the firmware version through factory-files.json and kept firmware copies); reset-after-update done during the first start of the update with one restart and rollback of the previous settings. r16: optional add-ons (NextDNS, Gecikme Haritasi) from a separate signed catalog in System > Software; add-ons are validated against a path allowlist and started by hg633-web-start. r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
+    "note": "r18: the Firmware updates page frees space before the upload (old recovery copy firmware-update/previous) and shows a clear message when space is short. r17: real factory reset (add-ons removed, Software package changes returned to the firmware version through factory-files.json and kept firmware copies); reset-after-update done during the first start of the update with one restart and rollback of the previous settings. r16: optional add-ons (NextDNS, Gecikme Haritasi) from a separate signed catalog in System > Software; add-ons are validated against a path allowlist and started by hg633-web-start. r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
