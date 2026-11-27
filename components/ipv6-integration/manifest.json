@@ -84,8 +84,8 @@
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
     "bytes": 10088354,
-    "sha256": "e97f0d74d0fd59ca79c907a2ed88796302a65cc12f1ba0335b601fd54d3f3008",
-    "release": "r21-52-20261127",
+    "sha256": "0346de035f3927263a2d116d5fe785a4e3c2d6932840d956d0ac6f646c92f804",
+    "release": "r22-52-20261127",
     "application_and_module_files": 253,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
@@ -93,7 +93,7 @@
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r21: storage extension (SLAVE bank and the unused area after it added to DATA on request; extension-aware data driver with fallback, root volume growth at start). r20: Save & Apply and settings restore commit without a second browser confirmation. r19: firmware updates prepared in a background job, interrupted preparations removed at start, add-on installs keep the update reserve, Software page space warning. r18: the Firmware updates page frees space before the upload (old recovery copy firmware-update/previous) and shows a clear message when space is short. r17: real factory reset (add-ons removed, Software package changes returned to the firmware version through factory-files.json and kept firmware copies); reset-after-update done during the first start of the update with one restart and rollback of the previous settings. r16: optional add-ons (NextDNS, Gecikme Haritasi) from a separate signed catalog in System > Software; add-ons are validated against a path allowlist and started by hg633-web-start. r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
+    "note": "r22: Storage card shown on the Firmware updates page (script scope fix). r21: storage extension (SLAVE bank and the unused area after it added to DATA on request; extension-aware data driver with fallback, root volume growth at start). r20: Save & Apply and settings restore commit without a second browser confirmation. r19: firmware updates prepared in a background job, interrupted preparations removed at start, add-on installs keep the update reserve, Software page space warning. r18: the Firmware updates page frees space before the upload (old recovery copy firmware-update/previous) and shows a clear message when space is short. r17: real factory reset (add-ons removed, Software package changes returned to the firmware version through factory-files.json and kept firmware copies); reset-after-update done during the first start of the update with one restart and rollback of the previous settings. r16: optional add-ons (NextDNS, Gecikme Haritasi) from a separate signed catalog in System > Software; add-ons are validated against a path allowlist and started by hg633-web-start. r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
