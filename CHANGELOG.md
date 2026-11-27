@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r16
+
+- İsteğe bağlı eklentiler: System > Software ayrıca imzalı `v3-ipv6-52-addons` kataloğunu okur (bulunamazsa ana paket güncellemesi etkilenmez). `hg633addons.lua` şema, kart/çekirdek kimliği, sürüm biçimi, boyut, dosya modu ve eklenti başına yol listesini denetler; `etc/`, `root/` ve `.ko` reddedilir. Eklentiler `/usr/share/hg633-addons/<id>/start|stop` ile `hg633-web-start` tarafından başlatılır, kaldırılırken önce durdurulur. `hg633-software-fetch` eklenti kataloğu ve paket adlarını tanıyacak şekilde yeniden derlendi (9c6a7fc6…).
+- hg633-nextdns (topluluk paketi nextdns-hg633 1.0.0-4 temelli): bağlantı kesintisinin nedeni olan "motor ölünce DNS'in kara deliğe gitmesi" giderildi (sağlık denetimi, sağlıksız profilin DNAT'tan çıkarılması, yeniden başlatma); LAN adresi beklenir; NEXTDNS kuralları DoH yönlendirmesinin önünde tutulur; günlük döndürme; CSRF urltoken ile; init.d yerine eklenti başlatıcısı.
+- hg633-gecikme-haritasi (topluluk paketi 3.1.5-2 temelli): uzaktan görev sorgusu 15 sn → 60 sn, uzaktan ölçüm varsayılan kapalı ve uyarılı; busybox `tr '[:space:]'` "enabled/disabled" bayrağını bozuyordu (kapatma hiç algılanmıyordu), düzeltildi; dosya yükleme/kendini güncelleme kaldırıldı; entropi bekleyen ve DoH CA paketini kullanan curl sarmalayıcısı; denetlenmemiş hazır curl yerine kaynaktan derlenmiş curl 8.23.0.
+- Evdeki r15 cihazda denendi: katalog doğrulama ve imza, iki eklentinin kurulumu, NextDNS motoru dondurulunca DNAT'ın 8 sn içinde kalkması ve yeniden başlatma, yabancı kuralın önüne geçme, Gecikme Haritası ölçümünün başlatma/tekrar başlatma/kendiliğinden durma/durdurma, hg633-web-start ile başlatma.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r15
 
 - r14'teki "güncellemeden sonra fabrika ayarı" seçeneği kurulu cihazlara ulaşmıyordu: güncelleyici adında "firmware"/"upgrade" geçen yolları hiç değiştirmez ve Firmware updates menüsü `hg633/update.htm` sayfasını açar. firmware.htm, hg633firmware.lua ve hg633-firmware r13 haline döndürüldü; seçenek update.htm, yeni hg633fwreset denetleyicisi ve hg633-finish-update içinde yeniden yapıldı. İstek `/etc/hg633/reset-after-update` dosyasında hazırlanan güncelleme kimliğiyle tutulur; otomatik tamamlamadan sonra bu kimlik kalıcı kayda geçince sıfırlama başlatılır (önceki kayıtla yarış durumu giderildi).

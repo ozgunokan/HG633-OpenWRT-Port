@@ -46,3 +46,7 @@ Existing installations can use the reviewed `tools/register-existing-components.
 Corresponding native/TLS sources, known matching Linux baseline plus reviewed module/build overlays and Zapret source materials accompany public Releases. Every new archive member was checked against reviewed or known upstream source bytes; the embedded historical native archive was verified identical to its existing public Release. Personal inputs and proprietary DSP firmware are excluded.
 
 The public feed supplies maintained components for an already compatible firmware. It is not a generic fresh installer or a promise that arbitrary OpenWrt packages work. Automatic per-board RF recovery before radio initialization is now implemented with private per-boot cache binding; factory-label password extraction remains a separate guarded step. Live same-board source/readback and synthetic clone/error tests passed; second-board/fresh DATA hardware validation remains pending. Source-only clones still require their documented native/local inputs.
+
+## İsteğe bağlı eklentiler (r16)
+
+`v3-ipv6-52-addons` kanalı aynı anahtarla imzalanır ve ana 8 paketlik kataloğu değiştirmez. Çekirdek bu kataloğu yalnız #52 kanalında ve hata olursa sessizce atlayarak okur. Her eklenti `luci/model/hg633addons.lua` içinde tanımlı yollarla sınırlıdır. Paketler `tools/build-addon-packages.py` ile `components/addons/` kaynaklarından üretilir; ayrıntılar `components/addons/README.md`.

@@ -1,6 +1,14 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r15 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r15). r15 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r16 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r16). r16 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r16'da değişenler (r15'e göre):**
+
+- System > Software artık isteğe bağlı eklentileri (add-on) ayrı ve imzalı bir katalogdan (`v3-ipv6-52-addons`) listeleyip kurabiliyor. Eklentiler firmware'e dahil değildir; yalnızca isteyen kurar, istediğinde kaldırır.
+- **NextDNS profiles** (hg633-nextdns): istemci başına NextDNS profili. Her motor düzenli olarak sınanır; yanıt vermeyen motorun yönlendirmesi kaldırılır (DNS normal çözücüye düşer, internet kesilmez) ve motor yeniden başlatılır. Kurallar DoH yönlendirmesinin önünde tutulur, LAN adresi gelmeden başlamaz, günlükler 64 KB'ta döner. Services > NextDNS.
+- **Gecikme Haritası** (hg633-gecikme-haritasi): gecikmeharitasi.net ölçüm aracı. Uzaktan ping/traceroute görevleri varsayılan olarak kapalıdır; açılırsa görevler dakikada bir denetlenir (15 sn yerine). Kendi kendini güncelleme kaldırıldı; güncellemeler System > Software'den gelir.
+- Eklenti dosyaları kendi yollarıyla sınırlıdır; `/etc` altına dosya, çekirdek modülü veya başka paketlerin dosyalarını getiren eklenti reddedilir.
+- Eklentileri görmek için cihazın r16 çekirdek paketine (hg633-core) veya r16 firmware'e güncellenmesi gerekir; r15 ve öncesi yalnız 8 ana paketi gösterir.
 
 **r15'te değişenler (r14'e göre):**
 

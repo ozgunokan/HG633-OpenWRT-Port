@@ -83,17 +83,17 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 10010818,
-    "sha256": "552d4660e613989aeb07c1165d8305d9093db0a2b28fbe9f2b39c32fedc021fc",
-    "release": "r15-52-20261127",
-    "application_and_module_files": 249,
+    "bytes": 10016972,
+    "sha256": "9b31de88c18f446202d05b1ba6989c655cedb89a2a9a1188e2bc402c26fdab11",
+    "release": "r16-52-20261127",
+    "application_and_module_files": 250,
     "native_kernel_modules": 30,
     "boot_bytes": 4194304,
     "tag_bytes": 131072,
     "running_settings_DATA_SLAVE_bootloader_excluded": true,
     "private_recovery_material_may_be_embedded_in_bootstrap": true,
     "device_flash_performed": false,
-    "note": "r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
+    "note": "r16: optional add-ons (NextDNS, Gecikme Haritasi) from a separate signed catalog in System > Software; add-ons are validated against a path allowlist and started by hg633-web-start. r15: reset-after-update option delivered through updatable files (update.htm, hg633fwreset, hg633-finish-update); factory reset keeps the installed-release record. r14: hardware offload on all wired LAN ports (LAN1 with DSL), DSL WAN and UDP; LAN1 as LAN port in DSL mode; WAN DNS display; reset-after-update option and Reboot / Reset page; Internet LED activity; DSL display fixes. Includes r13."
   },
   "hardware_booted": true,
   "ethernet_pppoe_and_wired_lan_ipv6_tested": true,
