@@ -5,7 +5,7 @@
  <div class="dashboard-card" id="settings-notice" role="status" hidden></div>
  <section class="dashboard-card"><div class="card-head"><h3>Configuration backup</h3></div>
   <p>Includes Wi-Fi, WAN / PPPoE, LAN / DHCP, firewall, SQM, Zapret lists, DNS, NTP and system properties. The archive contains saved network passwords; store it privately.</p>
-  <p>Root password, SSH keys and host identity are not exported. Current SSH access remains unchanged when restoring a backup.</p>
+  <p>The backup includes the settings of installed add-ons (NextDNS profiles, Gecikme Haritasi). Root password, SSH keys and host identity are not exported. Current SSH access remains unchanged when restoring a backup.</p>
   <form method="post" action="<%=d.build_url('admin','hg633_settings_download')%>"><input type="hidden" name="token" value="<%=pcdata(d.context.urltoken.stok)%>" /><button type="submit">Download backup</button></form>
  </section>
  <section class="dashboard-card"><div class="card-head"><h3>Restore configuration</h3></div>

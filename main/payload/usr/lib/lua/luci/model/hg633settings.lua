@@ -25,6 +25,7 @@ function state(s)
 end
 function snapshot()
  local s={format=1,board='HG633-UBI-ROOT-V1',settings={},system=mod('time').systemread(),autohosts=read('/etc/hg633/zapret-config/hosts-auto.txt') or ''}
+ local ok,a=pcall(function() return require('luci.model.hg633addons').backup() end);if ok and a then s.addons=a end
  for _,k in ipairs(names) do s.settings[k]=assert(k=='offload' and mod(k).readsettings() or mod(k).read()) end
  return s
 end
@@ -37,7 +38,7 @@ end
 function validate(s)
  shape(s,0)
  assert(s.format==1 and s.board=='HG633-UBI-ROOT-V1' and type(s.settings)=='table','Backup belongs to a different device/format')
- for k in pairs(s) do assert(k=='format' or k=='board' or k=='settings' or k=='system' or k=='autohosts','Unknown backup field') end
+ for k in pairs(s) do assert(k=='format' or k=='board' or k=='settings' or k=='system' or k=='autohosts' or k=='addons','Unknown backup field') end
  for k in pairs(s.settings) do assert(paths[k],'Unknown settings section') end
  if s.settings.theme==nil then s.settings.theme=mod('theme').read() end
  if s.settings.offload==nil then s.settings.offload=mod('offload').readsettings() end
@@ -49,6 +50,7 @@ function validate(s)
  assert(type(c.hostname)=='string' and #c.hostname>0 and #c.hostname<=63 and c.hostname:match('^[%w][%w%-]*$') and c.hostname:sub(-1)~='-','Invalid hostname')
  for _,k in ipairs({'description','notes'}) do assert(type(c[k])=='string' and #c[k]<=(k=='notes' and 2048 or 128),'Invalid system property') end
  for k in pairs(c) do assert(k=='hostname' or k=='description' or k=='notes','Unknown system property') end
+ if s.addons~=nil then require('luci.model.hg633addons').validate_backup(s.addons) end
  if s.autohosts~=nil then local z=clone(s.settings.zapret);z.hosts=s.autohosts;assert(mod('zapret').validate(z),'Invalid learned Zapret host list') end
  return true
 end
@@ -63,7 +65,7 @@ function defaults()
  for _,dev in ipairs({'wl0','wl1'}) do
   local r=s.settings.wifi[dev];r.country='PA';r.channel=dev=='wl0' and '6' or '36';r.width='20';r.dfs='1';r.dfs_protection='1';r.power='100'
  end
- s.system={hostname='HG633',description='',notes=''};s.autohosts=''
+ s.system={hostname='HG633',description='',notes=''};s.autohosts='';s.addons=nil
  assert(validate(s));return s
 end
 local function header(name,size)
@@ -126,7 +128,9 @@ function files(s)
  assert(u:set('system',section,'timezone',mod('time').zones()[s.settings.time.zone]))
  assert(u:save('system'));assert(u:commit('system'))
  result['etc/config/system']=assert(read(dir..'/system'));fs.unlink(dir..'/system')
- fs.rmdir(dir);return result
+ fs.rmdir(dir)
+ if s.addons~=nil then for p,v in pairs(require('luci.model.hg633addons').restore_files(s.addons))do result[p]=v end end
+ return result
 end
 local function journals(dir) return json.decode(assert(read(dir..'/journal'))) end
 function prepare(s,kind)

@@ -50,3 +50,64 @@ function stop(id)
  local script='/usr/share/hg633-addons/'..id..'/stop'
  if fs.access(script) then sys.call('/bin/sh '..script..' >/tmp/hg633-addon-stop.log 2>&1 </dev/null') end
 end
+
+-- Settings of add-ons in System > Backup / Restore. Each add-on has fixed
+-- settings files; Gecikme Haritasi also has its scheduled analysis line.
+local settings={
+ ['hg633-nextdns']={files={'etc/config/nextdns-hg633'}},
+ ['hg633-gecikme-haritasi']={prefix='etc/config/gecikme_haritasi',cron='^0 %d%d? %*/%d%d? %* %* /usr/bin/gecikme_haritasi%.sh >/dev/null 2>&1$'},
+}
+local CRON='etc/crontabs/root'
+local function text(v)return type(v)=='string' and #v<=32768 and not v:find('%z')end
+local function allowed_file(id,path)
+ local d=settings[id];if not d or type(path)~='string' then return false end
+ for _,f in ipairs(d.files or {})do if path==f then return true end end
+ return d.prefix~=nil and path:sub(1,#d.prefix)==d.prefix and path:sub(#d.prefix+1):match('^[%w_.]*$')~=nil and not path:find('..',1,true)
+end
+local function installed(id)return fs.access('/usr/lib/opkg/info/'..id..'.list')end
+function backup()
+ local out,n={},0
+ for id,d in pairs(settings)do
+  if installed(id)then
+   local e={files={},cron={}}
+   for _,f in ipairs(d.files or {})do local v=fs.readfile('/'..f);if text(v)then e.files[f]=v end end
+   if d.prefix then
+    local dir,base=d.prefix:match('^(.*)/([^/]+)$')
+    for name in fs.dir('/'..dir)or function()end do local f=dir..'/'..name
+     if allowed_file(id,f)then local v=fs.readfile('/'..f);if text(v)then e.files[f]=v end end end
+   end
+   if d.cron then for line in (fs.readfile('/'..CRON)or''):gmatch('[^\r\n]+')do if line:match(d.cron)then e.cron[#e.cron+1]=line end end end
+   out[id]=e;n=n+1
+  end
+ end
+ return n>0 and out or nil
+end
+function validate_backup(a)
+ assert(type(a)=='table','Invalid add-on settings')
+ for id,e in pairs(a)do
+  local d=assert(settings[id],'Unknown add-on in backup: '..tostring(id))
+  assert(type(e)=='table' and type(e.files)=='table' and (e.cron==nil or type(e.cron)=='table'),'Invalid add-on settings')
+  for k in pairs(e)do assert(k=='files' or k=='cron','Unknown add-on settings field')end
+  local n=0;for path,v in pairs(e.files)do n=n+1;assert(n<=16 and allowed_file(id,path) and text(v),'Invalid add-on settings file')end
+  for _,line in ipairs(e.cron or {})do assert(d.cron and type(line)=='string' and line:match(d.cron),'Invalid add-on schedule')end
+ end
+ return true
+end
+-- Files to write for a restore. Settings files are written even when the
+-- add-on is not installed (it picks them up once installed); the schedule
+-- only for installed add-ons.
+function restore_files(a)
+ validate_backup(a);local out={};local cron={}
+ for id,e in pairs(a)do
+  for path,v in pairs(e.files)do out[path]=v end
+  if installed(id)then for _,line in ipairs(e.cron or {})do cron[#cron+1]=line end end
+ end
+ local current=fs.readfile('/'..CRON)
+ if #cron>0 or current then
+  local lines={};for line in (current or ''):gmatch('[^\r\n]+')do if not line:find('/usr/bin/gecikme_haritasi.sh',1,true)then lines[#lines+1]=line end end
+  for _,line in ipairs(cron)do lines[#lines+1]=line end
+  local v=#lines>0 and table.concat(lines,'\n')..'\n' or ''
+  if v~=(current or '') then out[CRON]=v end
+ end
+ return out
+end

@@ -7,6 +7,7 @@
 - Fabrika ayarına dönüş artık gerçek sıfırlama: ayarların yanında System > Software'den kurulan eklentiler (NextDNS, Gecikme Haritası) kaldırılır, Software'den güncellenen paketler kurulu firmware'in sürümüne döner. Cihazda yalnızca firmware'in getirdiği yazılım kalır. Reset düğmesi, Reboot / Reset sayfası ve güncelleme sonrası sıfırlama için geçerlidir.
 - Firmware güncellemesindeki "Reset to factory defaults" seçeneği artık yeni yazılımın ilk açılışında, ağ başlamadan yapılır; cihaz yalnızca bir kez yeniden başlar (önceden açılıp güncellemeyi tamamladıktan sonra bir kez daha yeniden başlıyordu). Güncelleme tutmazsa eski yazılım ve eski ayarlar geri gelir.
 - Firmware, kurduğu dosyaların listesini (`factory-files.json`) taşır; Software bir paketi ilk kez değiştirmeden önce firmware'deki asıl dosyaları saklar. Bu yüzden r17 firmware'e güncellemeden yalnız Software'den r17 çekirdeğini kuran cihazlarda sıfırlama eklentileri kaldırır ama paketleri geri alamaz; tam davranış için r17 firmware kurulmalıdır.
+- Ayar yedeği (System > Backup / Restore) artık kurulu eklentilerin ayarlarını da içerir: NextDNS profilleri ve istemcileri, Gecikme Haritası token/tercihleri ve zamanlanmış analizi. Geri yüklemede eklenti ayarları yazılır; eklenti kurulu değilse ayarları hazır bekler, kurulunca kullanılır. r17 yedeği eski sürümlere geri yüklenemez (bilinmeyen alan diye reddedilir).
 
 **r16'da değişenler (r15'e göre):**
 
