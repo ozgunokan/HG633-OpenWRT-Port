@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r17 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r17). r17 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r18 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r18). r18 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r18'de değişenler (r17'ye göre):**
+
+- Firmware güncellemesi "Insufficient DATA space for firmware staging and rollback" hatasıyla duruyordu: her güncellemeden sonra bir önceki sürümün kurtarma kopyası (~4,3 MB, `/etc/hg633/firmware-update/previous`) silinmeden kalıyor ve flash dolunca yeni güncellemeye yer kalmıyordu. Firmware updates sayfası artık yüklemeden önce boş yeri denetliyor; yer dar ise bu eski kopyayı kendisi siliyor. Kurulacak güncellemenin kendi geri dönüşü etkilenmez. Yine de yetmezse "X MB gerekli, Y MB boş" diye anlaşılır bir mesaj gösterir (Lua dosya yolu görünmez).
+- Eski sürümdeki cihazlar bu düzeltmeyi almak için önce System > Software'den hg633-core'u güncelleyebilir, sonra firmware'i kurar. Ya da SSH ile `rm -rf /etc/hg633/firmware-update/previous` çalıştırıp güncellemeyi yeniden dener.
 
 **r17'de değişenler (r16'ya göre):**
 

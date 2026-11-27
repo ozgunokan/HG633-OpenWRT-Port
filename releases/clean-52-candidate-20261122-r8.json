@@ -8,7 +8,7 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/admin/system.lua": "a35493cca431e4d48f0273f2de353c151b73c2cda7b833a1f61d3326378affa9",
     "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "f39c4dc3562e0b6e40fa79180875db63a2fb41e6fc7d1a3c2c07e5a300102ffa",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "d9ffa7b49ede9ae8b9cc8a964f80e648c0a8a8dfe62ae411838cc925703b24fb",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "b05dcf069e0922d97d805a4c4ee3975c22fa1ed9169608e310947ace6e725825",
     "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "0925060889fd1b992cd4772bb07ef36b5461f31cfa4a399eb0f543ed7048899f",
     "main/payload/usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "main/payload/usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",

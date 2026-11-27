@@ -30,7 +30,7 @@
     "main/dsl-wan-dependencies.json": "7841b74921199b9759a993fbe98a7d67dc3d48e42872e145fb3a44ac6f0c877b",
     "main/led-state-dependencies.json": "256b4066325f30190a62a032e40ca7f64eaedd7e295ba823d6892e87ebf457d1",
     "main/pending-settings-dependencies.json": "5c9f985c748a841cc67349e5a200dbf91581b5cbf6bb024d0b212cbe4aa8a492",
-    "main/software-dependencies.json": "74e122505a3354c74a5da69a20de99ff6d31121efa47ebbe3e0f9cb61e01ba60",
+    "main/software-dependencies.json": "65524d84824b9ab8900b587bfe7ce15d2e7f9aea8d375749fe08dde6b67afc66",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/wan6-dependencies.json": "a3802711fa0d7746592f1cc21b8395fbda8e8340b02a93221a32a1a971091c0c",
     "main/wifi-dfs-diagnostics-dependencies.json": "902ba0e44894a4e3bf197c0f55af04152f2037ac9fbfeb8ac692c8a7fc190d5e",

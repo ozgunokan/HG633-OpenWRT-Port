@@ -11,7 +11,7 @@
     "main/payload/usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
     "main/logging-dependencies.json": "1c863620c786c58ad5cad05018c707f94f2c316d7c3c971d549cca0e85414844",
     "main/reset-button-dependencies.json": "949e2c367c7ca5decc546bcc07ce5f816067c5fe4fb94da87969e479fdf8cadd",
-    "main/software-dependencies.json": "74e122505a3354c74a5da69a20de99ff6d31121efa47ebbe3e0f9cb61e01ba60",
+    "main/software-dependencies.json": "65524d84824b9ab8900b587bfe7ce15d2e7f9aea8d375749fe08dde6b67afc66",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/usb-automount-dependencies.json": "5188cc0cbc7cc4ffd8e5ab338f2d61afba2717f782ce335426ff701c39b5bd58",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",

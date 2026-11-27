@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r18
+
+- Firmware güncellemesinde yer sorunu: `hg633firmware.prepare` yeni ve mevcut MAIN imajları ile değişen dosyalar için ~13 MB boş yer ister; bir önceki güncellemenin kurtarma kopyası (`firmware-update/previous`, ~4,3 MB) hiç silinmediği için eklentiler ve Software kopyalarıyla birlikte cihazlar bu sınırın altına düşüyordu. Güncelleyici dosyaları kendini güncelleyemediğinden düzeltme `hg633fwreset.lua` içindeki yeni `hg633_fwspace` uç noktasında: yüklemeden önce en kötü durum için yer yoksa ve bekleyen güncelleme yoksa `previous` ve artık `staging` silinir; en az gereken yer yine yoksa yükleme başlamaz. Sayfa hata metinlerinden Lua yolunu atar.
+- Evdeki cihazda: 11,9 MB boşken r17 dosyasının hazırlanması aynı hatayla durdu; uç nokta eski kopyayı sildi (15,8 MB boş), aynı dosya hazırlandı ve iptal edildi.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r17
 
 - Gerçek fabrika ayarı: `hg633pristine.lua`. Firmware, güncellenebilir dosyalarının SHA-256 listesini `usr/share/hg633-routing/factory-files.json` olarak taşır (hiçbir IPK'ya girmez). Software bir ana paketi ilk kez kurmadan/güncellemeden/kaldırmadan önce etkilenen dosyaların firmware kopyası ve paketin opkg kaydı `/usr/share/hg633-pristine` altında saklanır. Sıfırlama (açılışta, ağdan önce) eklentileri ve dosyalarını kaldırır, saklanan dosyaları ve kayıtları geri koyar, deposu boşaltır. Yeni firmware listesi eski depoyu geçersiz kılar.
