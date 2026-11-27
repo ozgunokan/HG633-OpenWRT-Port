@@ -1,0 +1,14 @@
+#!/bin/sh
+# HG633 add-on curl: curl 8.23.0 (mbedTLS 3.6.7, nghttp2, c-ares) built from
+# the HG633 DoH source tree. mbedTLS seeds from /dev/random, which blocks
+# while the kernel pool is empty and the DoH entropy service is off, so make
+# sure the entropy service runs first. CA bundle from the hg633-doh package.
+entropy() { cat /proc/sys/kernel/random/entropy_avail 2>/dev/null || echo 0; }
+if [ "$(entropy)" -lt 256 ]; then
+ lua -e "pcall(function() require('luci.model.hg633doh').tls_entropy() end)" >/dev/null 2>&1
+ n=0
+ while [ "$(entropy)" -lt 256 ] && [ "$n" -lt 10 ]; do n=$((n+1)); sleep 1; done
+fi
+CURL_CA_BUNDLE="${CURL_CA_BUNDLE:-/usr/share/hg633-doh/ca-certificates.crt}"
+export CURL_CA_BUNDLE
+exec /usr/libexec/gecikme-haritasi/curl.bin "$@"

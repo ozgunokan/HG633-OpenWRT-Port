@@ -30,6 +30,13 @@ if [ -x /usr/sbin/hg633-time-start ]; then
  /bin/sh /usr/sbin/hg633-time-start > /tmp/hg633-time-start.log 2>&1 || echo HG633_TIME_START_FAILED
 fi
 lan_ip=${HG633_LAN_IP:-$(lua /usr/sbin/hg633-lan-apply --address)}
+# Optional add-ons (separately signed add-on catalog) start in the background.
+for addon in /usr/share/hg633-addons/*/start; do
+ [ -f "$addon" ] || continue
+ name=$(basename "$(dirname "$addon")")
+ case "$name" in ''|*[!a-z0-9-]*) continue ;; esac
+ /bin/sh "$addon" >"/tmp/hg633-addon-$name.log" 2>&1 </dev/null &
+done
 if [ -x /usr/sbin/hg633-finish-update ]; then
  lua /usr/sbin/hg633-finish-update >/tmp/hg633-finish-update.log 2>&1 </dev/null &
 fi

@@ -19,14 +19,14 @@
     "main/dsl-bridge-dependencies.json": "8e2ef1fe0391d98d2f702766ca421881ea1b8b5690b9fa37712b6c3fffc7ddc7",
     "main/dsl-wan-dependencies.json": "7841b74921199b9759a993fbe98a7d67dc3d48e42872e145fb3a44ac6f0c877b",
     "main/pending-settings-dependencies.json": "5c9f985c748a841cc67349e5a200dbf91581b5cbf6bb024d0b212cbe4aa8a492",
-    "main/reset-button-dependencies.json": "d32de4f6969c0de61ac5baf74534c00ab313a60bfd56916cfc0714c6b8a5c223",
-    "main/software-dependencies.json": "66515f1090814b81583625607affb693c13ca3ef77fac78f74caaecf24dc1fea",
+    "main/reset-button-dependencies.json": "db8868908e07308b829eb8e27ee5b585f2dfe1c786fbc121d9f2b92043a78d6e",
+    "main/software-dependencies.json": "a1a8f6f47fed60d62ef8fb8d42522ada8d286420dfc8ab2d7e3a4ce1cdfc7cca",
     "main/wan6-dependencies.json": "a3802711fa0d7746592f1cc21b8395fbda8e8340b02a93221a32a1a971091c0c",
     "main/wifi-dfs-diagnostics-dependencies.json": "1e2d7e1b4bd42876c4f2deb29d3cef543394183528a5daf8c06112bad2c3964a",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "43c80418f8087e6bec1a6ad3917f97341fdb3045c64ff702dbc8cba9f8aebf6c"
+    "components/ipv6-integration/manifest.json": "6aa4b1969e9ec32e5ee66e421194ee6db312182db9d390a33450ee011f7f9847"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",

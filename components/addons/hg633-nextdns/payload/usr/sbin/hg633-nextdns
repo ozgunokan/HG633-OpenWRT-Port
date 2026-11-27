@@ -1,0 +1,560 @@
+#!/usr/bin/lua
+-- NextDNS (cihaz bazli profil) yardimcisi - Huawei HG633 / OpenWrt Backfire
+-- HG633 add-on: hg633-nextdns. Kullanim: hg633-nextdns --apply | --watch | --status | --test <profil> | --stop
+-- Duzeltmeler: motor saglik kontrolu ve otomatik geri donus (yanit vermeyen
+-- profilin istemcileri yonlendiricinin kendi DNS'ine birakilir), sinirli
+-- gunluk, dinleme adresi kontrolu, HG633 DoH yonlendirmesinden once kural sirasi.
+
+local nx   = require "nixio"
+local fs   = require "nixio.fs"
+local sys  = require "luci.sys"
+local uci  = require "luci.model.uci"
+local json = require "luci.hg633json"
+
+local CFG    = "nextdns-hg633"
+local RUN    = "/tmp/nextdns-hg633d"
+local ENGINE = "/usr/libexec/hg633-doh-engine"
+local HAVEGED = "/usr/libexec/hg633-haveged"
+local CA     = "/usr/share/hg633-doh/ca-certificates.crt"
+local IPT    = "/usr/sbin/iptables"
+local CHAIN  = "NEXTDNS"
+local BASE_PORT = 5311
+local MAX_PROFILES = 8
+local BOOTSTRAP = "1.1.1.1,8.8.8.8"
+
+local function log(msg)
+    local st = fs.stat(RUN .. "/service.log")
+    if st and st.size and st.size > 65536 then fs.writefile(RUN .. "/service.log", "") end
+    local f = io.open(RUN .. "/service.log", "a")
+    if f then
+        f:write(os.date("%Y-%m-%d %H:%M:%S ") .. msg .. "\n")
+        f:close()
+    end
+end
+
+local function ensure_run()
+    local st = fs.stat(RUN)
+    if st and st.type ~= "dir" then pcall(fs.remove, RUN) st = nil end
+    if not st and not fs.access(RUN) then pcall(fs.mkdir, RUN, 700) end
+end
+
+local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- No hard-coded fallback: until br-lan has its address nothing is applied.
+local function lan_ip()
+    local out = sys.exec("/sbin/ifconfig br-lan 2>/dev/null | sed -n 's/.*inet addr:\\([0-9.]*\\).*/\\1/p' | head -n 1")
+    out = trim(out)
+    if out:match("^%d+%.%d+%.%d+%.%d+$") then return out end
+    return nil
+end
+
+local LOG_MAX = 65536
+local function rotate(path)
+    local st = fs.stat(path)
+    if st and st.size and st.size > LOG_MAX then fs.writefile(path, "") end
+end
+
+-- ------------------------------- yapilandirma -------------------------------
+local function read_cfg()
+    local c = uci.cursor()
+    local sv = c:get_all(CFG, "main") or {}
+    local profiles = {}
+    local byid = {}
+
+    c:foreach(CFG, "profile", function(s)
+        local id = trim(s.id)
+        local name = trim(s.name)
+        if id ~= "" and #profiles < MAX_PROFILES then
+            local p = {
+                id = id,
+                name = (name ~= "" and name or id),
+                port = BASE_PORT + #profiles
+            }
+            profiles[#profiles + 1] = p
+            byid[id] = p
+        end
+    end)
+
+    local clients = {}
+    c:foreach(CFG, "client", function(s)
+        local ip = trim(s.ip)
+        local pid = trim(s.profile)
+        if ip ~= "" and byid[pid] then
+            clients[#clients + 1] = {
+                name = trim(s.name),
+                ip = ip,
+                profile = pid,
+                port = byid[pid].port
+            }
+        end
+    end)
+
+    local def = trim(sv.default_profile)
+    if def == "" or not byid[def] then def = "" end
+
+    return {
+        enabled = (sv.enabled == "1"),
+        watch = (sv.watch ~= "0"),
+        default_profile = def,
+        port = def ~= "" and byid[def].port or nil,
+        profiles = profiles,
+        byid = byid,
+        clients = clients
+    }
+end
+
+-- --------------------------------- motorlar ---------------------------------
+local function pid_path(id) return RUN .. "/engine-" .. id .. ".pid" end
+local function log_path(id) return RUN .. "/engine-" .. id .. ".log" end
+
+local function cmdline(pid)
+    -- /proc/*/cmdline NUL ayracli; Lua string desenleri NUL ile calismiyor,
+    -- bu yuzden bayt bayt normallestiriyoruz.
+    local raw = fs.readfile("/proc/" .. pid .. "/cmdline") or ""
+    local t = {}
+    for i = 1, #raw do
+        local b = raw:byte(i)
+        t[#t + 1] = (b == 0) and " " or string.char(b)
+    end
+    return table.concat(t)
+end
+
+local function proc_engine_port(pid)
+    local cmd = cmdline(pid)
+    if not cmd:find(ENGINE, 1, true) then return nil end
+    return tonumber(cmd:match("-p (%d+)"))
+end
+
+local function free_port(port)
+    local d = fs.dir("/proc")
+    if not d then return end
+    for name in d do
+        if name:match("^%d+$") and proc_engine_port(name) == port then
+            sys.call("kill -TERM " .. name .. " 2>/dev/null")
+            for _ = 1, 10 do
+                if not fs.access("/proc/" .. name) then break end
+                nx.nanosleep(0, 100 * 1000 * 1000)
+            end
+            if fs.access("/proc/" .. name) then sys.call("kill -KILL " .. name .. " 2>/dev/null") end
+        end
+    end
+end
+
+local function sweep_engines()
+    local d = fs.dir("/proc")
+    if not d then return 0 end
+    local n = 0
+    for name in d do
+        if name:match("^%d+$") then
+            local port = proc_engine_port(name)
+            if port and port >= BASE_PORT and port < BASE_PORT + MAX_PROFILES then
+                sys.call("kill -TERM " .. name .. " 2>/dev/null")
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
+local function engine_alive(p, ip)
+    local pid = tonumber(trim(fs.readfile(pid_path(p.id)) or ""))
+    if pid and fs.access("/proc/" .. pid) then
+        local cmd = cmdline(pid)
+        if cmd:find(ENGINE, 1, true) and cmd:find("-p " .. p.port .. " ", 1, true) and (not ip or cmd:find("-a " .. ip .. " ", 1, true)) then
+            return pid
+        end
+    end
+    return nil
+end
+
+local function engine_cmd(p, ip)
+    return string.format(
+        "%s -a %s -p %d -b %s -r https://dns.nextdns.io/%s -4 -u nobody -C %s -m 30 -L 10",
+        ENGINE, ip, p.port, BOOTSTRAP, p.id, CA)
+end
+
+local function start_engine(p, ip)
+    ensure_run()
+    free_port(p.port)
+    local lg = log_path(p.id)
+    rotate(lg)
+    -- Append mode, so rotate() can truncate the log while the engine runs.
+    sys.call(string.format("( %s >> %s 2>&1 & echo $! > %s )", engine_cmd(p, ip), lg, pid_path(p.id)))
+    nx.nanosleep(0, 300 * 1000 * 1000)
+    local pid = engine_alive(p, ip)
+    if pid then log("motor baslatildi: " .. p.id .. " port " .. p.port .. " pid " .. pid)
+    else log("motor BASLATILAMADI: " .. p.id .. " port " .. p.port) end
+    return pid
+end
+
+local function stop_engine(p)
+    local pid = engine_alive(p)
+    if pid then
+        sys.call("kill -TERM " .. pid .. " 2>/dev/null")
+        for _ = 1, 10 do
+            if not fs.access("/proc/" .. pid) then break end
+            nx.nanosleep(0, 100 * 1000 * 1000)
+        end
+        if fs.access("/proc/" .. pid) then sys.call("kill -KILL " .. pid .. " 2>/dev/null") end
+        log("motor durduruldu: " .. p.id)
+    end
+    fs.remove(pid_path(p.id))
+end
+
+local function stop_orphans(profiles)
+    local keep = {}
+    for _, p in ipairs(profiles) do keep[p.id] = true end
+    local names = fs.dir(RUN)
+    if not names then return end
+    for name in names do
+        local id = name:match("^engine%-(.+)%.pid$")
+        if id and not keep[id] then
+            local pid = tonumber(trim(fs.readfile(RUN .. "/" .. name) or ""))
+            if pid and fs.access("/proc/" .. pid) then
+                local cmd = fs.readfile("/proc/" .. pid .. "/cmdline") or ""
+                if cmd:find(ENGINE, 1, true) then
+                    sys.call("kill -TERM " .. pid .. " 2>/dev/null")
+                    log("artik motor durduruldu: " .. id)
+                end
+            end
+            fs.remove(RUN .. "/" .. name)
+        end
+    end
+end
+
+local function haveged_alive()
+    local pid = tonumber(trim(fs.readfile(RUN .. "/haveged.pid") or ""))
+    if pid and fs.access("/proc/" .. pid) then
+        local cmd = cmdline(pid)
+        if cmd:find("haveged", 1, true) then return pid end
+    end
+    return nil
+end
+
+local function stop_haveged()
+    local pid = haveged_alive()
+    if pid then
+        sys.call("kill -TERM " .. pid .. " 2>/dev/null")
+        for _ = 1, 10 do
+            if not fs.access("/proc/" .. pid) then break end
+            nx.nanosleep(0, 100 * 1000 * 1000)
+        end
+        if fs.access("/proc/" .. pid) then sys.call("kill -KILL " .. pid .. " 2>/dev/null") end
+        log("entropi servisi durduruldu")
+    end
+    fs.remove(RUN .. "/haveged.pid")
+end
+
+local function start_haveged()
+    ensure_run()
+    if haveged_alive() then return true end
+    -- vendor servisi calisiyorsa ikinci kopya baslatmayalim
+    local vendor = tonumber(trim(sys.exec("/bin/pidof hg633-haveged 2>/dev/null") or ""))
+    if vendor then return true end
+    sys.call(string.format("( %s -F -C -w 1024 -o ta8bcb -v 1 -p %s > %s 2>&1 & echo $! > %s )",
+        HAVEGED, RUN .. "/haveged-service.pid", RUN .. "/haveged.log", RUN .. "/haveged.pid"))
+    nx.nanosleep(0, 500 * 1000 * 1000)
+    if haveged_alive() then log("entropi servisi baslatildi") return true end
+    log("entropi servisi baslatilamadi")
+    return false
+end
+
+-- ------------------------------ iptables / NAT ------------------------------
+local function ipt(args)
+    return sys.call(IPT .. " -t nat " .. args .. " >/dev/null 2>&1")
+end
+
+local function chain_exists()
+    return ipt("-n -L " .. CHAIN) == 0
+end
+
+-- Our two jumps must be the first PREROUTING rules: the HG633 DoH redirect
+-- (HG633_DNS) also inserts at position 1 and would otherwise bypass profiles.
+local function jumps_first()
+    local out = sys.exec(IPT .. " -t nat -S PREROUTING 2>/dev/null") or ""
+    local rules = {}
+    for line in out:gmatch("[^\n]+") do if line:match("^%-A ") then rules[#rules + 1] = line end end
+    local function ours(l) return l and l:find("-j " .. CHAIN, 1, true) and l:find("--dport 53", 1, true) end
+    return ours(rules[1]) and ours(rules[2]) and true or false
+end
+
+local function clear_jumps()
+    for _, proto in ipairs({ "udp", "tcp" }) do
+        while ipt(string.format("-D PREROUTING -i br-lan -p %s --dport 53 -j %s", proto, CHAIN)) == 0 do end
+    end
+end
+
+local function remove_rules()
+    clear_jumps()
+    if chain_exists() then
+        ipt("-F " .. CHAIN)
+        ipt("-X " .. CHAIN)
+    end
+end
+
+local function apply_rules(c, ip, healthy)
+    if chain_exists() then ipt("-F " .. CHAIN)
+    else ipt("-N " .. CHAIN) end
+
+    local count = 0
+    for _, cl in ipairs(c.clients) do
+        if healthy[cl.profile] then for _, proto in ipairs({ "udp", "tcp" }) do
+            local rc = ipt(string.format("-A %s -p %s --dport 53 -s %s/32 -j DNAT --to-destination %s:%d",
+                CHAIN, proto, cl.ip, ip, cl.port))
+            if rc == 0 then count = count + 1 end
+        end end
+    end
+    if c.port and healthy[c.default_profile] then
+        for _, proto in ipairs({ "udp", "tcp" }) do
+            ipt(string.format("-A %s -p %s --dport 53 -j DNAT --to-destination %s:%d",
+                CHAIN, proto, ip, c.port))
+        end
+    end
+
+    clear_jumps()
+    for _, proto in ipairs({ "udp", "tcp" }) do
+        ipt(string.format("-I PREROUTING 1 -i br-lan -p %s --dport 53 -j %s", proto, CHAIN))
+    end
+    return count
+end
+
+-- ------------------------------- health check -------------------------------
+-- A running engine is healthy only while it answers DNS. Until it does, its
+-- clients are not redirected (they use the router's own DNS); two failed
+-- checks in a row restart it. Defined below (dns probe).
+local probe
+local failures = {}
+local function check_health(c, ip)
+    local healthy = {}
+    for _, p in ipairs(c.profiles) do
+        if engine_alive(p, ip) and probe(ip, p.port) then
+            healthy[p.id] = true;failures[p.id] = 0
+        else
+            failures[p.id] = (failures[p.id] or 0) + 1
+            if failures[p.id] >= 2 and engine_alive(p) then
+                log("motor yanit vermiyor, yeniden baslatiliyor: " .. p.id)
+                stop_engine(p);failures[p.id] = 0
+            end
+        end
+    end
+    return healthy
+end
+
+-- ---------------------------------- apply -----------------------------------
+local function signature(c, ip, healthy)
+    local t = {
+        on = c.enabled and 1 or 0,
+        d = c.default_profile,
+        ip = ip,
+        p = {},
+        cl = {}
+    }
+    for _, p in ipairs(c.profiles) do t.p[#t.p + 1] = p.id .. ":" .. p.port end
+    for _, cl in ipairs(c.clients) do t.cl[#t.cl + 1] = cl.ip .. ">" .. cl.port end
+    t.h = {}
+    for _, p in ipairs(c.profiles) do if healthy[p.id] then t.h[#t.h + 1] = p.id end end
+    return json.encode(t)
+end
+
+local function apply(opts)
+    ensure_run()
+    opts = opts or {}
+    local c = read_cfg()
+    local ip = lan_ip()
+
+    if c.enabled and not ip then
+        fs.writefile(RUN .. "/state", "WAITING_FOR_LAN")
+        return false, "LAN adresi bekleniyor"
+    end
+
+    if not c.enabled then
+        remove_rules()
+        for _, p in ipairs(c.profiles) do stop_engine(p) end
+        sweep_engines()
+        stop_orphans({})
+        stop_haveged()
+        fs.writefile(RUN .. "/signature", "")
+        fs.writefile(RUN .. "/state", "DISABLED")
+        fs.writefile(RUN .. "/last_error", "")
+        if not opts.keep_watch then fs.remove(RUN .. "/watch.pid") end
+        return true, "devre disi"
+    end
+
+    if not fs.access(CA) then
+        fs.writefile(RUN .. "/last_error", "CA sertifikasi yok: " .. CA)
+        return false, "CA sertifikasi bulunamadi"
+    end
+
+    start_haveged()
+
+    stop_orphans(c.profiles)
+
+    local started = 0
+    for _, p in ipairs(c.profiles) do
+        if not engine_alive(p, ip) then start_engine(p, ip) started = started + 1 end
+        rotate(log_path(p.id))
+    end
+    if started > 0 then nx.nanosleep(2, 0) end
+
+    local healthy = check_health(c, ip)
+    local sig = signature(c, ip, healthy)
+    local old = trim(fs.readfile(RUN .. "/signature") or "")
+    local need = (old ~= sig) or not chain_exists() or not jumps_first()
+
+    if need then
+        local n = apply_rules(c, ip, healthy)
+        fs.writefile(RUN .. "/signature", sig)
+        log("kurallar uygulandi: " .. n .. " istemci kurali, varsayilan=" .. (c.default_profile == "" and "yok" or c.default_profile))
+    end
+
+    local unhealthy = 0
+    for _, p in ipairs(c.profiles) do if not healthy[p.id] then unhealthy = unhealthy + 1 end end
+    fs.writefile(RUN .. "/state", unhealthy == 0 and "ACTIVE" or "DEGRADED")
+    if unhealthy > 0 then fs.writefile(RUN .. "/last_error", unhealthy .. " profil yanit vermiyor; istemcileri yonlendiricinin DNS'ini kullaniyor") end
+    if unhealthy == 0 then fs.writefile(RUN .. "/last_error", "") end
+    return true, "aktif (" .. #c.profiles .. " profil, " .. #c.clients .. " istemci)"
+end
+
+-- ---------------------------------- status ----------------------------------
+local function profile_status(c)
+    local out = {}
+    local healthy = {}
+    for _, h in ipairs((function() local ok, d = pcall(function() return require("luci.model.hg633upgradejson").decode(fs.readfile(RUN .. "/signature") or "") end); return ok and type(d) == "table" and type(d.h) == "table" and d.h or {} end)()) do healthy[h] = true end
+    for _, p in ipairs(c.profiles) do
+        local pid = engine_alive(p)
+        out[#out + 1] = {
+            name = p.name,
+            id = p.id,
+            port = p.port,
+            running = (pid ~= nil),
+            healthy = healthy[p.id] == true,
+            pid = pid or 0
+        }
+    end
+    return out
+end
+
+local function status()
+    local c = read_cfg()
+    local data = {
+        enabled = c.enabled,
+        default_profile = c.default_profile,
+        profiles = profile_status(c),
+        clients = c.clients,
+        rules = chain_exists(),
+        haveged = (haveged_alive() ~= nil),
+        state = trim(fs.readfile(RUN .. "/state") or "DISABLED"),
+        last_error = trim(fs.readfile(RUN .. "/last_error") or ""),
+        lan_ip = lan_ip() or ""
+    }
+    return data
+end
+
+-- ----------------------------------- test -----------------------------------
+local function qname(n)
+    local out = {}
+    for part in n:gmatch("[^.]+") do out[#out + 1] = string.char(#part) .. part end
+    return table.concat(out) .. "\0"
+end
+
+local function dns_query(ip, port, name, wait)
+    local pkt = "\18\52\1\0\0\1\0\0\0\0\0\0" .. qname(name) .. "\0\1\0\1"
+    local s = nx.socket("inet", "dgram")
+    if not s then return nil, "socket acilamadi" end
+    s:setblocking(false)
+    if not s:connect(ip, port) then s:close() return nil, "baglanti hatasi" end
+    if not s:send(pkt) then s:close() return nil, "gonderilemedi" end
+
+    local res, err = nil, "zaman asimi"
+    for _ = 1, (wait or 100) do
+        local r, e = s:recv(4096)
+        if r then res = r break end
+        local es = tostring(e)
+        if e and es ~= "11" and es ~= "4" and not es:find("AGAIN") and not es:find("WOULDBLOCK") then
+            err = es break
+        end
+        nx.nanosleep(0, 50 * 1000 * 1000)
+    end
+    s:close()
+    if not res then return nil, err end
+
+    local flags = res:byte(3) * 256 + res:byte(4)
+    local rcode = flags % 16
+    if rcode ~= 0 then return nil, "DNS hata kodu: " .. rcode end
+
+    local pos = 13
+    while res:byte(pos) and res:byte(pos) ~= 0 do pos = pos + res:byte(pos) + 1 end
+    pos = pos + 5
+    while pos + 10 <= #res do
+        if res:byte(pos) >= 0xC0 then pos = pos + 2
+        else
+            while res:byte(pos) and res:byte(pos) ~= 0 do pos = pos + res:byte(pos) + 1 end
+            pos = pos + 1
+        end
+        local rtype = res:byte(pos) * 256 + res:byte(pos + 1)
+        local rdlen = res:byte(pos + 8) * 256 + res:byte(pos + 9)
+        local rd = pos + 10
+        if rtype == 1 and rdlen == 4 then
+            return string.format("%d.%d.%d.%d", res:byte(rd), res:byte(rd + 1), res:byte(rd + 2), res:byte(rd + 3))
+        end
+        pos = rd + rdlen
+    end
+    return nil, "A kaydi bulunamadi"
+end
+
+-- Any well-formed reply (also NXDOMAIN/blocked) proves the engine works.
+probe = function(ip, port)
+    local a, e = dns_query(ip, port, "example.com", 50)
+    return a ~= nil or (type(e) == "string" and e:find("DNS hata kodu", 1, true) ~= nil)
+end
+
+-- ----------------------------------- main -----------------------------------
+local mode = arg[1] or "--status"
+
+if mode == "--apply" then
+    local ok, msg = apply()
+    print((ok and "OK: " or "HATA: ") .. tostring(msg))
+elseif mode == "--stop" then
+    remove_rules()
+    local c = read_cfg()
+    for _, p in ipairs(c.profiles) do stop_engine(p) end
+    sweep_engines()
+    stop_orphans({})
+    stop_haveged()
+    fs.writefile(RUN .. "/state", "DISABLED")
+    print("OK: durduruldu")
+elseif mode == "--watch" then
+    ensure_run()
+    fs.writefile(RUN .. "/watch.pid", tostring(nx.getpid()))
+    log("watch basladi (pid " .. nx.getpid() .. ")")
+    while true do
+        local ok, err = pcall(apply, { keep_watch = true })
+        if not ok then
+            fs.writefile(RUN .. "/last_error", tostring(err))
+            log("hata: " .. tostring(err))
+        end
+        local c = read_cfg()
+        local sleep_s = c.enabled and 15 or 30
+        nx.nanosleep(sleep_s, 0)
+    end
+elseif mode == "--status" then
+    print(json.encode(status()))
+elseif mode == "--test" then
+    local want = arg[2]
+    local c = read_cfg()
+    local target
+    for _, p in ipairs(c.profiles) do
+        if p.id == want or p.name == want then target = p end
+    end
+    if not target then print("HATA: profil bulunamadi: " .. tostring(want)) os.exit(1) end
+    if not engine_alive(target, lan_ip()) then print("HATA: motor calismiyor: " .. target.id) os.exit(1) end
+    local ip = lan_ip()
+    local a, e = dns_query(ip, target.port, "example.com", 50)
+    if a then print("OK " .. a .. " (" .. target.name .. " / " .. target.id .. ")")
+    else print("HATA: " .. tostring(e)) end
+elseif mode == "--flush" then
+    remove_rules()
+    print("OK: kurallar temizlendi")
+else
+    print("Kullanim: hg633-nextdns --apply | --watch | --status | --test <profil> | --stop | --flush")
+end

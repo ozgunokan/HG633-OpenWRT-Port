@@ -1,0 +1,375 @@
+<%+header%>
+<style>
+    .nd-card { background: rgba(128,128,128,.07); border: 1px solid rgba(128,128,128,.22); border-radius: 8px; padding: 14px 16px; }
+    .nd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 20px 0; }
+    .nd-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; opacity: .65; }
+    .nd-value { font-size: 18px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+    .nd-sub { font-size: 12px; opacity: .75; margin-top: 4px; }
+    .nd-section { margin: 22px 0; }
+    .nd-section h3 { margin: 0 0 10px 0; font-size: 15px; }
+    .nd-table { width: 100%; border-collapse: collapse; }
+    .nd-table th, .nd-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(128,128,128,.18); font-size: 13px; vertical-align: middle; }
+    .nd-table input[type=text], .nd-table select { width: 100%; box-sizing: border-box; padding: 5px 7px; }
+    .nd-btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; color: #fff; background: #3498db; }
+    .nd-btn.green { background: #2ecc71; }
+    .nd-btn.red { background: #e74c3c; }
+    .nd-btn.gray { background: #7f8c8d; }
+    .nd-btn:disabled { opacity: .55; cursor: default; }
+    .nd-small { padding: 3px 9px; font-size: 12px; }
+    .nd-pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #fff; }
+    .nd-pill.g { background: #2ecc71; } .nd-pill.r { background: #e74c3c; } .nd-pill.y { background: #f39c12; } .nd-pill.n { background: #7f8c8d; }
+    .nd-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    .nd-log { background: rgba(0,0,0,.45); color: #d7f0d7; font-family: monospace; font-size: 11.5px; padding: 10px; border-radius: 6px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+    .nd-toast { display: none; padding: 9px 12px; border-radius: 6px; margin: 10px 0; font-size: 13px; }
+    .nd-note { font-size: 12px; opacity: .75; line-height: 1.5; }
+    .nd-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nd-inline input, .nd-inline select { padding: 5px 7px; }
+</style>
+
+<h2 name="content">NextDNS · Cihaz Bazlı Profiller</h2>
+<p class="nd-note">
+    Her cihaz (IP) farklı bir NextDNS profiline yönlendirilir. Seçili cihazların DNS sorguları
+    doğrudan NextDNS'e (DoH) gider; diğer cihazlar mevcut DNS ayarını kullanır.
+    Profil ID'si NextDNS panelinizdeki adres çubuğunda görünen 6 karakterli koddur
+    (örn. <code>https://my.nextdns.io/<b>abc123</b>/setup</code>).
+</p>
+
+<div id="nd_toast" class="nd-toast"></div>
+
+<div class="nd-grid">
+    <div class="nd-card"><div class="nd-label">Servis</div><div class="nd-value" id="st_state">-</div><div class="nd-sub" id="st_state_sub">-</div></div>
+    <div class="nd-card"><div class="nd-label">Profil Motorları</div><div class="nd-value" id="st_engine">-</div><div class="nd-sub">DoH motoru çalışan / toplam</div></div>
+    <div class="nd-card"><div class="nd-label">NAT Kuralı</div><div class="nd-value" id="st_rules">-</div><div class="nd-sub" id="st_rules_sub">-</div></div>
+    <div class="nd-card"><div class="nd-label">Entropi Servisi</div><div class="nd-value" id="st_entropy">-</div><div class="nd-sub">TLS için gerekli</div></div>
+</div>
+
+<div class="nd-section">
+    <h3>Genel</h3>
+    <div class="nd-row">
+        <label class="nd-inline"><input type="checkbox" id="cfg_enabled"> <b>NextDNS servisini etkinleştir</b></label>
+        <span class="nd-inline">
+            <span>Varsayılan profil:</span>
+            <select id="cfg_default"><option value="">Yok (mevcut DNS)</option></select>
+        </span>
+    </div>
+    <div class="nd-note">
+        Varsayılan profil seçilirse, listede eşleşmeyen <b>tüm LAN cihazları</b> o profile yönlenir.
+        "Yok" seçilirse yalnızca aşağıda tanımlı cihazlar yönlendirilir.
+    </div>
+</div>
+
+<div class="nd-section">
+    <h3>Profiller</h3>
+    <table class="nd-table">
+        <thead><tr><th style="width:30%">Ad</th><th style="width:30%">Profil ID</th><th style="width:20%">Durum</th><th style="width:20%">İşlem</th></tr></thead>
+        <tbody id="prof_body"></tbody>
+    </table>
+    <div class="nd-row">
+        <div class="nd-inline">
+            <input type="text" id="np_name" placeholder="Profil adı (örn. Çocuk)" maxlength="48">
+            <input type="text" id="np_id" placeholder="NextDNS ID (örn. abc123)" maxlength="32">
+            <button class="nd-btn" id="btn_add_prof">+ Profil Ekle</button>
+        </div>
+    </div>
+</div>
+
+<div class="nd-section">
+    <h3>Cihaz Eşlemesi</h3>
+    <table class="nd-table">
+        <thead><tr><th style="width:28%">Cihaz</th><th style="width:26%">IP Adresi</th><th style="width:26%">Profil</th><th style="width:20%">İşlem</th></tr></thead>
+        <tbody id="client_body"></tbody>
+    </table>
+    <div class="nd-row">
+        <div class="nd-inline">
+            <select id="lease_pick" style="max-width:260px"><option value="">DHCP kiralarından seç…</option></select>
+            <input type="text" id="nc_name" placeholder="Cihaz adı" maxlength="48">
+            <input type="text" id="nc_ip" placeholder="192.168.50.x">
+            <select id="nc_profile"></select>
+            <button class="nd-btn" id="btn_add_client">+ Cihaz Ekle</button>
+        </div>
+    </div>
+    <div class="nd-note">
+        Cihazın sabit IP kullanması önerilir (DHCP'de statik kira). IP değişirse eşleme tutmaz.
+    </div>
+</div>
+
+<div class="nd-section">
+    <div class="nd-row">
+        <button class="nd-btn green" id="btn_save">Kaydet ve Uygula</button>
+        <button class="nd-btn gray" id="btn_restart">Servisi Yeniden Başlat</button>
+    </div>
+</div>
+
+<div class="nd-section">
+    <h3>Servis Günlüğü</h3>
+    <pre class="nd-log" id="nd_log">Yükleniyor…</pre>
+</div>
+
+<script type="text/javascript">
+var actionUrl = '<%=luci.dispatcher.build_url("admin", "services", "nextdns_hg633", "action")%>';
+var csrfToken = '<%=luci.dispatcher.context.urltoken.stok%>';
+var profiles = [];
+var clients = [];
+var leases = [];
+var statusData = {};
+
+function toast(msg, isErr) {
+    var el = document.getElementById('nd_toast');
+    el.style.display = 'block';
+    el.style.background = isErr ? 'rgba(231,76,60,.16)' : 'rgba(46,204,113,.16)';
+    el.style.border = '1px solid ' + (isErr ? '#e74c3c' : '#2ecc71');
+    el.style.color = isErr ? '#e74c3c' : '#2ecc71';
+    el.textContent = msg;
+    setTimeout(function () { el.style.display = 'none'; }, 6000);
+}
+
+function api(params) {
+    var body = new URLSearchParams(params);
+    body.append('token', csrfToken || '');
+    return fetch(actionUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
+        body: body.toString()
+    }).then(function (r) { return r.json(); });
+}
+
+function arr(x) { return Array.isArray(x) ? x : []; }
+
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+function profileOptions(selected) {
+    var html = '<option value="">— profil seç —</option>';
+    profiles.forEach(function (p) {
+        html += '<option value="' + esc(p.id) + '"' + (p.id === selected ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.id) + ')</option>';
+    });
+    return html;
+}
+
+function renderProfiles() {
+    var tb = document.getElementById('prof_body');
+    tb.textContent = '';
+    if (!profiles.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">Henüz profil eklenmedi.</td></tr>';
+    }
+    profiles.forEach(function (p, i) {
+        var eng = null;
+        arr(statusData.profiles).forEach(function (s) { if (s.id === p.id) eng = s; });
+
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><input type="text" data-pk="name" data-i="' + i + '" maxlength="48" value="' + esc(p.name) + '"></td>' +
+            '<td><input type="text" data-pk="id" data-i="' + i + '" maxlength="32" value="' + esc(p.id) + '"></td>' +
+            '<td>' + (eng ? (eng.running ? (eng.healthy ? '<span class="nd-pill g">çalışıyor</span>' : '<span class="nd-pill r" title="Bu profilin istemcileri geçici olarak yönlendiricinin DNS’ini kullanıyor">yanıt vermiyor</span>') : '<span class="nd-pill r">kapalı</span>') +
+                ' <span style="opacity:.7;font-size:11px">:' + eng.port + '</span>' : '<span class="nd-pill n">kayıtlı</span>') + '</td>' +
+            '<td><button class="nd-btn nd-small gray" data-test="' + esc(p.id) + '">Test</button> ' +
+            '<button class="nd-btn nd-small red" data-delprof="' + i + '">Sil</button></td>';
+        tb.appendChild(tr);
+    });
+
+    tb.querySelectorAll('input[data-pk]').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+            var i = Number(inp.getAttribute('data-i'));
+            profiles[i][inp.getAttribute('data-pk')] = inp.value;
+            if (inp.getAttribute('data-pk') === 'id') { refreshSelects(); }
+        });
+    });
+    tb.querySelectorAll('button[data-delprof]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            profiles.splice(Number(btn.getAttribute('data-delprof')), 1);
+            renderAll();
+        });
+    });
+    tb.querySelectorAll('button[data-test]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-test');
+            if (!id) { toast('Önce profili kaydedin.', true); return; }
+            var orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Test ediliyor…';
+            api({ act: 'test', profile: id }).then(function (d) {
+                if (d.status === 'ok') {
+                    btn.textContent = '✓ Başarılı';
+                    btn.style.background = '#2ecc71';
+                    toast('Test başarılı: ' + d.msg.replace(/^OK\s*/, ''), false);
+                } else {
+                    btn.textContent = '✗ Hata';
+                    btn.style.background = '#e74c3c';
+                    toast(d.msg || 'Test başarısız.', true);
+                }
+                setTimeout(function () {
+                    btn.textContent = orig;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 4000);
+            }).catch(function () {
+                btn.textContent = '✗ Hata';
+                btn.style.background = '#e74c3c';
+                toast('Test isteği gönderilemedi.', true);
+                setTimeout(function () { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 4000);
+            });
+        });
+    });
+}
+
+function renderClients() {
+    var tb = document.getElementById('client_body');
+    tb.textContent = '';
+    if (!clients.length) {
+        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">Henüz cihaz eşlemesi yok.</td></tr>';
+    }
+    clients.forEach(function (c, i) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><input type="text" data-ck="name" data-i="' + i + '" maxlength="48" value="' + esc(c.name) + '" placeholder="cihaz"></td>' +
+            '<td><input type="text" data-ck="ip" data-i="' + i + '" value="' + esc(c.ip) + '"></td>' +
+            '<td><select data-ck="profile" data-i="' + i + '">' + profileOptions(c.profile) + '</select></td>' +
+            '<td><button class="nd-btn nd-small red" data-delclient="' + i + '">Sil</button></td>';
+        tb.appendChild(tr);
+    });
+
+    tb.querySelectorAll('[data-ck]').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+            var i = Number(inp.getAttribute('data-i'));
+            clients[i][inp.getAttribute('data-ck')] = inp.value;
+        });
+        inp.addEventListener('change', function () {
+            var i = Number(inp.getAttribute('data-i'));
+            clients[i][inp.getAttribute('data-ck')] = inp.value;
+        });
+    });
+    tb.querySelectorAll('button[data-delclient]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            clients.splice(Number(btn.getAttribute('data-delclient')), 1);
+            renderAll();
+        });
+    });
+}
+
+function refreshSelects() {
+    var def = document.getElementById('cfg_default');
+    def.innerHTML = '<option value="">Yok (mevcut DNS)</option>' + profiles.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === statusData.default_profile ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.id) + ')</option>';
+    }).join('');
+
+    var np = document.getElementById('nc_profile');
+    np.innerHTML = profiles.map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
+    }).join('');
+
+    var lp = document.getElementById('lease_pick');
+    lp.innerHTML = '<option value="">DHCP kiralarından seç…</option>' + leases.map(function (l) {
+        return '<option value="' + esc(l.ip) + '|' + esc(l.host) + '">' + esc(l.ip) + ' — ' + esc(l.host || l.mac) + '</option>';
+    }).join('');
+}
+
+function renderStatus() {
+    var st = statusData;
+    var running = arr(st.profiles).filter(function (p) { return p.running; }).length;
+    var total = arr(st.profiles).length;
+
+    var stateEl = document.getElementById('st_state');
+    stateEl.textContent = st.enabled ? (st.state === 'ACTIVE' ? 'Aktif' : st.state || '-') : 'Kapalı';
+    stateEl.style.color = st.enabled ? (st.state === 'ACTIVE' ? '#2ecc71' : '#f39c12') : '#7f8c8d';
+    document.getElementById('st_state_sub').textContent = st.last_error ? ('Hata: ' + st.last_error) : ('LAN IP: ' + (st.lan_ip || '-'));
+
+    document.getElementById('st_engine').textContent = running + ' / ' + total;
+    document.getElementById('st_rules').textContent = st.rules ? 'Kurulu' : 'Yok';
+    document.getElementById('st_rules_sub').textContent = arr(st.clients).length + ' cihaz eşlemesi';
+    document.getElementById('st_entropy').textContent = st.haveged ? 'Çalışıyor' : 'Kapalı';
+
+    document.getElementById('nd_log').textContent = st.service_log ? st.service_log : '(günlük boş)';
+}
+
+function renderAll() {
+    renderProfiles();
+    renderClients();
+    refreshSelects();
+    renderStatus();
+}
+
+function load(initial) {
+    return api({ act: 'status' }).then(function (d) {
+        if (d.status !== 'ok') { toast(d.msg || 'Durum alınamadı.', true); return; }
+        statusData = d.data || {};
+        if (initial) {
+            profiles = arr(statusData.config_profiles).map(function (p) { return { name: p.name, id: p.id }; });
+            clients = arr(statusData.config_clients).map(function (c) { return { name: c.name, ip: c.ip, profile: c.profile }; });
+            leases = arr(statusData.leases);
+            document.getElementById('cfg_enabled').checked = !!statusData.enabled;
+        }
+        renderAll();
+    }).catch(function () { toast('Durum isteği başarısız.', true); });
+}
+
+document.getElementById('btn_add_prof').addEventListener('click', function () {
+    var name = document.getElementById('np_name').value.trim();
+    var id = document.getElementById('np_id').value.trim().toLowerCase();
+    if (!name || !id) { toast('Profil adı ve ID gerekli.', true); return; }
+    if (profiles.length >= 8) { toast('En fazla 8 profil eklenebilir.', true); return; }
+    if (profiles.some(function (p) { return p.id === id; })) { toast('Bu ID zaten ekli.', true); return; }
+    profiles.push({ name: name, id: id });
+    document.getElementById('np_name').value = '';
+    document.getElementById('np_id').value = '';
+    renderAll();
+});
+
+document.getElementById('btn_add_client').addEventListener('click', function () {
+    var name = document.getElementById('nc_name').value.trim();
+    var ip = document.getElementById('nc_ip').value.trim();
+    var prof = document.getElementById('nc_profile').value;
+    if (!ip || !prof) { toast('IP ve profil seçimi gerekli.', true); return; }
+    if (clients.some(function (c) { return c.ip === ip; })) { toast('Bu IP zaten eşlenmiş.', true); return; }
+    clients.push({ name: name, ip: ip, profile: prof });
+    document.getElementById('nc_name').value = '';
+    document.getElementById('nc_ip').value = '';
+    renderAll();
+});
+
+document.getElementById('lease_pick').addEventListener('change', function () {
+    var v = this.value;
+    if (!v) return;
+    var parts = v.split('|');
+    document.getElementById('nc_ip').value = parts[0];
+    if (parts[1]) document.getElementById('nc_name').value = parts[1];
+});
+
+document.getElementById('btn_save').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    var payload = {
+        enabled: document.getElementById('cfg_enabled').checked,
+        default_profile: document.getElementById('cfg_default').value,
+        profiles: profiles,
+        clients: clients
+    };
+    api({ act: 'save', data: JSON.stringify(payload) }).then(function (d) {
+        toast(d.msg, d.status !== 'ok');
+        if (d.status === 'ok') {
+            statusData = d.data || {};
+            profiles = arr(statusData.config_profiles).map(function (p) { return { name: p.name, id: p.id }; });
+            clients = arr(statusData.config_clients).map(function (c) { return { name: c.name, ip: c.ip, profile: c.profile }; });
+            renderAll();
+        }
+    }).catch(function () { toast('Kaydetme isteği başarısız.', true); })
+      .then(function () { btn.disabled = false; });
+});
+
+document.getElementById('btn_restart').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    api({ act: 'restart' }).then(function (d) {
+        toast(d.msg, d.status !== 'ok');
+        if (d.status === 'ok') { statusData = d.data || {}; renderAll(); }
+    }).catch(function () { toast('İstek başarısız.', true); })
+      .then(function () { btn.disabled = false; });
+});
+
+load(true);
+setInterval(function () { load(false); }, 5000);
+</script>
+<%+footer%>

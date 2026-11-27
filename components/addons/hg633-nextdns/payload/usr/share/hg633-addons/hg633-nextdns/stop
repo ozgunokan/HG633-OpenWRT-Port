@@ -1,0 +1,12 @@
+#!/bin/sh
+# HG633 add-on hg633-nextdns: stop the watcher, engines and DNS rules.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+RUN=/tmp/nextdns-hg633d
+P=$(cat "$RUN/watch.pid" 2>/dev/null | tr -d ' \t\r\n')
+case "$P" in ''|*[!0-9]*) ;; *)
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q "hg633-nextdns --watch"; then kill "$P" 2>/dev/null; fi ;;
+esac
+rm -f "$RUN/watch.pid"
+[ -f /usr/sbin/hg633-nextdns ] && lua /usr/sbin/hg633-nextdns --stop >/dev/null 2>&1
+exit 0

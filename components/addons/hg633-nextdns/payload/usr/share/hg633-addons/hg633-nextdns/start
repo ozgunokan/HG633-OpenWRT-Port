@@ -1,0 +1,18 @@
+#!/bin/sh
+# HG633 add-on hg633-nextdns: start the watcher when enabled (boot hook from
+# hg633-web-start and LuCI). Waits for the LAN address; idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+RUN=/tmp/nextdns-hg633d
+[ "$(uci -q get nextdns-hg633.main.enabled 2>/dev/null)" = "1" ] || exit 0
+P=$(cat "$RUN/watch.pid" 2>/dev/null | tr -d ' \t\r\n')
+case "$P" in ''|*[!0-9]*) ;; *)
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q "hg633-nextdns --watch"; then exit 0; fi ;;
+esac
+n=0
+while ! ifconfig br-lan 2>/dev/null | grep -q 'inet addr:'; do
+ n=$((n+1)); [ "$n" -lt 60 ] || break; sleep 1
+done
+mkdir -p "$RUN"
+( lua /usr/sbin/hg633-nextdns --watch </dev/null >/dev/null 2>&1 & )
+exit 0

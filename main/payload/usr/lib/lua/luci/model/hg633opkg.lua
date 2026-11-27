@@ -36,6 +36,16 @@ function validate(c)
  return c
 end
 local function loadcatalog()return validate(json.decode(read(work..'/catalog.json')))end
+-- Optional add-ons: separately signed catalog, validated by hg633addons.
+local function loadaddons()
+ local ok,c=pcall(function() return require('luci.model.hg633addons').validate(json.decode(read(work..'/addons.json'))) end)
+ return ok and c or nil
+end
+local function listentry(p)
+ local entry='Package: '..p.id..'\nVersion: '..p.version..'\nArchitecture: arm\nDescription: '..p.name..'. '..p.description..'\n'
+ if #p.requires>0 then local deps={};for _,id in ipairs(p.requires)do deps[#deps+1]=id..' (>= 1)'end;entry=entry..'Depends: '..table.concat(deps,', ')..'\n'end
+ return entry..'Filename: https://github.com/ozgunokan/HG633-Packages/releases/download/'..p.id..'-'..p.version..'/'..p.filename..'\nSize: '..p.bytes..'\nSHA256sum: '..p.sha256..'\n'
+end
 local function locked(fn)
  upgrade_model.mkdir(work)
  if not fs.mkdir(work..'/lock',700)then return 1,'','Another package operation is running.\n'end
@@ -52,6 +62,13 @@ function update()
   if rc~=0 then fs.unlink(temp);return 1,'',read(work..'/fetch.log')end
   local c=validate(json.decode(read(temp)));assert(c.generation>=(tonumber(read('/etc/hg633/software-generation')) or 0),'Older catalog rejected')
   local lines={}
+  -- Add-on catalog failures never block the main HG633 packages.
+  local atemp=work..'/addons.new';fs.unlink(atemp);local addons=0
+  if sys.call('/usr/sbin/hg633-software-fetch addons-catalog '..q(atemp)..' >'..q(work..'/fetch-addons.log')..' 2>&1')==0 then
+   local ok,a=pcall(function() return require('luci.model.hg633addons').validate(json.decode(read(atemp))) end)
+   if ok then assert(fs.rename(atemp,work..'/addons.json'));for _,p in ipairs(a.packages)do lines[#lines+1]=listentry(p)end;addons=#a.packages
+   else fs.unlink(atemp);fs.unlink(work..'/addons.json') end
+  else fs.unlink(atemp);fs.unlink(work..'/addons.json') end
   for _,p in ipairs(c.packages)do
    local entry='Package: '..p.id..'\nVersion: '..p.version..'\nArchitecture: arm\nDescription: '..p.name..'. '..p.description..'\n'
    if #p.requires>0 then local deps={};for _,id in ipairs(p.requires)do deps[#deps+1]=id..' (>= 1)'end;entry=entry..'Depends: '..table.concat(deps,', ')..'\n'end
@@ -60,15 +77,17 @@ function update()
   end
   upgrade_model.mkdir('/var/opkg-lists');write('/var/opkg-lists/hg633',table.concat(lines,'\n')..'\n')
   assert(fs.rename(temp,work..'/catalog.json'));write('/etc/hg633/software-generation',tostring(c.generation))
-  return 0,'Downloading HG633 package lists...\nSignature verified. Updated list of available packages in /var/opkg-lists/hg633 (8 packages).\n',''
+  return 0,'Downloading HG633 package lists...\nSignature verified. Updated list of available packages in /var/opkg-lists/hg633 (8 packages'..(addons>0 and ', '..addons..' add-ons' or '')..').\n',''
  end)
 end
 function install(id)
  require('luci.model.hg633opkginventory').ensure();pcall(function() require('luci.model.hg633doh').tls_entropy() end)
  return locked(function()
   local c=loadcatalog();local byid={};for _,p in ipairs(c.packages)do byid[p.id]=p end
+  local a=loadaddons();local all={};for _,p in ipairs(c.packages)do all[#all+1]=p end
+  if a then for _,p in ipairs(a.packages)do byid[p.id]=p;all[#all+1]=p end end
   if not byid[id]then
-   for _,p in ipairs(c.packages)do
+   for _,p in ipairs(all)do
     local url='https://github.com/ozgunokan/HG633-Packages/releases/download/'..p.id..'-'..p.version..'/'..p.filename
     if id==p.filename or id==url then id=p.id;break end
    end
@@ -102,7 +121,7 @@ function install(id)
   if not ok then error(a)end;return a,b,d
  end)
 end
-function remove(id)return original.remove(id)end
+function remove(id)pcall(function() require('luci.model.hg633addons').stop(id) end);return original.remove(id)end
 function overlay_root()return original.overlay_root()end
 local function package_callback(callback)
  return function(name,version,description)
@@ -133,6 +152,8 @@ end
 function upgrade()
  local ok,c=pcall(loadcatalog);if not ok then return 1,'','Update package lists first.\n'end
  local out,err={},{}
- for _,p in ipairs(c.packages)do if original.installed(p.id)then local rc,o,e=install(p.id);out[#out+1]=o;err[#err+1]=e;if rc~=0 then return rc,table.concat(out),table.concat(err)end end end
+ local list={};for _,p in ipairs(c.packages)do list[#list+1]=p end
+ local a=loadaddons();if a then for _,p in ipairs(a.packages)do list[#list+1]=p end end
+ for _,p in ipairs(list)do if original.installed(p.id)then local rc,o,e=install(p.id);out[#out+1]=o;err[#err+1]=e;if rc~=0 then return rc,table.concat(out),table.concat(err)end end end
  return 0,table.concat(out),table.concat(err)
 end

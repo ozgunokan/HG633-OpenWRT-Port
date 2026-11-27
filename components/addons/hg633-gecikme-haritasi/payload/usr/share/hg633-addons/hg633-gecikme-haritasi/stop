@@ -1,0 +1,13 @@
+#!/bin/sh
+# HG633 add-on hg633-gecikme-haritasi: stop the probe service (and its remote
+# task worker). Configuration and the cron schedule are kept.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+for f in /tmp/gecikme_probe_remote.pid /tmp/gecikme_probe.pid; do
+ P=$(cat "$f" 2>/dev/null | tr -d ' \t\r\n')
+ case "$P" in ''|*[!0-9]*|0|1) ;; *)
+  if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q "/usr/bin/gecikme_probe.sh"; then kill -TERM "$P" 2>/dev/null; fi ;;
+ esac
+ rm -f "$f"
+done
+exit 0

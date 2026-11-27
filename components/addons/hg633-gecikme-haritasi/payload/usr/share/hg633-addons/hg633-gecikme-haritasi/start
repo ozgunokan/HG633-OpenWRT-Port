@@ -1,0 +1,16 @@
+#!/bin/sh
+# HG633 add-on hg633-gecikme-haritasi: start the optional probe service when
+# enabled in the panel (missing preference = disabled) and keep crond running
+# for a scheduled analysis. Boot hook from hg633-web-start; idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+if grep -q "/usr/bin/gecikme_haritasi.sh" /etc/crontabs/root 2>/dev/null && ! pidof crond >/dev/null 2>&1; then
+ /etc/init.d/cron start >/dev/null 2>&1
+fi
+[ "$(tr -d ' \t\r\n' < /etc/config/gecikme_haritasi_probe 2>/dev/null)" = "enabled" ] || exit 0
+P=$(cat /tmp/gecikme_probe.pid 2>/dev/null | tr -d ' \t\r\n')
+case "$P" in ''|*[!0-9]*) ;; *)
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q "/usr/bin/gecikme_probe.sh"; then exit 0; fi ;;
+esac
+( /bin/sh /usr/bin/gecikme_probe.sh </dev/null >/dev/null 2>&1 & )
+exit 0

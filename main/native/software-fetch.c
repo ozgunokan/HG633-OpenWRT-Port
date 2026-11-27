@@ -42,7 +42,9 @@ static int verify_files(const char *path,const char *signature){
  unsigned char data[65537],sig[513];FILE*a=fopen(path,"rb");if(!a)return -1;size_t n=fread(data,1,sizeof(data),a);int err=ferror(a);fclose(a);
  FILE*b=fopen(signature,"rb");if(!b)return -1;size_t k=fread(sig,1,sizeof(sig),b);err|=ferror(b);fclose(b);return err? -1:verify(data,n,sig,k);
 }
-static int catalog(const char *path){
+/* addons!=0 fetches the separately signed optional add-on catalog of the
+ * same channel (<channel>-addons); the eight-package catalog is unchanged. */
+static int catalog(const char *path,int addons){
  unsigned char data[65536],sig[512];struct sink a={NULL,data,0,sizeof(data),NULL},b={NULL,sig,0,sizeof(sig),NULL};
  const char *channel="v3";char configured[32]={0};
  FILE *cf=fopen("/usr/share/hg633-packages/catalog-channel","r");
@@ -50,14 +52,16 @@ static int catalog(const char *path){
   if(strcmp(configured,"v3")&&strcmp(configured,"v3-ipv6-52"))return -1;
   channel=configured;
  }
+ if(addons&&strcmp(channel,"v3-ipv6-52"))return -1;
+ const char *suffix=addons?"-addons":"";
  char catalog_url[256],signature_url[256];
- snprintf(catalog_url,sizeof(catalog_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s/catalog.json",channel);
- snprintf(signature_url,sizeof(signature_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s/catalog.sig",channel);
+ snprintf(catalog_url,sizeof(catalog_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s%s/catalog.json",channel,suffix);
+ snprintf(signature_url,sizeof(signature_url),"https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/%s%s/catalog.sig",channel,suffix);
  if(fetch(catalog_url,&a)||fetch(signature_url,&b)||verify(data,a.used,sig,b.used))return -1;
  FILE*f=create(path);if(!f){perror("create");return -1;}int ok=fwrite(data,1,a.used,f)==a.used && fflush(f)==0 && fsync(fileno(f))==0;int closed=fclose(f);if(!ok||closed){unlink(path);return -1;}return 0;
 }
 static int package(const char *name,const char *expected,const char *size,const char *path){
- const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system"};
+ const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system","nextdns","gecikme-haritasi"};
  size_t n=strlen(name);int valid=0;char tag[100]={0};
  for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);i++){
   char prefix[48];snprintf(prefix,sizeof(prefix),"hg633-%s_1.",names[i]);size_t k=strlen(prefix);
@@ -79,7 +83,7 @@ static int package(const char *name,const char *expected,const char *size,const 
 int main(int argc,char **argv){
  if(geteuid()!=0){fputs("Root required\n",stderr);return 1;}
  if(curl_global_init(CURL_GLOBAL_DEFAULT))return 1;
- int rc=-1;if(argc==4&&!strcmp(argv[1],"verify-catalog"))rc=verify_files(argv[2],argv[3]);else if(argc==3&&!strcmp(argv[1],"catalog"))rc=catalog(argv[2]);else if(argc==6&&!strcmp(argv[1],"package"))rc=package(argv[2],argv[3],argv[4],argv[5]);
+ int rc=-1;if(argc==4&&!strcmp(argv[1],"verify-catalog"))rc=verify_files(argv[2],argv[3]);else if(argc==3&&!strcmp(argv[1],"catalog"))rc=catalog(argv[2],0);else if(argc==3&&!strcmp(argv[1],"addons-catalog"))rc=catalog(argv[2],1);else if(argc==6&&!strcmp(argv[1],"package"))rc=package(argv[2],argv[3],argv[4],argv[5]);
  if(rc)fputs("HG633 software download was not accepted\n",stderr);
  curl_global_cleanup();return rc?1:0;
 }

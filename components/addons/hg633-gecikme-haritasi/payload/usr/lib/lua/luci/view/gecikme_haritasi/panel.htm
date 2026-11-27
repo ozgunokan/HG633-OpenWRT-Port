@@ -1,0 +1,570 @@
+<%+header%>
+<style>
+    :root {
+        --gh-bg-card: rgba(128, 128, 128, 0.07);
+        --gh-border: rgba(128, 128, 128, 0.22);
+        --gh-accent: #3498db;
+        --gh-green: #2ecc71;
+        --gh-yellow: #f39c12;
+        --gh-red: #e74c3c;
+    }
+    .gh-header-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--gh-border);
+    }
+    .gh-version-pill {
+        display: inline-block;
+        background: var(--gh-accent);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.4px;
+    }
+    .gh-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 14px;
+        margin: 16px 0 22px 0;
+    }
+    .gh-card {
+        background: var(--gh-bg-card);
+        border: 1px solid var(--gh-border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gh-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .gh-card-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        opacity: 0.72;
+        margin-bottom: 6px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+    .gh-card-val {
+        font-size: 15px;
+        font-weight: 700;
+        word-break: break-word;
+    }
+    .gh-card-sub {
+        font-size: 11px;
+        opacity: 0.68;
+        margin-top: 4px;
+        font-family: monospace;
+    }
+    .gh-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+    }
+    .gh-green { background-color: var(--gh-green); }
+    .gh-yellow { background-color: var(--gh-yellow); }
+    .gh-red { background-color: var(--gh-red); }
+    .gh-gray { background-color: #7f8c8d; }
+    .gh-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13px;
+    }
+    .gh-table th, .gh-table td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--gh-border);
+    }
+    .gh-table th {
+        font-weight: 700;
+        opacity: 0.85;
+        background: rgba(128, 128, 128, 0.05);
+    }
+    .gh-inline-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .gh-toast {
+        display: none;
+        padding: 10px 14px;
+        border-radius: 6px;
+        margin: 10px 0;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    .gh-terminal {
+        background: #101418;
+        color: #00e676;
+        padding: 15px;
+        border-radius: 8px;
+        height: 320px;
+        overflow-y: auto;
+        font-family: "Courier New", Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.45;
+        border: 1px solid #263238;
+        box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+    }
+</style>
+
+<div class="cbi-map">
+    <div class="gh-header-bar">
+        <div>
+            <h2 name="content" style="margin: 0;">Gecikme Haritası Analiz &amp; Probe Paneli</h2>
+            <div class="cbi-map-descr" style="margin-top: 4px;">
+                OpenWrt cihazınız üzerinden Türkiye geneli rota analizlerini, CGNAT/İlk Hop durumunu ve isteğe bağlı 5 dakikalık probe servisini yönetin.
+            </div>
+        </div>
+        <div>
+            <span class="gh-version-pill" id="ver_badge">v3.1.5 Pro</span>
+        </div>
+    </div>
+
+    <div id="gh_toast" class="gh-toast"></div>
+
+    <!-- 1. KULLANICI VE DURUM KARTLARI -->
+    <div class="gh-cards">
+        <div class="gh-card">
+            <div class="gh-card-title">Kullanıcı / Kayıtlı İl</div>
+            <div class="gh-card-val" id="card_user">-</div>
+            <div class="gh-card-sub" id="card_user_sub">API Doğrulaması</div>
+        </div>
+        <div class="gh-card">
+            <div class="gh-card-title">Periyodik Probe (5 Dk)</div>
+            <div class="gh-card-val" id="card_probe">-</div>
+            <div class="gh-card-sub" id="card_probe_sub">Varsayılan: Kapalı</div>
+        </div>
+        <div class="gh-card">
+            <div class="gh-card-title">IP / CGNAT Durumu</div>
+            <div class="gh-card-val" id="card_cgnat">-</div>
+            <div class="gh-card-sub">WAN Topolojisi</div>
+        </div>
+        <div class="gh-card">
+            <div class="gh-card-title" id="card_gw_title">İlk Hop (Gateway) Ping</div>
+            <div class="gh-card-val" id="card_gw">-</div>
+            <div class="gh-card-sub" id="card_gw_ip">Hedef: -</div>
+        </div>
+        <div class="gh-card">
+            <div class="gh-card-title">Son Tam Analiz</div>
+            <div class="gh-card-val" id="card_date">-</div>
+            <div class="gh-card-sub" id="card_cron_sub">Zamanlayıcı: -</div>
+        </div>
+    </div>
+
+    <!-- 2. API, PROBE VE ESNEK CRON AYARLARI -->
+    <div class="cbi-section">
+        <h3>API, Probe ve Otomasyon Ayarları</h3>
+
+        <div class="cbi-value">
+            <label class="cbi-value-title">API Token Kodu:</label>
+            <div class="cbi-value-field gh-inline-controls">
+                <input type="password" id="gh_token" class="cbi-input-text" placeholder="API kodunuzu girin..." autocomplete="off" style="width: 270px;" />
+                <input type="button" class="btn cbi-button cbi-button-apply" value="Kaydet ve Doğrula" onclick="saveToken()" />
+            </div>
+        </div>
+
+        <div class="cbi-value">
+            <label class="cbi-value-title">5 Dakikalık Probe Servisi:</label>
+            <div class="cbi-value-field gh-inline-controls">
+                <input type="button" id="btn_probe_toggle" class="btn cbi-button" value="Kontrol Ediliyor..." onclick="toggleProbe()" />
+                <span style="font-size: 12px; opacity: 0.82;">
+                    Varsayılan olarak <strong>kapalıdır</strong>. Açtığınızda 5 dakikada bir merkez hedeflere hafif ping testi yapar ve <strong>gecikmeharitasi.net</strong> üzerinden gelen ping/traceroute görevlerini dakikada bir kontrol edip çalıştırır (yerel ve özel adresler reddedilir). Bu, cihazınızın topluluk ölçüm ağına katılması demektir.
+                </span>
+            </div>
+        </div>
+
+        <div class="cbi-value">
+            <label class="cbi-value-title">Kapsamlı Rota Analizi (Cron):</label>
+            <div class="cbi-value-field gh-inline-controls">
+                <select id="gh_cron_days" class="cbi-input-select" style="width: 190px;" onchange="toggleCronHourInput()">
+                    <option value="3">3 Günde Bir (Min)</option>
+                    <option value="5">5 Günde Bir (Önerilen)</option>
+                    <option value="7">7 Günde Bir (Haftalık)</option>
+                    <option value="10">10 Günde Bir</option>
+                    <option value="14">14 Günde Bir</option>
+                    <option value="30">30 Günde Bir (Aylık)</option>
+                    <option value="0">Devre Dışı (Sadece Manuel)</option>
+                </select>
+
+                <span id="cron_hour_wrap" class="gh-inline-controls">
+                    <span style="font-size: 12px; font-weight: 600; margin-left: 4px;">Saat:</span>
+                    <select id="gh_cron_hour" class="cbi-input-select" style="width: 100px;">
+                        <option value="0">00:00</option>
+                        <option value="1">01:00</option>
+                        <option value="2">02:00</option>
+                        <option value="3">03:00</option>
+                        <option value="4">04:00</option>
+                        <option value="5">05:00</option>
+                        <option value="6">06:00</option>
+                        <option value="7">07:00</option>
+                        <option value="8">08:00</option>
+                        <option value="9">09:00</option>
+                        <option value="10">10:00</option>
+                        <option value="11">11:00</option>
+                        <option value="12">12:00</option>
+                        <option value="13">13:00</option>
+                        <option value="14">14:00</option>
+                        <option value="15">15:00</option>
+                        <option value="16">16:00</option>
+                        <option value="17">17:00</option>
+                        <option value="18">18:00</option>
+                        <option value="19">19:00</option>
+                        <option value="20">20:00</option>
+                        <option value="21">21:00</option>
+                        <option value="22">22:00</option>
+                        <option value="23">23:00</option>
+                    </select>
+                </span>
+
+                <input type="button" class="btn cbi-button cbi-button-save" value="Zamanlamayı Kaydet" onclick="saveCron()" />
+                <span id="cron_msg" style="font-size: 12px; font-weight: 600; color: #2ecc71;"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CANLI PROBE SONUC TABLOSU -->
+    <div class="cbi-section" id="probe_results_section" style="display: none;">
+        <h3>Canlı Probe Hedefleri (5 Dakikada Bir Güncellenir)</h3>
+        <table class="gh-table">
+            <thead>
+                <tr>
+                    <th>Hedef Nokta</th>
+                    <th>IP / Adres</th>
+                    <th>Son Gecikme</th>
+                    <th>Paket Kaybı</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody id="probe_results_body"></tbody>
+        </table>
+    </div>
+
+    <!-- 4. TAM ANALIZ KONTROLU VE CANLI LOG -->
+    <div class="cbi-section">
+        <h3>Kapsamlı Rota Analizi (Traceroute) ve Canlı Terminal</h3>
+        <div class="cbi-value gh-inline-controls">
+            <input type="button" id="btn_start" class="btn cbi-button cbi-button-action" value="▶ Tam Analizi Şimdi Başlat" onclick="startTest()" />
+            <input type="button" id="btn_stop" class="btn cbi-button cbi-button-reset" value="⏹ Testi Durdur" onclick="stopTest()" style="display: none; background-color: #d9534f; color: #fff;" />
+            <span id="status_text" style="margin-left: 10px; font-weight: bold;">Durum kontrol ediliyor...</span>
+        </div>
+        <div style="margin-top: 12px;">
+            <pre id="gh_log" class="gh-terminal">Yükleniyor...</pre>
+        </div>
+    </div>
+
+    <!-- 5. TAM ANALIZ SONUC TABLOSU -->
+    <div class="cbi-section" id="results_section" style="display: none;">
+        <h3>Son Kapsamlı Analiz Sonuçları Özeti</h3>
+        <table class="gh-table">
+            <thead>
+                <tr>
+                    <th>Hedef Nokta / Sunucu</th>
+                    <th>IP / Adres</th>
+                    <th>Ortalama Gecikme</th>
+                    <th>Paket Kaybı</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody id="results_body"></tbody>
+        </table>
+    </div>
+
+    <!-- 6. GUNCELLEME VE KALDIRMA (HG633: Software sayfasindan) -->
+    <div class="cbi-section">
+        <h3>Güncelleme ve Sistem Yönetimi</h3>
+        <p style="font-size:12px;opacity:.82">Güncellemeler imzalı HG633 eklenti kataloğundan gelir: System &gt; Software sayfasında listeyi güncelleyip paketi yeniden kurun.</p>
+
+        <div class="cbi-value">
+            <label class="cbi-value-title">Aracı Cihazdan Kaldır:</label>
+            <div class="cbi-value-field">
+                <input
+                    type="button"
+                    class="btn cbi-button cbi-button-remove"
+                    value="🗑️ Gecikme Haritası'nı Tamamen Kaldır"
+                    onclick="uninstallTool()"
+                    style="background-color: #c9302c; color: #fff;"
+                />
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+const actionUrl = '<%=luci.dispatcher.build_url("admin", "services", "gecikme_haritasi", "action")%>';
+const csrfToken = '<%=luci.dispatcher.context.urltoken.stok%>';
+let tokenLoaded = false;
+let cronLoaded = false;
+let currentProbeRunning = false;
+
+function showToast(msg, isErr) {
+    const el = document.getElementById('gh_toast');
+    el.style.display = 'block';
+    el.style.backgroundColor = isErr ? 'rgba(231, 76, 60, 0.16)' : 'rgba(46, 204, 113, 0.16)';
+    el.style.border = '1px solid ' + (isErr ? '#e74c3c' : '#2ecc71');
+    el.style.color = isErr ? '#e74c3c' : '#2ecc71';
+    el.textContent = msg;
+    setTimeout(() => { el.style.display = 'none'; }, 6000);
+}
+
+function postAction(params) {
+    const body = new URLSearchParams(params);
+    body.append('token', csrfToken || '');
+    return fetch(actionUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString()
+    }).then(r => r.json());
+}
+
+function toggleCronHourInput() {
+    const days = document.getElementById('gh_cron_days').value;
+    const wrap = document.getElementById('cron_hour_wrap');
+    wrap.style.display = (days === '0') ? 'none' : 'inline-flex';
+}
+
+function saveToken() {
+    const token = document.getElementById('gh_token').value.trim();
+    postAction({ act: 'save_token', api_token: token })
+        .then(d => {
+            showToast(d.msg, d.status !== 'ok');
+            if (d.status === 'ok') {
+                document.getElementById('gh_token').value = '';
+                tokenLoaded = false;
+            }
+            updateStatus();
+        })
+        .catch(() => showToast('İstek gönderilirken bağlantı hatası oluştu.', true));
+}
+
+function toggleProbe() {
+    const nextState = currentProbeRunning ? '0' : '1';
+    postAction({ act: 'toggle_probe', enable: nextState })
+        .then(d => {
+            showToast(d.msg, d.status !== 'ok');
+            setTimeout(updateStatus, 400);
+        });
+}
+
+function saveCron() {
+    const days = document.getElementById('gh_cron_days').value;
+    const hour = document.getElementById('gh_cron_hour').value;
+    const msgEl = document.getElementById('cron_msg');
+    msgEl.textContent = "Kaydediliyor...";
+    postAction({ act: 'set_cron', days: days, hour: hour })
+        .then(d => {
+            msgEl.textContent = (d.status === 'ok' ? "✔ " : "✖ ") + (d.msg || '');
+            setTimeout(() => { msgEl.textContent = ""; }, 4500);
+            updateStatus();
+        });
+}
+
+function startTest() {
+    postAction({ act: 'start_test' })
+        .then(d => {
+            showToast(d.msg, d.status === 'err');
+            updateStatus();
+        });
+}
+
+function stopTest() {
+    if (!confirm('Çalışan testi durdurmak istediğinize emin misiniz?')) return;
+    postAction({ act: 'stop_test' })
+        .then(d => {
+            showToast(d.msg, d.status === 'err');
+            updateStatus();
+        });
+}
+
+function uninstallTool() {
+    if (!confirm('Gecikme Haritası aracını, Probe servisini ve LuCI panelini cihazınızdan tamamen kaldırmak istediğinize emin misiniz?')) return;
+    postAction({ act: 'uninstall' })
+        .then(d => {
+            alert(d.msg);
+            window.location.href = '/cgi-bin/luci/';
+        });
+}
+
+function createBadge(text, cls) {
+    const span = document.createElement('span');
+    span.className = 'gh-badge ' + cls;
+    span.textContent = text;
+    return span;
+}
+
+function fillTable(secId, tbodyId, results) {
+    const sec = document.getElementById(secId);
+    const tbody = document.getElementById(tbodyId);
+    if (!results || !results.length) {
+        sec.style.display = 'none';
+        return;
+    }
+    sec.style.display = 'block';
+    tbody.textContent = '';
+
+    results.forEach(item => {
+        const tr = document.createElement('tr');
+        let badgeClass = 'gh-green';
+        let statusText = 'Mükemmel';
+        const pingNum = Number(item.ping) || 999;
+        const lossNum = Number(item.loss) || 0;
+        let pingText = pingNum + ' ms';
+
+        if (lossNum === 100 || pingNum >= 999) {
+            badgeClass = 'gh-red';
+            statusText = 'ICMP Yanıtı Yok / Erişilemedi';
+            pingText = 'Zaman Aşımı';
+        } else if (pingNum > 85 || lossNum > 0) {
+            badgeClass = 'gh-red';
+            statusText = lossNum > 0 ? 'Paket Kaybı Var' : 'Yüksek Gecikme';
+        } else if (pingNum > 40) {
+            badgeClass = 'gh-yellow';
+            statusText = 'Orta';
+        }
+
+        const tdName = document.createElement('td');
+        const strong = document.createElement('strong');
+        strong.textContent = String(item.name || '-');
+        tdName.appendChild(strong);
+
+        const tdIp = document.createElement('td');
+        const code = document.createElement('code');
+        code.textContent = String(item.ip || '-');
+        tdIp.appendChild(code);
+
+        const tdPing = document.createElement('td');
+        tdPing.appendChild(createBadge(pingText, badgeClass));
+
+        const tdLoss = document.createElement('td');
+        tdLoss.appendChild(createBadge('%' + lossNum, lossNum === 0 ? 'gh-green' : 'gh-red'));
+
+        const tdStatus = document.createElement('td');
+        tdStatus.textContent = statusText;
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdIp);
+        tr.appendChild(tdPing);
+        tr.appendChild(tdLoss);
+        tr.appendChild(tdStatus);
+        tbody.appendChild(tr);
+    });
+}
+
+function updateStatus() {
+    fetch(actionUrl + '?act=status', { cache: 'no-store', credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(d => {
+            if (d.version) {
+                document.getElementById('ver_badge').textContent = 'v' + d.version + ' Pro';
+            }
+
+            const tokenInput = document.getElementById('gh_token');
+            if (!tokenLoaded) {
+                if (d.has_token && d.token_masked) {
+                    tokenInput.placeholder = "Kayıtlı Token: " + d.token_masked + " (Değiştirmek için yeni girin)";
+                } else {
+                    tokenInput.placeholder = "API kodunuzu girin...";
+                }
+                tokenLoaded = true;
+            }
+
+            if (!cronLoaded && d.cron_days !== undefined) {
+                document.getElementById('gh_cron_days').value = d.cron_days;
+                if (d.cron_hour !== undefined) {
+                    document.getElementById('gh_cron_hour').value = d.cron_hour;
+                }
+                toggleCronHourInput();
+                cronLoaded = true;
+            }
+
+            const cronSub = document.getElementById('card_cron_sub');
+            if (d.cron_days === "0") {
+                cronSub.textContent = "Otomatik Analiz: Kapalı";
+            } else {
+                const hh = String(d.cron_hour || "3").padStart(2, '0');
+                cronSub.textContent = `Otomatik: ${d.cron_days} günde bir (${hh}:00)`;
+            }
+
+            currentProbeRunning = !!d.probe_running;
+            const probeBtn = document.getElementById('btn_probe_toggle');
+            const probeCard = document.getElementById('card_probe');
+            const probeSub = document.getElementById('card_probe_sub');
+            probeCard.textContent = '';
+
+            if (currentProbeRunning) {
+                probeBtn.value = "⏹ Probe Servisini Durdur";
+                probeBtn.style.backgroundColor = "#d9534f";
+                probeBtn.style.color = "#fff";
+                const hb = (d.probe_state && d.probe_state.last_hb) ? String(d.probe_state.last_hb) : "İlk Test Bekleniyor";
+                const tc = (d.probe_state && d.probe_state.target_count) ? (Number(d.probe_state.target_count) + " Hedef IP") : "Hazırlanıyor";
+                probeCard.appendChild(createBadge("Aktif", "gh-green"));
+                probeSub.textContent = tc + " | Son: " + hb;
+            } else {
+                probeBtn.value = "▶ Probe Servisini Başlat (İsteğe Bağlı)";
+                probeBtn.style.backgroundColor = "#2ecc71";
+                probeBtn.style.color = "#fff";
+                probeCard.appendChild(createBadge("Kapalı", "gh-gray"));
+                probeSub.textContent = "Kullanıcı İsteğiyle Açılır";
+            }
+
+            if (d.meta) {
+                const u = d.meta.user ? `${d.meta.user} (${d.meta.city || '-'})` : 'Doğrulanmadı';
+                document.getElementById('card_user').textContent = u;
+                document.getElementById('card_user_sub').textContent = d.has_token ? 'Token Kayıtlı' : 'Token Girilmedi';
+                document.getElementById('card_cgnat').textContent = d.meta.cgnat || 'Test Bekleniyor';
+                document.getElementById('card_gw_title').textContent = d.meta.gw_label || 'İlk Hop (Gateway) Ping';
+                document.getElementById('card_gw').textContent = d.meta.gw_ping || '-';
+                document.getElementById('card_gw_ip').textContent = 'Hedef: ' + (d.meta.gw_ip || '-');
+                document.getElementById('card_date').textContent = d.meta.last_run || 'Henüz Yok';
+            }
+
+            const logEl = document.getElementById('gh_log');
+            const isAtBottom = (logEl.scrollHeight - logEl.clientHeight) <= (logEl.scrollTop + 35);
+            logEl.textContent = d.log || '';
+            if (isAtBottom || d.running) {
+                logEl.scrollTop = logEl.scrollHeight;
+            }
+
+            fillTable('probe_results_section', 'probe_results_body', d.probe_results);
+            fillTable('results_section', 'results_body', d.results);
+
+            const btnStart = document.getElementById('btn_start');
+            const btnStop = document.getElementById('btn_stop');
+            const st = document.getElementById('status_text');
+
+            if (d.running) {
+                btnStart.disabled = true;
+                btnStop.style.display = 'inline-block';
+                st.textContent = "⏳ Kapsamlı rota analizi devam ediyor, lütfen bekleyin...";
+                st.style.color = "#f39c12";
+            } else {
+                btnStart.disabled = false;
+                btnStop.style.display = 'none';
+                st.textContent = "✅ Hazır (Beklemede)";
+                st.style.color = "#2ecc71";
+            }
+        })
+        .catch(() => {});
+}
+
+setInterval(updateStatus, 2500);
+updateStatus();
+</script>
+<%+footer%>
