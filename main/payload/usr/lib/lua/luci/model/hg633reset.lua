@@ -110,6 +110,7 @@ function M.apply()
  local checked=M.check(j.state=='CLEANING');assert(checked.sha256==j.defaults_sha256,'Factory defaults changed after reset request')
  local b=M.defaults();mounts_safe();assert(not fs.readlink(path('/etc'))and fs.lstat(path('/etc')).type=='dir','Unexpected /etc link')
  for _,p in ipairs({'/usr','/usr/share','/usr/share/hg633-routing','/opt','/opt/zapret'})do local st=fs.lstat(path(p));assert(not fs.readlink(path(p))and st and st.type=='dir','Unexpected firmware directory link')end
+ if j.installed_release==nil then j.installed_release=(read('/etc/hg633/firmware-update/installed-release')or''):gsub('%s+$',''):sub(1,128) end
  j.state='CLEANING';write_intent(j)
  -- Restartable purge; do not keep old settings, keys, logs or recovery archives.
  local children={};for name in fs.dir(path('/etc'))do if name~='.'and name~='..'then children[#children+1]=name end end
@@ -128,6 +129,7 @@ function M.apply()
   elseif e.kind=='link'then assert(fs.symlink(e.target,p))
   else atomic(p,e.data,tonumber(string.format('%o',e.mode)));assert(fs.readfile(p)==e.data,'Reset readback mismatch')end
  end
+ if type(j.installed_release)=='string' and j.installed_release:match('^[%w_.%-]+$') then mkdir(path('/etc/hg633/firmware-update'),700);atomic(path('/etc/hg633/firmware-update/installed-release'),j.installed_release,644) end
  mkdir(path('/root'),700);assert(fs.chmod(path('/root'),700));assert(fs.symlink('/tmp',path('/var')))
  if b.strategy then atomic(path('/opt/zapret/hg633-strategy.txt'),decode(b.strategy),644)end
  sync();assert(fs.unlink(path(intent)));sync();return true

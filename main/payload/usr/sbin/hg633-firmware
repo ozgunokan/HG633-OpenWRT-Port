@@ -27,15 +27,7 @@ local ok,err=pcall(function()
   owns=true
   while m.state()=='AWAITING_CONFIRMATION' do
    local j=m.journal();local dir=m.pending()
-   if fs.readfile(dir..'/confirm')==j.id then
-    m.finishcommit();fs.rmdir('/tmp/hg633-network-change.lock')
-    -- Factory reset requested with this update: only after it was kept.
-    if fs.readfile(m.base()..'/previous/factory-reset')==j.id then
-     local r=require 'luci.model.hg633reset';local owner='firmware-'..j.id
-     local s=r.prepare('web',owner);r.arm(s.id,owner);r.queue()
-    end
-    return
-   end
+   if fs.readfile(dir..'/confirm')==j.id then m.finishcommit();fs.rmdir('/tmp/hg633-network-change.lock');return end
    if fs.readfile(dir..'/revert')==j.id or app.now()>=tonumber(assert(fs.readfile(dir..'/deadline'))) then m.restore();fs.rmdir('/tmp/hg633-network-change.lock');reboot();return end
    nx.nanosleep(1,0)
   end

@@ -9,7 +9,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "12117dc2d6c8c3d13d70cafac6e9d75a7f658739c6af0f943df767470b258cb1",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "7d64c8fa6bfdde5c725514ca19d5acf977149a290f96aeb7bea89078390c8339",
     "main/payload/usr/sbin/hg633-admin": "7d06761407924c21e387b99a5ba9c8f4d74e319786fdcd178514be22c01e1729",
-    "main/software-dependencies.json": "4bf91dbe41048ab62023b9f4d82f5938f477058d5f32542e01be17fe6922a2cd",
+    "main/software-dependencies.json": "2826844c2c95a3b05b2832fa6769350d2811c79b9a1bacf27f087ff40652a05d",
     "main/wan6-dependencies.json": "0654dd86e409f46db0fb8ea556d61e0dd7e129910cc8691954987f201e704b01",
     "tools/build-clean-r13-release.py": "cd5e06c5286fc0fe5eed853c8122a9a6981d87d0b3c811145ef60092b6064e5e",
     "tools/publish-clean-r13.py": "3f529b23530d3d44df259f8bec12833bb70f08cd7a97a1fb9d3fe1882aaba032",

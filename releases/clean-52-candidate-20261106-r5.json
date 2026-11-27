@@ -10,7 +10,7 @@
     "tools/generate-factory-defaults.py": "c44b2ae418d8c7668d3b4620d4e296251ec477320d45ef3bc05d08bb11c7c384",
     "tools/publish-reset-feed.py": "2263b9ae50f4d3bde2ef4949a788f1bb602367f893758d91a0f86d3ddb7d56f9",
     "tools/publish-clean-reset-ui.py": "6dd7ede3c3ab32e17005db95775d2211c13e68e2ae368301428fca7d48c91b31",
-    "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "504684a0af9a99ca916ea8f8270c33c51bb7e27064c82f3d7a0887bf7fdb44b1",
+    "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "8baa1a870516d12276f4636449698e4667a2af8ee258c27e9563d683421dfed0",
     "main/payload/usr/lib/lua/luci/model/hg633buttonaction.lua": "0168095cde0091b8f58ab2ca24f050ee3b8ae7c31185cdcc6c8c53de7b84ecee",
     "main/payload/usr/lib/lua/luci/controller/hg633settings.lua": "95dd1345bd3b4712e421c0933d6c9f301e21637e560ccb767cc3c3e5578f28fa",
     "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "aabde66dee26267ea0e7bfd19fbdf13e3d9ac34003982c9434b8deab5d9bbcb0",

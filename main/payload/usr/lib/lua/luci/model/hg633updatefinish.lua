@@ -27,4 +27,21 @@ function M.request()
  firmware.commit(journal.id)
  return true
 end
+-- After an automatically completed update, run a factory reset that was
+-- requested for exactly this update journal (Firmware updates page option).
+function M.reset_after(id)
+ local flag='/etc/hg633/reset-after-update'
+ local want=(fs.readfile(flag)or''):match('^(%x+)%s*$')
+ if not id or not want or want~=id then return false end
+ local base=firmware.base()..'/previous'
+ for i=1,120 do
+  if firmware.state(nil,base)=='COMMITTED' then break end
+  require'nixio'.nanosleep(1,0)
+ end
+ assert(firmware.state(nil,base)=='COMMITTED' and firmware.journal(base).id==id,'Update did not finish; factory reset not started')
+ fs.unlink(flag)
+ local reset=require'luci.model.hg633reset';local owner='update-'..id
+ local s=reset.prepare('web',owner);reset.arm(s.id,owner);reset.queue()
+ return true
+end
 return M
