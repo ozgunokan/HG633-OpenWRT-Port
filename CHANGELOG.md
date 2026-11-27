@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## 2026-11-27 — clean-52-candidate-20261127-r21
+
+- Depolama genişletme (`docs/STORAGE-EXPANSION.md`): genişletmeyi bilen `hg633_data_ubi.ko`, `hg633-ext-erase`, `hg633-ubi-grow`, geri dönüşlü `storage-prepare.sh`, iki DATA boyutunu kabul eden `hg633_factory_ro.ko`, Firmware updates sayfasında Storage kartı ve genişletilmiş cihazda r21 öncesi firmware reddi. Aynı #52 kernel; yalnız initramfs değişti.
+- Evdeki cihazda: standart açılış, SLAVE silme/doğrulama (640 blok), 106 MB kök, UBI yeniden bağlama ve eski firmware reddi denendi.
+
 ## 2026-11-27 — clean-52-candidate-20261127-r20
 
 - İkinci onay kaldırıldı: `hg633-admin`, `hg633-doh`, `hg633-firewall-apply`, `hg633-lan-apply`, `hg633-wan-apply`, `hg633-wifi-apply` uygulama başarılı olunca onay dosyasını kendileri yazar; `hg633settings.bootrecover` geri yüklenen ayarları yeniden başlatmadan sonra kendisi onaylar. Uygulama başarısız olursa (sürücü reddi, DFS, komut hatası) eski ayara dönüş aynen çalışır; yalnız tarayıcıdan onay gelmemesi artık geri dönüş sebebi değildir. Arayüz metinlerinden "onaylamazsanız geri döner" ifadeleri çıkarıldı.

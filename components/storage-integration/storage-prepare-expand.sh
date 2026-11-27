@@ -41,7 +41,12 @@ if [ "$(cat $P/ext_state 2>/dev/null || echo 0)" = 1 ]; then
         d=$(cat /sys/class/ubi/ubi0/dev)
         mknod /dev/ubi0 c "${d%:*}" "${d#*:}"
     fi
-    /sbin/hg633-ubi-grow --grow-root || echo HG633_ROOT_GROW_FAILED
+    grow=$(/sbin/hg633-ubi-grow --grow-root) || grow=HG633_ROOT_GROW_FAILED
+    echo "$grow"
+    case "$grow" in ROOT_VOLUME_GROWN*)
+        # gluebi keeps the old root size until UBI is attached again.
+        rmmod ubi && insmod /lib/modules/hg633_ubi.ko mtd=0 && root_ok && echo HG633_UBI_REATTACHED || exit 1
+    esac
 fi
 
 set -e

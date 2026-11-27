@@ -76,6 +76,14 @@ hazırlanıyor mu, yarım kalan hazırlık açılışta siliniyor mu, Software y
 eklentiyi reddedip uyarı gösteriyor mu. Yeni bir eklenti eklerken boyutunu
 bu bütçeye göre değerlendirin.
 
+## Depolama düzeni
+
+DATA 30,9 MB (standart) ya da ~111 MB (genişletilmiş) olabilir. DATA boyutunu
+sabit kabul eden yeni kod yazmayın; `/sys/class/mtd/mtd0/size` ve
+`/sys/module/hg633_data_ubi/parameters/ext_state` okuyun. Açılış (MAIN boot)
+her zaman `hg633-expand/boot-*` tabanından derlenir; genişletme bilmeyen eski
+açılış genişletilmiş cihazı açamaz. Ayrıntı: `docs/STORAGE-EXPANSION.md`.
+
 ## Yayın
 
 Yayın kullanıcının açık onayıyla yapılır. Sıra: kaynak push → `publish-clean-rNN`

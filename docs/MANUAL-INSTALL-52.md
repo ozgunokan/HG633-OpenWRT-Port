@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r20 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r20). r20 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r21 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261127-r21). r21 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r21'de değişenler (r20'ye göre):**
+
+- Depolama genişletme: System > Firmware updates > Storage kartından istenirse stok SLAVE yedek sistemi (35 MB) ve stok yazılımın hiç kullanmadığı 45 MB'lık alan silinip sisteme katılır; kök ~30 MB'tan ~106 MB'a çıkar. Stok Huawei yedek sistemi geri gelmez (UART ve yedek gerekir). Wi-Fi etiket anahtarı, RF kalibrasyonu, açılış bayrağı ve stok ayar alanı korunur. İstenmezse hiçbir şey değişmez. Ayrıntı: [STORAGE-EXPANSION.md](STORAGE-EXPANSION.md).
+- Genişletilmiş cihazda r21'den eski firmware açılamaz; Firmware updates sayfası onları reddeder.
 
 **r20'de değişenler (r19'a göre):**
 
