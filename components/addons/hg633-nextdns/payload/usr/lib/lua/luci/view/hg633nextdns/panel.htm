@@ -1,4 +1,5 @@
 <%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"(log empty)":"(günlük boş)","+ Add device":"+ Cihaz ekle","+ Add profile":"+ Profil ekle","Action":"İşlem","Active":"Aktif","Clients of this profile temporarily use the router DNS":"Bu profilin cihazları geçici olarak yönlendiricinin DNS'ini kullanıyor","Could not read the status.":"Durum okunamadı.","Could not send the test request.":"Test isteği gönderilemedi.","Default profile:":"Varsayılan profil:","Delete":"Sil","Device":"Cihaz","Device name":"Cihaz adı","Devices":"Cihazlar","DoH engines running / total":"Çalışan DoH motoru / toplam","Each device (IP) is sent to its own NextDNS profile. DNS queries of the selected devices go straight to NextDNS over DoH; other devices keep the current DNS setting. The profile ID is the 6-character code in the address bar of your NextDNS dashboard (e.g.":"Her cihaz (IP) kendi NextDNS profiline yönlendirilir. Seçili cihazların DNS sorguları DoH ile doğrudan NextDNS'e gider; diğer cihazlar mevcut DNS ayarını kullanır. Profil ID'si NextDNS panelinizin adres çubuğundaki 6 karakterli koddur (örn.","Enable NextDNS":"NextDNS'i etkinleştir","Entropy service":"Entropi servisi","General":"Genel","Give the device a fixed IP (static DHCP lease); the mapping follows the IP address.":"Cihaza sabit IP verin (DHCP'de sabit kira); eşleme IP adresini izler.","IP address":"IP adresi","IP address and profile are required.":"IP adresi ve profil gerekli.","Installed":"Kurulu","Invalid action.":"Geçersiz işlem.","Invalid data.":"Geçersiz veri.","Invalid device name.":"Geçersiz cihaz adı.","Invalid profile ID.":"Geçersiz profil ID.","Invalid profile/device list.":"Geçersiz profil/cihaz listesi.","Loading…":"Yükleniyor…","NAT rules":"NAT kuralları","Name":"Ad","Needed for TLS":"TLS için gerekli","NextDNS ID (e.g. abc123)":"NextDNS ID (örn. abc123)","NextDNS · Per-device profiles":"NextDNS · Cihaz bazlı profiller","No devices yet.":"Henüz cihaz yok.","No profiles yet.":"Henüz profil yok.","None":"Yok","None (current DNS)":"Yok (mevcut DNS)","Off":"Kapalı","Pick from DHCP leases…":"DHCP kiralarından seç…","Profile":"Profil","Profile ID":"Profil ID","Profile engines":"Profil motorları","Profile name (e.g. Kids)":"Profil adı (örn. Çocuk)","Profile name and ID are required.":"Profil adı ve ID gerekli.","Profiles":"Profiller","Request failed.":"İstek başarısız.","Restart service":"Servisi yeniden başlat","Running":"Çalışıyor","Save & Apply":"Kaydet ve Uygula","Save request failed.":"Kaydetme isteği başarısız.","Save the profile first.":"Önce profili kaydedin.","Saved and applied.":"Kaydedildi ve uygulandı.","Service":"Servis","Service log":"Servis günlüğü","Service restarted.":"Servis yeniden başlatıldı.","Session check failed. Reload the page.":"Oturum doğrulanamadı. Sayfayı yenileyin.","Status":"Durum","Status request failed.":"Durum isteği başarısız.","Test failed.":"Test başarısız.","Testing…":"Test ediliyor…","The default profile is not in the list.":"Varsayılan profil listede yok.","This ID is already listed.":"Bu ID zaten listede.","This IP is already mapped.":"Bu IP zaten eşlenmiş.","Up to 32 devices.":"En fazla 32 cihaz.","Up to 8 profiles.":"En fazla 8 profil.","With a default profile,":"Varsayılan profil seçilirse, listede olmayan","all LAN devices":"tüm LAN cihazları","device":"cihaz","not listed below use that profile. With \"None\", only the devices listed below are redirected.":"o profili kullanır. \"Yok\" seçilirse yalnız aşağıdaki cihazlar yönlendirilir.","not responding":"yanıt vermiyor","running":"çalışıyor","saved":"kayıtlı","stopped":"durdu","— select profile —":"— profil seç —","✓ OK":"✓ Başarılı","✗ Failed":"✗ Hata"},patterns:[["Test passed: (.*)","Test başarılı: $1"],["Error: (.*)","Hata: $1"],["(\\d+) device mapping\\(s\\)","$1 cihaz eşlemesi"],["Invalid profile ID: '(.*)' \\(4-32 letters/digits\\)\\.","Geçersiz profil ID: '$1' (4-32 harf/rakam)."],["Profile ID listed twice: (.*)","Profil ID iki kez girilmiş: $1"],["Profile name is empty \\((.*)\\)\\.","Profil adı boş ($1)."],["Invalid profile name: (.*)","Geçersiz profil adı: $1"],["Invalid device IP: (.*)","Geçersiz cihaz IP'si: $1"],["IP address listed twice: (.*)","IP adresi iki kez girilmiş: $1"],["No profile selected for device: (.*)","Cihaz için profil seçilmemiş: $1"],["(\\d+) profile\\(s\\) not responding; their devices use the router DNS","$1 profil yanıt vermiyor; cihazları yönlendiricinin DNS'ini kullanıyor"],["active \\((\\d+) profile\\(s\\), (\\d+) device\\(s\\)\\)","aktif ($1 profil, $2 cihaz)"],["CA certificate missing: (.*)","CA sertifikası yok: $1"]]}});</script>
 <style>
     .nd-card { background: rgba(128,128,128,.07); border: 1px solid rgba(128,128,128,.22); border-radius: 8px; padding: 14px 16px; }
     .nd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 20px 0; }
@@ -26,83 +27,83 @@
     .nd-inline input, .nd-inline select { padding: 5px 7px; }
 </style>
 
-<h2 name="content">NextDNS · Cihaz Bazlı Profiller</h2>
+<h2 name="content">NextDNS · Per-device profiles</h2>
 <p class="nd-note">
-    Her cihaz (IP) farklı bir NextDNS profiline yönlendirilir. Seçili cihazların DNS sorguları
-    doğrudan NextDNS'e (DoH) gider; diğer cihazlar mevcut DNS ayarını kullanır.
-    Profil ID'si NextDNS panelinizdeki adres çubuğunda görünen 6 karakterli koddur
-    (örn. <code>https://my.nextdns.io/<b>abc123</b>/setup</code>).
+    Each device (IP) is sent to its own NextDNS profile. DNS queries of the selected devices go
+    straight to NextDNS over DoH; other devices keep the current DNS setting.
+    The profile ID is the 6-character code in the address bar of your NextDNS dashboard
+    (e.g. <code>https://my.nextdns.io/<b>abc123</b>/setup</code>).
 </p>
 
 <div id="nd_toast" class="nd-toast"></div>
 
 <div class="nd-grid">
-    <div class="nd-card"><div class="nd-label">Servis</div><div class="nd-value" id="st_state">-</div><div class="nd-sub" id="st_state_sub">-</div></div>
-    <div class="nd-card"><div class="nd-label">Profil Motorları</div><div class="nd-value" id="st_engine">-</div><div class="nd-sub">DoH motoru çalışan / toplam</div></div>
-    <div class="nd-card"><div class="nd-label">NAT Kuralı</div><div class="nd-value" id="st_rules">-</div><div class="nd-sub" id="st_rules_sub">-</div></div>
-    <div class="nd-card"><div class="nd-label">Entropi Servisi</div><div class="nd-value" id="st_entropy">-</div><div class="nd-sub">TLS için gerekli</div></div>
+    <div class="nd-card"><div class="nd-label">Service</div><div class="nd-value" id="st_state">-</div><div class="nd-sub" id="st_state_sub">-</div></div>
+    <div class="nd-card"><div class="nd-label">Profile engines</div><div class="nd-value" id="st_engine">-</div><div class="nd-sub">DoH engines running / total</div></div>
+    <div class="nd-card"><div class="nd-label">NAT rules</div><div class="nd-value" id="st_rules">-</div><div class="nd-sub" id="st_rules_sub">-</div></div>
+    <div class="nd-card"><div class="nd-label">Entropy service</div><div class="nd-value" id="st_entropy">-</div><div class="nd-sub">Needed for TLS</div></div>
 </div>
 
 <div class="nd-section">
-    <h3>Genel</h3>
+    <h3>General</h3>
     <div class="nd-row">
-        <label class="nd-inline"><input type="checkbox" id="cfg_enabled"> <b>NextDNS servisini etkinleştir</b></label>
+        <label class="nd-inline"><input type="checkbox" id="cfg_enabled"> <b>Enable NextDNS</b></label>
         <span class="nd-inline">
-            <span>Varsayılan profil:</span>
-            <select id="cfg_default"><option value="">Yok (mevcut DNS)</option></select>
+            <span>Default profile:</span>
+            <select id="cfg_default"><option value="">None (current DNS)</option></select>
         </span>
     </div>
     <div class="nd-note">
-        Varsayılan profil seçilirse, listede eşleşmeyen <b>tüm LAN cihazları</b> o profile yönlenir.
-        "Yok" seçilirse yalnızca aşağıda tanımlı cihazlar yönlendirilir.
+        With a default profile, <b>all LAN devices</b> not listed below use that profile.
+        With "None", only the devices listed below are redirected.
     </div>
 </div>
 
 <div class="nd-section">
-    <h3>Profiller</h3>
+    <h3>Profiles</h3>
     <table class="nd-table">
-        <thead><tr><th style="width:30%">Ad</th><th style="width:30%">Profil ID</th><th style="width:20%">Durum</th><th style="width:20%">İşlem</th></tr></thead>
+        <thead><tr><th style="width:30%">Name</th><th style="width:30%">Profile ID</th><th style="width:20%">Status</th><th style="width:20%">Action</th></tr></thead>
         <tbody id="prof_body"></tbody>
     </table>
     <div class="nd-row">
         <div class="nd-inline">
-            <input type="text" id="np_name" placeholder="Profil adı (örn. Çocuk)" maxlength="48">
-            <input type="text" id="np_id" placeholder="NextDNS ID (örn. abc123)" maxlength="32">
-            <button class="nd-btn" id="btn_add_prof">+ Profil Ekle</button>
+            <input type="text" id="np_name" placeholder="Profile name (e.g. Kids)" maxlength="48">
+            <input type="text" id="np_id" placeholder="NextDNS ID (e.g. abc123)" maxlength="32">
+            <button class="nd-btn" id="btn_add_prof">+ Add profile</button>
         </div>
     </div>
 </div>
 
 <div class="nd-section">
-    <h3>Cihaz Eşlemesi</h3>
+    <h3>Devices</h3>
     <table class="nd-table">
-        <thead><tr><th style="width:28%">Cihaz</th><th style="width:26%">IP Adresi</th><th style="width:26%">Profil</th><th style="width:20%">İşlem</th></tr></thead>
+        <thead><tr><th style="width:28%">Device</th><th style="width:26%">IP address</th><th style="width:26%">Profile</th><th style="width:20%">Action</th></tr></thead>
         <tbody id="client_body"></tbody>
     </table>
     <div class="nd-row">
         <div class="nd-inline">
-            <select id="lease_pick" style="max-width:260px"><option value="">DHCP kiralarından seç…</option></select>
-            <input type="text" id="nc_name" placeholder="Cihaz adı" maxlength="48">
+            <select id="lease_pick" style="max-width:260px"><option value="">Pick from DHCP leases…</option></select>
+            <input type="text" id="nc_name" placeholder="Device name" maxlength="48">
             <input type="text" id="nc_ip" placeholder="192.168.50.x">
             <select id="nc_profile"></select>
-            <button class="nd-btn" id="btn_add_client">+ Cihaz Ekle</button>
+            <button class="nd-btn" id="btn_add_client">+ Add device</button>
         </div>
     </div>
     <div class="nd-note">
-        Cihazın sabit IP kullanması önerilir (DHCP'de statik kira). IP değişirse eşleme tutmaz.
+        Give the device a fixed IP (static DHCP lease); the mapping follows the IP address.
     </div>
 </div>
 
 <div class="nd-section">
     <div class="nd-row">
-        <button class="nd-btn green" id="btn_save">Kaydet ve Uygula</button>
-        <button class="nd-btn gray" id="btn_restart">Servisi Yeniden Başlat</button>
+        <button class="nd-btn green" id="btn_save">Save &amp; Apply</button>
+        <button class="nd-btn gray" id="btn_restart">Restart service</button>
     </div>
 </div>
 
 <div class="nd-section">
-    <h3>Servis Günlüğü</h3>
-    <pre class="nd-log" id="nd_log">Yükleniyor…</pre>
+    <h3>Service log</h3>
+    <pre class="nd-log" id="nd_log" data-i18n-lines>Loading…</pre>
 </div>
 
 <script type="text/javascript">
@@ -144,7 +145,7 @@ function esc(s) {
 }
 
 function profileOptions(selected) {
-    var html = '<option value="">— profil seç —</option>';
+    var html = '<option value="">— select profile —</option>';
     profiles.forEach(function (p) {
         html += '<option value="' + esc(p.id) + '"' + (p.id === selected ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.id) + ')</option>';
     });
@@ -155,7 +156,7 @@ function renderProfiles() {
     var tb = document.getElementById('prof_body');
     tb.textContent = '';
     if (!profiles.length) {
-        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">Henüz profil eklenmedi.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">No profiles yet.</td></tr>';
     }
     profiles.forEach(function (p, i) {
         var eng = null;
@@ -165,10 +166,10 @@ function renderProfiles() {
         tr.innerHTML =
             '<td><input type="text" data-pk="name" data-i="' + i + '" maxlength="48" value="' + esc(p.name) + '"></td>' +
             '<td><input type="text" data-pk="id" data-i="' + i + '" maxlength="32" value="' + esc(p.id) + '"></td>' +
-            '<td>' + (eng ? (eng.running ? (eng.healthy ? '<span class="nd-pill g">çalışıyor</span>' : '<span class="nd-pill r" title="Bu profilin istemcileri geçici olarak yönlendiricinin DNS’ini kullanıyor">yanıt vermiyor</span>') : '<span class="nd-pill r">kapalı</span>') +
-                ' <span style="opacity:.7;font-size:11px">:' + eng.port + '</span>' : '<span class="nd-pill n">kayıtlı</span>') + '</td>' +
+            '<td>' + (eng ? (eng.running ? (eng.healthy ? '<span class="nd-pill g">running</span>' : '<span class="nd-pill r" title="Clients of this profile temporarily use the router DNS">not responding</span>') : '<span class="nd-pill r">stopped</span>') +
+                ' <span style="opacity:.7;font-size:11px">:' + eng.port + '</span>' : '<span class="nd-pill n">saved</span>') + '</td>' +
             '<td><button class="nd-btn nd-small gray" data-test="' + esc(p.id) + '">Test</button> ' +
-            '<button class="nd-btn nd-small red" data-delprof="' + i + '">Sil</button></td>';
+            '<button class="nd-btn nd-small red" data-delprof="' + i + '">Delete</button></td>';
         tb.appendChild(tr);
     });
 
@@ -188,19 +189,19 @@ function renderProfiles() {
     tb.querySelectorAll('button[data-test]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var id = btn.getAttribute('data-test');
-            if (!id) { toast('Önce profili kaydedin.', true); return; }
+            if (!id) { toast('Save the profile first.', true); return; }
             var orig = btn.textContent;
             btn.disabled = true;
-            btn.textContent = 'Test ediliyor…';
+            btn.textContent = 'Testing…';
             api({ act: 'test', profile: id }).then(function (d) {
                 if (d.status === 'ok') {
-                    btn.textContent = '✓ Başarılı';
+                    btn.textContent = '✓ OK';
                     btn.style.background = '#2ecc71';
-                    toast('Test başarılı: ' + d.msg.replace(/^OK\s*/, ''), false);
+                    toast('Test passed: ' + d.msg.replace(/^OK\s*/, ''), false);
                 } else {
-                    btn.textContent = '✗ Hata';
+                    btn.textContent = '✗ Failed';
                     btn.style.background = '#e74c3c';
-                    toast(d.msg || 'Test başarısız.', true);
+                    toast(d.msg || 'Test failed.', true);
                 }
                 setTimeout(function () {
                     btn.textContent = orig;
@@ -208,9 +209,9 @@ function renderProfiles() {
                     btn.disabled = false;
                 }, 4000);
             }).catch(function () {
-                btn.textContent = '✗ Hata';
+                btn.textContent = '✗ Failed';
                 btn.style.background = '#e74c3c';
-                toast('Test isteği gönderilemedi.', true);
+                toast('Could not send the test request.', true);
                 setTimeout(function () { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 4000);
             });
         });
@@ -221,15 +222,15 @@ function renderClients() {
     var tb = document.getElementById('client_body');
     tb.textContent = '';
     if (!clients.length) {
-        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">Henüz cihaz eşlemesi yok.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="4" style="opacity:.7">No devices yet.</td></tr>';
     }
     clients.forEach(function (c, i) {
         var tr = document.createElement('tr');
         tr.innerHTML =
-            '<td><input type="text" data-ck="name" data-i="' + i + '" maxlength="48" value="' + esc(c.name) + '" placeholder="cihaz"></td>' +
+            '<td><input type="text" data-ck="name" data-i="' + i + '" maxlength="48" value="' + esc(c.name) + '" placeholder="device"></td>' +
             '<td><input type="text" data-ck="ip" data-i="' + i + '" value="' + esc(c.ip) + '"></td>' +
             '<td><select data-ck="profile" data-i="' + i + '">' + profileOptions(c.profile) + '</select></td>' +
-            '<td><button class="nd-btn nd-small red" data-delclient="' + i + '">Sil</button></td>';
+            '<td><button class="nd-btn nd-small red" data-delclient="' + i + '">Delete</button></td>';
         tb.appendChild(tr);
     });
 
@@ -253,7 +254,7 @@ function renderClients() {
 
 function refreshSelects() {
     var def = document.getElementById('cfg_default');
-    def.innerHTML = '<option value="">Yok (mevcut DNS)</option>' + profiles.map(function (p) {
+    def.innerHTML = '<option value="">None (current DNS)</option>' + profiles.map(function (p) {
         return '<option value="' + esc(p.id) + '"' + (p.id === statusData.default_profile ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.id) + ')</option>';
     }).join('');
 
@@ -263,7 +264,7 @@ function refreshSelects() {
     }).join('');
 
     var lp = document.getElementById('lease_pick');
-    lp.innerHTML = '<option value="">DHCP kiralarından seç…</option>' + leases.map(function (l) {
+    lp.innerHTML = '<option value="">Pick from DHCP leases…</option>' + leases.map(function (l) {
         return '<option value="' + esc(l.ip) + '|' + esc(l.host) + '">' + esc(l.ip) + ' — ' + esc(l.host || l.mac) + '</option>';
     }).join('');
 }
@@ -274,16 +275,16 @@ function renderStatus() {
     var total = arr(st.profiles).length;
 
     var stateEl = document.getElementById('st_state');
-    stateEl.textContent = st.enabled ? (st.state === 'ACTIVE' ? 'Aktif' : st.state || '-') : 'Kapalı';
+    stateEl.textContent = st.enabled ? (st.state === 'ACTIVE' ? 'Active' : st.state || '-') : 'Off';
     stateEl.style.color = st.enabled ? (st.state === 'ACTIVE' ? '#2ecc71' : '#f39c12') : '#7f8c8d';
-    document.getElementById('st_state_sub').textContent = st.last_error ? ('Hata: ' + st.last_error) : ('LAN IP: ' + (st.lan_ip || '-'));
+    document.getElementById('st_state_sub').textContent = st.last_error ? ('Error: ' + st.last_error) : ('LAN IP: ' + (st.lan_ip || '-'));
 
     document.getElementById('st_engine').textContent = running + ' / ' + total;
-    document.getElementById('st_rules').textContent = st.rules ? 'Kurulu' : 'Yok';
-    document.getElementById('st_rules_sub').textContent = arr(st.clients).length + ' cihaz eşlemesi';
-    document.getElementById('st_entropy').textContent = st.haveged ? 'Çalışıyor' : 'Kapalı';
+    document.getElementById('st_rules').textContent = st.rules ? 'Installed' : 'None';
+    document.getElementById('st_rules_sub').textContent = arr(st.clients).length + ' device mapping(s)';
+    document.getElementById('st_entropy').textContent = st.haveged ? 'Running' : 'Off';
 
-    document.getElementById('nd_log').textContent = st.service_log ? st.service_log : '(günlük boş)';
+    document.getElementById('nd_log').textContent = st.service_log ? st.service_log : '(log empty)';
 }
 
 function renderAll() {
@@ -295,7 +296,7 @@ function renderAll() {
 
 function load(initial) {
     return api({ act: 'status' }).then(function (d) {
-        if (d.status !== 'ok') { toast(d.msg || 'Durum alınamadı.', true); return; }
+        if (d.status !== 'ok') { toast(d.msg || 'Could not read the status.', true); return; }
         statusData = d.data || {};
         if (initial && !edited) {
             profiles = arr(statusData.config_profiles).map(function (p) { return { name: p.name, id: p.id }; });
@@ -304,15 +305,15 @@ function load(initial) {
             document.getElementById('cfg_enabled').checked = !!statusData.enabled;
         }
         renderAll();
-    }).catch(function () { toast('Durum isteği başarısız.', true); });
+    }).catch(function () { toast('Status request failed.', true); });
 }
 
 document.getElementById('btn_add_prof').addEventListener('click', function () {
     var name = document.getElementById('np_name').value.trim();
     var id = document.getElementById('np_id').value.trim().toLowerCase();
-    if (!name || !id) { toast('Profil adı ve ID gerekli.', true); return; }
-    if (profiles.length >= 8) { toast('En fazla 8 profil eklenebilir.', true); return; }
-    if (profiles.some(function (p) { return p.id === id; })) { toast('Bu ID zaten ekli.', true); return; }
+    if (!name || !id) { toast('Profile name and ID are required.', true); return; }
+    if (profiles.length >= 8) { toast('Up to 8 profiles.', true); return; }
+    if (profiles.some(function (p) { return p.id === id; })) { toast('This ID is already listed.', true); return; }
     profiles.push({ name: name, id: id });
     edited = true;
     document.getElementById('np_name').value = '';
@@ -324,8 +325,8 @@ document.getElementById('btn_add_client').addEventListener('click', function () 
     var name = document.getElementById('nc_name').value.trim();
     var ip = document.getElementById('nc_ip').value.trim();
     var prof = document.getElementById('nc_profile').value;
-    if (!ip || !prof) { toast('IP ve profil seçimi gerekli.', true); return; }
-    if (clients.some(function (c) { return c.ip === ip; })) { toast('Bu IP zaten eşlenmiş.', true); return; }
+    if (!ip || !prof) { toast('IP address and profile are required.', true); return; }
+    if (clients.some(function (c) { return c.ip === ip; })) { toast('This IP is already mapped.', true); return; }
     clients.push({ name: name, ip: ip, profile: prof });
     edited = true;
     document.getElementById('nc_name').value = '';
@@ -358,7 +359,7 @@ document.getElementById('btn_save').addEventListener('click', function () {
             clients = arr(statusData.config_clients).map(function (c) { return { name: c.name, ip: c.ip, profile: c.profile }; });
             renderAll();
         }
-    }).catch(function () { toast('Kaydetme isteği başarısız.', true); })
+    }).catch(function () { toast('Save request failed.', true); })
       .then(function () { btn.disabled = false; });
 });
 
@@ -368,7 +369,7 @@ document.getElementById('btn_restart').addEventListener('click', function () {
     api({ act: 'restart' }).then(function (d) {
         toast(d.msg, d.status !== 'ok');
         if (d.status === 'ok') { statusData = d.data || {}; renderAll(); }
-    }).catch(function () { toast('İstek başarısız.', true); })
+    }).catch(function () { toast('Request failed.', true); })
       .then(function () { btn.disabled = false; });
 });
 

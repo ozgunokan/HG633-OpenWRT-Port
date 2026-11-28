@@ -6,9 +6,9 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "cbd4add4edb5db088006566658559286aaecbddad78c03149541b523db47eff7",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
     "main/payload/usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
-    "main/pending-settings-dependencies.json": "6ecff79617956449a3cd6643f3620605a413af4a910ad3d79dab49dd75457a2e",
+    "main/pending-settings-dependencies.json": "8a4692a29d5b422acf5d2ab6873a558a3f71f36f35183ec600b51f5991f239d5",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r25-release.py": "e8270ff44c1b36a91fe5fbdabde72a540593d3da7b30b042801395e3c4988f29",

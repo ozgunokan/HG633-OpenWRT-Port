@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-28 — clean-52-candidate-20261128-r27
+
+- Arayüz dili: System > System > Language & Theme altında English / Türkçe (`/etc/hg633/lang-config/lang`, varsayılan English). Sayfalar İngilizce yazılı kalır; `changes.js` içindeki çevirmen görünen metni `i18n-tr.js` sözlüğünden (yaklaşık 1000 metin ve 30 kalıp) çevirir, sonradan eklenen metni, sunucu mesajlarını ve alert/confirm pencerelerini de kapsar. Giriş alanları, loglar ve kod çevrilmez. Sözlük kaynağı `tools/i18n/`.
+- Eklentiler sözlüklerini kendi sayfalarında taşır: NextDNS ve Cloudflare Tunnel İngilizceye çevrildi (+Türkçe sözlük), Gecikme Haritası Türkçe kaldı (+İngilizce sözlük, canlı terminal satır satır).
+- İki dilde tüm sayfalar tarandı (35 sayfa, hata yok); çevrilmemiş metinler `?i18n-collect=1` ile toplanıp sözlüğe eklendi.
+
 ## 2026-11-28 — clean-52-candidate-20261128-r26
 
 - Yeni isteğe bağlı eklenti `hg633-cloudflared` (Cloudflare Tunnel). Topluluk paketi (cloudflared 2022.11.0) bu cihazda çalışmıyordu: start/stop betikleri bozuktu, `luci.jsonc`/`curl` yoktu. cloudflared 2026.11.2 kaynaktan derlendi: FPU'suz ARMv7 için GOARM=5, 2.6.30 çekirdeği için Go çalışma zamanında `epoll_pwait` -> `epoll_wait`, QUIC (`recvmmsg`) olmadığı için yalnız HTTP/2 (`components/addons/CLOUDFLARED-BUILD.md`).

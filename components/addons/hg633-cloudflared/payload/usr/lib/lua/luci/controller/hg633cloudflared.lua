@@ -94,7 +94,7 @@ local function valid_target(t)
 end
 
 function action()
-    if not verify_csrf() then json_out({ ok = false, msg = "Oturum doğrulanamadı; sayfayı yenileyin." }); return end
+    if not verify_csrf() then json_out({ ok = false, msg = "Session check failed. Reload the page." }); return end
     local http = require "luci.http"
     local sys = require "luci.sys"
     local cmd = http.formvalue("cmd") or ""
@@ -109,11 +109,11 @@ function action()
             token = token:match("eyJ[%w%+/=_%-]+") or token
         end
         if target == "" then target = "http://192.168.50.1:80" end
-        if not valid_target(target) then json_out({ ok = false, msg = "Hedef adres geçersiz (örn. http://192.168.50.1:80)." }); return end
-        if token ~= "" and not valid_token(token) then json_out({ ok = false, msg = "Tünel token'ı geçersiz." }); return end
+        if not valid_target(target) then json_out({ ok = false, msg = "Invalid target address (e.g. http://192.168.50.1:80)." }); return end
+        if token ~= "" and not valid_token(token) then json_out({ ok = false, msg = "Invalid tunnel token." }); return end
         local current = u:get(CFG, "main", "token") or ""
         if enabled == "1" and mode == "token" and token == "" and current == "" then
-            json_out({ ok = false, msg = "Token modunda tünel token'ı gerekli." }); return
+            json_out({ ok = false, msg = "Token mode needs a tunnel token." }); return
         end
         u:set(CFG, "main", "enabled", enabled)
         u:set(CFG, "main", "mode", mode)
@@ -124,16 +124,16 @@ function action()
         require("nixio.fs").chmod("/etc/config/" .. CFG, 600)
         sys.call("/bin/sh " .. CTL .. "stop >/dev/null 2>&1")
         if enabled == "1" then sys.call("/bin/sh " .. CTL .. "start >/dev/null 2>&1") end
-        local msg = enabled == "1" and "Kaydedildi; tünel başlatılıyor." or "Kaydedildi; tünel kapalı."
-        if enabled == "1" and not root_has_password() then msg = "Kaydedildi, ama root parolası olmadığı için tünel başlamaz." end
+        local msg = enabled == "1" and "Saved; starting the tunnel." or "Saved; tunnel is off."
+        if enabled == "1" and not root_has_password() then msg = "Saved, but the tunnel does not start while root has no password." end
         json_out({ ok = true, msg = msg, data = status() })
         return
     end
     if cmd == "restart" then
         sys.call("/bin/sh " .. CTL .. "stop >/dev/null 2>&1")
         sys.call("/bin/sh " .. CTL .. "start >/dev/null 2>&1")
-        json_out({ ok = true, msg = "Yeniden başlatıldı.", data = status() })
+        json_out({ ok = true, msg = "Restarted.", data = status() })
         return
     end
-    json_out({ ok = false, msg = "Bilinmeyen işlem." })
+    json_out({ ok = false, msg = "Unknown action." })
 end

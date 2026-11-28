@@ -6,7 +6,7 @@
     "usr/lib/lua/luci/controller/hg633firewall.lua": "7ab38128c48ed2c203167fad09257817d65c16ffafd28ca0e0b96729a571a790",
     "usr/lib/lua/luci/controller/hg633lan.lua": "52c0f16c8ea04838c48a01e9b6d7c122ad3720e507ba5bba3be75dbb2dfce4c8",
     "usr/lib/lua/luci/controller/hg633sqm.lua": "7a2a0dfdd1b8f3d6ff7a4d2246ba2c2c12923361ae29d0b6649256933aa0c0fd",
-    "usr/lib/lua/luci/controller/hg633theme.lua": "e44803fb92b77d8fb13ba454f2eed1baabb9644c8bf2264510617bd8d87e1aaa",
+    "usr/lib/lua/luci/controller/hg633theme.lua": "23b40fcd7d9a2a29ce7fb1ab9f3d448ff3929260e6da8ccf9db144f8cb725777",
     "usr/lib/lua/luci/controller/hg633time.lua": "6ae500928cd96bcfa225110a4bd92b58939656170befaad32c6b31f8cb347f9a",
     "usr/lib/lua/luci/controller/hg633wan.lua": "3246e0fdf990cee8e4980395407b9f088f1b6f722095dc884892be55b367be47",
     "usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
@@ -19,14 +19,14 @@
     "usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
     "usr/lib/lua/luci/view/hg633/lan-settings.htm": "9cd1e2bbab2f1594293c16768972e47037afb526d16fafa8385ae7560a08dc5b",
     "usr/lib/lua/luci/view/hg633/sqm.htm": "c11cac037d8dc280ad6ea3c45263436d6d99b17e8efb681bdeee52f4489f0ef4",
-    "usr/lib/lua/luci/view/hg633/themes.htm": "2c1179f40ba3e09f713908ebe76c4be6e3a5531180523f6940daa8bfe7c6e8e7",
-    "usr/lib/lua/luci/view/hg633/time.htm": "4f2397c9686f83b27976de0c8faf8274a3eae64c95f53848ce2b3f9b097721c3",
+    "usr/lib/lua/luci/view/hg633/themes.htm": "3aeca759319e51ff1c49677fbc827e1def7330e57a98d13ce53870e6880352d7",
+    "usr/lib/lua/luci/view/hg633/time.htm": "2e18e19e9a03a149282a12089f6bb03645ad459a7b59f84c26a58bcfeed26d14",
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "29f2b4aa4f2ae5701adffb1e35b721f9b22d87e10083bfdc238b9604024e0580",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "42d4ca60ade1b36d1188620741fb57bc01af2d05f917d4ba34515e8e56586454",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "52bbe42a905cd0bf5f8d3070bf68164f2efd0a4e7d38489037e3b6081d3fa5e7",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea006c5e2e5518c9d3cead3474e40bf88f3e341253109e5042b640a331a86c25",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
-    "www/luci-static/hg633-modern/changes.js": "d0b739243d64c20e32e121b352f39d6b8e1e2ea5d8938568dbfcd0582ffefafe"
+    "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7"
   },
   "verification": {
     "feature": "Shared pending settings and automatic authenticated apply confirmation",

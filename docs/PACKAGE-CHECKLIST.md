@@ -84,6 +84,10 @@ sabit kabul eden yeni kod yazmayın; `/sys/class/mtd/mtd0/size` ve
 her zaman `hg633-expand/boot-*` tabanından derlenir; genişletme bilmeyen eski
 açılış genişletilmiş cihazı açamaz. Ayrıntı: `docs/STORAGE-EXPANSION.md`.
 
+## Arayüz dili
+
+Sayfalar İngilizce yazılır. Yeni veya değişen görünen metni `tools/i18n/tr_core*.py` sözlüğüne ekleyip `python3 tools/i18n/gen.py` çalıştırın; değişken metin için `tr_patterns.py` kalıbı yazın. Kontrol: Türkçe modda sayfayı `?i18n-collect=1` ile açın, tarayıcı konsolunda `HG633I18n.missing()` boş olmalı (veri, IP, saat dilimi gibi değerler hariç). Kullanıcı verisi gösteren alanlara `data-no-i18n`, satır satır çevrilecek loglara `data-i18n-lines` verin. Eklentiler sözlüklerini `panel.htm` ikinci satırında taşır (`tools/i18n/addons/`).
+
 ## Korunan yollar
 
 Yolunda `firmware` veya `upgrade` geçen dosyalar ilk kurulumdaki hâlinde kalır; düzeltme oraya yapılırsa eski cihazlara hiç ulaşmaz. Yeni mantığı ve ortak kütüphaneleri güncellenebilir yollara koyun. JSON için `luci.model.hg633jsonlib` kullanın, `hg633upgradejson` yalnız korunan dosyalarda kalır.

@@ -129,34 +129,34 @@ local function get_status()
 end
 
 local function save_config(data)
-    if type(data) ~= "table" then return false, "Gecersiz veri." end
+    if type(data) ~= "table" then return false, "Invalid data." end
     if type(data.profiles) ~= "table" or type(data.clients) ~= "table" then
-        return false, "Profil/istemci listesi gecersiz."
+        return false, "Invalid profile/device list."
     end
-    if #data.profiles > 8 then return false, "En fazla 8 profil tanimlanabilir." end
-    if #data.clients > 32 then return false, "En fazla 32 istemci tanimlanabilir." end
+    if #data.profiles > 8 then return false, "Up to 8 profiles." end
+    if #data.clients > 32 then return false, "Up to 32 devices." end
 
     local seen, ids = {}, {}
     for _, p in ipairs(data.profiles) do
         local id = trim(p.id)
         local name = trim(p.name)
         if not valid_id(id) then
-            return false, "Profil ID gecersiz: '" .. id .. "' (4-32 harf/rakam)."
+            return false, "Invalid profile ID: '" .. id .. "' (4-32 letters/digits)."
         end
-        if seen[id] then return false, "Ayni profil ID iki kez girilmis: " .. id end
+        if seen[id] then return false, "Profile ID listed twice: " .. id end
         seen[id] = true
         ids[#ids + 1] = id
         if name == "" then
-            return false, "Profil adi bos olamaz (" .. id .. ")."
+            return false, "Profile name is empty (" .. id .. ")."
         end
         if #name > 48 or name:find("[\r\n]") then
-            return false, "Profil adi gecersiz: " .. name
+            return false, "Invalid profile name: " .. name
         end
     end
 
     local def = trim(data.default_profile)
     if def ~= "" and not seen[def] then
-        return false, "Varsayilan profil listede yok."
+        return false, "The default profile is not in the list."
     end
 
     local ipseen = {}
@@ -165,11 +165,11 @@ local function save_config(data)
         local ip = trim(cl.ip)
         local pid = trim(cl.profile)
         local name = trim(cl.name)
-        if not valid_ip(ip) then return false, "Istemci IP gecersiz: " .. ip end
-        if ipseen[ip] then return false, "Ayni IP iki kez girilmis: " .. ip end
+        if not valid_ip(ip) then return false, "Invalid device IP: " .. ip end
+        if ipseen[ip] then return false, "IP address listed twice: " .. ip end
         ipseen[ip] = true
-        if not seen[pid] then return false, "Istemci icin profil secilmemis: " .. ip end
-        if #name > 48 or name:find("[\r\n]") then return false, "Istemci adi gecersiz." end
+        if not seen[pid] then return false, "No profile selected for device: " .. ip end
+        if #name > 48 or name:find("[\r\n]") then return false, "Invalid device name." end
         clients[#clients + 1] = { name = name, ip = ip, profile = pid }
     end
 
@@ -201,7 +201,7 @@ function action()
 
     if not verify_csrf() then
         http.status(403, "Forbidden")
-        json_out({ status = "err", msg = "CSRF dogrulamasi basarisiz. Sayfayi yenileyin." })
+        json_out({ status = "err", msg = "Session check failed. Reload the page." })
         return
     end
 
@@ -223,16 +223,16 @@ function action()
         else
             sys.call("/bin/sh " .. CTL .. "stop >/dev/null 2>&1")
         end
-        json_out({ status = "ok", msg = "Kaydedildi ve uygulandi.", data = get_status() })
+        json_out({ status = "ok", msg = "Saved and applied.", data = get_status() })
 
     elseif act == "restart" then
         sys.call("/bin/sh " .. CTL .. "stop >/dev/null 2>&1; /bin/sh " .. CTL .. "start >/dev/null 2>&1")
-        json_out({ status = "ok", msg = "Servis yeniden baslatildi.", data = get_status() })
+        json_out({ status = "ok", msg = "Service restarted.", data = get_status() })
 
     elseif act == "test" then
         local id = trim(http.formvalue("profile") or "")
         if not valid_id(id) then
-            json_out({ status = "err", msg = "Profil ID gecersiz." })
+            json_out({ status = "err", msg = "Invalid profile ID." })
             return
         end
         local out = sys.exec("lua " .. BIN .. " --test " .. id .. " 2>&1")
@@ -240,11 +240,11 @@ function action()
         if out:find("^OK") then
             json_out({ status = "ok", msg = out })
         else
-            json_out({ status = "err", msg = out ~= "" and out or "Test basarisiz." })
+            json_out({ status = "err", msg = out ~= "" and out or "Test failed." })
         end
 
     else
         http.status(400, "Bad Request")
-        json_out({ status = "err", msg = "Gecersiz islem." })
+        json_out({ status = "err", msg = "Invalid action." })
     end
 end

@@ -1,3 +1,122 @@
+/* HG633 interface translation. Pages are written in English; when the
+ * router language is not English, visible text is looked up in dictionaries
+ * keyed by the English text (exact strings, then patterns) and replaced in
+ * place, including text added later by page scripts. Add-ons register their
+ * own entries with HG633I18n.add(). User data (inputs, logs, code) is left
+ * alone. */
+(function () {
+  'use strict';
+  var lang = window.HG633_LANG || 'en';
+  var exact = {}, patterns = [], missing = {}, collect = /[?&]i18n-collect=1/.test(location.search);
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, NOSCRIPT: 1 };
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+  function lookup(s) {
+    var key = norm(s);
+    if (!key || !/[A-Za-z]/.test(key)) return null;
+    if (Object.prototype.hasOwnProperty.call(exact, key)) return exact[key];
+    for (var i = 0; i < patterns.length; i++) {
+      var p = patterns[i], m = key.match(p[0]);
+      if (m) return p[1].replace(/\$(t?)(\d)/g, function (_, t, n) {
+        var g = m[+n] || '';
+        if (!t) return g;
+        var r = lookup(g);
+        return r === null ? g : r;
+      });
+    }
+    if (collect) missing[key] = 1;
+    return null;
+  }
+  function translate(s) {
+    var t = lookup(s);
+    if (t === null) return s;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+    return lead + t + trail;
+  }
+  // data-i18n-lines marks a log (normally skipped) whose lines are
+  // translated one by one.
+  function lined(el) { return el && el.nodeType === 1 && el.hasAttribute('data-i18n-lines'); }
+  function skipped(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
+      if (lined(e)) return false;
+      if (SKIP[e.tagName] || e.isContentEditable || (e.hasAttribute && e.hasAttribute('data-no-i18n'))) return true;
+    }
+    return false;
+  }
+  function doText(node) {
+    if (!node.parentNode || skipped(node.parentNode)) return;
+    var v = node.nodeValue, t;
+    if (lined(node.parentNode)) t = v.split('\n').map(translate).join('\n');
+    else t = translate(v);
+    if (t !== v) node.nodeValue = t;
+  }
+  function doElement(el) {
+    if (skipped(el)) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = el.getAttribute(ATTRS[i]);
+      if (a) { var t = translate(a); if (t !== a) el.setAttribute(ATTRS[i], t); }
+    }
+    if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && el.value) {
+      var tv = translate(el.value); if (tv !== el.value) el.value = tv;
+    }
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) { if (skipped(root)) return; doElement(root); }
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null, false), n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) doText(n); else doElement(n);
+    }
+  }
+  var started = false;
+  function add(dict) {
+    if (!dict) return;
+    var src = dict[lang];
+    if (!src) return;
+    for (var k in src.exact || {}) if (Object.prototype.hasOwnProperty.call(src.exact, k)) exact[norm(k)] = src.exact[k];
+    (src.patterns || []).forEach(function (p) { patterns.push([new RegExp('^' + p[0] + '$'), p[1]]); });
+    if (started) walk(document.body); else activate();
+  }
+  window.HG633I18n = {
+    lang: lang, add: add, t: function (s) { return translate(s); },
+    missing: function () { return Object.keys(missing).sort(); }
+  };
+  var busy = false;
+  var obs = new MutationObserver(function (list) {
+    if (busy) return; busy = true;
+    try {
+      list.forEach(function (m) {
+        if (m.type === 'characterData') doText(m.target);
+        else if (m.type === 'attributes') { if (m.target.nodeType === 1) doElement(m.target); }
+        else for (var i = 0; i < m.addedNodes.length; i++) walk(m.addedNodes[i]);
+      });
+    } finally { busy = false; }
+  });
+  function start() {
+    if (started) return;
+    started = true;
+    document.title = translate(document.title);
+    walk(document.body);
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['value']) });
+  }
+  // English pages need no work unless a Turkish-source add-on registers an
+  // English dictionary; other languages always translate.
+  var activated = false;
+  function activate() {
+    if (activated) return;
+    activated = true;
+    var na = window.alert, nc = window.confirm, np = window.prompt;
+    window.alert = function (m) { return na.call(window, translate(String(m))); };
+    window.confirm = function (m) { return nc.call(window, translate(String(m))); };
+    window.prompt = function (m, d) { return np.call(window, translate(String(m)), d); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  }
+  if (lang !== 'en') activate();
+})();
+
 (function () {
  'use strict';
  var api = window.HG633Changes = {}, base, token, active = false, saveOnly = false, items = [], overlay, notice, list, toggle;

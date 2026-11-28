@@ -1,9 +1,9 @@
 #!/usr/bin/lua
--- NextDNS (cihaz bazli profil) yardimcisi - Huawei HG633 / OpenWrt Backfire
--- HG633 add-on: hg633-nextdns. Kullanim: hg633-nextdns --apply | --watch | --status | --test <profil> | --stop
--- Duzeltmeler: motor saglik kontrolu ve otomatik geri donus (yanit vermeyen
--- profilin istemcileri yonlendiricinin kendi DNS'ine birakilir), sinirli
--- gunluk, dinleme adresi kontrolu, HG633 DoH yonlendirmesinden once kural sirasi.
+-- NextDNS per-device profile helper - Huawei HG633 / OpenWrt Backfire
+-- HG633 add-on: hg633-nextdns. Usage: hg633-nextdns --apply | --watch | --status | --test <profile> | --stop
+-- Changes: engine health checks with automatic fallback (devices of a
+-- profile that does not answer use the router's own DNS), bounded log,
+-- listen address check, rule order ahead of the HG633 DoH redirect.
 
 local nx   = require "nixio"
 local fs   = require "nixio.fs"
@@ -54,7 +54,7 @@ local function rotate(path)
     if st and st.size and st.size > LOG_MAX then fs.writefile(path, "") end
 end
 
--- ------------------------------- yapilandirma -------------------------------
+-- ---------------------------------- config ----------------------------------
 local function read_cfg()
     local c = uci.cursor()
     local sv = c:get_all(CFG, "main") or {}
@@ -103,13 +103,13 @@ local function read_cfg()
     }
 end
 
--- --------------------------------- motorlar ---------------------------------
+-- ---------------------------------- engines ---------------------------------
 local function pid_path(id) return RUN .. "/engine-" .. id .. ".pid" end
 local function log_path(id) return RUN .. "/engine-" .. id .. ".log" end
 
 local function cmdline(pid)
-    -- /proc/*/cmdline NUL ayracli; Lua string desenleri NUL ile calismiyor,
-    -- bu yuzden bayt bayt normallestiriyoruz.
+    -- /proc/*/cmdline is NUL-separated and Lua patterns do not handle NUL,
+    -- so normalise it byte by byte.
     local raw = fs.readfile("/proc/" .. pid .. "/cmdline") or ""
     local t = {}
     for i = 1, #raw do
@@ -182,8 +182,8 @@ local function start_engine(p, ip)
     sys.call(string.format("( %s >> %s 2>&1 & echo $! > %s )", engine_cmd(p, ip), lg, pid_path(p.id)))
     nx.nanosleep(0, 300 * 1000 * 1000)
     local pid = engine_alive(p, ip)
-    if pid then log("motor baslatildi: " .. p.id .. " port " .. p.port .. " pid " .. pid)
-    else log("motor BASLATILAMADI: " .. p.id .. " port " .. p.port) end
+    if pid then log("engine started: " .. p.id .. " port " .. p.port .. " pid " .. pid)
+    else log("engine FAILED to start: " .. p.id .. " port " .. p.port) end
     return pid
 end
 
@@ -196,7 +196,7 @@ local function stop_engine(p)
             nx.nanosleep(0, 100 * 1000 * 1000)
         end
         if fs.access("/proc/" .. pid) then sys.call("kill -KILL " .. pid .. " 2>/dev/null") end
-        log("motor durduruldu: " .. p.id)
+        log("engine stopped: " .. p.id)
     end
     fs.remove(pid_path(p.id))
 end
@@ -214,7 +214,7 @@ local function stop_orphans(profiles)
                 local cmd = fs.readfile("/proc/" .. pid .. "/cmdline") or ""
                 if cmd:find(ENGINE, 1, true) then
                     sys.call("kill -TERM " .. pid .. " 2>/dev/null")
-                    log("artik motor durduruldu: " .. id)
+                    log("stale engine stopped: " .. id)
                 end
             end
             fs.remove(RUN .. "/" .. name)
@@ -240,7 +240,7 @@ local function stop_haveged()
             nx.nanosleep(0, 100 * 1000 * 1000)
         end
         if fs.access("/proc/" .. pid) then sys.call("kill -KILL " .. pid .. " 2>/dev/null") end
-        log("entropi servisi durduruldu")
+        log("entropy service stopped")
     end
     fs.remove(RUN .. "/haveged.pid")
 end
@@ -248,14 +248,14 @@ end
 local function start_haveged()
     ensure_run()
     if haveged_alive() then return true end
-    -- vendor servisi calisiyorsa ikinci kopya baslatmayalim
+    -- do not start a second copy when the vendor service runs
     local vendor = tonumber(trim(sys.exec("/bin/pidof hg633-haveged 2>/dev/null") or ""))
     if vendor then return true end
     sys.call(string.format("( %s -F -C -w 1024 -o ta8bcb -v 1 -p %s > %s 2>&1 & echo $! > %s )",
         HAVEGED, RUN .. "/haveged-service.pid", RUN .. "/haveged.log", RUN .. "/haveged.pid"))
     nx.nanosleep(0, 500 * 1000 * 1000)
-    if haveged_alive() then log("entropi servisi baslatildi") return true end
-    log("entropi servisi baslatilamadi")
+    if haveged_alive() then log("entropy service started") return true end
+    log("entropy service failed to start")
     return false
 end
 
@@ -332,7 +332,7 @@ local function check_health(c, ip)
         else
             failures[p.id] = (failures[p.id] or 0) + 1
             if failures[p.id] >= 2 and engine_alive(p) then
-                log("motor yanit vermiyor, yeniden baslatiliyor: " .. p.id)
+                log("engine not responding, restarting: " .. p.id)
                 stop_engine(p);failures[p.id] = 0
             end
         end
@@ -364,7 +364,7 @@ local function apply(opts)
 
     if c.enabled and not ip then
         fs.writefile(RUN .. "/state", "WAITING_FOR_LAN")
-        return false, "LAN adresi bekleniyor"
+        return false, "waiting for the LAN address"
     end
 
     if not c.enabled then
@@ -381,8 +381,8 @@ local function apply(opts)
     end
 
     if not fs.access(CA) then
-        fs.writefile(RUN .. "/last_error", "CA sertifikasi yok: " .. CA)
-        return false, "CA sertifikasi bulunamadi"
+        fs.writefile(RUN .. "/last_error", "CA certificate missing: " .. CA)
+        return false, "CA certificate not found"
     end
 
     start_haveged()
@@ -404,15 +404,15 @@ local function apply(opts)
     if need then
         local n = apply_rules(c, ip, healthy)
         fs.writefile(RUN .. "/signature", sig)
-        log("kurallar uygulandi: " .. n .. " istemci kurali, varsayilan=" .. (c.default_profile == "" and "yok" or c.default_profile))
+        log("rules applied: " .. n .. " device rule(s), default=" .. (c.default_profile == "" and "none" or c.default_profile))
     end
 
     local unhealthy = 0
     for _, p in ipairs(c.profiles) do if not healthy[p.id] then unhealthy = unhealthy + 1 end end
     fs.writefile(RUN .. "/state", unhealthy == 0 and "ACTIVE" or "DEGRADED")
-    if unhealthy > 0 then fs.writefile(RUN .. "/last_error", unhealthy .. " profil yanit vermiyor; istemcileri yonlendiricinin DNS'ini kullaniyor") end
+    if unhealthy > 0 then fs.writefile(RUN .. "/last_error", unhealthy .. " profile(s) not responding; their devices use the router DNS") end
     if unhealthy == 0 then fs.writefile(RUN .. "/last_error", "") end
-    return true, "aktif (" .. #c.profiles .. " profil, " .. #c.clients .. " istemci)"
+    return true, "active (" .. #c.profiles .. " profile(s), " .. #c.clients .. " device(s))"
 end
 
 -- ---------------------------------- status ----------------------------------
@@ -460,10 +460,10 @@ end
 local function dns_query(ip, port, name, wait)
     local pkt = "\18\52\1\0\0\1\0\0\0\0\0\0" .. qname(name) .. "\0\1\0\1"
     local s = nx.socket("inet", "dgram")
-    if not s then return nil, "socket acilamadi" end
+    if not s then return nil, "cannot open socket" end
     s:setblocking(false)
-    if not s:connect(ip, port) then s:close() return nil, "baglanti hatasi" end
-    if not s:send(pkt) then s:close() return nil, "gonderilemedi" end
+    if not s:connect(ip, port) then s:close() return nil, "connection error" end
+    if not s:send(pkt) then s:close() return nil, "send failed" end
 
     local res, err = nil, "zaman asimi"
     for _ = 1, (wait or 100) do
@@ -480,7 +480,7 @@ local function dns_query(ip, port, name, wait)
 
     local flags = res:byte(3) * 256 + res:byte(4)
     local rcode = flags % 16
-    if rcode ~= 0 then return nil, "DNS hata kodu: " .. rcode end
+    if rcode ~= 0 then return nil, "DNS error code: " .. rcode end
 
     local pos = 13
     while res:byte(pos) and res:byte(pos) ~= 0 do pos = pos + res:byte(pos) + 1 end
@@ -499,13 +499,13 @@ local function dns_query(ip, port, name, wait)
         end
         pos = rd + rdlen
     end
-    return nil, "A kaydi bulunamadi"
+    return nil, "no A record"
 end
 
 -- Any well-formed reply (also NXDOMAIN/blocked) proves the engine works.
 probe = function(ip, port)
     local a, e = dns_query(ip, port, "example.com", 50)
-    return a ~= nil or (type(e) == "string" and e:find("DNS hata kodu", 1, true) ~= nil)
+    return a ~= nil or (type(e) == "string" and e:find("DNS error code", 1, true) ~= nil)
 end
 
 -- ----------------------------------- main -----------------------------------
@@ -513,7 +513,7 @@ local mode = arg[1] or "--status"
 
 if mode == "--apply" then
     local ok, msg = apply()
-    print((ok and "OK: " or "HATA: ") .. tostring(msg))
+    print((ok and "OK: " or "ERROR: ") .. tostring(msg))
 elseif mode == "--stop" then
     remove_rules()
     local c = read_cfg()
@@ -522,16 +522,16 @@ elseif mode == "--stop" then
     stop_orphans({})
     stop_haveged()
     fs.writefile(RUN .. "/state", "DISABLED")
-    print("OK: durduruldu")
+    print("OK: stopped")
 elseif mode == "--watch" then
     ensure_run()
     fs.writefile(RUN .. "/watch.pid", tostring(nx.getpid()))
-    log("watch basladi (pid " .. nx.getpid() .. ")")
+    log("watch started (pid " .. nx.getpid() .. ")")
     while true do
         local ok, err = pcall(apply, { keep_watch = true })
         if not ok then
             fs.writefile(RUN .. "/last_error", tostring(err))
-            log("hata: " .. tostring(err))
+            log("error: " .. tostring(err))
         end
         local c = read_cfg()
         local sleep_s = c.enabled and 15 or 30
@@ -546,15 +546,15 @@ elseif mode == "--test" then
     for _, p in ipairs(c.profiles) do
         if p.id == want or p.name == want then target = p end
     end
-    if not target then print("HATA: profil bulunamadi: " .. tostring(want)) os.exit(1) end
-    if not engine_alive(target, lan_ip()) then print("HATA: motor calismiyor: " .. target.id) os.exit(1) end
+    if not target then print("ERROR: profile not found: " .. tostring(want)) os.exit(1) end
+    if not engine_alive(target, lan_ip()) then print("ERROR: engine not running: " .. target.id) os.exit(1) end
     local ip = lan_ip()
     local a, e = dns_query(ip, target.port, "example.com", 50)
     if a then print("OK " .. a .. " (" .. target.name .. " / " .. target.id .. ")")
-    else print("HATA: " .. tostring(e)) end
+    else print("ERROR: " .. tostring(e)) end
 elseif mode == "--flush" then
     remove_rules()
-    print("OK: kurallar temizlendi")
+    print("OK: rules cleared")
 else
-    print("Kullanim: hg633-nextdns --apply | --watch | --status | --test <profil> | --stop | --flush")
+    print("Usage: hg633-nextdns --apply | --watch | --status | --test <profile> | --stop | --flush")
 end

@@ -1,0 +1,25 @@
+T={
+"NextDNS · Per-device profiles":"NextDNS · Cihaz bazlı profiller",
+"Each device (IP) is sent to its own NextDNS profile. DNS queries of the selected devices go straight to NextDNS over DoH; other devices keep the current DNS setting. The profile ID is the 6-character code in the address bar of your NextDNS dashboard (e.g.":"Her cihaz (IP) kendi NextDNS profiline yönlendirilir. Seçili cihazların DNS sorguları DoH ile doğrudan NextDNS'e gider; diğer cihazlar mevcut DNS ayarını kullanır. Profil ID'si NextDNS panelinizin adres çubuğundaki 6 karakterli koddur (örn.",
+"Service":"Servis","Profile engines":"Profil motorları","DoH engines running / total":"Çalışan DoH motoru / toplam","NAT rules":"NAT kuralları","Entropy service":"Entropi servisi","Needed for TLS":"TLS için gerekli",
+"General":"Genel","Enable NextDNS":"NextDNS'i etkinleştir","Default profile:":"Varsayılan profil:","None (current DNS)":"Yok (mevcut DNS)",
+"With a default profile,":"Varsayılan profil seçilirse, listede olmayan","all LAN devices":"tüm LAN cihazları","not listed below use that profile. With \"None\", only the devices listed below are redirected.":"o profili kullanır. \"Yok\" seçilirse yalnız aşağıdaki cihazlar yönlendirilir.",
+"Profiles":"Profiller","Name":"Ad","Profile ID":"Profil ID","Status":"Durum","Action":"İşlem","Profile name (e.g. Kids)":"Profil adı (örn. Çocuk)","NextDNS ID (e.g. abc123)":"NextDNS ID (örn. abc123)","+ Add profile":"+ Profil ekle",
+"Devices":"Cihazlar","Device":"Cihaz","IP address":"IP adresi","Profile":"Profil","Pick from DHCP leases…":"DHCP kiralarından seç…","Device name":"Cihaz adı","+ Add device":"+ Cihaz ekle","device":"cihaz",
+"Give the device a fixed IP (static DHCP lease); the mapping follows the IP address.":"Cihaza sabit IP verin (DHCP'de sabit kira); eşleme IP adresini izler.",
+"Save & Apply":"Kaydet ve Uygula","Restart service":"Servisi yeniden başlat","Service log":"Servis günlüğü","Loading…":"Yükleniyor…","— select profile —":"— profil seç —","No profiles yet.":"Henüz profil yok.",
+"running":"çalışıyor","Clients of this profile temporarily use the router DNS":"Bu profilin cihazları geçici olarak yönlendiricinin DNS'ini kullanıyor","not responding":"yanıt vermiyor","stopped":"durdu","saved":"kayıtlı","Delete":"Sil","Test":"Test",
+"Save the profile first.":"Önce profili kaydedin.","Testing…":"Test ediliyor…","✓ OK":"✓ Başarılı","✗ Failed":"✗ Hata","Test failed.":"Test başarısız.","Could not send the test request.":"Test isteği gönderilemedi.","No devices yet.":"Henüz cihaz yok.",
+"Active":"Aktif","Off":"Kapalı","Installed":"Kurulu","None":"Yok","Running":"Çalışıyor","(log empty)":"(günlük boş)","Could not read the status.":"Durum okunamadı.","Status request failed.":"Durum isteği başarısız.",
+"Profile name and ID are required.":"Profil adı ve ID gerekli.","Up to 8 profiles.":"En fazla 8 profil.","This ID is already listed.":"Bu ID zaten listede.","IP address and profile are required.":"IP adresi ve profil gerekli.","This IP is already mapped.":"Bu IP zaten eşlenmiş.",
+"Save request failed.":"Kaydetme isteği başarısız.","Request failed.":"İstek başarısız.","Invalid data.":"Geçersiz veri.","Invalid profile/device list.":"Geçersiz profil/cihaz listesi.","Up to 32 devices.":"En fazla 32 cihaz.",
+"The default profile is not in the list.":"Varsayılan profil listede yok.","Invalid device name.":"Geçersiz cihaz adı.","Session check failed. Reload the page.":"Oturum doğrulanamadı. Sayfayı yenileyin.","Saved and applied.":"Kaydedildi ve uygulandı.","Service restarted.":"Servis yeniden başlatıldı.","Invalid profile ID.":"Geçersiz profil ID.","Invalid action.":"Geçersiz işlem.",
+}
+P=[
+(r"Test passed: (.*)","Test başarılı: $1"),(r"Error: (.*)","Hata: $1"),(r"(\d+) device mapping\(s\)","$1 cihaz eşlemesi"),
+(r"Invalid profile ID: '(.*)' \(4-32 letters/digits\)\.","Geçersiz profil ID: '$1' (4-32 harf/rakam)."),(r"Profile ID listed twice: (.*)","Profil ID iki kez girilmiş: $1"),
+(r"Profile name is empty \((.*)\)\.","Profil adı boş ($1)."),(r"Invalid profile name: (.*)","Geçersiz profil adı: $1"),(r"Invalid device IP: (.*)","Geçersiz cihaz IP'si: $1"),
+(r"IP address listed twice: (.*)","IP adresi iki kez girilmiş: $1"),(r"No profile selected for device: (.*)","Cihaz için profil seçilmemiş: $1"),
+(r"(\d+) profile\(s\) not responding; their devices use the router DNS","$1 profil yanıt vermiyor; cihazları yönlendiricinin DNS'ini kullanıyor"),
+(r"active \((\d+) profile\(s\), (\d+) device\(s\)\)","aktif ($1 profil, $2 cihaz)"),(r"CA certificate missing: (.*)","CA sertifikası yok: $1"),
+]

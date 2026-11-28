@@ -1,4 +1,5 @@
 <%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"(none)":"(yok)","; consider Cloudflare Access as a second check.":"; ek doğrulama olarak Cloudflare Access'i de düşünün.","A token is saved (not shown). Enter a new one to replace it; leave empty to keep it.":"Kayıtlı bir token var (gösterilmez). Değiştirmek için yenisini girin; boş bırakırsanız korunur.","Address":"Adres","Changes on every start":"Her başlatmada değişir","Cloudflare data centres":"Cloudflare veri merkezleri","Connected":"Bağlı","Connecting":"Bağlanıyor","Connections":"Bağlantılar","Done":"Tamam","Enable tunnel":"Tüneli etkinleştir","Error.":"Hata.","Invalid target address (e.g. http://192.168.50.1:80).":"Geçersiz hedef adres (örn. http://192.168.50.1:80).","Invalid tunnel token.":"Geçersiz tünel token'ı.","Local address published in Quick mode.":"Quick modunda dışarıya açılan yerel adres.","Local target":"Yerel hedef","Memory":"Bellek","Mode":"Mod","No root password is set.":"Root parolası belirlenmemiş.","No token":"Token yok","No token saved yet.":"Henüz token kaydedilmedi.","Off":"Kapalı","Quick (no account, temporary trycloudflare.com address)":"Quick (hesapsız, geçici trycloudflare.com adresi)","Recent warnings and errors":"Son uyarılar ve hatalar","Remote access without opening ports.":"Port açmadan uzaktan erişim.","Request failed.":"İstek başarısız.","Restart":"Yeniden başlat","Restarted.":"Yeniden başlatıldı.","Routes in the Cloudflare dashboard":"Cloudflare panelindeki Routes","Save & Apply":"Kaydet ve Uygula","Saved, but the tunnel does not start while root has no password.":"Kaydedildi, ama root parolası yokken tünel başlamaz.","Saved.":"Kaydedildi.","Saved; starting the tunnel.":"Kaydedildi; tünel başlatılıyor.","Saved; tunnel is off.":"Kaydedildi; tünel kapalı.","Service":"Servis","Session check failed. Reload the page.":"Oturum doğrulanamadı. Sayfayı yenileyin.","Set a password":"Parola belirleyin","Settings":"Ayarlar","Stopped":"Durdu","The saved token is never shown. Enter a new one to replace it; leave empty to keep it.":"Kayıtlı token gösterilmez. Değiştirmek için yenisini girin; boş bırakırsanız korunur.","The tunnel publishes LuCI to the Internet, so it does not start without a password.":"Tünel LuCI'yi internete açtığı için parola olmadan başlamaz.","This kernel has no QUIC support, so the tunnel uses HTTP/2. It needs about 9 MB of RAM (about 20 MB including program pages).":"Bu çekirdekte QUIC olmadığı için tünel HTTP/2 kullanır. Yaklaşık 9 MB RAM kullanır (program sayfalarıyla yaklaşık 20 MB).","Token (your own domain, fixed address)":"Token (kendi alan adınız, sabit adres)","Token mode needs a tunnel token.":"Token modu bir tünel token'ı gerektirir.","Token saved":"Token kayıtlı","Tunnel token":"Tünel token'ı","Unknown action.":"Bilinmeyen işlem.","Waiting":"Bekliyor","address that changes on every start.":"adresi verir.","eyJ... (the install command from the Cloudflare dashboard also works)":"eyJ... (Cloudflare panelindeki kurulum komutu da olur)","mode needs no account and gives a temporary":"modu hesap gerektirmez ve her başlatmada değişen geçici bir","mode uses a tunnel created in the Cloudflare Zero Trust dashboard; add its addresses there (Routes / Public hostname), e.g.":"modu Cloudflare Zero Trust panelinde oluşturulan tüneli kullanır; adreslerini oradan ekleyin (Routes / Public hostname), örn."},patterns:[["Mode: (.*)","Mod: $1"]]}});</script>
 <style>
     .cf-card { background: rgba(128,128,128,.07); border: 1px solid rgba(128,128,128,.22); border-radius: 8px; padding: 14px 16px; }
     .cf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0 20px 0; }
@@ -22,53 +23,53 @@
 
 <h2 name="content">Cloudflare Tunnel</h2>
 <p class="cf-note">
-    Yönlendiriciye port açmadan dışarıdan erişim. <b>Token</b> modunda Cloudflare Zero Trust panelinde oluşturduğunuz tünel
-    kullanılır; adresler (Routes / Public hostname) o panelden eklenir, örn. <code>http://192.168.50.1:80</code>.
-    <b>Quick</b> modunda hesap gerekmez; her başlatmada değişen geçici bir <code>trycloudflare.com</code> adresi verilir.
+    Remote access without opening ports. <b>Token</b> mode uses a tunnel created in the Cloudflare Zero Trust dashboard;
+    add its addresses there (Routes / Public hostname), e.g. <code>http://192.168.50.1:80</code>.
+    <b>Quick</b> mode needs no account and gives a temporary <code>trycloudflare.com</code> address that changes on every start.
 </p>
 
 <div id="cf_pw" class="cf-warn" hidden>
-    <b>Root parolası yok.</b> Tünel LuCI'yi internete açacağı için parola belirlenmeden başlatılmaz.
-    <a href="<%=luci.dispatcher.build_url('admin','system','admin')%>">Parola belirleyin</a>; mümkünse Cloudflare Access ile
-    ek doğrulama da ekleyin.
+    <b>No root password is set.</b> The tunnel publishes LuCI to the Internet, so it does not start without a password.
+    <a href="<%=luci.dispatcher.build_url('admin','system','admin')%>">Set a password</a>; consider Cloudflare Access as a
+    second check.
 </div>
 <div id="cf_toast" class="cf-toast"></div>
 
 <div class="cf-grid">
-    <div class="cf-card"><div class="cf-label">Servis</div><div class="cf-value" id="st_state">-</div><div class="cf-sub" id="st_state_sub">-</div></div>
-    <div class="cf-card"><div class="cf-label">Bağlantılar</div><div class="cf-value" id="st_conn">-</div><div class="cf-sub" id="st_loc">-</div></div>
-    <div class="cf-card"><div class="cf-label">Adres</div><div class="cf-value" id="st_url" style="font-size:14px">-</div><div class="cf-sub" id="st_url_sub">-</div></div>
-    <div class="cf-card"><div class="cf-label">Bellek</div><div class="cf-value" id="st_mem">-</div><div class="cf-sub">cloudflared (RSS)</div></div>
+    <div class="cf-card"><div class="cf-label">Service</div><div class="cf-value" id="st_state">-</div><div class="cf-sub" id="st_state_sub">-</div></div>
+    <div class="cf-card"><div class="cf-label">Connections</div><div class="cf-value" id="st_conn">-</div><div class="cf-sub" id="st_loc">-</div></div>
+    <div class="cf-card"><div class="cf-label">Address</div><div class="cf-value" id="st_url" style="font-size:14px">-</div><div class="cf-sub" id="st_url_sub">-</div></div>
+    <div class="cf-card"><div class="cf-label">Memory</div><div class="cf-value" id="st_mem">-</div><div class="cf-sub">cloudflared (RSS)</div></div>
 </div>
 
 <div class="cf-section cf-form">
-    <h3>Ayarlar</h3>
-    <label><input type="checkbox" id="cf_enabled"> <b>Tüneli etkinleştir</b></label>
-    <label class="cf-l" for="cf_mode">Mod</label>
+    <h3>Settings</h3>
+    <label><input type="checkbox" id="cf_enabled"> <b>Enable tunnel</b></label>
+    <label class="cf-l" for="cf_mode">Mode</label>
     <select id="cf_mode">
-        <option value="token">Token (kendi domaininiz, sabit adres)</option>
-        <option value="quick">Quick (hesapsız, geçici trycloudflare.com adresi)</option>
+        <option value="token">Token (your own domain, fixed address)</option>
+        <option value="quick">Quick (no account, temporary trycloudflare.com address)</option>
     </select>
     <div id="cf_token_box">
-        <label class="cf-l" for="cf_token">Tünel token'ı</label>
-        <input type="password" id="cf_token" autocomplete="off" placeholder="eyJ... (Cloudflare panelindeki kurulum komutunu da yapıştırabilirsiniz)">
-        <p class="cf-note" id="cf_token_note">Kayıtlı token gösterilmez. Değiştirmek için yenisini yazın; boş bırakırsanız mevcut token kalır.</p>
+        <label class="cf-l" for="cf_token">Tunnel token</label>
+        <input type="password" id="cf_token" autocomplete="off" placeholder="eyJ... (the install command from the Cloudflare dashboard also works)">
+        <p class="cf-note" id="cf_token_note">The saved token is never shown. Enter a new one to replace it; leave empty to keep it.</p>
     </div>
     <div id="cf_target_box">
-        <label class="cf-l" for="cf_target">Yerel hedef</label>
+        <label class="cf-l" for="cf_target">Local target</label>
         <input type="text" id="cf_target" placeholder="http://192.168.50.1:80">
-        <p class="cf-note">Quick modunda dışarıya açılacak yerel adres.</p>
+        <p class="cf-note">Local address published in Quick mode.</p>
     </div>
     <div class="cf-row">
-        <button class="cf-btn green" id="btn_save" type="button">Kaydet ve Uygula</button>
-        <button class="cf-btn gray" id="btn_restart" type="button">Yeniden Başlat</button>
+        <button class="cf-btn green" id="btn_save" type="button">Save &amp; Apply</button>
+        <button class="cf-btn gray" id="btn_restart" type="button">Restart</button>
     </div>
-    <p class="cf-note">Bu çekirdekte QUIC çalışmadığı için bağlantı HTTP/2 ile kurulur. Tünel yaklaşık 20-25 MB RAM kullanır.</p>
+    <p class="cf-note">This kernel has no QUIC support, so the tunnel uses HTTP/2. It needs about 9 MB of RAM (about 20 MB including program pages).</p>
 </div>
 
 <div class="cf-section">
-    <h3>Son uyarılar ve hatalar</h3>
-    <pre class="cf-log" id="cf_log">-</pre>
+    <h3>Recent warnings and errors</h3>
+    <pre class="cf-log" id="cf_log" data-i18n-lines>-</pre>
 </div>
 
 <script type="text/javascript">
@@ -96,25 +97,25 @@
     }
     function render(d) {
         var st = el('st_state');
-        if (!d.enabled) { st.textContent = 'Kapalı'; st.style.color = '#7f8c8d'; }
-        else if (!d.password) { st.textContent = 'Bekliyor'; st.style.color = '#e67e22'; }
-        else if (d.running && d.connections > 0) { st.textContent = 'Bağlı'; st.style.color = '#2ecc71'; }
-        else if (d.running || d.supervisor) { st.textContent = 'Bağlanıyor'; st.style.color = '#f39c12'; }
-        else { st.textContent = 'Durdu'; st.style.color = '#e74c3c'; }
-        el('st_state_sub').textContent = 'Mod: ' + (d.mode === 'quick' ? 'Quick' : 'Token');
+        if (!d.enabled) { st.textContent = 'Off'; st.style.color = '#7f8c8d'; }
+        else if (!d.password) { st.textContent = 'Waiting'; st.style.color = '#e67e22'; }
+        else if (d.running && d.connections > 0) { st.textContent = 'Connected'; st.style.color = '#2ecc71'; }
+        else if (d.running || d.supervisor) { st.textContent = 'Connecting'; st.style.color = '#f39c12'; }
+        else { st.textContent = 'Stopped'; st.style.color = '#e74c3c'; }
+        el('st_state_sub').textContent = 'Mode: ' + (d.mode === 'quick' ? 'Quick' : 'Token');
         el('st_conn').textContent = d.running ? String(d.connections) : '-';
-        el('st_loc').textContent = d.locations || 'Cloudflare veri merkezi';
-        el('st_url').textContent = d.mode === 'quick' ? (d.url || '-') : 'Cloudflare panelindeki Routes';
-        el('st_url_sub').textContent = d.mode === 'quick' ? 'Her başlatmada değişir' : (d.token_set ? 'Token kayıtlı' : 'Token yok');
+        el('st_loc').textContent = d.locations || 'Cloudflare data centres';
+        el('st_url').textContent = d.mode === 'quick' ? (d.url || '-') : 'Routes in the Cloudflare dashboard';
+        el('st_url_sub').textContent = d.mode === 'quick' ? 'Changes on every start' : (d.token_set ? 'Token saved' : 'No token');
         el('st_mem').textContent = d.rss_kb ? (Math.round(d.rss_kb / 102.4) / 10 + ' MB') : '-';
         el('cf_pw').hidden = !!d.password;
-        el('cf_log').textContent = (d.errors && d.errors.length) ? d.errors.join('\n') : '(yok)';
+        el('cf_log').textContent = (d.errors && d.errors.length) ? d.errors.join('\n') : '(none)';
         if (!loaded) {
             loaded = true;
             el('cf_enabled').checked = !!d.enabled;
             el('cf_mode').value = d.mode === 'quick' ? 'quick' : 'token';
             el('cf_target').value = d.target || '';
-            el('cf_token_note').textContent = d.token_set ? 'Kayıtlı bir token var (gösterilmez). Değiştirmek için yenisini yazın; boş bırakırsanız mevcut token kalır.' : 'Henüz token kaydedilmedi.';
+            el('cf_token_note').textContent = d.token_set ? 'A token is saved (not shown). Enter a new one to replace it; leave empty to keep it.' : 'No token saved yet.';
             modeView();
         }
     }
@@ -124,12 +125,12 @@
         if (busy) return; busy = true; el('btn_save').disabled = true;
         api({ cmd: 'save', enabled: el('cf_enabled').checked ? '1' : '0', mode: el('cf_mode').value,
               target: el('cf_target').value, tunnel_token: el('cf_token').value })
-            .then(function (j) { toast(j.msg || (j.ok ? 'Kaydedildi.' : 'Hata.'), !j.ok); if (j.ok) { el('cf_token').value = ''; loaded = false; render(j.data); } })
-            .catch(function () { toast('İstek gönderilemedi.', true); })
+            .then(function (j) { toast(j.msg || (j.ok ? 'Saved.' : 'Error.'), !j.ok); if (j.ok) { el('cf_token').value = ''; loaded = false; render(j.data); } })
+            .catch(function () { toast('Request failed.', true); })
             .then(function () { busy = false; el('btn_save').disabled = false; });
     });
     el('btn_restart').addEventListener('click', function () {
-        api({ cmd: 'restart' }).then(function (j) { toast(j.msg || 'Tamam', !j.ok); if (j.ok) render(j.data); });
+        api({ cmd: 'restart' }).then(function (j) { toast(j.msg || 'Done', !j.ok); if (j.ok) render(j.data); });
     });
     load(); setInterval(load, 5000);
 })();
