@@ -19,7 +19,7 @@
     "tools/build-clean-r19-release.py": "610ac9861b0cb7e78a27f99bbedfa28c8c7e8b0a73429615e79c7b3abe7be6c8",
     "tools/publish-clean-r19.py": "3e4421e6a6240d900e89628bfca7a62fbca7ac1776afc66ec4b5df4449cb56e7",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "b83339695af4593610877ff002284c22d7826942f3f7cec3bdbfbfce291943a9"
+    "components/ipv6-integration/manifest.json": "7e88548277716f045d2871ce0a4e7abbd7dd7e1300c958e5c35a8a925e1b321e"
   },
   "documentation_snapshots": {
     "README.md": "77bfb8637f60ceadc9f4a659a68c70f21d572678eb0210e2678520ade4891feb",
