@@ -47,7 +47,7 @@ denetlenebilen kısmı yakalar; geri kalanı bu listeyle elle kontrol edilir.
 2. Firmware güncelleyici yalnız `hg633upgrade.allowed()` yollarını taşır; yolunda
    `firmware`, `upgrade`, `hg633-main-flash`, `hg633-sha256` geçen dosyalar
    **hiçbir güncellemeyle değişmez**.
-3. Firmware en fazla 256 dosya taşır (r17'de 252). Sınıra yaklaşınca dosyaları
+3. Firmware en fazla 256 dosya taşır (r27'de 256: sınırda; yeni dosya eklemeden önce dosyaları birleştirin). Sınıra yaklaşınca dosyaları
    birleştirin.
 4. `factory-files.json` derlemede otomatik üretilir ve hiçbir IPK'ya girmez
    (`tools/build-component-packages.py`); elle eklemeyin.
