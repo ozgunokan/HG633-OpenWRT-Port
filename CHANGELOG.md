@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## 2026-11-28 — clean-52-candidate-20261128-r26
+
+- Yeni isteğe bağlı eklenti `hg633-cloudflared` (Cloudflare Tunnel). Topluluk paketi (cloudflared 2022.11.0) bu cihazda çalışmıyordu: start/stop betikleri bozuktu, `luci.jsonc`/`curl` yoktu. cloudflared 2026.11.2 kaynaktan derlendi: FPU'suz ARMv7 için GOARM=5, 2.6.30 çekirdeği için Go çalışma zamanında `epoll_pwait` -> `epoll_wait`, QUIC (`recvmmsg`) olmadığı için yalnız HTTP/2 (`components/addons/CLOUDFLARED-BUILD.md`).
+- Eklenti root parolası yokken başlamaz, token LuCI'ye geri gönderilmez, ayarları yedeğe girer. Ev cihazında 4 bağlantı, yaklaşık 8.5 MB özel bellek + 11.8 MB program sayfası ölçüldü.
+- `hg633-software-fetch`: yeni eklenti adı ve 16 MiB'e kadar paket; `hg633addons.lua`: eklenti başına boyut sınırı.
+
 ## 2026-11-28 — clean-52-candidate-20261128-r25
 
 - Firewall sayfası: r20'den kalan "Save & apply starts a 120-second trial. Confirm to keep changes…" yazısı güncel davranışa göre değiştirildi.

@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r25 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261128-r25). r25 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r26 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261128-r26). r26 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r26'da değişenler (r25'e göre):**
+
+- System > Software eklentilerine **Cloudflare Tunnel** (hg633-cloudflared) eklendi: port açmadan dışarıdan erişim. Firmware'e girmez; isteyen Software'den kurar. Yaklaşık 12 MB flash ve 9 MB RAM kullanır, bu yüzden genişletilmiş depolama gerekir. Root parolası yokken tünel başlamaz.
+- Paket indirici yeni eklentiyi ve 16 MB'a kadar paketleri kabul ediyor.
 
 **r25'te değişenler (r24'e göre):**
 

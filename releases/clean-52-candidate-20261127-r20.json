@@ -6,7 +6,7 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "0433a1e30233381578de6edbcd18a0af9488bb86ef165f1e53130afeea5fb29a",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "cbd4add4edb5db088006566658559286aaecbddad78c03149541b523db47eff7",
     "main/payload/usr/lib/lua/luci/model/hg633settings.lua": "964d920d69dc267906e0bddecec2fed941d41e1477025f371099d8fe180a06d0",
     "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "38cef2d61f2edd16850a08c3d7253480253f317f7c229beddd1eb34424c31b61",
     "main/payload/usr/sbin/hg633-admin": "27b6ed3b551ae11974ca25df68432a2cda262ffa463eac8903e8eb85fce87517",
