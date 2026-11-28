@@ -9,6 +9,9 @@
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
     "main/payload/usr/lib/lua/luci/controller/hg633theme.lua": "23b40fcd7d9a2a29ce7fb1ab9f3d448ff3929260e6da8ccf9db144f8cb725777",
     "main/payload/usr/lib/lua/luci/model/hg633theme.lua": "62e335318fac9337fec9ccd5daa4c4fd99c2453917efe12a302f705eb62a91c2",
+    "main/payload/usr/lib/lua/luci/view/admin_status/bandwidth.htm": "9797c1e8705000e9aae737a5b29e1fb56830c4e6fded172ead07f38bb70ff14a",
+    "main/payload/usr/lib/lua/luci/view/admin_status/connections.htm": "47535a655eac5994d051db168f67be98e65b5d1b0d489018adb339ad55b05b46",
+    "main/payload/usr/lib/lua/luci/view/admin_status/load.htm": "2894f331f4cb57f19b3f5f15fb80d1aa0f86d93f315b34bb9d8e2265adbe0cad",
     "main/payload/usr/lib/lua/luci/view/hg633/themes.htm": "3aeca759319e51ff1c49677fbc827e1def7330e57a98d13ce53870e6880352d7",
     "main/payload/usr/lib/lua/luci/view/hg633/time.htm": "2e18e19e9a03a149282a12089f6bb03645ad459a7b59f84c26a58bcfeed26d14",
     "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea006c5e2e5518c9d3cead3474e40bf88f3e341253109e5042b640a331a86c25",
@@ -50,8 +53,8 @@
   "verification": {
     "scope": "Clean first-install DATA seed candidate; no device access",
     "files": 996,
-    "bytes": 9844241,
-    "sha256": "271d60af0ade84c1e51b9c6afbf0c6046e13851175461fa53785cb48cf0df037",
+    "bytes": 9844246,
+    "sha256": "3e53fe7b1a207b61b391fe91ae61d10c418a9653d68c408a3d2c4d6251d6361c",
     "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
     "Zapret_SQM_DoH_disabled": true,
     "SNR_auto": true,
@@ -69,7 +72,7 @@
     "hardware_scope": "On the home HG633 #52 (expanded storage, r26): the changed interface files were installed and every menu page was opened in headless Chromium in Turkish and in English (35 pages each, no script, HTTP or Lua errors); untranslated text was collected with ?i18n-collect=1 and added to the dictionary; the NextDNS, Cloudflare Tunnel and Gecikme Haritasi add-on pages were checked in both languages. r26 items as recorded for r26.",
     "kernel_rebuilt": false,
     "contains_personal_credentials_or_RF": false,
-    "core_package_version": "1.1795845645.6396b2c0fe8f",
+    "core_package_version": "1.1795846227.6396b2c0fe8f",
     "fresh_radar_protection_default_enabled": true,
     "ARM_radar_on_off_on_policy_test_passed": true,
     "persistent_radar_option_validation": {
@@ -96,8 +99,8 @@
   },
   "assets": {
     "HG633-clean-DATA-root.tar.gz": {
-      "bytes": 9844241,
-      "sha256": "271d60af0ade84c1e51b9c6afbf0c6046e13851175461fa53785cb48cf0df037"
+      "bytes": 9844246,
+      "sha256": "3e53fe7b1a207b61b391fe91ae61d10c418a9653d68c408a3d2c4d6251d6361c"
     },
     "hg633-main-flash": {
       "bytes": 5456,
@@ -149,15 +152,15 @@
     },
     "BUILD-VERIFICATION.json": {
       "bytes": 2220,
-      "sha256": "0a0e6a1c492bf19f14b99e615d69a4d21efcfe98ff3aa2620e46cb1caed0627e"
+      "sha256": "221e64da0a1aa4bafd05918627d2cf9842ff1bb468dc4c238d78dfc7788c4140"
     },
     "hg633-sha256": {
       "bytes": 2640,
       "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
     },
     "HG633-clean-52-20261128-r27.zip": {
-      "bytes": 33153579,
-      "sha256": "cd6ecf40850c27193256f81881464254e8549b02d080189f1cb85566be862afd"
+      "bytes": 33152548,
+      "sha256": "3d7d5ffaef939a3a41b85d879cc854888a407c75be858c9cc007707f587882dc"
     },
     "SOFTWARE-REBOOT.md": {
       "bytes": 3777,
@@ -185,7 +188,7 @@
     },
     "SHA256SUMS": {
       "bytes": 1860,
-      "sha256": "efc1ddcd09e3ac7b077e0b7d7d6ea5f04db0722617294d3dda6ee17490e3bd37"
+      "sha256": "1cd017f8b0324b36c0331607abe3e5aa2b3457b64bb34b7a943c27d76e0ba9dc"
     }
   }
 }
