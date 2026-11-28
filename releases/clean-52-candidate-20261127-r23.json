@@ -8,9 +8,9 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/admin/status.lua": "8264f91a6c6b6f54141f74e06b832dc0ecee78c4c4edc41c9bf0879d424a3b76",
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
-    "main/payload/usr/lib/lua/luci/view/admin_status/bandwidth.htm": "354f179b6c3f5b1d90530dda40983c8f73ff17acf794f2e83c232914e918c1f2",
-    "main/payload/usr/lib/lua/luci/view/admin_status/connections.htm": "933a9c9c5a0ff53fa2aa554e18888266346d52450ce8ef6dbd4e12037d70b76d",
-    "main/payload/usr/lib/lua/luci/view/admin_status/load.htm": "30445181a2ac726dc0a23d463a402a4a1dfa65cb892b223379dc3f777e9b6212",
+    "main/payload/usr/lib/lua/luci/view/admin_status/bandwidth.htm": "9797c1e8705000e9aae737a5b29e1fb56830c4e6fded172ead07f38bb70ff14a",
+    "main/payload/usr/lib/lua/luci/view/admin_status/connections.htm": "47535a655eac5994d051db168f67be98e65b5d1b0d489018adb339ad55b05b46",
+    "main/payload/usr/lib/lua/luci/view/admin_status/load.htm": "2894f331f4cb57f19b3f5f15fb80d1aa0f86d93f315b34bb9d8e2265adbe0cad",
     "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "38cef2d61f2edd16850a08c3d7253480253f317f7c229beddd1eb34424c31b61",
     "main/logging-dependencies.json": "d263c67c14ed8f02d835d513f3d5829d0e7d7f4f5dafda483dd30d51490152d7",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
