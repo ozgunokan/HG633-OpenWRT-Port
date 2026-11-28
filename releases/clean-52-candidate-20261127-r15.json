@@ -26,7 +26,7 @@
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "170de383685de3afadbc41d989f5821b575083aead40e4d2a3cee11b92e63b8f"
+    "components/ipv6-integration/manifest.json": "bb8de4fdd6deecfd686f1914116632c8b1c56d741a246c7f77899e03cfbfce3d"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",

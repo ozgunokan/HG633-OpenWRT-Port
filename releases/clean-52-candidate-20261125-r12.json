@@ -26,7 +26,7 @@
     "main/wifi-dfs-diagnostics-dependencies.json": "9599996b64a57b3a827f492aae7a3613798d9982940fbb925887c04b82cd1187",
     "tools/build-clean-fixes-release.py": "49126be7193f6392bed994daf8fb7d88f74c9edd2d80c927bdb9dc0f929d7411",
     "tools/publish-clean-fixes.py": "46d58c05b7d44184b39b09e8d1d5024777b69dea285534f121938d38f80578c6",
-    "components/ipv6-integration/manifest.json": "170de383685de3afadbc41d989f5821b575083aead40e4d2a3cee11b92e63b8f",
+    "components/ipv6-integration/manifest.json": "bb8de4fdd6deecfd686f1914116632c8b1c56d741a246c7f77899e03cfbfce3d",
     "tools/publish-fixes-feed.py": "98b4a25ff2a4899de1b932c0511f21b9ea9bbf82d0e1d48ab8d4f212fcf67305"
   },
   "documentation_snapshots": {

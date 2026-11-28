@@ -6,9 +6,11 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
+    "main/payload/usr/lib/lua/luci/controller/admin/status.lua": "789a34a09760e0261e339729a2910efac2b16fc9ab68073d82d19373b3d1138b",
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
     "main/payload/usr/lib/lua/luci/controller/hg633theme.lua": "23b40fcd7d9a2a29ce7fb1ab9f3d448ff3929260e6da8ccf9db144f8cb725777",
     "main/payload/usr/lib/lua/luci/model/hg633theme.lua": "62e335318fac9337fec9ccd5daa4c4fd99c2453917efe12a302f705eb62a91c2",
+    "main/payload/usr/lib/lua/luci/view/hg633/realtime.htm": "cb42f0cf1ee4931c3616ae322f4efc3c13e75cd03e85e932809a93858f961a95",
     "main/payload/usr/lib/lua/luci/view/hg633/themes.htm": "3aeca759319e51ff1c49677fbc827e1def7330e57a98d13ce53870e6880352d7",
     "main/payload/usr/lib/lua/luci/view/hg633/time.htm": "2e18e19e9a03a149282a12089f6bb03645ad459a7b59f84c26a58bcfeed26d14",
     "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea006c5e2e5518c9d3cead3474e40bf88f3e341253109e5042b640a331a86c25",
@@ -17,6 +19,7 @@
     "main/action-layout-dependencies.json": "d511ea39d5096b768042ccda05a7ddfe5baf32128e9b1f6c52d39ab89d091db6",
     "main/dsl-bridge-dependencies.json": "ea0508d5d310fac42d3e8a9ead489bee14f7e6df9c51d503b516289ef85f17d2",
     "main/dsl-wan-dependencies.json": "4b68e1b1ce2315122692edb36a525a0100e54e82337a528ee097c7fd8e1ad6a4",
+    "main/logging-dependencies.json": "445a909e0734d949958a3e951999ba963c7382d254755f18f1e1d434f0990eb2",
     "main/login-layout-dependencies.json": "1999601df372068ebbc6266611f89aefca2fd99418b8158f7d5468a12a22f68e",
     "main/pending-settings-dependencies.json": "8a4692a29d5b422acf5d2ab6873a558a3f71f36f35183ec600b51f5991f239d5",
     "main/themes-dependencies.json": "8c6480b152b8bac7762c328e51156b8fba30607a4a7ebf72379c22683d28a041",
@@ -39,7 +42,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "170de383685de3afadbc41d989f5821b575083aead40e4d2a3cee11b92e63b8f"
+    "components/ipv6-integration/manifest.json": "bb8de4fdd6deecfd686f1914116632c8b1c56d741a246c7f77899e03cfbfce3d"
   },
   "documentation_snapshots": {
     "README.md": "2a0da4951df5eda463ad4aca730f31f87c58949f89c391c827c96fbb8fbc7333",
@@ -49,9 +52,9 @@
   },
   "verification": {
     "scope": "Clean first-install DATA seed candidate; no device access",
-    "files": 996,
-    "bytes": 9844246,
-    "sha256": "3e53fe7b1a207b61b391fe91ae61d10c418a9653d68c408a3d2c4d6251d6361c",
+    "files": 997,
+    "bytes": 9846988,
+    "sha256": "4c25aa773f4605c6f3226b44b065839e6ede2e56e1de35325546226e4b9856f1",
     "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
     "Zapret_SQM_DoH_disabled": true,
     "SNR_auto": true,
@@ -69,7 +72,7 @@
     "hardware_scope": "On the home HG633 #52 (expanded storage, r26): the changed interface files were installed and every menu page was opened in headless Chromium in Turkish and in English (35 pages each, no script, HTTP or Lua errors); untranslated text was collected with ?i18n-collect=1 and added to the dictionary; the NextDNS, Cloudflare Tunnel and Gecikme Haritasi add-on pages were checked in both languages. r26 items as recorded for r26.",
     "kernel_rebuilt": false,
     "contains_personal_credentials_or_RF": false,
-    "core_package_version": "1.1795846227.6396b2c0fe8f",
+    "core_package_version": "1.1795846862.56b3c55a618d",
     "fresh_radar_protection_default_enabled": true,
     "ARM_radar_on_off_on_policy_test_passed": true,
     "persistent_radar_option_validation": {
@@ -96,8 +99,8 @@
   },
   "assets": {
     "HG633-clean-DATA-root.tar.gz": {
-      "bytes": 9844246,
-      "sha256": "3e53fe7b1a207b61b391fe91ae61d10c418a9653d68c408a3d2c4d6251d6361c"
+      "bytes": 9846988,
+      "sha256": "4c25aa773f4605c6f3226b44b065839e6ede2e56e1de35325546226e4b9856f1"
     },
     "hg633-main-flash": {
       "bytes": 5456,
@@ -112,8 +115,8 @@
       "sha256": "21f58a80092b1b00e8f123e4f4dcbd8ffe498a91ded5989b1d44cd98291d001c"
     },
     "HG633-clean-52-from49.bin": {
-      "bytes": 10196549,
-      "sha256": "f60e257d41496ac1f2566def8e5158dd929e39023308061529b647a30873204c"
+      "bytes": 10225909,
+      "sha256": "db1a850bf8ba290b19b3095cc37ca18937964bea064f35b4d7a4f88eeaba2380"
     },
     "tftpd32.ini": {
       "bytes": 564,
@@ -124,8 +127,8 @@
       "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
     },
     "HG633-clean-52-from52.bin": {
-      "bytes": 10196548,
-      "sha256": "122dccdfe73957a507ed720bea7cd1660c1d4f5b1680d014c3b0fe2f1294d906"
+      "bytes": 10225908,
+      "sha256": "6a02a8edb3ccdd8dcece06a80ccd05572914f9abf9d8538362f047e0ea514360"
     },
     "initialize_data": {
       "bytes": 2432,
@@ -149,15 +152,15 @@
     },
     "BUILD-VERIFICATION.json": {
       "bytes": 2220,
-      "sha256": "221e64da0a1aa4bafd05918627d2cf9842ff1bb468dc4c238d78dfc7788c4140"
+      "sha256": "274b6de66f98c5ca98eae3f3902e450c0e0e4b5f8265d7d4e58f2727001ea4f6"
     },
     "hg633-sha256": {
       "bytes": 2640,
       "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
     },
     "HG633-clean-52-20261128-r27.zip": {
-      "bytes": 33152548,
-      "sha256": "3d7d5ffaef939a3a41b85d879cc854888a407c75be858c9cc007707f587882dc"
+      "bytes": 33170318,
+      "sha256": "aabc9f5e782ea3f64f1132838ee413bd2909e5c9dff5ed19f26ad819193b8e48"
     },
     "SOFTWARE-REBOOT.md": {
       "bytes": 3777,
@@ -185,7 +188,7 @@
     },
     "SHA256SUMS": {
       "bytes": 1860,
-      "sha256": "1cd017f8b0324b36c0331607abe3e5aa2b3457b64bb34b7a943c27d76e0ba9dc"
+      "sha256": "23c2a06f5065f4c03d9b6621a64c99a71bd22ec98ceba19f03dc2da9952345cd"
     }
   }
 }
