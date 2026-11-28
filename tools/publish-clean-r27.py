@@ -7,7 +7,7 @@ def publish(repo,assets,manifest):
     source=path.read_text().replace('clean-52-candidate-20261104','clean-52-candidate-20261128-r27')
     start=source.index('        body=(')
     end=source.index('        release=request',start)
-    body="        body=('Clean #52 r27 maintenance candidate. Turkish interface: choose English or Turkce under System > System > Language & Theme; pages and add-ons follow the setting. Includes all r26 changes. Installation: README.md / docs/MANUAL-INSTALL-52.md. Source commit: '+head)\n"
+    body="        body=('Clean #52 r27 maintenance candidate. Turkish interface: choose English or Turkce under System > System > Language & Theme; pages and add-ons follow the setting. DSL: Interfaces > Restart resynchronizes the line, and switching between DSL bridge and PPPoE resynchronizes it too (PPPoE no longer needs a reboot after bridge mode). Includes all r26 changes. Installation: README.md / docs/MANUAL-INSTALL-52.md. Source commit: '+head)\n"
     source=source[:start]+body+source[end:]
     namespace={'__name__':'hg633_software_publish','__file__':str(path)}
     exec(compile(source,str(path),'exec'),namespace)

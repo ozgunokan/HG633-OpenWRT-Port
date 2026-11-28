@@ -105,6 +105,15 @@ function prepare(c,alive)
  end)
  fs.rmdir(root..'/lock');assert(ok,result);return result
 end
+-- Drop DSL sync; prepare() enables the line again and the PPP client waits
+-- for ShowTime. A resync makes the DSLAM/BNG forget the previous user of
+-- the line (the downstream router's PPPoE session and MAC in bridge mode),
+-- which otherwise blocks the router's own PPPoE until those time out.
+function line_reset()
+ local s=state();if not s or not own(s) then return false end
+ tri('dsl-line disable');nx.nanosleep(3,0)
+ return true
+end
 function ready(c)
  local s=state();return s and s.stage=='ready' and s.lower==lower(c) and own(s) or false
 end

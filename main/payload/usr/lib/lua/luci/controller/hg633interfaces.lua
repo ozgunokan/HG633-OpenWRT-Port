@@ -109,7 +109,8 @@ function wan_action()
  if action=="stop" then c.enabled="0" elseif action=="enable" then c.enabled="1" end
  local ok,err=pcall(function()
   local valid,why=wan.validate(c);assert(valid,why)
-  wan.program(c)
+  -- Restart also resynchronizes a DSL line.
+  wan.program(c,{retrain=action=="restart"})
   if c.enabled~=old.enabled then fs.mkdir(wan.configdir,700);wan.write(wan.configdir.."/network",c);assert(sys.call("sync")==0) end
  end)
  if not ok and action~="restart" then pcall(wan.program,old) end

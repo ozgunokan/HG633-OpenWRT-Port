@@ -3,7 +3,7 @@
   "files": {
     "usr/lib/lua/luci/model/hg633wan6.lua": "f7f2396611befe4404049fb565dcddb54028105ba9158c5704c776d0b9c0ff62",
     "usr/lib/lua/luci/controller/hg633wan6.lua": "28787b1e8891b8657ead8cd99ef7d71bf56dd9f96666319efebb2d0d9847f300",
-    "usr/lib/lua/luci/controller/hg633interfaces.lua": "992aa438b366cdebe1d1465487acbb4c5a0840350375d5f1036344c68b9919e0",
+    "usr/lib/lua/luci/controller/hg633interfaces.lua": "b28e20f86a3037780a2ec45cb8bb0a9628b8e6609981932aacf65262e1018b4f",
     "usr/lib/lua/luci/view/hg633/interfaces.htm": "797ea339195ea15410705d4a06085474b2074be9d4e4486a3eacb79a3cdd945a",
     "usr/lib/lua/luci/view/hg633/wan6-settings.htm": "92af2b51d541feb2d5f7216208d4dd26c5b30233b7e134448a0b9bddd5fab4d6",
     "usr/lib/lua/luci/model/hg633doh.lua": "9a7c942a110047a79259478e88fe71a6c8f650002eba07b998f602c449a59b86",

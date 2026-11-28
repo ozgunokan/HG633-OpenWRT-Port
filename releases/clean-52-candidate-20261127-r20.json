@@ -17,19 +17,19 @@
     "main/payload/usr/sbin/hg633-wifi-apply": "61f4359d35b073aca530b2a957aa057aed1edac978f599fa1476923bc9bf2302",
     "main/payload/www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
     "main/action-layout-dependencies.json": "d511ea39d5096b768042ccda05a7ddfe5baf32128e9b1f6c52d39ab89d091db6",
-    "main/dsl-bridge-dependencies.json": "ea0508d5d310fac42d3e8a9ead489bee14f7e6df9c51d503b516289ef85f17d2",
-    "main/dsl-wan-dependencies.json": "4b68e1b1ce2315122692edb36a525a0100e54e82337a528ee097c7fd8e1ad6a4",
+    "main/dsl-bridge-dependencies.json": "b755999c5420f456df2a0e0494b39764ed4fb98ad1039536660568c3a38ad666",
+    "main/dsl-wan-dependencies.json": "a110b68d7031fe7cc8a5aaabf9db0344eacbbf78dae9f0ec41ef3ea77b4cfd96",
     "main/pending-settings-dependencies.json": "8a4692a29d5b422acf5d2ab6873a558a3f71f36f35183ec600b51f5991f239d5",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "main/themes-dependencies.json": "8c6480b152b8bac7762c328e51156b8fba30607a4a7ebf72379c22683d28a041",
-    "main/wan6-dependencies.json": "105916968b9065f7e171b9caea258d157c61b57e9eb760d6e03d6d5790c78273",
+    "main/wan6-dependencies.json": "2ea340df4a6c2c94f5519c354ad48a14cbee3726438cd753c549a2022c8ea06c",
     "main/wifi-dfs-diagnostics-dependencies.json": "9599996b64a57b3a827f492aae7a3613798d9982940fbb925887c04b82cd1187",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r20-release.py": "ea3fdb7ebf395a01c9d4f97aa5e36568be44da3725ef72d4b9cbf6e7caec785d",
     "tools/publish-clean-r20.py": "3783fb675663233ec6001946f555bcc9d6e1a6e661d4dfbc7ae0f37f05197a37",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "bb8de4fdd6deecfd686f1914116632c8b1c56d741a246c7f77899e03cfbfce3d"
+    "components/ipv6-integration/manifest.json": "5fdb792eca282d754e968298974c768f76b60fb4a001cfa5234ee3e76a4ed738"
   },
   "documentation_snapshots": {
     "README.md": "0776d8b54e8ff79af5aa148747f8a74db53aad0a58abdf301bc599affeec2b6e",

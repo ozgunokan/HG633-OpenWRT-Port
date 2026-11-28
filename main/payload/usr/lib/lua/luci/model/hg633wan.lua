@@ -217,9 +217,13 @@ function ppp_event(action)
  lan.atomic("/tmp/hg633-routing/wan.lease","ip="..ip.."\nsubnet=255.255.255.255\ngateway="..peer.."\ndns="..table.concat(dns," ").."\nlease=0\n")
  lan.atomic("/tmp/hg633-routing/wan-up-since",tostring(uptime()));lan.atomic("/tmp/hg633-routing/wan.state","CONNECTED\n");firewall_sync();print("HG633_PPPOE_CONNECTED")
 end
-function program(c)
+-- opts.retrain: resynchronize the DSL line (Interfaces > Restart). Switching
+-- between DSL bridge and PPPoE always resynchronizes.
+function program(c,opts)
  require('luci.model.hg633offload').before_change('WAN settings changed')
  assert(validate(c))
+ local prev=fs.access(active.."/network") and read(active) or nil
+ local retrain=c.uplink=="dsl" and c.enabled=="1" and ((opts and opts.retrain) or (prev and prev.uplink=="dsl" and prev.enabled=="1" and (prev.protocol=="bridge")~=(c.protocol=="bridge"))) or false
  assert(lan.recovery_ready(),"Recovery address is unavailable")
  if c.uplink~="dsl" then lan1_detach() end
  -- Load and validate capabilities before disturbing the current protocol.
@@ -244,6 +248,7 @@ function program(c)
   run("lua /usr/sbin/hg633-wan-apply --dsl-watch "..id.." >/tmp/hg633-dsl-wan-watch.log 2>&1 </dev/null &")
   return
  end
+ if retrain then require("luci.model.hg633dslwan").line_reset() end
  local lower=link.configure(c);link.capture(c.uplink~="dsl" and c.enabled=="1" and c.protocol=="pppoe")
  fs.unlink("/tmp/hg633-routing/wan.lease");fs.unlink("/tmp/hg633-routing/wan-up-since")
  write(active.."/network",c);resolver(dnslist(c.dns))

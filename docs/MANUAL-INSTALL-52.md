@@ -6,6 +6,7 @@
 
 - Türkçe arayüz: System > System > Language & Theme bölümünden **English / Türkçe** seçilebilir (varsayılan English). Eklentiler de bu ayarı izler.
 - NextDNS ve Cloudflare Tunnel eklentileri İngilizce yazıldı ve Türkçe sözlükle gelir; Gecikme Haritası Türkçe yazılıdır ve İngilizce sözlükle gelir.
+- DSL: Network > Interfaces > Restart artık DSL hattını yeniden senkronlar; DSL bridge ile PPPoE arasında geçişte de hat yeniden senkronlanır (önceden bridge'den PPPoE'ye geçince internet için yeniden başlatma gerekiyordu).
 
 **r26'da değişenler (r25'e göre):**
 

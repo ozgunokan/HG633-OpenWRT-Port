@@ -8,8 +8,11 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/admin/status.lua": "789a34a09760e0261e339729a2910efac2b16fc9ab68073d82d19373b3d1138b",
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
+    "main/payload/usr/lib/lua/luci/controller/hg633interfaces.lua": "b28e20f86a3037780a2ec45cb8bb0a9628b8e6609981932aacf65262e1018b4f",
     "main/payload/usr/lib/lua/luci/controller/hg633theme.lua": "23b40fcd7d9a2a29ce7fb1ab9f3d448ff3929260e6da8ccf9db144f8cb725777",
+    "main/payload/usr/lib/lua/luci/model/hg633dslwan.lua": "679859b1239d3aa325227c2068dbc7d00349e913b5753a866eda550f109af39f",
     "main/payload/usr/lib/lua/luci/model/hg633theme.lua": "62e335318fac9337fec9ccd5daa4c4fd99c2453917efe12a302f705eb62a91c2",
+    "main/payload/usr/lib/lua/luci/model/hg633wan.lua": "fd6585107a5c09ab3afe639dcc8ab71582cb5a3439989cbfb0532d6c89b29379",
     "main/payload/usr/lib/lua/luci/view/hg633/realtime.htm": "cb42f0cf1ee4931c3616ae322f4efc3c13e75cd03e85e932809a93858f961a95",
     "main/payload/usr/lib/lua/luci/view/hg633/themes.htm": "3aeca759319e51ff1c49677fbc827e1def7330e57a98d13ce53870e6880352d7",
     "main/payload/usr/lib/lua/luci/view/hg633/time.htm": "2e18e19e9a03a149282a12089f6bb03645ad459a7b59f84c26a58bcfeed26d14",
@@ -17,18 +20,18 @@
     "main/payload/www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
     "main/payload/www/luci-static/hg633-modern/i18n-tr.js": "258100b7bca5d5d7e3f6e99e965202da6a5cf0499334ca9cc82b5c67d72d781e",
     "main/action-layout-dependencies.json": "d511ea39d5096b768042ccda05a7ddfe5baf32128e9b1f6c52d39ab89d091db6",
-    "main/dsl-bridge-dependencies.json": "ea0508d5d310fac42d3e8a9ead489bee14f7e6df9c51d503b516289ef85f17d2",
-    "main/dsl-wan-dependencies.json": "4b68e1b1ce2315122692edb36a525a0100e54e82337a528ee097c7fd8e1ad6a4",
+    "main/dsl-bridge-dependencies.json": "b755999c5420f456df2a0e0494b39764ed4fb98ad1039536660568c3a38ad666",
+    "main/dsl-wan-dependencies.json": "a110b68d7031fe7cc8a5aaabf9db0344eacbbf78dae9f0ec41ef3ea77b4cfd96",
     "main/logging-dependencies.json": "445a909e0734d949958a3e951999ba963c7382d254755f18f1e1d434f0990eb2",
     "main/login-layout-dependencies.json": "1999601df372068ebbc6266611f89aefca2fd99418b8158f7d5468a12a22f68e",
     "main/pending-settings-dependencies.json": "8a4692a29d5b422acf5d2ab6873a558a3f71f36f35183ec600b51f5991f239d5",
     "main/themes-dependencies.json": "8c6480b152b8bac7762c328e51156b8fba30607a4a7ebf72379c22683d28a041",
-    "main/wan6-dependencies.json": "105916968b9065f7e171b9caea258d157c61b57e9eb760d6e03d6d5790c78273",
+    "main/wan6-dependencies.json": "2ea340df4a6c2c94f5519c354ad48a14cbee3726438cd753c549a2022c8ea06c",
     "main/wifi-dfs-diagnostics-dependencies.json": "9599996b64a57b3a827f492aae7a3613798d9982940fbb925887c04b82cd1187",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
     "tools/build-clean-r27-release.py": "c62dc5b162b596895e4dfd92fd1f3498b58e61a3f935f837ffc585d612894264",
-    "tools/publish-clean-r27.py": "47c99c3abc3d04cd0129dc1c0361731d41aae1eb71562367453c5d49ed98f62b",
+    "tools/publish-clean-r27.py": "d3ac56ddf9c91cad96de063ac8d5986317786519dc46f2b82fb906310eeeaf5e",
     "tools/i18n/gen.py": "e2e543ea2cc717edb8c67bbdfea0a36c91870186190853138fc34144739f0940",
     "tools/i18n/tr_core1.py": "3f829e009d0a5a32fe208b9374ecd28c34902eae180a068f792861a77b172b8f",
     "tools/i18n/tr_core2.py": "60443b0be0b18133e31473b524e2280f3a4c82470560927755b426703fa9533a",
@@ -42,19 +45,19 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "bb8de4fdd6deecfd686f1914116632c8b1c56d741a246c7f77899e03cfbfce3d"
+    "components/ipv6-integration/manifest.json": "5fdb792eca282d754e968298974c768f76b60fb4a001cfa5234ee3e76a4ed738"
   },
   "documentation_snapshots": {
     "README.md": "2a0da4951df5eda463ad4aca730f31f87c58949f89c391c827c96fbb8fbc7333",
     "docs/INSTALL.md": "f710e13b98af4c18441cbff2849c3959e7958ef5fcc049f18e95d50987ba7f9e",
-    "docs/MANUAL-INSTALL-52.md": "99e8aa574d4ff915e5b32f3170939812719fc297d6b5df029eef4bc8c47887c6",
+    "docs/MANUAL-INSTALL-52.md": "c14ec9121f13785ef723905ce8cc92a214a7988199376e4deda24281649de96c",
     "docs/WIFI.md": "21f58a80092b1b00e8f123e4f4dcbd8ffe498a91ded5989b1d44cd98291d001c"
   },
   "verification": {
     "scope": "Clean first-install DATA seed candidate; no device access",
     "files": 997,
-    "bytes": 9846988,
-    "sha256": "4c25aa773f4605c6f3226b44b065839e6ede2e56e1de35325546226e4b9856f1",
+    "bytes": 9847224,
+    "sha256": "e6662e9d0eaa2f32b688a70da15bd50e5892625d447eb7a1f96ec68bb06bff30",
     "WAN_PPPoE_VLAN_credentials_empty_WAN_disabled": true,
     "Zapret_SQM_DoH_disabled": true,
     "SNR_auto": true,
@@ -72,7 +75,7 @@
     "hardware_scope": "On the home HG633 #52 (expanded storage, r26): the changed interface files were installed and every menu page was opened in headless Chromium in Turkish and in English (35 pages each, no script, HTTP or Lua errors); untranslated text was collected with ?i18n-collect=1 and added to the dictionary; the NextDNS, Cloudflare Tunnel and Gecikme Haritasi add-on pages were checked in both languages. r26 items as recorded for r26.",
     "kernel_rebuilt": false,
     "contains_personal_credentials_or_RF": false,
-    "core_package_version": "1.1795846862.56b3c55a618d",
+    "core_package_version": "1.1795852569.56b3c55a618d",
     "fresh_radar_protection_default_enabled": true,
     "ARM_radar_on_off_on_policy_test_passed": true,
     "persistent_radar_option_validation": {
@@ -99,8 +102,8 @@
   },
   "assets": {
     "HG633-clean-DATA-root.tar.gz": {
-      "bytes": 9846988,
-      "sha256": "4c25aa773f4605c6f3226b44b065839e6ede2e56e1de35325546226e4b9856f1"
+      "bytes": 9847224,
+      "sha256": "e6662e9d0eaa2f32b688a70da15bd50e5892625d447eb7a1f96ec68bb06bff30"
     },
     "hg633-main-flash": {
       "bytes": 5456,
@@ -115,8 +118,8 @@
       "sha256": "21f58a80092b1b00e8f123e4f4dcbd8ffe498a91ded5989b1d44cd98291d001c"
     },
     "HG633-clean-52-from49.bin": {
-      "bytes": 10225909,
-      "sha256": "db1a850bf8ba290b19b3095cc37ca18937964bea064f35b4d7a4f88eeaba2380"
+      "bytes": 10226893,
+      "sha256": "334a6f556ec4f187dd8832bd9d95a789413e7e6b58e486540d2bd69942478994"
     },
     "tftpd32.ini": {
       "bytes": 564,
@@ -127,8 +130,8 @@
       "sha256": "0cc23ae41d41436d040b8b5cc9a027683a39bd0da087cd96fee10355a4dae73f"
     },
     "HG633-clean-52-from52.bin": {
-      "bytes": 10225908,
-      "sha256": "6a02a8edb3ccdd8dcece06a80ccd05572914f9abf9d8538362f047e0ea514360"
+      "bytes": 10226892,
+      "sha256": "d59a3baae823cdb41a265b401baa260a82076f40d7af55cb7ca3da745311e8d2"
     },
     "initialize_data": {
       "bytes": 2432,
@@ -147,20 +150,20 @@
       "sha256": "43a8a79001510fa969ae31521aef550ff4c9c7771e903792b60a499ecf48b388"
     },
     "README.md": {
-      "bytes": 25418,
-      "sha256": "99e8aa574d4ff915e5b32f3170939812719fc297d6b5df029eef4bc8c47887c6"
+      "bytes": 25653,
+      "sha256": "c14ec9121f13785ef723905ce8cc92a214a7988199376e4deda24281649de96c"
     },
     "BUILD-VERIFICATION.json": {
       "bytes": 2220,
-      "sha256": "274b6de66f98c5ca98eae3f3902e450c0e0e4b5f8265d7d4e58f2727001ea4f6"
+      "sha256": "b1ae0688718919b7f25063a9ef41092f016f81f7d4e8db8232c4e2e2bc1dc473"
     },
     "hg633-sha256": {
       "bytes": 2640,
       "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
     },
     "HG633-clean-52-20261128-r27.zip": {
-      "bytes": 33170318,
-      "sha256": "aabc9f5e782ea3f64f1132838ee413bd2909e5c9dff5ed19f26ad819193b8e48"
+      "bytes": 33167712,
+      "sha256": "b0bfcb302b499e05b07403e1cd1ef1a5d8f47ed05f691b6b801667fee6cd570b"
     },
     "SOFTWARE-REBOOT.md": {
       "bytes": 3777,
@@ -188,7 +191,7 @@
     },
     "SHA256SUMS": {
       "bytes": 1860,
-      "sha256": "23c2a06f5065f4c03d9b6621a64c99a71bd22ec98ceba19f03dc2da9952345cd"
+      "sha256": "5c002fb6a86b46f80043b03f5b985c4a12144145a49b646f72e31f3d6d43bcc8"
     }
   }
 }
