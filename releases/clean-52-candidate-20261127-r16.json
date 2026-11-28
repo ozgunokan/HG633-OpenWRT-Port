@@ -9,7 +9,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "a21aa3634648b66cbe274985ce08efab36d27a2f29a4a747c61e25a929e28203",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "6c1a585622af541dcb06b0a33a03e7234dbe8efbcaa710f386664a02aaeb8210",
     "main/payload/usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
-    "main/logging-dependencies.json": "d263c67c14ed8f02d835d513f3d5829d0e7d7f4f5dafda483dd30d51490152d7",
+    "main/logging-dependencies.json": "445a909e0734d949958a3e951999ba963c7382d254755f18f1e1d434f0990eb2",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",

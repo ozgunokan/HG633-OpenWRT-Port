@@ -26,14 +26,14 @@ function index()
 
 	entry({"admin", "status", "realtime"}, alias("admin", "status", "realtime", "load"), _("Realtime Graphs"), 7)
 
-	entry({"admin", "status", "realtime", "load"}, template("admin_status/load"), _("Load"), 1).leaf = true
+	entry({"admin", "status", "realtime", "load"}, call("action_realtime_load"), _("Load"), 1).leaf = true
 	entry({"admin", "status", "realtime", "load_status"}, call("action_load")).leaf = true
 
-	entry({"admin", "status", "realtime", "bandwidth"}, template("admin_status/bandwidth"), _("Traffic"), 2).leaf = true
+	entry({"admin", "status", "realtime", "bandwidth"}, call("action_realtime_bandwidth"), _("Traffic"), 2).leaf = true
 	entry({"admin", "status", "realtime", "bandwidth_status"}, call("action_bandwidth")).leaf = true
 
 
-	entry({"admin", "status", "realtime", "connections"}, template("admin_status/connections"), _("Connections"), 4).leaf = true
+	entry({"admin", "status", "realtime", "connections"}, call("action_realtime_connections"), _("Connections"), 4).leaf = true
 	entry({"admin", "status", "realtime", "connections_status"}, call("action_connections")).leaf = true
 end
 
@@ -139,3 +139,13 @@ function action_connections()
 
 	luci.http.write(" }")
 end
+
+-- Realtime pages render hg633/realtime.htm (updatable path, one file for the
+-- three graphs) with the same scope as a template() target.
+local function realtime(mode)
+	local tpl = require "luci.template"
+	tpl.render("hg633/realtime", setmetatable({hg633_realtime = mode}, {__index = require "luci.dispatcher"}))
+end
+function action_realtime_load() realtime("load") end
+function action_realtime_bandwidth() realtime("bandwidth") end
+function action_realtime_connections() realtime("connections") end
