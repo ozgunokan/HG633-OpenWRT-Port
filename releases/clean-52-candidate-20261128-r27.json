@@ -50,7 +50,7 @@
   "documentation_snapshots": {
     "README.md": "2a0da4951df5eda463ad4aca730f31f87c58949f89c391c827c96fbb8fbc7333",
     "docs/INSTALL.md": "f710e13b98af4c18441cbff2849c3959e7958ef5fcc049f18e95d50987ba7f9e",
-    "docs/MANUAL-INSTALL-52.md": "c14ec9121f13785ef723905ce8cc92a214a7988199376e4deda24281649de96c",
+    "docs/MANUAL-INSTALL-52.md": "71a61556f3977c204f22505e1574e207e4e9b69a1813d7c1b534365d5fa04843",
     "docs/WIFI.md": "21f58a80092b1b00e8f123e4f4dcbd8ffe498a91ded5989b1d44cd98291d001c"
   },
   "verification": {
@@ -150,8 +150,8 @@
       "sha256": "43a8a79001510fa969ae31521aef550ff4c9c7771e903792b60a499ecf48b388"
     },
     "README.md": {
-      "bytes": 25653,
-      "sha256": "c14ec9121f13785ef723905ce8cc92a214a7988199376e4deda24281649de96c"
+      "bytes": 25808,
+      "sha256": "71a61556f3977c204f22505e1574e207e4e9b69a1813d7c1b534365d5fa04843"
     },
     "BUILD-VERIFICATION.json": {
       "bytes": 2220,
@@ -162,8 +162,8 @@
       "sha256": "8ce6190c8f351b05fb6143b66a0d7b69b1ce6a730f31d34fefdafe5f1981e491"
     },
     "HG633-clean-52-20261128-r27.zip": {
-      "bytes": 33167712,
-      "sha256": "b0bfcb302b499e05b07403e1cd1ef1a5d8f47ed05f691b6b801667fee6cd570b"
+      "bytes": 33167768,
+      "sha256": "ec99bd0a9981834b328878559aa74845e052d12d7a6bae0d9cdfbfb7a11d2c0e"
     },
     "SOFTWARE-REBOOT.md": {
       "bytes": 3777,
@@ -191,7 +191,7 @@
     },
     "SHA256SUMS": {
       "bytes": 1860,
-      "sha256": "5c002fb6a86b46f80043b03f5b985c4a12144145a49b646f72e31f3d6d43bcc8"
+      "sha256": "a32efce3bd9d53dda886c7aba267a1fd62ac38b6ca7e2913f40a8096bfdd6d9d"
     }
   }
 }
