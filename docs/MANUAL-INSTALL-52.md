@@ -110,7 +110,7 @@ Manuel kurulum klasöründe şu dosyalar bulunmalıdır:
 
 | Dosya | Kullanımı |
 | --- | --- |
-| `HG633-clean-52.uImage` | UART/TFTP ile RAM açılışı — 3.683.268 bayt |
+| `HG633-clean-52.uImage` | UART/TFTP ile RAM açılışı — 3.690.012 bayt (r24 ve sonrası) |
 | `HG633-clean-DATA-root.tar.gz` | Temiz DATA sistem dosyaları |
 | `HG633-clean-MAIN-boot.bin` | MAIN'e yazılan JFFS2 boot dosyası — 4.194.304 bayt |
 | `HG633-clean-MAIN-tag.bin` | MAIN boot metadata/tag dosyası — 131.072 bayt |
@@ -168,10 +168,10 @@ tftp 0xc3000000 HG633-clean-52.uImage
 Tam aktarım sonucu şu olmalıdır:
 
 ```text
-bytes transferred=3683268 file size =3683268
+bytes transferred=3690012 file size =3690012
 ```
 
-512 bayt veya başka boyut geldiyse `bootm` çalıştırmayın; TFTP dosyasını, klasörünü ve sunucu sürümünü düzeltin.
+İki sayı da indirdiğiniz `HG633-clean-52.uImage` dosyasının boyutuyla aynı olmalıdır (Windows: sağ tık > Özellikler > Boyut). 512 bayt veya başka boyut geldiyse `bootm` çalıştırmayın; TFTP dosyasını, klasörünü ve sunucu sürümünü düzeltin.
 
 ```text
 bootm 0xc3000000
