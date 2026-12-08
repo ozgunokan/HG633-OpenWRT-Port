@@ -10,13 +10,21 @@ local function source()
 end
 local function capture(kind)
  -- Fixed commands and bounded results; no browser input reaches a shell command.
- local command=kind=='kernel' and '/bin/busybox dmesg' or '/bin/busybox logread'
- local text=sys.exec(command..' 2>&1 | /bin/busybox tail -n 1500')
+ -- klogd copies every kernel message into syslog with a time stamp, and the
+ -- kernel ring buffer has neither time stamps nor much history. Kernel Log
+ -- shows the kernel lines from syslog; System Log shows everything else.
+ local syslog=sys.call('/bin/busybox pidof syslogd >/dev/null 2>&1')==0
+ local command
+ if kind=='kernel' then command=syslog and "/bin/busybox logread | /bin/busybox grep ' kernel: '" or '/bin/busybox dmesg'
+ else command="/bin/busybox logread | /bin/busybox grep -v ' kernel: '" end
+ local text=sys.exec(command..' 2>&1 | /bin/busybox tail -n 1500'):gsub('\r','')
+ -- Vendor drivers put CR in their lines, which syslogd writes as a literal ^M.
+ text=('\n'..text..'\n'):gsub('%^M',''):gsub('\n[^\n]* kernel: *%f[\n]',''):gsub('^\n',''):gsub('\n\n$','\n')
  if #text>196608 then text=text:sub(-196608);text=text:gsub('^[^\n]*\n','',1) end
  -- WAN/DSL changes kept on flash by hg633-leds; the RAM log is lost on reboot.
  local events=kind=='system' and fs.readfile('/etc/hg633/wan-events/log') or ''
  if events~='' then text='=== WAN/DSL events (kept across reboots) ===\n'..events..'=== System log (current boot) ===\n'..text end
- return {source=kind,text=text,updated=os.date('!%Y-%m-%d %H:%M:%S UTC'),syslog_running=sys.call('/bin/busybox pidof syslogd >/dev/null 2>&1')==0}
+ return {source=kind,text=text,updated=os.date('!%Y-%m-%d %H:%M:%S UTC'),syslog_running=syslog}
 end
 function index()
  entry({'admin','hg633_log_data'},call('data')).leaf=true

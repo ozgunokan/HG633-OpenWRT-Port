@@ -1,6 +1,10 @@
 # Değişiklikler
 
-## r28 (derlenmedi, yayınlanmadı)
+## r29 (derlenmedi, yayınlanmadı)
+
+- Kernel Log çekirdek mesajlarını saatleriyle gösteriyor (klogd'nin System Log'a kopyaladığı satırlardan; çekirdek tamponunda zaman damgası yok ve geçmişi kısa). System Log yalnız servis mesajlarını gösteriyor; vendor sürücülerin `^M` karakterleri ve boş satırları temizlendi. syslogd çalışmıyorsa Kernel Log eskisi gibi `dmesg` okur.
+
+## r28 — clean-52-candidate-20261208-r28
 
 - Ayar okumaları: 2011 `uci.so` her cursor okumasında C belleği sızdırıyordu. `hg633lan.uci_all()` dosya değişmedikçe ayrıştırılmış kopyayı veriyor; servislerin belleği sabit kalıyor.
 - WAN ayarları: tek DNS kutusu, "+" düğmesiyle ikinci kutu.
