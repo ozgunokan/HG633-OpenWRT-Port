@@ -1,6 +1,16 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r27 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261128-r27). r27 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r28 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261208-r28). r28 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r28'de değişenler (r27'ye göre):**
+
+- **Çevrimiçi güncelleme:** modem günde bir kez yeni sürüm olup olmadığına bakar. Yeni sürüm varsa Overview'da ve System > Firmware updates sayfasında görünür; **Install update** düğmesi sürümü indirir, imzasını ve SHA-256'sını doğrular, kurar ve modemi yeniden başlatır. Bu özellik r28'den sonraki sürümlerde çalışır; r28'e geçiş bir kez elle yapılır.
+- Arka plan servislerinin bellek kullanımı sabit (ayar okumalarındaki sızıntı giderildi).
+- WAN ayarlarında ikinci DNS sunucusu için "+" düğmesi.
+- NextDNS eklentisi: yanıt vermeyen DNS sunucusu sağlıksız sayılır (eklentiyi Software'den güncelleyin).
+- PPPoE MSS düzeltmesi: veri taşıyan SYN paketleri artık düşürülmüyor, "bad length" log satırları bitti.
+- WAN/DSL bağlantı olayları yeniden başlatmadan sonra da System Log'un başında görünür. DSL bridge modunda Internet LED'i bridge açıkken yanar.
+- Daha sade System ve Kernel logları: sürücülerin açılış mesajları "warn" görünmüyor, açılıştaki geliştirme izi (paket başlıkları) kapalı.
 
 **r27'de değişenler (r26'ya göre):**
 

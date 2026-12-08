@@ -6,11 +6,11 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b55bb0ebe3d3a38af6ab3873ea8e90620eac59c26de1c10e9824562a4eb43093",
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "a21aa3634648b66cbe274985ce08efab36d27a2f29a4a747c61e25a929e28203",
-    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
+    "main/software-dependencies.json": "963b96061a63cc6e4e82a712a452b0dbb9441c2530043546404c509448157187",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
+    "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
     "tools/build-clean-r26-release.py": "c506e5169db5ef0dfd900a3f9e600f8a318398708f0a6637fd71308ac11f23a4",
     "tools/publish-clean-r26.py": "0b33e6bc1f65bdabba540a11b4e046cb6917044eb12dfae21f494899e006ad45",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
@@ -21,7 +21,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5fdb792eca282d754e968298974c768f76b60fb4a001cfa5234ee3e76a4ed738"
+    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
   },
   "documentation_snapshots": {
     "README.md": "1717df6cee9acf26c64e1ffd007eb36a501641a46713dc8e7b07ba47aad99afb",

@@ -1,7 +1,7 @@
 {
   "files": {
     "usr/sbin/hg633-wifi-apply": "61f4359d35b073aca530b2a957aa057aed1edac978f599fa1476923bc9bf2302",
-    "usr/lib/lua/luci/model/hg633wifi.lua": "41311237d53f30d6fe954b29a28976488f753179bc0d6ac782bd232ac01aa2e7",
+    "usr/lib/lua/luci/model/hg633wifi.lua": "0f7622e7ae7e4cfa9ae6d132941c2866232ce124046ecb73f8f2362bb6d1585c",
     "usr/lib/lua/luci/model/hg633settings.lua": "964d920d69dc267906e0bddecec2fed941d41e1477025f371099d8fe180a06d0",
     "usr/lib/lua/luci/controller/hg633wifi.lua": "ba971a813fc610a61a22a8ebe46ae645223ad63bb6665b1633c5574552d3c5e0",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "42d4ca60ade1b36d1188620741fb57bc01af2d05f917d4ba34515e8e56586454",

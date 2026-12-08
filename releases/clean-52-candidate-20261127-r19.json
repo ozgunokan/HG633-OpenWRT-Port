@@ -6,20 +6,20 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b0bc00fa1dd2d28be8f55051957aa43274f83d5dadcb0d3c25e105bbc169d487",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b55bb0ebe3d3a38af6ab3873ea8e90620eac59c26de1c10e9824562a4eb43093",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "6c1a585622af541dcb06b0a33a03e7234dbe8efbcaa710f386664a02aaeb8210",
-    "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "716b617bd59e88a8076aff628645fa06d28065650d604dbb79078006d8f3b6e6",
+    "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "d619cb509c4eea5acb53f0c299330e8afd07bcc4fb5e6b09fdf33c94912a20a2",
     "main/payload/usr/lib/lua/luci/view/admin_system/packages.htm": "5d340ce5d98969236678e2eb4aa15d7b82a1763ae0c5f261706c8bca05231247",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "9f7a895309d480b793fe4e6fd6baeffe5f2601ef31697fc726fbb127ea083774",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "5d1dbdfd8daefd4eebea92f12daef06583655138cef49702c83778ec65fbe4cf",
     "main/payload/usr/sbin/hg633-settings": "a0d89aad5e9c9b88df1947759d09e980d505c984c905da369d63ebff6a32bf65",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "0126d5a17cddce06fe3be89f9d47450fdbe070afc011807a792c5b81a4420ac5",
+    "main/software-dependencies.json": "963b96061a63cc6e4e82a712a452b0dbb9441c2530043546404c509448157187",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "91e7815e56d9b7222d33c1efc3ff0369a9b60bce99276a0120757a5bb173d56b",
+    "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
     "tools/build-clean-r19-release.py": "610ac9861b0cb7e78a27f99bbedfa28c8c7e8b0a73429615e79c7b3abe7be6c8",
     "tools/publish-clean-r19.py": "3e4421e6a6240d900e89628bfca7a62fbca7ac1776afc66ec4b5df4449cb56e7",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5fdb792eca282d754e968298974c768f76b60fb4a001cfa5234ee3e76a4ed738"
+    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
   },
   "documentation_snapshots": {
     "README.md": "77bfb8637f60ceadc9f4a659a68c70f21d572678eb0210e2678520ade4891feb",
