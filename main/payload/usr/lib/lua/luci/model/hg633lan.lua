@@ -112,7 +112,7 @@ function dhcpconf(c)
  local dns=table.concat(dnslist,",")
  local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=lo","bind-interfaces","no-resolv","no-hosts",
  "dhcp-range="..c.start..","..c.stop..","..c.netmask..","..c.lease.."s","dhcp-option=3,"..c.ip,"dhcp-option=6,"..dns,
- "dhcp-leasefile=/tmp/hg633-routing/lan.leases","pid-file=/tmp/hg633-routing/lan-dhcp.pid","log-dhcp"}
+ "dhcp-leasefile=/tmp/hg633-routing/lan.leases","pid-file=/tmp/hg633-routing/lan-dhcp.pid"}
  for line in c.hosts:gmatch("[^\r\n]+") do
   local mac,ip,name=line:match("^%s*([%x:]+)%s+([%d%.]+)%s*([%w_-]*)%s*$")
   if mac then lines[#lines+1]="dhcp-host="..mac:lower()..","..ip..(name~="" and ","..name or "") end

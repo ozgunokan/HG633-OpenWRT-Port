@@ -50,6 +50,36 @@ ctx.mount=function(n,p,t)
  return false
 end
 ctx.unmount=function(p)return sys.call('umount '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
+-- Boot log hygiene, run from network-start.sh before the vendor drivers load.
+-- Vendor modules print without a level and inherit the default message level
+-- 4 (warning): make that 6 (info). Kernel #52 also keeps a development receive
+-- trace (RXTRACE, two static 192-packet budgets) that logs packet headers;
+-- zero the budgets through /dev/kmem, only on that exact build and only while
+-- the read value is a plausible budget (0..192).
+local function quiet_boot_log()
+ local c,m,d=read('/proc/sys/kernel/printk'):match('^(%d+)%s+%d+%s+(%d+)%s+(%d+)')
+ if c then fs.writefile('/proc/sys/kernel/printk',c..' 6 '..m..' '..d..'\n')end
+ if not read('/proc/version'):find('#52 SMP PREEMPT Wed Nov 4 08:15:09 +03 2026',1,true)
+  or sys.call("grep -q '^c01a30c8 t hg633_rx_observe$' /proc/kallsyms")~=0 then return 'printk' end
+ local node='/tmp/hg633-kmem';fs.unlink(node)
+ if sys.call('mknod '..node..' c 1 2')~=0 then return 'printk nokmem' end
+ local out={}
+ -- 4-byte blocks of 0xc034dc28 and 0xc0350080 (this Lua has 32-bit integers).
+ for _,block in ipairs{'806172426','806174752'}do
+  local function get()
+   local f=io.popen('dd if='..node..' bs=4 skip='..block..' count=1 2>/dev/null');local s=f:read('*a');f:close()
+   if #s~=4 then return nil end
+   local b1,b2,b3,b4=s:byte(1,4);if b2~=0 or b3~=0 or b4~=0 then return -1 end;return b1
+  end
+  local v=get()
+  if v and v>0 and v<=192 then
+   sys.call("printf '\\0\\0\\0\\0' | dd of="..node..' bs=4 seek='..block..' count=1 2>/dev/null');v=get()
+  end
+  out[#out+1]=v==0 and 'off' or 'skip='..tostring(v)
+ end
+ fs.unlink(node)
+ return 'printk rxtrace='..table.concat(out,',')
+end
 local function owned_pid()
  local p=read(root..'/watch.pid'):match('^%s*([1-9]%d*)%s*$')
  if p and read('/proc/'..p..'/cmdline'):find('/usr/sbin/hg633-usb\0--watch\0',1,true)then return tonumber(p)end
@@ -58,6 +88,7 @@ local action=arg[1] or '--status'
 if action=='--status'then io.write(read(root..'/state'));os.exit(0)end
 directory(root)
 if action=='--start'then
+ local okq,rq=pcall(quiet_boot_log);print('HG633_BOOT_LOG '..tostring(rq))
  if owned_pid()then print('HG633_USB_ALREADY_RUNNING');os.exit(0)end
  if not fs.mkdir(root..'/start.lock',700)then print('HG633_USB_START_PENDING');os.exit(0)end
  local ok,err=pcall(function()

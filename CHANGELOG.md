@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## r28 (derlenmedi, yayınlanmadı)
+
+- Ayar okumaları: 2011 `uci.so` her cursor okumasında C belleği sızdırıyordu. `hg633lan.uci_all()` dosya değişmedikçe ayrıştırılmış kopyayı veriyor; servislerin belleği sabit kalıyor.
+- WAN ayarları: tek DNS kutusu, "+" düğmesiyle ikinci kutu.
+- NextDNS eklentisi: SERVFAIL, REFUSED ve zaman aşımı sağlıksız sayılıyor.
+- `xt_TCPMSS`: veri taşıyan SYN paketleri "bad length" ile düşürülmüyor (upstream 3.x davranışı).
+- WAN/DSL durum değişiklikleri `/etc/hg633/wan-events/log` dosyasında kalıcı, System Log'un başında gösteriliyor. DSL bridge modunda Internet LED'i senkron + bridge açıkken yanıyor.
+- Log temizliği: vendor sürücüler (Huawei SDK, Realtek, PHY) mesajlarını seviyesiz yazdığı için hepsi `warn` görünüyordu; açılışta varsayılan printk seviyesi 6 (info) yapılıyor. Kernel #52'de kalmış RXTRACE izinin (açılışta 2×192 paket başlığı, IP'ler dahil) bütçe sayaçları sürücüler yüklenmeden `/dev/kmem` ile sıfırlanıyor; yalnız tam #52 derlemesinde ve okunan değer 0..192 iken. Kernel yeniden derlenmiyor. dnsmasq `log-dhcp` kaldırıldı (istemci başına seçenek dökümü).
+
 ## 2026-11-28 — clean-52-candidate-20261128-r27
 
 - Arayüz dili: System > System > Language & Theme altında English / Türkçe (`/etc/hg633/lang-config/lang`, varsayılan English). Sayfalar İngilizce yazılı kalır; `changes.js` içindeki çevirmen görünen metni `i18n-tr.js` sözlüğünden (yaklaşık 1000 metin ve 30 kalıp) çevirir, sonradan eklenen metni, sunucu mesajlarını ve alert/confirm pencerelerini de kapsar. Giriş alanları, loglar ve kod çevrilmez. Sözlük kaynağı `tools/i18n/`.
