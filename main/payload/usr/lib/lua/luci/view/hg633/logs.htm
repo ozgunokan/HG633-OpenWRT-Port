@@ -70,7 +70,10 @@
 'PCI: (enabling|bus\\d)',
 '(ip6?_tables:|IPv4 over IPv4|PPP generic|nf_conntrack(_rtcp)? |Freeing init memory|Mount-cache|Inode-cache|Dentry cache|IP route cache)',
 '(Creating \\d MTD partitions|0x\\w+-0x\\w+ : )',
-'UBI: (?!.*(error|warning|failed))'
+'UBI: (?!.*(error|warning|failed))','Empty flash at','(klogd started|Kernel command line)',
+// HG633 flash helpers, DSL (tri_ctl) driver and bridge start-up; DSL state lines stay visible.
+'HG633 (factory RO|RO|extension|flash-tag)','TRI_IPC','\\s*(recv DFE_STATE_\\w+ intr|IPC ID )','(nlfd_dbg|Init dbgread)',
+'\\w+ mp chip','\\d\\. write \\d','br-\\w+: port \\d+\\(\\S+\\) entering (learning|forwarding|disabled) state','device \\S+ (entered|left) promiscuous mode'
 ].join('|')+')');
 function body(s){var i=s.indexOf(' kernel: ');return i<0?s:s.slice(i+9);}
 function level(s){var m=/^\w{3} +\d+ [\d:]{8} \S+ \w+\.(\w+) /.exec(s);return m?m[1]:'';}
