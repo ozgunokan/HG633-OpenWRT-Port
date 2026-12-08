@@ -27,7 +27,7 @@ function validate(c)
  return true
 end
 function read()
- local c=defaults();local u=require("luci.model.uci").cursor(configdir);local row=u:get_all("sqm","main") or {}
+ local c=defaults();local row=(require("luci.model.hg633lan").uci_all(configdir,"sqm") or {}).main or {}
  for _,k in ipairs(fields) do if row[k]~=nil then c[k]=row[k] end end
  return c
 end

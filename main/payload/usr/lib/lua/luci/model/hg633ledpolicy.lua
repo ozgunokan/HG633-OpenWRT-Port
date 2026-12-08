@@ -8,6 +8,9 @@ function M.ipv4(s)
  return a>0 and a<224 and a~=127 and b<=255 and c<=255 and d<=255 and not(a==169 and b==254)
 end
 function M.internet(s)
+ -- DSL bridge: the downstream router owns the session. Light while the line
+ -- is in sync and the bridge is up.
+ if s.state=='BRIDGED' then return s.enabled==true and s.link==true and s.up==true end
  local connected=s.state=='CONNECTED' or s.state=='BOUND' or s.state=='STATIC'
  return s.enabled==true and connected and s.link==true and s.up==true and M.ipv4(s.ip) and s.ip==s.lease_ip and s.default_route==true or false
 end

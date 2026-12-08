@@ -21,7 +21,7 @@ function providers() return {
 end
 function defaults() return {enabled="0",provider="cloudflare",redirect="1",custom_url="",custom_primary="",custom_secondary="",transport="auto",custom_primary6="",custom_secondary6=""} end
 function read(dir)
- local c=defaults();local s=require("luci.model.uci").cursor(dir or configdir):get_all("doh","main") or {}
+ local c=defaults();local s=(require("luci.model.hg633lan").uci_all(dir or configdir,"doh") or {}).main or {}
  for _,k in ipairs(fields) do if type(s[k])=="string" then c[k]=s[k] end end
  return c
 end

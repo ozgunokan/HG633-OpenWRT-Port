@@ -13,6 +13,9 @@ local function capture(kind)
  local command=kind=='kernel' and '/bin/busybox dmesg' or '/bin/busybox logread'
  local text=sys.exec(command..' 2>&1 | /bin/busybox tail -n 1500')
  if #text>196608 then text=text:sub(-196608);text=text:gsub('^[^\n]*\n','',1) end
+ -- WAN/DSL changes kept on flash by hg633-leds; the RAM log is lost on reboot.
+ local events=kind=='system' and fs.readfile('/etc/hg633/wan-events/log') or ''
+ if events~='' then text='=== WAN/DSL events (kept across reboots) ===\n'..events..'=== System log (current boot) ===\n'..text end
  return {source=kind,text=text,updated=os.date('!%Y-%m-%d %H:%M:%S UTC'),syslog_running=sys.call('/bin/busybox pidof syslogd >/dev/null 2>&1')==0}
 end
 function index()

@@ -115,11 +115,11 @@ function validate(cfg)
  return true
 end
 function read(dir)
- local u=require("luci.model.uci").cursor(dir or configdir)
+ local all=require("luci.model.hg633lan").uci_all(dir or configdir,"wifi") or {}
  local cfg={}
  for _,dev in ipairs({"wl0","wl1"}) do
-  cfg[dev]={}
-  for _,k in ipairs(fields) do cfg[dev][k]=u:get("wifi",dev,k) end
+  cfg[dev]={};local s=type(all[dev])=="table" and all[dev] or {}
+  for _,k in ipairs(fields) do cfg[dev][k]=s[k] end
  end
  local ok,err=validate(cfg);if not ok then return nil,err end
  return cfg

@@ -37,7 +37,7 @@ function systemconfigure(c)
  assert(u:save("system"));assert(u:commit("system"));assert(sys.hostname(c.hostname))
 end
 function read()
- local c=defaults();local u=require("luci.model.uci").cursor(configdir);local s=u:get_all("time","main") or {}
+ local c=defaults();local s=(require("luci.model.hg633lan").uci_all(configdir,"time") or {}).main or {}
  for _,k in ipairs({"enabled","zone","servers"}) do if type(s[k])=="string" then c[k]=s[k] end end
  return c
 end

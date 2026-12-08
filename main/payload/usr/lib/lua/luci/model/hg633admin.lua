@@ -9,7 +9,7 @@ fields={"enabled","interface","port","password_auth","root_login","forwarding","
 local function mkdir(p) if not fs.access(p) then assert(fs.mkdir(p,700)) end end
 function defaults() return {enabled="1",interface="management",port="22",password_auth="1",root_login="1",forwarding="0",keepalive="0",idle="0"} end
 function read(dir)
- local c=defaults();local s=require("luci.model.uci").cursor(dir or configdir):get_all("ssh","main") or {}
+ local c=defaults();local s=(require("luci.model.hg633lan").uci_all(dir or configdir,"ssh") or {}).main or {}
  for _,k in ipairs(fields) do if type(s[k])=="string" then c[k]=s[k] end end
  return c
 end

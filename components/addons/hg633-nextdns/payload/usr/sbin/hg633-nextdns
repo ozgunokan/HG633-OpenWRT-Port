@@ -502,10 +502,13 @@ local function dns_query(ip, port, name, wait)
     return nil, "no A record"
 end
 
--- Any well-formed reply (also NXDOMAIN/blocked) proves the engine works.
+-- Only a real answer proves the engine works: an address (blocked names
+-- answer 0.0.0.0), an empty NOERROR reply or NXDOMAIN. SERVFAIL, REFUSED and
+-- timeouts mean the engine cannot resolve, so its devices fall back to the
+-- router DNS until it recovers.
 probe = function(ip, port)
     local a, e = dns_query(ip, port, "example.com", 50)
-    return a ~= nil or (type(e) == "string" and e:find("DNS error code", 1, true) ~= nil)
+    return a ~= nil or e == "no A record" or e == "DNS error code: 3"
 end
 
 -- ----------------------------------- main -----------------------------------

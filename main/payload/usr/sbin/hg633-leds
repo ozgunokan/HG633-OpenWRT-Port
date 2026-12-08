@@ -21,6 +21,30 @@ local function read(path) return fs.readfile(path) or '' end
 local function atomic(path,text)
  local f=assert(nx.open(path..'.new','w',600));assert(f:writeall(text));f:close();assert(fs.rename(path..'.new',path))
 end
+-- Persistent WAN/DSL event log (survives reboot; shown on top of System Log).
+-- Only state changes are written, so flash writes stay rare.
+local EVENTS='/etc/hg633/wan-events'
+local track_state={}
+local function event(text)
+ local up=read('/proc/uptime'):match('^(%d+)') or '?'
+ local old=read(EVENTS..'/log')
+ if #old>16384 then old=old:sub(-8192):gsub('^[^\n]*\n','',1) end
+ if not fs.access(EVENTS) then fs.mkdir(EVENTS,700) end
+ atomic(EVENTS..'/log',old..os.date('%Y-%m-%d %H:%M:%S')..' up='..up..'s '..text..'\n')
+end
+local function track(c)
+ local wan=read('/tmp/hg633-routing/wan.state'):gsub('%s','');if wan=='' then wan='STARTING' end
+ local dsl
+ if c.uplink=='dsl' then dsl=require('luci.model.hg633dslwan').line()=='ShowTime' and 'ShowTime' or 'down' end
+ if not track_state.started then
+  -- The kernel ring is small; klogd copies the boot lines into the RAM syslog.
+  local reason=(sys.exec('/bin/busybox logread 2>/dev/null')..sys.exec('/bin/busybox dmesg 2>/dev/null')):match('Last reboot is ([^\n]*)') or 'unknown'
+  track_state.started=true;track_state.wan=wan;track_state.dsl=dsl
+  event('boot ('..reason:gsub('%s+$','')..') wan='..wan..(dsl and ' dsl='..dsl or ''));return
+ end
+ if dsl~=track_state.dsl then event('dsl '..tostring(track_state.dsl or '-')..' -> '..tostring(dsl or '-'));track_state.dsl=dsl end
+ if wan~=track_state.wan then event('wan '..track_state.wan..' -> '..wan);track_state.wan=wan end
+end
 local function field(out,name) local hex=out:match('alias%('..name..'%s*%)%s*=%s*(%x+)');return hex and tonumber(hex,16) or nil end
 local function led(name,on,reconcile)
  local level=on and 0 or 1
@@ -46,11 +70,13 @@ local function lanlinks()
  end
  return false
 end
+-- Always finish the directory iterator: leaving it early leaks the handle.
 local function usb()
+ local found=false
  for name in fs.dir('/sys/bus/usb/devices') do
-  if name:match('^%d+%-%d+[%d%.]*$') and fs.access('/sys/bus/usb/devices/'..name..'/idVendor') then return true end
+  if not found and name:match('^%d+%-%d+[%d%.]*$') and fs.access('/sys/bus/usb/devices/'..name..'/idVendor') then found=true end
  end
- return false
+ return found
 end
 local function wan_live()
  local ok,c=pcall(wanmodel.read)
@@ -109,6 +135,7 @@ local function refresh()
  local okc,wcfg=pcall(wanmodel.read);local okd,lower=pcall(function() return okc and wanlink.lower(wcfg) end)
  blink.dev=okd and type(lower)=='string' and lower:match('^[%w_.%-]+$') and lower or nil
  local wc=wanmodel.read();if wc.uplink=='dsl' and not delegated then local line=require('luci.model.hg633dslwan').line();states.dsl=line=='ShowTime' or ((line=='Training' or line=='Hankshake' or line=='Handshake' or line=='NoSignal') and tick%2==0) end
+ if okc and type(wcfg)=='table' then pcall(track,wcfg) end
  local rows={'HG633_FRONT_PANEL_LED_STATE','DSL_FIELD_OWNER_V1'}
  for _,name in ipairs(order) do
   local ok,result

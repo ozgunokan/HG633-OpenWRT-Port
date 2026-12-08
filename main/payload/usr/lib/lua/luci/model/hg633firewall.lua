@@ -12,11 +12,12 @@ local rfields={"family","enabled","name","direction","proto","source","destinati
 function defaults() return {wan_ping="1",wan_ping6="0",redirects={},rules={}} end
 function state(value) if value then lan.atomic(workdir.."/state",value) end;return fs.readfile(workdir.."/state") or "IDLE" end
 function read(dir)
- local u=require("luci.model.uci").cursor(dir or configdir);local c=defaults()
- c.wan_ping=u:get("firewall","settings","wan_ping") or "1"
- c.wan_ping6=u:get("firewall","settings","wan_ping6") or "0"
- u:foreach("firewall","redirect",function(s) local r={};for _,k in ipairs(pfields) do r[k]=s[k] or "" end;c.redirects[#c.redirects+1]=r end)
- u:foreach("firewall","rule",function(s) local r={};for _,k in ipairs(rfields) do r[k]=s[k] or (k=="family" and "ipv4" or "") end;c.rules[#c.rules+1]=r end)
+ local all=lan.uci_all(dir or configdir,"firewall");local c=defaults()
+ local set=all and type(all.settings)=="table" and all.settings[".type"]=="settings" and all.settings or {}
+ c.wan_ping=set.wan_ping or "1"
+ c.wan_ping6=set.wan_ping6 or "0"
+ for _,s in ipairs(lan.uci_sections(all,"redirect")) do local r={};for _,k in ipairs(pfields) do r[k]=s[k] or "" end;c.redirects[#c.redirects+1]=r end
+ for _,s in ipairs(lan.uci_sections(all,"rule")) do local r={};for _,k in ipairs(rfields) do r[k]=s[k] or (k=="family" and "ipv4" or "") end;c.rules[#c.rules+1]=r end
  return c
 end
 function runtime_lan(override)

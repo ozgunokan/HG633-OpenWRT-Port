@@ -55,8 +55,8 @@ local function install_cli()
  end
 end
 function policy()
- local u=require('luci.model.uci').cursor(configdir)
- return u:get('offload','main','mode') or 'auto'
+ local s=(require('luci.model.hg633lan').uci_all(configdir,'offload') or {}).main or {}
+ return s.mode or 'auto'
 end
 local function empty_links()
  local s=cli('/v/cli/debug/app/res/dump_link_srv','name napt')

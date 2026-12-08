@@ -9,7 +9,7 @@ workdir="/tmp/hg633-wan-apply"
 local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu","bridge_port","bridge_tagged","bridge_vid"}
 function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492",bridge_port="lan4",bridge_tagged="0",bridge_vid=""} end
 function read(dir)
- local u=require("luci.model.uci").cursor(dir or configdir);local t=u:get_all("network","wan");local c=defaults()
+ local t=(lan.uci_all(dir or configdir,"network") or {}).wan;local c=defaults()
  if t then for _,k in ipairs(fields) do c[k]=t[k] or c[k] end end
  return c
 end

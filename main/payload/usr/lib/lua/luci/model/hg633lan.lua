@@ -9,10 +9,30 @@ function atomic(path,data)
  local n=require("nixio").open(path..".new","w",600);assert(n);assert(n:writeall(data));n:close();assert(fs.rename(path..".new",path))
 end
 function state(s) if s then atomic(workdir.."/state",s) end;return fs.readfile(workdir.."/state") or "IDLE" end
+-- The 2011 uci binding leaks C memory on every read through a cursor (about
+-- 1 kB per u:get on a new cursor, ~20 bytes per get_all). Watch daemons read
+-- settings every second, so parse each file once and hand out copies until
+-- the file changes. Settings files are replaced by rename (new inode).
+local ucicache,ucicount={},0
+local function ucicopy(v) if type(v)~="table" then return v end;local o={};for k,x in pairs(v) do o[k]=ucicopy(x) end;return o end
+function uci_all(dir,pkg)
+ local path=dir.."/"..pkg;local st=fs.stat(path)
+ if not st then ucicache[path]=nil;return nil end
+ local key=st.ino..":"..st.mtime..":"..st.size;local e=ucicache[path]
+ if not e or e.key~=key then
+  if not e then ucicount=ucicount+1;if ucicount>32 then ucicache={};ucicount=1 end end
+  e={key=key,data=require("luci.model.uci").cursor(dir):get_all(pkg)};ucicache[path]=e
+ end
+ return ucicopy(e.data)
+end
+-- Sections of one type in file order (replaces u:foreach on a cached read).
+function uci_sections(all,stype)
+ local out={};for _,s in pairs(all or {}) do if type(s)=="table" and s[".type"]==stype then out[#out+1]=s end end
+ table.sort(out,function(a,b) return (a[".index"] or 0)<(b[".index"] or 0) end);return out
+end
 function defaults() return {ip="192.168.50.1",netmask="255.255.255.0",dhcp="1",start="192.168.50.100",stop="192.168.50.199",lease="3600",dns="192.168.5.1",hosts=""} end
 function read(dir)
- local u=require("luci.model.uci").cursor(dir or configdir)
- local cfg=u:get_all("network","lan")
+ local cfg=(uci_all(dir or configdir,"network") or {}).lan
  if not cfg then return defaults() end
  local out={};for _,k in ipairs(fields) do out[k]=cfg[k] or defaults()[k] end
  return out

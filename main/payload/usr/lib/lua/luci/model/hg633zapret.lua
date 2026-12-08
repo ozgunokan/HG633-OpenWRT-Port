@@ -59,7 +59,7 @@ function validate(c)
  return true
 end
 function read()
- local c=defaults();local u=require("luci.model.uci").cursor(configdir);local t=u:get_all("zapret","main") or {}
+ local c=defaults();local t=(require("luci.model.hg633lan").uci_all(configdir,"zapret") or {}).main or {}
  for _,k in ipairs(fields) do c[k]=listnames[k] and (fs.readfile(configdir.."/"..listnames[k]) or "") or t[k] or c[k] end
  return c
 end

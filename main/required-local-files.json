@@ -129,8 +129,8 @@
     },
     {
       "path": "main/payload/lib/modules/xt_TCPMSS.ko",
-      "bytes": 4812,
-      "sha256": "ca838fe59b5bad7d2b82232174a298807c7241c4efbe536560625cf9c74c0e2b",
+      "bytes": 7012,
+      "sha256": "e5934330f68e8ed7755922361cf3c2f9b5b49f7069265564d1172401e33357a8",
       "reason": "native binary; matching local build/input required"
     },
     {
