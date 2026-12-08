@@ -102,4 +102,4 @@ Sayfa betiğine kod eklerken sayfanın kapalı fonksiyon bloğunun (IIFE) içine
 
 Yayın kullanıcının açık onayıyla yapılır. Sıra: kaynak push → `publish-clean-rNN`
 → `publish-rNN-feed` → (eklenti değiştiyse) `publish-addons-feed` →
-`publish-firmware-channel` (r29+, cihazlara çevrimiçi güncellemeyi duyurur; en son).
+`publish-firmware-channel` (r28+, cihazlara çevrimiçi güncellemeyi duyurur; en son).

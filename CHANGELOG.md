@@ -1,11 +1,5 @@
 # Değişiklikler
 
-## r29 (derlenmedi, yayınlanmadı)
-
-- Çevrimiçi firmware güncellemesi: cihaz günde bir kez (saat senkronundan sonra; hata olursa 1 saat sonra) HG633-Packages deposundaki imzalı `firmware/channel.json` dosyasını okur. Yeni sürüm varsa Overview'da ve System > Firmware updates sayfasında bildirir. "Install update" düğmesi paketi GitHub sürümünden indirir, imzalı kanaldaki SHA-256 ve boyutla doğrular, mevcut güncelleme akışıyla kurar ve yeniden başlatır; başka onay istenmez. Kanal yalnız cihazdaki feed anahtarıyla imzalıysa kabul edilir; paket cihazın tam `/proc/version` değerine göre seçilir.
-- `hg633-software-fetch`: `firmware-channel` ve `firmware` kipleri (yalnız sabit depo adresleri, düz dosya/etiket adları, 4.3–12.8 MB `.bin`, 15 dk zaman aşımı). Yeni ikili sha256 `a60d0eb7…d70d`, 1.059.168 bayt (musl-gcc).
-- Kanalı yayınlama: `tools/publish-firmware-channel.py` (sürüm paketlerinin başlıklarından kanal dosyasını yazar, imzalar ve doğrular; push etmez).
-
 ## r28 (derlenmedi, yayınlanmadı)
 
 - Ayar okumaları: 2011 `uci.so` her cursor okumasında C belleği sızdırıyordu. `hg633lan.uci_all()` dosya değişmedikçe ayrıştırılmış kopyayı veriyor; servislerin belleği sabit kalıyor.
@@ -14,6 +8,9 @@
 - `xt_TCPMSS`: veri taşıyan SYN paketleri "bad length" ile düşürülmüyor (upstream 3.x davranışı).
 - WAN/DSL durum değişiklikleri `/etc/hg633/wan-events/log` dosyasında kalıcı, System Log'un başında gösteriliyor. DSL bridge modunda Internet LED'i senkron + bridge açıkken yanıyor.
 - Log temizliği: vendor sürücüler (Huawei SDK, Realtek, PHY) mesajlarını seviyesiz yazdığı için hepsi `warn` görünüyordu; açılışta varsayılan printk seviyesi 6 (info) yapılıyor. Kernel #52'de kalmış RXTRACE izinin (açılışta 2×192 paket başlığı, IP'ler dahil) bütçe sayaçları sürücüler yüklenmeden `/dev/kmem` ile sıfırlanıyor; yalnız tam #52 derlemesinde ve okunan değer 0..192 iken. Kernel yeniden derlenmiyor. dnsmasq `log-dhcp` kaldırıldı (istemci başına seçenek dökümü).
+- Çevrimiçi firmware güncellemesi: cihaz günde bir kez (saat senkronundan sonra; hata olursa 1 saat sonra) HG633-Packages deposundaki imzalı `firmware/channel.json` dosyasını okur. Yeni sürüm varsa Overview'da ve System > Firmware updates sayfasında bildirir. "Install update" düğmesi paketi GitHub sürümünden indirir, imzalı kanaldaki SHA-256 ve boyutla doğrular, mevcut güncelleme akışıyla kurar ve yeniden başlatır; başka onay istenmez. Kanal yalnız cihazdaki feed anahtarıyla imzalıysa kabul edilir; paket cihazın tam `/proc/version` değerine göre seçilir.
+- `hg633-software-fetch`: `firmware-channel` ve `firmware` kipleri (yalnız sabit depo adresleri, düz dosya/etiket adları, 4.3–12.8 MB `.bin`, 15 dk zaman aşımı). Yeni ikili sha256 `a60d0eb7…d70d`, 1.059.168 bayt (musl-gcc).
+- Kanalı yayınlama: `tools/publish-firmware-channel.py` (sürüm paketlerinin başlıklarından kanal dosyasını yazar, imzalar ve doğrular; push etmez).
 
 ## 2026-11-28 — clean-52-candidate-20261128-r27
 
