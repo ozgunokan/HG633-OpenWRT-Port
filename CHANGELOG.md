@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r29 (derlenmedi, yayınlanmadı)
+## r29 — clean-52-candidate-20261209-r29
 
 - Kernel Log çekirdek mesajlarını saatleriyle gösteriyor (klogd'nin System Log'a kopyaladığı satırlardan; çekirdek tamponunda zaman damgası yok ve geçmişi kısa). System Log yalnız servis mesajlarını gösteriyor; vendor sürücülerin `^M` karakterleri ve boş satırları temizlendi. syslogd çalışmıyorsa Kernel Log eskisi gibi `dmesg` okur.
 

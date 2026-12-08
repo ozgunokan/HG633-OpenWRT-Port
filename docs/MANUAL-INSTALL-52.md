@@ -1,6 +1,14 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r28 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261208-r28). r28 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r29 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r29). r29 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r29'da değişenler (r28'e göre):**
+
+- **Güncelleme:** r28 kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur; r27 ve öncesinden geçişte dosya yine elle yüklenir.
+- Kernel Log satırları saatli gösterilir; bilinen sürücü ve açılış mesajları varsayılan olarak gizlenir (kutu kaldırılınca hepsi görünür, indirilen dosya tamdır). DSL durum satırları ve hatalar görünür kalır.
+- System Log artık çekirdek satırlarını tekrar etmez; onlar Kernel Log sayfasındadır.
+- Saat: açılışta geri yüklenen saat 15 dakikada bir kaydedilir; ilk NTP senkronundan önce yazılan WAN/DSL olaylarının saati senkronda düzeltilir.
+- Update sayfası: oturum süresi dolmuşsa JSON hatası yerine "sayfayı yenileyip yeniden giriş yapın" mesajı gösterilir. r27'deki eski Firmware sayfasında bu hata görülürse sayfayı yenileyip tekrar giriş yapmak yeterlidir.
 
 **r28'de değişenler (r27'ye göre):**
 
