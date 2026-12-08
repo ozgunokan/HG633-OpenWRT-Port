@@ -7,8 +7,8 @@
   "kernel_rebuilt": false,
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b55bb0ebe3d3a38af6ab3873ea8e90620eac59c26de1c10e9824562a4eb43093",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "5d1dbdfd8daefd4eebea92f12daef06583655138cef49702c83778ec65fbe4cf",
-    "main/software-dependencies.json": "963b96061a63cc6e4e82a712a452b0dbb9441c2530043546404c509448157187",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "2460a0eba2088d09c96f078e1fda688e6379a4c6c54773f0574db3c5e45093d5",
+    "main/software-dependencies.json": "c580872e389fc93bfe8dce1815510f933077de11a7ea937ea7d6b2aef452100d",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
     "tools/build-clean-r22-release.py": "fc788ac142493d4ecfcc5e4bd36c0ea99cdc4947187c2bdf1e3c08fa348a3ddc",
@@ -20,7 +20,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
+    "components/ipv6-integration/manifest.json": "1c668e0179753cf0f03cceec576c0a59f7eba2d20a0213be992bd7cd0383de0c"
   },
   "documentation_snapshots": {
     "README.md": "21656360372ea77c456035cb56b8d753b225259ede7d6c032f4d11c76a73d9e6",

@@ -15,17 +15,17 @@
     "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "d619cb509c4eea5acb53f0c299330e8afd07bcc4fb5e6b09fdf33c94912a20a2",
     "main/payload/usr/lib/lua/luci/view/hg633/reboot.htm": "f39c4dc3562e0b6e40fa79180875db63a2fb41e6fc7d1a3c2c07e5a300102ffa",
     "main/payload/usr/lib/lua/luci/view/hg633/settings.htm": "38cef2d61f2edd16850a08c3d7253480253f317f7c229beddd1eb34424c31b61",
-    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "5d1dbdfd8daefd4eebea92f12daef06583655138cef49702c83778ec65fbe4cf",
+    "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "2460a0eba2088d09c96f078e1fda688e6379a4c6c54773f0574db3c5e45093d5",
     "main/payload/usr/sbin/hg633-finish-update": "9f51e013714feadde212f69123bc206465d3c1f991507b2bbb4880413548b7f0",
     "main/payload/usr/sbin/hg633-settings": "a0d89aad5e9c9b88df1947759d09e980d505c984c905da369d63ebff6a32bf65",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "963b96061a63cc6e4e82a712a452b0dbb9441c2530043546404c509448157187",
+    "main/software-dependencies.json": "c580872e389fc93bfe8dce1815510f933077de11a7ea937ea7d6b2aef452100d",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
     "tools/publish-clean-r17.py": "ba4bd0c998d74e67be21ac78eb40e6b9cc94b5b84de5c3b37305faf02b1ffe9d",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
+    "components/ipv6-integration/manifest.json": "1c668e0179753cf0f03cceec576c0a59f7eba2d20a0213be992bd7cd0383de0c"
   },
   "documentation_snapshots": {
     "README.md": "2343d83332e3991649935532f5a751548d6d632285adb5a6b6ea5161caebf7f2",

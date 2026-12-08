@@ -18,8 +18,8 @@
     "main/payload/www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
     "main/action-layout-dependencies.json": "106b140bb1766b316c61771ce71f547747b674bb55d286e009cbe1f3c6f426b5",
     "main/dsl-bridge-dependencies.json": "8572350e203c40b4aed8749b8b85141feb4eacb909666eb79275738570ac8694",
-    "main/dsl-wan-dependencies.json": "3a4a4f25169716352f9426de53fa75993e643562c1207eda62f6102e4f0147f2",
-    "main/pending-settings-dependencies.json": "dbd4c872a9742a65ab0924ae5f24fe6bce7afa5a9a8dc1d129332ecc5e265420",
+    "main/dsl-wan-dependencies.json": "5d74e1c7d02a4a60bc1b3972488b9cf2490feeeabf9483ba3220bfe6b5f9ac1a",
+    "main/pending-settings-dependencies.json": "1e387e87f2e09bc3672ee1b524adba55a3f000d2812311464084eaa232a48089",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "main/themes-dependencies.json": "55c59fbea8bd17bef7e68c78c337dfab3aeaa7ca582eae02c3f8a9707bd493d3",
     "main/wan6-dependencies.json": "42a40b50b1bd97683c5244354269f038953a0040f17a0c380a05e2de917957fa",
@@ -29,7 +29,7 @@
     "tools/build-clean-r20-release.py": "ea3fdb7ebf395a01c9d4f97aa5e36568be44da3725ef72d4b9cbf6e7caec785d",
     "tools/publish-clean-r20.py": "3783fb675663233ec6001946f555bcc9d6e1a6e661d4dfbc7ae0f37f05197a37",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
+    "components/ipv6-integration/manifest.json": "1c668e0179753cf0f03cceec576c0a59f7eba2d20a0213be992bd7cd0383de0c"
   },
   "documentation_snapshots": {
     "README.md": "0776d8b54e8ff79af5aa148747f8a74db53aad0a58abdf301bc599affeec2b6e",

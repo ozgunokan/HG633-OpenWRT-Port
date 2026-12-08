@@ -9,16 +9,16 @@
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "a21aa3634648b66cbe274985ce08efab36d27a2f29a4a747c61e25a929e28203",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "6c1a585622af541dcb06b0a33a03e7234dbe8efbcaa710f386664a02aaeb8210",
     "main/payload/usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
-    "main/logging-dependencies.json": "6b9e6ff87fcf0ecb852c6113f6cce9950d1c396feaa211399bc9fc3635c7bf56",
+    "main/logging-dependencies.json": "87bf47122dc9b91cf2a8cb556c2da46bde2534b40b2553a92b19dd79ab21f3a8",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "963b96061a63cc6e4e82a712a452b0dbb9441c2530043546404c509448157187",
+    "main/software-dependencies.json": "c580872e389fc93bfe8dce1815510f933077de11a7ea937ea7d6b2aef452100d",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/usb-automount-dependencies.json": "9d821ddcb73df8e7ef2d082a9d4094b438c1f478473c5fa7ba98e5b14a40df98",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
     "tools/build-clean-r16-release.py": "924f90a0f6575cf3f1ed05a25bfb92cc23ef53d22af73572f24439a27ad938ad",
     "tools/publish-clean-r16.py": "f4ee7ba43b895dd2246b6d64c7c4d0df18f9e306e71d6bec3217aa46cdab8962",
-    "components/ipv6-integration/manifest.json": "af8eb67e0bf55fb86db6918bc748f86b6980263fc63977b449d1d400ed8281e0"
+    "components/ipv6-integration/manifest.json": "1c668e0179753cf0f03cceec576c0a59f7eba2d20a0213be992bd7cd0383de0c"
   },
   "documentation_snapshots": {
     "README.md": "e1b3c56405833cb714161d5fe19643f16ccd73e40b6a9620c36c926e737a98c8",
