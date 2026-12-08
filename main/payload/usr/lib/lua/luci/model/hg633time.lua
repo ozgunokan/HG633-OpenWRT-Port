@@ -73,14 +73,41 @@ local function stopntp()
  fs.unlink(runtime.."/ntp.pid")
 end
 function clockvalid() return os.time()>=1704067200 end
+-- WAN/DSL event lines written before the first sync of this boot carry the
+-- restored clock and a marker; their uptime gives the real time once synced.
+local function fix_events(now)
+ local p="/etc/hg633/wan-events/log";local t=fs.readfile(p)
+ if not t or not t:find(" (clock not synced)",1,true) then return end
+ local up=tonumber((fs.readfile("/proc/uptime") or ""):match("^(%d+)"));if not up then return end
+ local boot=now-up
+ -- Only lines of the current boot: from its last "boot (" line on.
+ local start=1;for pos in t:gmatch("()[^\n]* up=%d+s boot %(") do start=pos end
+ local head,tail=t:sub(1,start-1),t:sub(start)
+ tail=tail:gsub("[^\n]*\n",function(line)
+  local u,rest=line:match("^%d+%-%d+%-%d+ %d+:%d+:%d+ up=(%d+)s (.-) %(clock not synced%)\n$")
+  if not u or tonumber(u)>up then return line end
+  return os.date("%Y-%m-%d %H:%M:%S",boot+tonumber(u)).." up="..u.."s "..rest.."\n"
+ end)
+ if head..tail~=t then atomic(p,head..tail) end
+end
 function event()
  mkdir(runtime);mkdir(configdir)
  local stratum=tonumber(os.getenv("stratum") or "")
  local action=arg and arg[1] or ""
  if clockvalid() and (action=="step" or (stratum and stratum>0 and stratum<16)) then
-  local now=os.time();atomic(runtime.."/last-sync",tostring(now).."\n")
+  local now=os.time();local first=not fs.access(runtime.."/last-sync")
+  atomic(runtime.."/last-sync",tostring(now).."\n")
+  -- Saved every 15 minutes so a restart without network starts close to the
+  -- real time (the board has no battery clock).
   local last=tonumber(fs.readfile(configdir.."/last-good-epoch") or "0") or 0
-  if now-last>21600 then atomic(configdir.."/last-good-epoch",tostring(now).."\n") end
+  if now-last>900 or now<last then atomic(configdir.."/last-good-epoch",tostring(now).."\n") end
+  if first then
+   pcall(fix_events,now)
+   pcall(function()
+    local off=tonumber(os.getenv("offset") or "")
+    sys.call("/bin/busybox logger -t hg633-time "..lan.quote("Clock synchronized by NTP"..(off and string.format(" (moved %+.0f s)",off) or "").."; earlier lines of this boot use the clock restored at start"))
+   end)
+  end
  end
 end
 function setepoch(epoch,session)

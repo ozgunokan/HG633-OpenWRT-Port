@@ -30,7 +30,10 @@ local function event(text)
  local old=read(EVENTS..'/log')
  if #old>16384 then old=old:sub(-8192):gsub('^[^\n]*\n','',1) end
  if not fs.access(EVENTS) then fs.mkdir(EVENTS,700) end
- atomic(EVENTS..'/log',old..os.date('%Y-%m-%d %H:%M:%S')..' up='..up..'s '..text..'\n')
+ -- Before the first NTP sync the clock is only the value restored at start;
+ -- hg633time.event() rewrites these lines with the real time once synced.
+ local synced=fs.access('/tmp/hg633-time/last-sync') or fs.access('/tmp/hg633-time/manual-sync')
+ atomic(EVENTS..'/log',old..os.date('%Y-%m-%d %H:%M:%S')..' up='..up..'s '..text..(synced and '' or ' (clock not synced)')..'\n')
 end
 local function track(c)
  local wan=read('/tmp/hg633-routing/wan.state'):gsub('%s','');if wan=='' then wan='STARTING' end

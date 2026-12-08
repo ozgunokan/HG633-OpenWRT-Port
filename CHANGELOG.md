@@ -4,6 +4,8 @@
 
 - Kernel Log çekirdek mesajlarını saatleriyle gösteriyor (klogd'nin System Log'a kopyaladığı satırlardan; çekirdek tamponunda zaman damgası yok ve geçmişi kısa). System Log yalnız servis mesajlarını gösteriyor; vendor sürücülerin `^M` karakterleri ve boş satırları temizlendi. syslogd çalışmıyorsa Kernel Log eskisi gibi `dmesg` okur.
 
+- Açılış saati: kartta pilli saat yok; açılışta son kaydedilen saat geri yüklenir. Bu saat 6 saatte bir kaydediliyordu, açılış logları saatlerce geride başlıyordu. Artık 15 dakikada bir kaydediliyor (test: 3 saat yerine 2,5 dk fark). NTP ilk senkronda System Log'a "Clock synchronized by NTP (moved +N s)" yazar. WAN/DSL olay kaydında senkrondan önce yazılan satırlar "(clock not synced)" işaretiyle yazılır ve senkronda açılıştan geçen süreye göre gerçek saatle düzeltilir.
+
 ## r28 — clean-52-candidate-20261208-r28
 
 - Ayar okumaları: 2011 `uci.so` her cursor okumasında C belleği sızdırıyordu. `hg633lan.uci_all()` dosya değişmedikçe ayrıştırılmış kopyayı veriyor; servislerin belleği sabit kalıyor.
