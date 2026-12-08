@@ -4,6 +4,7 @@
 
 - Kernel Log çekirdek mesajlarını saatleriyle gösteriyor (klogd'nin System Log'a kopyaladığı satırlardan; çekirdek tamponunda zaman damgası yok ve geçmişi kısa). System Log yalnız servis mesajlarını gösteriyor; vendor sürücülerin `^M` karakterleri ve boş satırları temizlendi. syslogd çalışmıyorsa Kernel Log eskisi gibi `dmesg` okur.
 
+- Kernel Log: "Hide known boot messages" (varsayılan açık) Wi-Fi sürücüsü, Huawei SDK ve standart çekirdek açılış dökümünü (test cihazında 329 satırın 300'ü) görünümden gizler; sürüm, açılış sebebi, port/köprü olayları, HG633 modülleri ve bilinmeyen satırlar görünür kalır. Satırlar logdan ve indirilen dosyadan silinmez. Renklendirme satırın gerçek seviyesine göre (yalnız kelimeye göre değil).
 - Açılış saati: kartta pilli saat yok; açılışta son kaydedilen saat geri yüklenir. Bu saat 6 saatte bir kaydediliyordu, açılış logları saatlerce geride başlıyordu. Artık 15 dakikada bir kaydediliyor (test: 3 saat yerine 2,5 dk fark). NTP ilk senkronda System Log'a "Clock synchronized by NTP (moved +N s)" yazar. WAN/DSL olay kaydında senkrondan önce yazılan satırlar "(clock not synced)" işaretiyle yazılır ve senkronda açılıştan geçen süreye göre gerçek saatle düzeltilir.
 
 ## r28 — clean-52-candidate-20261208-r28

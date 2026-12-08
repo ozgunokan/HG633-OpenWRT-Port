@@ -5,7 +5,7 @@
     "usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
     "usr/lib/lua/luci/controller/hg633logs.lua": "af2ca21f3bbc030dd43822b11f941ed4884dda45b3b87617803025050e30f23f",
     "usr/lib/lua/luci/controller/admin/status.lua": "789a34a09760e0261e339729a2910efac2b16fc9ab68073d82d19373b3d1138b",
-    "usr/lib/lua/luci/view/hg633/logs.htm": "b978c24776b482ba00ea6ec92ae84c3fbe01395a2f467f65f2be49516743cb51"
+    "usr/lib/lua/luci/view/hg633/logs.htm": "c4755ebf45bdd6522cce4cae6b1ac770ab5ec367e3967c7cc11ef4f99820310d"
   },
   "RAM_ring_KiB": 128,
   "writes_logs_to_flash": false
