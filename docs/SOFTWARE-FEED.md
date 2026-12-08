@@ -50,3 +50,31 @@ The public feed supplies maintained components for an already compatible firmwar
 ## İsteğe bağlı eklentiler (r16)
 
 `v3-ipv6-52-addons` kanalı aynı anahtarla imzalanır ve ana 8 paketlik kataloğu değiştirmez. Çekirdek bu kataloğu yalnız #52 kanalında ve hata olursa sessizce atlayarak okur. Her eklenti `luci/model/hg633addons.lua` içinde tanımlı yollarla sınırlıdır. Paketler `tools/build-addon-packages.py` ile `components/addons/` kaynaklarından üretilir; ayrıntılar `components/addons/README.md`.
+
+## Çevrimiçi firmware güncellemeleri (r29)
+
+Cihaz `https://raw.githubusercontent.com/ozgunokan/HG633-Packages/main/firmware/channel.json`
+ve `channel.sig` dosyalarını `hg633-software-fetch firmware-channel` ile indirir; imza
+`software-feed-signing.pem` anahtarıyla (RSA-2048, SHA-256) doğrulanmazsa kanal yok sayılır.
+
+```json
+{"schema":1,"release":"clean-52-candidate-20261128-r27","tag":"clean-52-candidate-20261128-r27",
+ "notes":"https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/…","summary":"…",
+ "packages":[{"kernel":"<tam /proc/version>","name":"….bin","bytes":10226892,"sha256":"…"}]}
+```
+
+- Cihaz kendi `/proc/version` değerine eşit `kernel` alanlı paketi seçer; yoksa "bu cihaz için paket yok" der.
+- Sürüm numarası (`-rNN`) kurulu sürümden büyük değilse güncel sayılır.
+- Paket `https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/<tag>/<name>` adresinden indirilir; boyut ve SHA-256 kanaldakiyle aynı olmalı. Sonra elle yüklemeyle aynı hazırlık ve kurulum yolu kullanılır.
+- Kontrol `hg633-time --watch` içinde, saat senkronlandıktan sonra 24 saatte bir (hatada 1 saatte bir) yapılır; sonuç `/tmp/hg633-fwcheck/status.json`.
+
+Yayın: sürüm varlıkları GitHub'a yüklendikten **sonra**
+
+```
+python3 HG633-OpenWRT-Port/tools/publish-firmware-channel.py \
+  --assets hg633-rNN-…/clean-release/assets --release clean-52-candidate-…-rNN \
+  --tag clean-52-candidate-…-rNN --key hg633-main-current/private/software-feed-signing.pem \
+  --packages-repo HG633-Packages --summary "…" --commit
+```
+
+ve HG633-Packages push edilir. Kanal varlıklardan önce yayınlanırsa cihazlar 404 alır.

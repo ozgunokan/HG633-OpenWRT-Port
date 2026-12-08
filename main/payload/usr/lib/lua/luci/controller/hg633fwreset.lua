@@ -18,6 +18,8 @@ function index()
  entry({'admin','hg633_fwprepare_status'},call('prepare_status')).leaf=true
  entry({'admin','hg633_storage_status'},call('storage_status')).leaf=true
  entry({'admin','hg633_storage_expand'},call('storage_expand')).leaf=true
+ entry({'admin','hg633_fwcheck'},call('online_check')).leaf=true
+ entry({'admin','hg633_fwonline'},call('online_install')).leaf=true
 end
 local fs=require 'nixio.fs'
 local http=require 'luci.http'
@@ -85,7 +87,7 @@ end
 local function readjob()
  local ok,t=pcall(function() return require('luci.model.hg633jsonlib').decode(fs.readfile(JOB..'/status') or '') end)
  if not ok or type(t)~='table' then return {state='IDLE'} end
- if t.state=='PREPARING' then
+ if t.state=='PREPARING' or t.state=='DOWNLOADING' then
   local pid=(fs.readfile(JOB..'/pid') or ''):match('^(%d+)')
   if pid and not fs.access('/proc/'..pid) then t={state='FAILED',error='The update preparation stopped unexpectedly. Try again.'};writejob(t);fs.rmdir(LOCK) end
  end
@@ -119,23 +121,80 @@ function prepare()
  if not ok then fs.unlink(path);fs.rmdir(LOCK);writejob({state='FAILED',error=clean(err)});json({error=clean(err)},400);return end
  json({state='PREPARING'})
 end
+-- Verify and stage the package at path (shared by upload and online install).
+local function stage(path,sha,owner)
+ local fw=require 'luci.model.hg633firmware';local app=require 'luci.model.hg633upgrade'
+ local st=assert(fs.stat(path),'Upload missing')
+ make_space(st.size,true)
+ if extended() then
+  local n=tonumber((package_release(path) or ''):match('%-r(%d+)%-'))
+  assert(n and n>=21,'This firmware does not support the expanded storage; the router could not start with it. Use r21 or newer.')
+ end
+ local j=fw.prepare(path,sha)
+ app.atomic(fw.pending()..'/owner',owner or '')
+ return j
+end
 function worker()
  local fw=require 'luci.model.hg633firmware';local app=require 'luci.model.hg633upgrade'
  app.atomic(JOB..'/pid',tostring(require('nixio').getpid()),420)
  local path=JOB..'/upload.bin'
  local ok,r=pcall(function()
-  local st=assert(fs.stat(path),'Upload missing')
-  make_space(st.size,true)
-  if extended() then
-   local n=tonumber((package_release(path) or ''):match('%-r(%d+)%-'))
-   assert(n and n>=21,'This firmware does not support the expanded storage; the router could not start with it. Use r21 or newer.')
-  end
-  local j=fw.prepare(path,(fs.readfile(JOB..'/sha') or ''):match('^(%x+)'))
-  app.atomic(fw.pending()..'/owner',fs.readfile(JOB..'/owner') or '')
+  local j=stage(path,(fs.readfile(JOB..'/sha') or ''):match('^(%x+)'),fs.readfile(JOB..'/owner'))
   return {id=j.id,state='PREPARED',release=j.release,files=#j.files,kind='firmware',available=true}
  end)
  fs.unlink(path);fs.unlink(JOB..'/owner');fs.unlink(JOB..'/sha')
  if ok then writejob(r) else fs.rmdir(LOCK);writejob({state='FAILED',error=clean(r)}) end
+end
+
+-- Online updates ---------------------------------------------------------------
+-- GET: the last check of the signed firmware channel. POST: check again in
+-- the background. hg633_fwonline (POST) downloads the offered release,
+-- verifies and stages it like an uploaded package and installs it at once:
+-- pressing Install is the confirmation; the router restarts and the update
+-- completes by itself after startup.
+function online_check()
+ if ctx().authuser~='root' then json({error='Authentication required'},403);return end
+ local finish=require 'luci.model.hg633updatefinish'
+ if http.getenv('REQUEST_METHOD')=='POST' then
+  if not post() then json({error='Authenticated POST required'},403);return end
+  if require('luci.sys').call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633updatefinish]].channel_check()\"' >/dev/null 2>&1 </dev/null &")~=0 then json({error='Could not start the check.'},500);return end
+  require('nixio').nanosleep(0,300000000)
+ end
+ json(finish.channel_status())
+end
+function online_install()
+ if not post() then json({error='Authenticated POST required'},403);return end
+ local fw=require 'luci.model.hg633firmware'
+ if not fw.available() then json({error='Maintenance bootstrap must be installed before kernel firmware updates'},409);return end
+ if require('luci.model.hg633updatefinish').channel_status().state~='AVAILABLE' then json({error='No newer firmware is available. Check for updates first.'},409);return end
+ if fs.access(fw.pending()) and fw.state()~='ROLLED_BACK' then json({error='Another firmware update is pending'},409);return end
+ if not fs.mkdir(LOCK,700) then json({error='Another network/update operation is pending'},409);return end
+ local sys=require 'luci.sys';sys.call("rm -rf '"..JOB.."'");fs.mkdir(JOB,700)
+ require('luci.model.hg633upgrade').atomic(JOB..'/owner',ctx().authsession or '',384)
+ writejob({state='DOWNLOADING'})
+ if sys.call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.dispatcher]];require[[luci.controller.hg633fwreset]].online_worker()\"' >"..JOB.."/worker.log 2>&1 </dev/null &")~=0 then
+  fs.rmdir(LOCK);writejob({state='FAILED',error='Could not start the download.'});json({error='Could not start the download.'},500);return
+ end
+ json({state='DOWNLOADING'})
+end
+function online_worker()
+ local fw=require 'luci.model.hg633firmware';local app=require 'luci.model.hg633upgrade';local sys=require 'luci.sys'
+ app.atomic(JOB..'/pid',tostring(require('nixio').getpid()),420)
+ local path=JOB..'/upload.bin'
+ local ok,r=pcall(function()
+  local sha,bytes,release=require('luci.model.hg633updatefinish').channel_download(path)
+  writejob({state='PREPARING',release=release})
+  local j=stage(path,sha,fs.readfile(JOB..'/owner'))
+  fs.unlink(FLAG)
+  fw.state('QUEUED')
+  assert(sys.call('lua /usr/sbin/hg633-firmware --apply-staged > /tmp/hg633-firmware-worker.log 2>&1 </dev/null &')==0,'Could not start the installer')
+  return {id=j.id,state='INSTALLING',release=j.release,files=#j.files,kind='firmware',available=true}
+ end)
+ fs.unlink(path);fs.unlink(JOB..'/owner')
+ if ok then writejob(r) else
+  pcall(function() if fw.state()=='PREPARED' then fw.cancel() end end)
+  fs.rmdir(LOCK);writejob({state='FAILED',error=clean(r)})
+ end
 end
 function prepare_status()
  if ctx().authuser~='root' then json({error='Authentication required'},403);return end

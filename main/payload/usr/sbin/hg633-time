@@ -1,7 +1,28 @@
 #!/usr/bin/lua
 local m=require "luci.model.hg633time"
+-- Online firmware check (hg633updatefinish.channel_check) once the clock is
+-- set by NTP or by hand: then every 24 hours, after a failure every hour. The
+-- check runs as its own process so this watcher stays small.
+local function firmware_check_due()
+ local fs=require "nixio.fs";local dir="/tmp/hg633-fwcheck"
+ if os.time()<1704067200 or not (fs.access("/tmp/hg633-time/last-sync") or fs.access("/tmp/hg633-time/manual-sync")) then return end
+ if fs.access(dir.."/lock") then return end
+ local st=fs.stat(dir.."/last-try")
+ if st then
+  local wait=(fs.readfile(dir.."/last-try") or "")=="ok" and 86400 or 3600
+  local age=os.time()-st.mtime
+  if age>=0 and age<wait then return end
+ end
+ if not fs.access(dir) then fs.mkdir(dir,755) end
+ local f=io.open(dir.."/last-try","w");if f then f:write("fail");f:close() end
+ os.execute("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633updatefinish]].channel_check()\"' >"..dir.."/check.log 2>&1 </dev/null &")
+end
 if arg[1]=="--watch" then
- while true do local ok,err=pcall(m.refresh);if not ok then io.stderr:write(tostring(err).."\n") end;require("nixio").nanosleep(5,0) end
+ while true do
+  local ok,err=pcall(m.refresh);if not ok then io.stderr:write(tostring(err).."\n") end
+  pcall(firmware_check_due)
+  require("nixio").nanosleep(5,0)
+ end
 elseif arg[1]=="--refresh" then m.refresh(arg[2]=="force")
 elseif arg[1]=="--status" then print(require("luci.hg633json").encode(m.snapshot()))
 else error("Usage: hg633-time --watch | --refresh [force] | --status") end

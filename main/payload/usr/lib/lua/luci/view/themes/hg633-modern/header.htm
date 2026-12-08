@@ -136,3 +136,6 @@
 <% if authed then local p_ok,p_empty=pcall(function() return require('luci.model.hg633admin').root_password_empty() end); if p_ok and p_empty then %>
 <div role="alert" id="root-password-warning" style="padding:14px 18px;margin-bottom:20px;border:1px solid #c68a28;border-radius:6px;background:var(--card,#fff8e5);color:var(--text,#725218)"><strong>No root password is set.</strong> Set a password to protect this router. <a href="<%=pcdata(url('admin','system','admin'))%>">Set password</a></div>
 <% end end %>
+<% if authed and not (sel1=='system' and sel2=='flashops') then local fw_s=require('nixio.fs').readfile('/tmp/hg633-fwcheck/status.json') or ''; local fw_rel=fw_s:find('"state":"AVAILABLE"',1,true) and fw_s:match('"release":"([%w_.%-]+)"'); if fw_rel then %>
+<div role="status" id="firmware-update-notice" style="padding:14px 18px;margin-bottom:20px;border:1px solid #c6e5dd;border-radius:6px;background:#f0faf5;color:#287d64"><strong>Firmware update available:</strong> <span data-no-i18n><%=pcdata(fw_rel)%></span> <a href="<%=pcdata(url('admin','system','flashops'))%>">View update</a></div>
+<% end end %>

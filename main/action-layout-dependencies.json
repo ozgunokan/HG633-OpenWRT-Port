@@ -2,7 +2,7 @@
   "files": {
     "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ea006c5e2e5518c9d3cead3474e40bf88f3e341253109e5042b640a331a86c25"
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "853965d6ca0dad349831ff24a07b0008da81132f7894434208d90d2aa4ba3800"
   },
   "verification": {
     "layoutCases": 72,

@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## r29 (derlenmedi, yayınlanmadı)
+
+- Çevrimiçi firmware güncellemesi: cihaz günde bir kez (saat senkronundan sonra; hata olursa 1 saat sonra) HG633-Packages deposundaki imzalı `firmware/channel.json` dosyasını okur. Yeni sürüm varsa Overview'da ve System > Firmware updates sayfasında bildirir. "Install update" düğmesi paketi GitHub sürümünden indirir, imzalı kanaldaki SHA-256 ve boyutla doğrular, mevcut güncelleme akışıyla kurar ve yeniden başlatır; başka onay istenmez. Kanal yalnız cihazdaki feed anahtarıyla imzalıysa kabul edilir; paket cihazın tam `/proc/version` değerine göre seçilir.
+- `hg633-software-fetch`: `firmware-channel` ve `firmware` kipleri (yalnız sabit depo adresleri, düz dosya/etiket adları, 4.3–12.8 MB `.bin`, 15 dk zaman aşımı). Yeni ikili sha256 `a60d0eb7…d70d`, 1.059.168 bayt (musl-gcc).
+- Kanalı yayınlama: `tools/publish-firmware-channel.py` (sürüm paketlerinin başlıklarından kanal dosyasını yazar, imzalar ve doğrular; push etmez).
+
 ## r28 (derlenmedi, yayınlanmadı)
 
 - Ayar okumaları: 2011 `uci.so` her cursor okumasında C belleği sızdırıyordu. `hg633lan.uci_all()` dosya değişmedikçe ayrıştırılmış kopyayı veriyor; servislerin belleği sabit kalıyor.

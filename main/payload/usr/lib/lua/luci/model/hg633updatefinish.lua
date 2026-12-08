@@ -153,4 +153,88 @@ function M.boot_cleanup()
  assert(require'luci.sys'.call("rm -rf '"..b.."' && sync")==0,'Could not remove an interrupted update')
  return true
 end
+-- Online firmware updates ----------------------------------------------------
+-- A small channel file in the HG633-Packages repository, signed with the
+-- software feed key, names the newest release and one firmware package per
+-- running kernel. The router checks it after the clock is set and then once a
+-- day (hg633-time --watch) and shows a newer release on every page. Nothing is
+-- downloaded until the administrator presses Install on the Firmware updates
+-- page; the package then goes through the same preparation and installer as
+-- an uploaded one and completes by itself after the restart.
+M.CHECK='/tmp/hg633-fwcheck'
+local function trim(s)return (s or ''):gsub('%s+$','')end
+local function plain(s,max)return type(s)=='string' and #s>0 and #s<=max and s:match('^[%w_.%-]+$') and not s:match('^[.%-]') end
+-- Release number rNN: tags end in -rNN, package names read clean-52-rNN-fromKK.
+local function number(release)release=release or '';return tonumber(release:match('%-r(%d+)%-') or release:match('%-r(%d+)$'))end
+function M.validate_channel(c)
+ assert(type(c)=='table' and c.schema==1,'Invalid firmware channel')
+ assert(plain(c.release,80) and plain(c.tag,80) and number(c.release),'Invalid release name')
+ assert(type(c.notes)=='string' and #c.notes<=200 and c.notes:match('^https://github%.com/ozgunokan/HG633%-OpenWRT%-Port/[%w_.%-/]+$'),'Invalid release notes link')
+ assert(c.summary==nil or (type(c.summary)=='string' and #c.summary<=600 and not c.summary:find('[%z\1-\31]')),'Invalid release summary')
+ assert(type(c.packages)=='table' and #c.packages>=1 and #c.packages<=4,'Invalid firmware package list')
+ for _,p in ipairs(c.packages)do
+  assert(type(p)=='table' and type(p.kernel)=='string' and #p.kernel<=200 and plain(p.name,64) and p.name:match('%.bin$'),'Invalid firmware package')
+  assert(type(p.bytes)=='number' and p.bytes==math.floor(p.bytes) and p.bytes>4325388 and p.bytes<=12845068,'Invalid firmware package size')
+  assert(type(p.sha256)=='string' and #p.sha256==64 and p.sha256:match('^[0-9a-f]+$'),'Invalid firmware package checksum')
+ end
+ return c
+end
+function M.installed_release()
+ local r=trim(fs.readfile(firmware.base()..'/installed-release'))
+ if r~='' then return r end
+ local ok,c=pcall(require,'luci.controller.hg633fwreset');return ok and c.RELEASE or ''
+end
+-- The package for the running kernel from a validated channel, or nil.
+function M.channel_package(c)
+ local kernel=trim(fs.readfile('/proc/version'))
+ for _,p in ipairs(c.packages)do if p.kernel==kernel then return p end end
+end
+local function save(t)
+ t.checked=os.time();app.mkdir(M.CHECK);app.atomic(M.CHECK..'/status.json',require('luci.model.hg633jsonlib').encode(t),420)
+ app.atomic(M.CHECK..'/last-try',t.state=='ERROR' and 'fail' or 'ok',420)
+ return t
+end
+-- Fetch and verify the channel; returns the saved status.
+function M.channel_check()
+ app.mkdir(M.CHECK)
+ if not fs.mkdir(M.CHECK..'/lock',700)then return M.channel_status()end
+ local ok,r=pcall(function()
+  pcall(function()require('luci.model.hg633doh').tls_entropy()end)
+  local tmp=M.CHECK..'/channel.new';fs.unlink(tmp)
+  if require'luci.sys'.call('/usr/sbin/hg633-software-fetch firmware-channel '..q(tmp)..' >'..q(M.CHECK..'/fetch.log')..' 2>&1')~=0 then
+   fs.unlink(tmp);error('Could not reach the update server. Check the internet connection.')
+  end
+  local c=M.validate_channel(require('luci.model.hg633jsonlib').decode(fs.readfile(tmp)or''))
+  assert(fs.rename(tmp,M.CHECK..'/channel.json'))
+  local installed=M.installed_release();local p=M.channel_package(c)
+  local t={release=c.release,notes=c.notes,summary=c.summary,installed=installed}
+  if (number(c.release) or 0)<=(number(installed) or 0) then t.state='CURRENT'
+  elseif not p then t.state='NO_PACKAGE'
+  else t.state='AVAILABLE';t.bytes=p.bytes end
+  return t
+ end)
+ fs.rmdir(M.CHECK..'/lock')
+ if not ok then return save({state='ERROR',error=(tostring(r):gsub('^[^:]*%.lua:%d+: ','')),installed=M.installed_release()})end
+ return save(r)
+end
+function M.channel_status()
+ local ok,t=pcall(function()return require('luci.model.hg633jsonlib').decode(fs.readfile(M.CHECK..'/status.json')or'')end)
+ t=(ok and type(t)=='table') and t or {state='UNKNOWN'}
+ t.checking=fs.access(M.CHECK..'/lock')~=nil
+ -- An update installed since the check is no longer offered.
+ if t.state=='AVAILABLE' and (number(t.release) or 0)<=(number(M.installed_release()) or 0) then t.state='CURRENT' end
+ return t
+end
+-- Download the package named by a freshly verified channel to path; returns
+-- its SHA256 and size for the updater.
+function M.channel_download(path)
+ local t=M.channel_check();assert(t.state=='AVAILABLE',t.error or 'No newer firmware is available for this router.')
+ local c=M.validate_channel(require('luci.model.hg633jsonlib').decode(fs.readfile(M.CHECK..'/channel.json')or''))
+ local p=assert(M.channel_package(c),'No firmware package for the running kernel')
+ fs.unlink(path)
+ if require'luci.sys'.call('/usr/sbin/hg633-software-fetch firmware '..q(c.tag)..' '..q(p.name)..' '..q(p.sha256)..' '..q(tostring(p.bytes))..' '..q(path)..' >'..q(M.CHECK..'/download.log')..' 2>&1')~=0 then
+  fs.unlink(path);error('Download failed. Check the internet connection and try again.')
+ end
+ return p.sha256,p.bytes,c.release
+end
 return M
