@@ -168,7 +168,15 @@ function M.snapshot(env,event,received,now)
             end
         end
     end
-    table.sort(out.prefixes,function(a,b) if a.preferred~=b.preferred then return a.preferred>b.preferred end return a.text<b.text end)
+    -- Routers often delegate a ULA prefix next to the global one, usually with a
+    -- longer lifetime. LAN clients need the global prefix to reach the internet.
+    local function global(pd) local w=pd.address and pd.address[1] return w and w>=8192 and w<16384 end
+    table.sort(out.prefixes,function(a,b)
+        local ga,gb=global(a),global(b)
+        if ga~=gb then return ga end
+        if a.preferred~=b.preferred then return a.preferred>b.preferred end
+        return a.text<b.text
+    end)
     for _,pd in ipairs(out.prefixes) do
         local network,address=subnet(pd)
         if network then out.lan={prefix=network,address=address,preferred=pd.preferred,valid=pd.valid};break end

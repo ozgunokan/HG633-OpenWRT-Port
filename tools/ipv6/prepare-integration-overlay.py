@@ -52,7 +52,7 @@ end
  else out[#out+1]="noipv6" end
  if c.dns=="" then out[#out+1]="usepeerdns" end''')
     s=replace(s,'function validate(c)\n','function validate(c)\n local valid6,error6=require("luci.model.hg633wan6").validate(c);if not valid6 then return nil,error6 end\n if c.ipv6==nil then c.ipv6="0" end\n if c.ipv6~="0" and c.ipv6~="1" then return nil,"Choose disabled or automatic IPv6." end\n if c.ipv6=="1" and (not ipv6_supported() or c.protocol=="bridge") then return nil,"IPv6 routing requires the matching IPv6 kernel and routed WAN mode." end\n')
-    s=replace(s,'function program(c)\n','''function program(c)
+    s=replace(s,'function program(c,opts)\n','''function program(c,opts)
  assert(validate(c))
  if fs.access(active.."/network") then
   local before=read(active);local same=before.enabled=="1" and c.enabled=="1" and before.ipv6=="1" and c.ipv6=="1"
@@ -81,7 +81,7 @@ end
     write(rel,s)
     rel='usr/lib/lua/luci/controller/hg633wan.lua';s=source(rel)
     s=replace(s,' local cfg=m.read();for _,k'," local cfg=require('luci.model.hg633changes').config('wan',m.read());for _,k")
-    s=replace(s,'ipairs({"uplink","dsl_mode","enabled"','ipairs({"ipv6","ipv6_address","ipv6_pd","ipv6_dns_auto","ipv6_dns","uplink","dsl_mode","enabled"')
+    s=replace(s,'ipairs({"uplink","dsl_mode","protocol"','ipairs({"ipv6","ipv6_address","ipv6_pd","ipv6_dns_auto","ipv6_dns","uplink","dsl_mode","protocol"')
     s=replace(s,'json({state=m.state(),id=','json({ipv6=m.ipv6_status(),state=m.state(),id=')
     write(rel,s)
     rel='usr/sbin/hg633-wan-apply';s=source(rel)
