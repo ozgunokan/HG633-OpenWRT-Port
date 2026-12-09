@@ -24,7 +24,7 @@ function page()
  if not cfg then http.status(500);http.write("Wi-Fi configuration unavailable.");return end
  http.header("Cache-Control","no-store")
  local pending=require('luci.model.hg633changes').read('wifi')~=nil
- require("luci.template").render("hg633/wifi-settings",{settings=display_settings(cfg,stage,pending,{wl0=m.runtime('wl0'),wl1=m.runtime('wl1')}),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key,guest=cfg.guest.key}})
+ require("luci.template").render("hg633/wifi-settings",{settings=display_settings(cfg,stage,pending,{wl0=m.runtime('wl0'),wl1=m.runtime('wl1')}),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key}})
 end
 function display_settings(cfg,stage,pending,live)
  local out=m.public(cfg)

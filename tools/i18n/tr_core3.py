@@ -121,4 +121,5 @@ T.update({
 "Guest network name must be 1-32 bytes, without control characters or commas.":"Misafir ağı adı 1-32 bayt olmalı; denetim karakteri ve virgül içermemeli.",
 "Guest key must use up to 64 printable ASCII characters without commas.":"Misafir anahtarı en fazla 64 yazdırılabilir ASCII karakter olmalı, virgül içermemeli.",
 "Guest WPA2 key needs 8-63 printable ASCII characters or 64 hexadecimal characters.":"Misafir WPA2 anahtarı 8-63 yazdırılabilir ASCII veya 64 onaltılık karakter olmalı.",
+"Saved key is kept; type a new key to change it":"Kayıtlı anahtar korunur; değiştirmek için yeni anahtar yazın",
 })

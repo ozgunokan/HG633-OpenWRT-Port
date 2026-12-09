@@ -42,7 +42,16 @@ function defaults(cfg)
  local g=cfg.guest
  if type(g)=="table" then
   local base=type(cfg.wl0)=="table" and type(cfg.wl0.ssid)=="string" and cfg.wl0.ssid or "HG633"
-  g.enabled=g.enabled or "0";g.ssid=g.ssid or base:sub(1,26).."-Guest";g.key=g.key or "";g.encryption=g.encryption or "wpa2";g.band=g.band or "wl0"
+  -- Default guest name: main name without a band suffix (-2G, _2.4GHz, ...).
+  if not g.ssid then
+   local lower=base:lower()
+   for _,suffix in ipairs({"2.4ghz","2.4g","2ghz","2g"}) do
+    if #lower>#suffix and lower:sub(-#suffix)==suffix then base=base:sub(1,-#suffix-1):gsub("[%-_ ]+$","");break end
+   end
+   if base=="" then base="HG633" end
+   g.ssid=base:sub(1,26).."-Guest"
+  end
+  g.enabled=g.enabled or "0";g.key=g.key or "";g.encryption=g.encryption or "wpa2";g.band=g.band or "wl0"
  end
  return cfg
 end
