@@ -12,7 +12,7 @@
     "usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258",
     "usr/lib/lua/luci/model/hg633offload.lua": "f37ccfad7fcbd50ffb14e41c3d854042ecd4b6ade72ee39aed2cdbe46b16f518",
     "usr/sbin/hg633-wan-apply": "70bcd8dac71e3def3a19e4c2b7872769c3a5a14611849cb98fec00254bad686b",
-    "usr/sbin/hg633-leds": "576130ecf17feb42a5bb66e43726fca5dbad600a0b1f4ee778e81ef5abd37d9e",
+    "usr/sbin/hg633-leds": "bb9b8e86e583d10a6de9558c6cd9f4b787b6cf477f50e8dbf3048080633fae1f",
     "usr/share/hg633-dsl-runtime/exec.sh": "60d2c436ff56846349f59994b09921176908e7020cca5f317596e233cf022b30",
     "usr/share/hg633-dsl-runtime/prepare.sh": "6ebe9bbfe724ea8087d0aa6a0d3a60d985555562fefd9aa6e1f9e3e9e08a2ee9",
     "usr/share/hg633-dsl-runtime/bin/hi_cli": "ce6e9d164f8c6eceb2ee3479af05a7c32ea7e43e8951505d2049ee2c5b36ccc8",

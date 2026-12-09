@@ -284,6 +284,16 @@ local function configure_guest(vap,g)
  end
  if not open then assert(bytes(get(vap,"passphrase"))==g.key,"Guest password readback failed") end
  assert(bytes(get(vap,"ssid"))==g.ssid,"Guest SSID readback failed")
+ -- The VAP keeps the driver defaults (band=3 a/g, no WMM, no aggregation),
+ -- so guests joined as legacy 54 Mbps clients: copy the radio's PHY mode.
+ local dev=vap:match("^(wl%d+)")
+ for _,key in ipairs({"band","qos_enable","ampdu","amsdu"}) do
+  local value=get(dev,key):match("%d+")
+  if value then
+   exec(iw(vap,"set_mib",key.."="..value))
+   assert(get(vap,key):match("%d+")==value,"Guest "..key.." readback failed")
+  end
+ end
 end
 local function guest_pid()
  local pid=(fs.readfile(guestdir.."/dnsmasq.pid") or ""):match("^%s*(%d+)")

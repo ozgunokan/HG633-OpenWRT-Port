@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/sbin/hg633-leds": "576130ecf17feb42a5bb66e43726fca5dbad600a0b1f4ee778e81ef5abd37d9e",
+    "usr/sbin/hg633-leds": "bb9b8e86e583d10a6de9558c6cd9f4b787b6cf477f50e8dbf3048080633fae1f",
     "usr/sbin/hg633-leds-start": "3068c3a40cfb00d4630fca0fff9bc4073c2fadc780bda8ad53bc40a6c79571da",
     "usr/lib/lua/luci/model/hg633ledpolicy.lua": "ca56fc35f827e8a7acd44651405e0d51674c694ccced652f21c56500df5083d2"
   },

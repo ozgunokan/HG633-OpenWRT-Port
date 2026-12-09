@@ -25,6 +25,8 @@ end
 -- Only state changes are written, so flash writes stay rare.
 local EVENTS='/etc/hg633/wan-events'
 local track_state={}
+-- Ethernet WAN port link (PHY BMSR) from wan_live(); nil when not sampled.
+local eth_link
 local function event(text)
  local up=read('/proc/uptime'):match('^(%d+)') or '?'
  local old=read(EVENTS..'/log')
@@ -37,15 +39,19 @@ local function event(text)
 end
 local function track(c)
  local wan=read('/tmp/hg633-routing/wan.state'):gsub('%s','');if wan=='' then wan='STARTING' end
- local dsl
+ local dsl,port
  if c.uplink=='dsl' then dsl=require('luci.model.hg633dslwan').line()=='ShowTime' and 'ShowTime' or 'down' end
+ -- A cable pull keeps the DHCP lease (wan stays BOUND), so log the port itself.
+ if c.uplink~='dsl' and eth_link~=nil then port=eth_link and 'up' or 'down' end
  if not track_state.started then
   -- The kernel ring is small; klogd copies the boot lines into the RAM syslog.
   local reason=(sys.exec('/bin/busybox logread 2>/dev/null')..sys.exec('/bin/busybox dmesg 2>/dev/null')):match('Last reboot is ([^\n]*)') or 'unknown'
-  track_state.started=true;track_state.wan=wan;track_state.dsl=dsl
-  event('boot ('..reason:gsub('%s+$','')..') wan='..wan..(dsl and ' dsl='..dsl or ''));return
+  track_state.started=true;track_state.wan=wan;track_state.dsl=dsl;track_state.port=port
+  event('boot ('..reason:gsub('%s+$','')..') wan='..wan..(dsl and ' dsl='..dsl or '')..(port and ' port='..port or ''));return
  end
  if dsl~=track_state.dsl then event('dsl '..tostring(track_state.dsl or '-')..' -> '..tostring(dsl or '-'));track_state.dsl=dsl end
+ if port and track_state.port and port~=track_state.port then event('wan port '..track_state.port..' -> '..port) end
+ if port then track_state.port=port end
  if wan~=track_state.wan then event('wan '..track_state.wan..' -> '..wan);track_state.wan=wan end
 end
 local function field(out,name) local hex=out:match('alias%('..name..'%s*%)%s*=%s*(%x+)');return hex and tonumber(hex,16) or nil end
@@ -103,7 +109,10 @@ local function wan_live()
  if c.enabled=='1' then
   sys.exec(command);local value=field(sys.exec(command),'data')
   physical=value~=nil and value~=65535 and math.floor(value/4)%2==1
+  -- Unreadable PHY: keep the last known port state for the event log.
+  if c.uplink~='dsl' and value~=nil and value~=65535 then eth_link=physical end
  end
+ if c.uplink=='dsl' or c.enabled~='1' then eth_link=nil end
  if c.uplink=='dsl' then physical=require('luci.model.hg633dslwan').line()=='ShowTime' end
  local on=policy.internet({enabled=c.enabled=='1',state=state,link=physical,up=up(dev),ip=address,lease_ip=lease_ip,default_route=route})
  return on,'device='..dev..' state='..state..' link='..tostring(physical)..' ip='..tostring(address or '')..' lease_match='..tostring(address~=nil and address==lease_ip)..' default_route='..tostring(route)

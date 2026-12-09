@@ -26,12 +26,38 @@ local function verify_csrf()
         and ctx.urltoken and ctx.urltoken.stok and http.formvalue("token") == ctx.urltoken.stok or false
 end
 
+-- The file is valid only with a single "config main 'main'" section and plain
+-- option lines (libuci of this firmware quotes keywords too: option 'mode' 'x'). Anything else (an older package's layout, a truncated or
+-- hand-edited file) made Save report success while uci wrote nothing.
+local function config_ok(text)
+    if not text then return false end
+    local main = false
+    for line in text:gmatch("[^\n]+") do
+        local l = line:gsub("^%s+", ""):gsub("%s+$", "")
+        if l ~= "" and not l:match("^#") then
+            if l:match("^config%s") then
+                if main or not l:match("^config%s+'?main'?%s+'?main'?$") then return false end
+                main = true
+            elseif not main or not (l:match("^option%s+'?[%w_]+'?%s+'[^']*'$") or l:match("^option%s+'?[%w_]+'?%s+[^%s'\"]+$")) then
+                return false
+            end
+        end
+    end
+    return main
+end
+
 local function ensure_config()
     local fs = require "nixio.fs"
-    if not fs.access("/etc/config/" .. CFG) then
-        fs.writefile("/etc/config/" .. CFG, "config main 'main'\n\toption enabled '0'\n\toption mode 'token'\n\toption target 'http://192.168.50.1:80'\n")
+    local path = "/etc/config/" .. CFG
+    if not config_ok(fs.readfile(path)) then
+        -- Keep the unreadable file on the RAM disk for diagnosis (it may hold a token).
+        if fs.access(path) then fs.copy(path, "/tmp/" .. CFG .. ".invalid"); fs.chmod("/tmp/" .. CFG .. ".invalid", 600) end
+        local tmp = path .. ".new"
+        fs.writefile(tmp, "config main 'main'\n\toption enabled '0'\n\toption mode 'token'\n\toption target 'http://192.168.50.1:80'\n")
+        fs.chmod(tmp, 600)
+        fs.rename(tmp, path)
     end
-    fs.chmod("/etc/config/" .. CFG, 600)
+    fs.chmod(path, 600)
 end
 
 local function cursor() ensure_config(); return require("luci.model.uci").cursor() end
