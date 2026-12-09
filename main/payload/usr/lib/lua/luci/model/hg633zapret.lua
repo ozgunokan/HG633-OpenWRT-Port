@@ -224,6 +224,8 @@ local function apply(c)
  if six then
   assert(fs.access('/sys/module/hg633_zapret_mark6') or call('insmod /lib/modules/hg633-ipv6-zapret-mark6.ko'),'Cannot load IPv6 Zapret mark guard')
   assert(fs.access('/sys/module/ip6table_mangle') or call('insmod /lib/modules/hg633-ipv6-ip6table_mangle.ko'),'Cannot load IPv6 mangle table')
+  -- connbytes needs IPv6 connection tracking; WAN6 loads it only while IPv6 is active.
+  assert(fs.access('/sys/module/nf_conntrack_ipv6') or call('insmod /lib/modules/hg633-ipv6-nf_conntrack_ipv6.ko'),'Cannot load IPv6 connection tracking')
   assert(not ipt('-n -L '..outchain,6) and not ipt('-n -L '..inchain,6),'IPv6 Zapret chain name already in use')
  end
  -- Refuse adopting pre-existing chains or somebody else's queue.
