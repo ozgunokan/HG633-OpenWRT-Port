@@ -7,7 +7,7 @@
   "kernel_rebuilt": false,
   "source_files": {
     "main/payload/usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
-    "docs/STATUS.md": "80bc02af9c838b865d0f805438a5055263f52a5ccd407a695efb71c247911772",
+    "docs/STATUS.md": "f096081c749f35546b1af3d3cdce1b5d329e8c0a510d008336fb4745054f94bb",
     "tools/build-clean-firewall-layout-release.py": "4a494b7777a85c862ff6676a8c4d1999ee3b7de9b48fed7a672597c87f005ad3",
     "tools/publish-clean-firewall-layout.py": "426661af77242e4d84225351542e8b684b60736fc533a002672b9ce2f08bef98",
     "releases/source-snapshots/clean-52-candidate-20261122-r10/pending-settings-dependencies.json": "c6d66691769d84204b036b43c13b209bd858995a3260fa831837ede882b5f60e"
