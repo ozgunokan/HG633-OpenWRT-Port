@@ -176,7 +176,7 @@ local function devices(old)
  return out
 end
 local function guards()
- local out={{"FORWARD","br-lan"},{"INPUT","br-guest"},{"FORWARD","br-guest"}};for _,d in ipairs(devices(true)) do out[#out+1]={"INPUT",d};out[#out+1]={"FORWARD",d} end;return out
+ local out={{"FORWARD","br-lan"},{"INPUT","br-guest+"},{"FORWARD","br-guest+"}};for _,d in ipairs(devices(true)) do out[#out+1]={"INPUT",d};out[#out+1]={"FORWARD",d} end;return out
 end
 local function guard()
  if sys.call("iptables -L HG633_FW_GUARD -n >/dev/null 2>&1")~=0 then run("iptables -N HG633_FW_GUARD");run("iptables -A HG633_FW_GUARD -j DROP") end
@@ -192,24 +192,28 @@ local function detach(bank)
  remove("filter","FORWARD","-i br-lan -j "..prefix.."_FWD")
  for _,dev in ipairs(devices(true)) do remove("filter","INPUT","-i "..dev.." -j "..prefix.."_IN");remove("filter","FORWARD","-i "..dev.." -j "..prefix.."_FWD");remove("nat","PREROUTING","-i "..dev.." -j "..prefix.."_DNAT") end
 end
--- Guest Wi-Fi (br-guest, 192.168.60.0/24): DHCP/DNS to the router and new
+-- Guest Wi-Fi (br-guest0/br-guest1, two /25 halves of 192.168.60.0/24):
+-- DHCP/DNS to the router and new
 -- connections to the WAN only. Installed on every run, whether or not the
--- guest network is enabled; without br-guest the rules match nothing.
-local guestnet,guestip="192.168.60.0/24","192.168.60.1"
-local guesthooks={{"INPUT","-i br-guest -j HG633_GUEST_IN"},{"FORWARD","-i br-guest -j HG633_GUEST_FWD"},{"FORWARD","-o br-guest -j HG633_GUEST_FWD"}}
+-- guest network is enabled; without guest bridges the rules match nothing.
+-- Traffic between the two bridges is routed and dropped here (no -o WAN).
+local guestnet,guestips="192.168.60.0/24",{"192.168.60.1","192.168.60.129"}
+local guesthooks={{"INPUT","-i br-guest+ -j HG633_GUEST_IN"},{"FORWARD","-i br-guest+ -j HG633_GUEST_FWD"},{"FORWARD","-o br-guest+ -j HG633_GUEST_FWD"}}
 local function guest(dev)
  for _,h in ipairs(guesthooks) do remove("filter",h[1],h[2]) end
  for _,chain in ipairs({"HG633_GUEST_IN","HG633_GUEST_FWD"}) do
   if sys.call("iptables -L "..chain.." -n >/dev/null 2>&1")==0 then run("iptables -F "..chain) else run("iptables -N "..chain) end
  end
  run("iptables -A HG633_GUEST_IN -p udp --sport 68 --dport 67 -j ACCEPT")
- for _,p in ipairs({"udp","tcp"}) do run("iptables -A HG633_GUEST_IN -d "..guestip.." -p "..p.." --dport 53 -j ACCEPT") end
- run("iptables -A HG633_GUEST_IN -d "..guestip.." -p icmp --icmp-type echo-request -j ACCEPT")
+ for _,ip in ipairs(guestips) do
+  for _,p in ipairs({"udp","tcp"}) do run("iptables -A HG633_GUEST_IN -d "..ip.." -p "..p.." --dport 53 -j ACCEPT") end
+  run("iptables -A HG633_GUEST_IN -d "..ip.." -p icmp --icmp-type echo-request -j ACCEPT")
+ end
  run("iptables -A HG633_GUEST_IN -j DROP")
  run("iptables -A HG633_GUEST_FWD -m state --state INVALID -j DROP")
  if dev~="br-dsl" then
-  run("iptables -A HG633_GUEST_FWD -i br-guest -o "..dev.." -s "..guestnet.." -j ACCEPT")
-  run("iptables -A HG633_GUEST_FWD -i "..dev.." -o br-guest -d "..guestnet.." -m state --state ESTABLISHED,RELATED -j ACCEPT")
+  run("iptables -A HG633_GUEST_FWD -i br-guest+ -o "..dev.." -s "..guestnet.." -j ACCEPT")
+  run("iptables -A HG633_GUEST_FWD -i "..dev.." -o br-guest+ -d "..guestnet.." -m state --state ESTABLISHED,RELATED -j ACCEPT")
  end
  run("iptables -A HG633_GUEST_FWD -j DROP")
  for _,h in ipairs(guesthooks) do run("iptables -I "..h[1].." 1 "..h[2]) end

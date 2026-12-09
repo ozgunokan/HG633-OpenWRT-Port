@@ -10,18 +10,74 @@ function atomic(path,data)
 end
 function state(s) if s then atomic(workdir.."/state",s) end;return fs.readfile(workdir.."/state") or "IDLE" end
 -- The 2011 uci binding leaks C memory on every read through a cursor (about
--- 1 kB per u:get on a new cursor, ~20 bytes per get_all). Watch daemons read
--- settings every second, so parse each file once and hand out copies until
--- the file changes. Settings files are replaced by rename (new inode).
+-- 1 kB per u:get on a new cursor, ~20 bytes per get_all). Settings are read
+-- with the pure-Lua parser below (same result as cursor():get_all, checked
+-- against libuci on every settings file), and each file is parsed once and
+-- handed out as copies until it changes (writes rename: new inode). The
+-- binding is used only for a file the parser rejects.
 local ucicache,ucicount={},0
 local function ucicopy(v) if type(v)~="table" then return v end;local o={};for k,x in pairs(v) do o[k]=ucicopy(x) end;return o end
+local function uciwords(line)
+ local out,i,n={},1,#line
+ while true do
+  while i<=n and line:sub(i,i):match("%s") do i=i+1 end
+  if i>n or line:sub(i,i)=="#" then break end
+  local w={}
+  while i<=n and not line:sub(i,i):match("%s") do
+   local c=line:sub(i,i)
+   if c=="'" then
+    local j=line:find("'",i+1,true);if not j then return nil end
+    w[#w+1]=line:sub(i+1,j-1);i=j+1
+   elseif c=='"' then
+    i=i+1;local done=false
+    while i<=n do
+     local d=line:sub(i,i)
+     if d=="\\" and i<n then w[#w+1]=line:sub(i+1,i+1);i=i+2
+     elseif d=='"' then i=i+1;done=true;break
+     else w[#w+1]=d;i=i+1 end
+    end
+    if not done then return nil end
+   elseif c=="\\" and i<n then w[#w+1]=line:sub(i+1,i+1);i=i+2
+   else w[#w+1]=c;i=i+1 end
+  end
+  out[#out+1]=table.concat(w)
+ end
+ return out
+end
+function uci_parse(text)
+ local all,sec,index,anon={},nil,0,0
+ for line in (text.."\n"):gmatch("([^\n]*)\n") do
+  local t=uciwords(line);if not t then return nil,"quote" end
+  local kw=t[1]
+  if kw==nil or kw=="package" then
+  elseif kw=="config" then
+   if not t[2] or #t>3 then return nil,"config" end
+   local name=t[3];local a=name==nil
+   if a then anon=anon+1;name=string.format("cfg%02x%04x",index,anon) end
+   sec=all[name]
+   if not sec then sec={[".type"]=t[2],[".name"]=name,[".anonymous"]=a,[".index"]=index};index=index+1;all[name]=sec
+   else sec[".type"]=t[2] end
+  elseif kw=="option" then
+   if not sec or not t[2] or #t>3 then return nil,"option" end
+   -- libuci drops options whose value is empty.
+   if t[3] and t[3]~="" then sec[t[2]]=t[3] else sec[t[2]]=nil end
+  elseif kw=="list" then
+   if not sec or not t[2] or #t>3 then return nil,"list" end
+   local v=sec[t[2]];if type(v)~="table" then v={};sec[t[2]]=v end
+   v[#v+1]=t[3] or ""
+  else return nil,"keyword" end
+ end
+ return all
+end
 function uci_all(dir,pkg)
  local path=dir.."/"..pkg;local st=fs.stat(path)
  if not st then ucicache[path]=nil;return nil end
  local key=st.ino..":"..st.mtime..":"..st.size;local e=ucicache[path]
  if not e or e.key~=key then
   if not e then ucicount=ucicount+1;if ucicount>32 then ucicache={};ucicount=1 end end
-  e={key=key,data=require("luci.model.uci").cursor(dir):get_all(pkg)};ucicache[path]=e
+  local text=fs.readfile(path);local data=text and uci_parse(text)
+  if not data then data=require("luci.model.uci").cursor(dir):get_all(pkg) end
+  e={key=key,data=data};ucicache[path]=e
  end
  return ucicopy(e.data)
 end

@@ -55,7 +55,7 @@
     "tests/reports/overview-ipv6-20261104.json": "a27c7f3b51cd7a7b1bc45b9155c139c673a852e1e9f81b4500548398893973da",
     "main/payload/usr/sbin/hg633-lan3-start": "cefb40285cbd79e559f1dd4933cb0202f3913857501be7ac4d7a9f30864ae1ef",
     "main/payload/usr/sbin/hg633-routing-start": "00350cf4c65223da25d75b8206fab54d960e6419fe63248b9999141674ea27de",
-    "main/payload/usr/lib/lua/luci/model/hg633lan.lua": "d4b32c43ced2f4fbb1ca861321f832b0606f22b969eb3461e9dde36d1f8ea836",
+    "main/payload/usr/lib/lua/luci/model/hg633lan.lua": "f19979a543ec3a78d0123fc2c4eb6d3b0ef5a12030de8b2a9bc68c4933d2a3cd",
     "main/payload/usr/lib/lua/luci/model/hg633wan.lua": "bd8ad16f6a33f59a5ce092f613a2fab49a0511b54bcf3056a30baa77ba36389e",
     "docs/LAN3.md": "4d1631a4033ab031e227a23fb4263c11f67187b63dc932681658ab357618b6be",
     "tests/reports/lan3-20261104.json": "1adda15b0cb0875898eb177f98bc9cbeb93d46a11e2bb488709932f234957591",

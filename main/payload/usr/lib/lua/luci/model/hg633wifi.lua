@@ -8,7 +8,10 @@ local caps=require "luci.model.hg633wificaps"
 local fields={"enabled","ssid","key","channel","country","power","encryption","cipher","wep_auth","width","dfs","dfs_protection"}
 local guestfields={"enabled","ssid","key","encryption","band"}
 -- Guest Wi-Fi: fixed isolated subnet, internet only (firewall: HG633_GUEST_*).
-guestnet={ip="192.168.60.1",netmask="255.255.255.0",network="192.168.60.0/24",first=3232250880,last=3232251135}
+guestnet={network="192.168.60.0/24",first=3232250880,last=3232251135}
+-- One bridge and /25 per band: this kernel has no bridge netfilter, so guests
+-- on different bands are kept apart by routing (and the guest firewall).
+local guestif={wl0={br="br-guest0",ip="192.168.60.1",range="192.168.60.10,192.168.60.120"},wl1={br="br-guest1",ip="192.168.60.129",range="192.168.60.140,192.168.60.250"}}
 local guestdir="/tmp/hg633-guest"
 local guestmac={wl0="02:E0:FC:55:55:62",wl1="02:E0:FC:55:55:63"}
 local modes={none="No encryption (open)",wep64="WEP-64",wep128="WEP-128",wpa="WPA-Personal",wpa2="WPA2-Personal",["wpa-mixed"]="WPA/WPA2-Personal mixed"}
@@ -284,36 +287,40 @@ function guest_stop()
   for i=1,20 do if not fs.access("/proc/"..pid) then break end;require("nixio").nanosleep(0,100000000) end
  end
  for _,dev in ipairs({"wl0","wl1"}) do
+  local br=guestif[dev].br
   if fs.access("/sys/class/net/"..dev..".1") then
    sys.call("ifconfig "..dev..".1 down >/dev/null 2>&1")
-   if fs.access("/sys/class/net/"..dev..".1/brport") then sys.call("brctl delif br-guest "..dev..".1 >/dev/null 2>&1") end
+   if fs.access("/sys/class/net/"..dev..".1/brport") then sys.call("brctl delif "..br.." "..dev..".1 >/dev/null 2>&1") end
   end
+  if fs.access("/sys/class/net/"..br) then sys.call("ifconfig "..br.." down >/dev/null 2>&1") end
  end
- if fs.access("/sys/class/net/br-guest") then sys.call("ifconfig br-guest down >/dev/null 2>&1") end
 end
 local function guest_start(cfg,bands)
  -- Guest commands carry no secrets; name the failing one for diagnosis.
  local function exec(cmd) assert(sys.call(cmd.." >/dev/null 2>&1")==0,"Guest command failed: "..cmd) end
  fs.mkdir(guestdir,700)
  if #bands==0 then fs.unlink(guestdir.."/active");return end
- if not fs.access("/sys/class/net/br-guest") then exec("brctl addbr br-guest") end
- -- busybox 1.15 brctl reads "stp off" as on; use the numeric form.
- sys.call("brctl stp br-guest 0 >/dev/null 2>&1; brctl setfd br-guest 0 >/dev/null 2>&1")
- -- Guests get IPv4 only; no IPv6 address or forwarding on this segment.
- for _,n in ipairs({"br-guest","wl0.1","wl1.1"}) do
-  local p="/proc/sys/net/ipv6/conf/"..n.."/disable_ipv6";if fs.access(p) then fs.writefile(p,"1") end
- end
- exec("ifconfig br-guest "..guestnet.ip.." netmask "..guestnet.netmask.." up")
+ local listen,dhcp={},{}
  for _,dev in ipairs(bands) do
-  local vap=dev..".1"
+  local g,vap=guestif[dev],dev..".1"
+  if not fs.access("/sys/class/net/"..g.br) then exec("brctl addbr "..g.br) end
+  -- busybox 1.15 brctl reads "stp off" as on; use the numeric form.
+  sys.call("brctl stp "..g.br.." 0 >/dev/null 2>&1; brctl setfd "..g.br.." 0 >/dev/null 2>&1")
+  -- Guests get IPv4 only; no IPv6 address or forwarding on these segments.
+  for _,n in ipairs({g.br,vap}) do
+   local p="/proc/sys/net/ipv6/conf/"..n.."/disable_ipv6";if fs.access(p) then fs.writefile(p,"1") end
+  end
+  exec("ifconfig "..g.br.." "..g.ip.." netmask 255.255.255.128 up")
   exec("ifconfig "..vap.." hw ether "..guestmac[dev])
-  if not fs.access("/sys/class/net/"..vap.."/brport") then exec("brctl addif br-guest "..vap) end
+  if not fs.access("/sys/class/net/"..vap.."/brport") then exec("brctl addif "..g.br.." "..vap) end
   exec("ifconfig "..vap.." up")
+  listen[#listen+1]=g.ip;dhcp[#dhcp+1]="dhcp-range="..g.range..",255.255.255.128,3600s"
  end
- atomic(guestdir.."/dnsmasq.conf",table.concat({"port=53","listen-address="..guestnet.ip,"bind-interfaces","no-resolv","no-hosts","domain-needed","bogus-priv",
-  -- Guests use the router's main resolver (encrypted DNS policies apply).
-  "server=127.0.0.1","cache-size=0","dhcp-authoritative","dhcp-range=192.168.60.100,192.168.60.199,"..guestnet.netmask..",3600s","dhcp-lease-max=100",
-  "dhcp-option=3,"..guestnet.ip,"dhcp-option=6,"..guestnet.ip,"dhcp-leasefile="..guestdir.."/leases","pid-file="..guestdir.."/dnsmasq.pid"},"\n").."\n")
+ -- Gateway and DNS default to the address of the band's own bridge.
+ -- Guests use the router's main resolver (encrypted DNS policies apply).
+ atomic(guestdir.."/dnsmasq.conf",table.concat({"port=53","listen-address="..table.concat(listen,","),"bind-interfaces","no-resolv","no-hosts","domain-needed","bogus-priv",
+  "server=127.0.0.1","cache-size=0","dhcp-authoritative",table.concat(dhcp,"\n"),"dhcp-lease-max=200",
+  "dhcp-leasefile="..guestdir.."/leases","pid-file="..guestdir.."/dnsmasq.pid"},"\n").."\n")
  fs.unlink(guestdir.."/dnsmasq.pid")
  exec("/usr/sbin/dnsmasq --conf-file="..guestdir.."/dnsmasq.conf")
  -- The daemon writes its pid file after the launcher has returned.
