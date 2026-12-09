@@ -6,6 +6,11 @@ configdir="/etc/hg633/wifi-config"
 workdir="/tmp/hg633-wifi-apply"
 local caps=require "luci.model.hg633wificaps"
 local fields={"enabled","ssid","key","channel","country","power","encryption","cipher","wep_auth","width","dfs","dfs_protection"}
+local guestfields={"enabled","ssid","key","encryption","band"}
+-- Guest Wi-Fi: fixed isolated subnet, internet only (firewall: HG633_GUEST_*).
+guestnet={ip="192.168.60.1",netmask="255.255.255.0",network="192.168.60.0/24",first=3232250880,last=3232251135}
+local guestdir="/tmp/hg633-guest"
+local guestmac={wl0="02:E0:FC:55:55:62",wl1="02:E0:FC:55:55:63"}
 local modes={none="No encryption (open)",wep64="WEP-64",wep128="WEP-128",wpa="WPA-Personal",wpa2="WPA2-Personal",["wpa-mixed"]="WPA/WPA2-Personal mixed"}
 function capabilities() return caps end
 function country(code)
@@ -28,6 +33,13 @@ function defaults(cfg)
   if type(r)=="table" then
    r.country=r.country or "PA";r.power=r.power or "100";r.encryption=r.encryption or "wpa2";r.cipher=r.cipher or "ccmp";r.wep_auth=r.wep_auth or "open";r.key=r.key or "";r.width=r.width or "20";r.dfs="1";r.dfs_protection=r.dfs_protection or "1"
   end
+ end
+ -- Older configurations and backups have no guest section: guest stays off.
+ if cfg.guest==nil then cfg.guest={} end
+ local g=cfg.guest
+ if type(g)=="table" then
+  local base=type(cfg.wl0)=="table" and type(cfg.wl0.ssid)=="string" and cfg.wl0.ssid or "HG633"
+  g.enabled=g.enabled or "0";g.ssid=g.ssid or base:sub(1,26).."-Guest";g.key=g.key or "";g.encryption=g.encryption or "wpa2";g.band=g.band or "wl0"
  end
  return cfg
 end
@@ -112,7 +124,29 @@ function validate(cfg)
   r.channel=tostring(r.channel)
   if not contains(widths(dev,r),r.width) then return nil,"This channel/security/country combination does not support the selected width." end
  end
+ local g=cfg.guest
+ if type(g)~="table" then return nil,"Invalid guest network configuration." end
+ for _,k in ipairs(guestfields) do if type(g[k])~="string" then return nil,"Invalid guest network configuration." end end
+ if g.enabled~="0" and g.enabled~="1" then return nil,"Invalid guest network state." end
+ if g.band~="wl0" and g.band~="wl1" and g.band~="both" then return nil,"Invalid guest network band." end
+ if g.encryption~="wpa2" and g.encryption~="none" then return nil,"Guest network security must be WPA2-Personal or open." end
+ if #g.ssid<1 or #g.ssid>32 or g.ssid:find("[%z\1-\31\127,]") then return nil,"Guest network name must be 1-32 bytes, without control characters or commas." end
+ if #g.key>64 or g.key:find("[^\32-\126]") or g.key:find(",",1,true) then return nil,"Guest key must use up to 64 printable ASCII characters without commas." end
+ if g.enabled=="1" and g.encryption=="wpa2" and not (#g.key>=8 and #g.key<=63) and not (#g.key==64 and g.key:match("^%x+$")) then return nil,"Guest WPA2 key needs 8-63 printable ASCII characters or 64 hexadecimal characters." end
  return true
+end
+-- Radios that carry the guest SSID now. Radios that are off are skipped, and a
+-- LAN that overlaps the guest subnet keeps the guest network down; neither
+-- condition may fail the main Wi-Fi configuration.
+function guest_bands(cfg)
+ local g=cfg.guest;local out={}
+ if not g or g.enabled~="1" then return out end
+ local lan=require("luci.model.hg633lan");local base,last=lan.subnet(lan.read())
+ if base and base<=guestnet.last and last>=guestnet.first then return out end
+ for _,dev in ipairs({"wl0","wl1"}) do
+  if (g.band==dev or g.band=="both") and cfg[dev].enabled=="1" and not (dev=="wl1" and country(cfg[dev].country).a==0) then out[#out+1]=dev end
+ end
+ return out
 end
 function read(dir)
  local all=require("luci.model.hg633lan").uci_all(dir or configdir,"wifi") or {}
@@ -121,6 +155,7 @@ function read(dir)
   cfg[dev]={};local s=type(all[dev])=="table" and all[dev] or {}
   for _,k in ipairs(fields) do cfg[dev][k]=s[k] end
  end
+ if type(all.guest)=="table" then cfg.guest={};for _,k in ipairs(guestfields) do cfg.guest[k]=all.guest[k] end end
  local ok,err=validate(cfg);if not ok then return nil,err end
  return cfg
 end
@@ -139,6 +174,8 @@ function write(path,cfg)
    out[#out+1]="\toption "..key.." "..shellquote(cfg[dev][key]).."\n"
   end
  end
+ out[#out+1]="config guest 'guest'\n"
+ for _,key in ipairs(guestfields) do out[#out+1]="\toption "..key.." "..shellquote(cfg.guest[key]).."\n" end
  atomic(path,table.concat(out))
 end
 function public(cfg)
@@ -147,6 +184,8 @@ function public(cfg)
   p[dev]={key_set=#cfg[dev].key>0}
   for _,key in ipairs(fields) do if key~="key" then p[dev][key]=cfg[dev][key] end end
  end
+ p.guest={key_set=#cfg.guest.key>0}
+ for _,key in ipairs(guestfields) do if key~="key" then p.guest[key]=cfg.guest[key] end end
  return p
 end
 function state(stage)
@@ -221,16 +260,88 @@ function configure(dev,r)
  end
  assert(bytes(get(dev,"ssid"))==r.ssid,"SSID readback failed")
 end
+-- Every program run rewrites the complete VAP security set while the VAP is
+-- down: switching an active VAP between WPA2 and open leaves stale driver state.
+local function configure_guest(vap,g)
+ local open=g.encryption=="none"
+ local psk=open and 0 or 2
+ for _,setting in ipairs({"opmode=16","ssid="..g.ssid,"authtype="..(open and 0 or 2),"encmode="..(open and 0 or 2),"psk_enable="..psk,"wpa_cipher=0","wpa2_cipher="..(open and 0 or 8),"802_1x=0","wsc_enable=0","hiddenAP=0","block_relay=1"}) do exec(iw(vap,"set_mib",setting)) end
+ if not open then exec(iw(vap,"set_mib","passphrase="..g.key)) end
+ for key,value in pairs({psk_enable=psk,wpa2_cipher=open and 0 or 8,encmode=open and 0 or 2,block_relay=1,wsc_enable=0}) do
+  assert(tonumber(get(vap,key):match("%d+"))==value,"Guest security readback failed")
+ end
+ if not open then assert(bytes(get(vap,"passphrase"))==g.key,"Guest password readback failed") end
+ assert(bytes(get(vap,"ssid"))==g.ssid,"Guest SSID readback failed")
+end
+local function guest_pid()
+ local pid=(fs.readfile(guestdir.."/dnsmasq.pid") or ""):match("^%s*(%d+)")
+ if pid and (fs.readfile("/proc/"..pid.."/cmdline") or ""):find(guestdir.."/dnsmasq.conf",1,true) then return pid end
+end
+function guest_stop()
+ local pid=guest_pid()
+ if pid then
+  sys.call("kill "..pid.." >/dev/null 2>&1")
+  for i=1,20 do if not fs.access("/proc/"..pid) then break end;require("nixio").nanosleep(0,100000000) end
+ end
+ for _,dev in ipairs({"wl0","wl1"}) do
+  if fs.access("/sys/class/net/"..dev..".1") then
+   sys.call("ifconfig "..dev..".1 down >/dev/null 2>&1")
+   if fs.access("/sys/class/net/"..dev..".1/brport") then sys.call("brctl delif br-guest "..dev..".1 >/dev/null 2>&1") end
+  end
+ end
+ if fs.access("/sys/class/net/br-guest") then sys.call("ifconfig br-guest down >/dev/null 2>&1") end
+end
+local function guest_start(cfg,bands)
+ -- Guest commands carry no secrets; name the failing one for diagnosis.
+ local function exec(cmd) assert(sys.call(cmd.." >/dev/null 2>&1")==0,"Guest command failed: "..cmd) end
+ fs.mkdir(guestdir,700)
+ if #bands==0 then fs.unlink(guestdir.."/active");return end
+ if not fs.access("/sys/class/net/br-guest") then exec("brctl addbr br-guest") end
+ -- busybox 1.15 brctl reads "stp off" as on; use the numeric form.
+ sys.call("brctl stp br-guest 0 >/dev/null 2>&1; brctl setfd br-guest 0 >/dev/null 2>&1")
+ -- Guests get IPv4 only; no IPv6 address or forwarding on this segment.
+ for _,n in ipairs({"br-guest","wl0.1","wl1.1"}) do
+  local p="/proc/sys/net/ipv6/conf/"..n.."/disable_ipv6";if fs.access(p) then fs.writefile(p,"1") end
+ end
+ exec("ifconfig br-guest "..guestnet.ip.." netmask "..guestnet.netmask.." up")
+ for _,dev in ipairs(bands) do
+  local vap=dev..".1"
+  exec("ifconfig "..vap.." hw ether "..guestmac[dev])
+  if not fs.access("/sys/class/net/"..vap.."/brport") then exec("brctl addif br-guest "..vap) end
+  exec("ifconfig "..vap.." up")
+ end
+ atomic(guestdir.."/dnsmasq.conf",table.concat({"port=53","listen-address="..guestnet.ip,"bind-interfaces","no-resolv","no-hosts","domain-needed","bogus-priv",
+  -- Guests use the router's main resolver (encrypted DNS policies apply).
+  "server=127.0.0.1","cache-size=0","dhcp-authoritative","dhcp-range=192.168.60.100,192.168.60.199,"..guestnet.netmask..",3600s","dhcp-lease-max=100",
+  "dhcp-option=3,"..guestnet.ip,"dhcp-option=6,"..guestnet.ip,"dhcp-leasefile="..guestdir.."/leases","pid-file="..guestdir.."/dnsmasq.pid"},"\n").."\n")
+ fs.unlink(guestdir.."/dnsmasq.pid")
+ exec("/usr/sbin/dnsmasq --conf-file="..guestdir.."/dnsmasq.conf")
+ -- The daemon writes its pid file after the launcher has returned.
+ for i=1,30 do if guest_pid() then break end;require("nixio").nanosleep(0,100000000) end
+ assert(guest_pid(),"Guest DHCP/DNS service did not start")
+ atomic(guestdir.."/active",table.concat(bands," ").."\n")
+end
 function program(cfg)
  assert(validate(cfg))
  require('luci.model.hg633rf').provision() -- before driver load or bringing any radio down
  if not fs.access("/sys/class/net/wl0") then exec("insmod /vendor/modules/rtl8192cd.ko") end
+ guest_stop()
  for _,dev in ipairs({"wl0","wl1"}) do exec("ifconfig "..dev.." down") end
  local summary={}
+ local bands=guest_bands(cfg);local guesterror
+ fs.mkdir(guestdir,700);fs.unlink(guestdir.."/error")
  for _,dev in ipairs({"wl0","wl1"}) do
   local r=cfg[dev]
   if r.enabled=="1" then
    configure(dev,r)
+   local guest=contains(bands,dev)
+   if guest or fs.access("/sys/class/net/"..dev..".1") then exec(iw(dev,"set_mib","vap_enable="..(guest and 1 or 0))) end
+   -- A guest failure never blocks the main networks: that VAP stays off.
+   if guest and not pcall(configure_guest,dev..".1",cfg.guest) then
+    exec(iw(dev,"set_mib","vap_enable=0"))
+    for i,b in ipairs(bands) do if b==dev then table.remove(bands,i);break end end
+    guesterror="Guest network could not be configured on "..(dev=="wl0" and "2.4 GHz" or "5 GHz").."."
+   end
    exec("ifconfig "..dev.." hw ether "..(dev=="wl0" and "02:E0:FC:55:55:60" or "02:E0:FC:55:55:61"))
    if not fs.access("/sys/class/net/"..dev.."/brport/bridge") then exec("brctl addif br-lan "..dev) end
    if dev=="wl1" and cac_seconds(r)>0 then atomic("/tmp/hg633-wifi/cac.started",(fs.readfile("/proc/uptime") or ""):match("^[%d%.]+") or "0") end
@@ -256,9 +367,25 @@ function program(cfg)
   end
   summary[#summary+1]=dev.." "..r.ssid.." channel="..r.channel.." "..security_label(r).." enabled="..r.enabled.." country="..r.country.." power="..r.power.." width="..r.width.."\n"
  end
+ local started,why=pcall(guest_start,cfg,bands)
+ atomic(guestdir.."/diagnostic",started and "ok\n" or tostring(why):sub(1,300).."\n")
+ if not started then
+  pcall(guest_stop);fs.unlink(guestdir.."/active");bands={}
+  guesterror="Guest network could not be started."
+ end
+ if guesterror then atomic(guestdir.."/error",guesterror) end
+ summary[#summary+1]="guest "..cfg.guest.ssid.." enabled="..cfg.guest.enabled.." active="..(#bands>0 and table.concat(bands,",") or "none").." "..(cfg.guest.encryption=="none" and "Open" or "WPA2-CCMP").."\n"
  atomic("/tmp/hg633-wifi/summary",table.concat(summary))
  atomic("/tmp/hg633-wifi/state",cac_seconds(cfg.wl1)>0 and "CAC\n" or (cfg.wl0.enabled=="1" or cfg.wl1.enabled=="1") and "READY\n" or "DISABLED\n")
  return true
+end
+function guest_runtime()
+ local bands={};local clients=0
+ for b in (fs.readfile(guestdir.."/active") or ""):gmatch("wl%d") do
+  bands[#bands+1]=b
+  for _ in (fs.readfile("/proc/"..b..".1/sta_info") or ""):gmatch("hwaddr:") do clients=clients+1 end
+ end
+ return {bands=bands,clients=clients,error=fs.readfile(guestdir.."/error")}
 end
 function runtime(dev)
  local d=fs.readfile("/proc/"..dev.."/mib_dfs") or ""

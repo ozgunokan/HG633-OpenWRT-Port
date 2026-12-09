@@ -22,6 +22,8 @@ function apply()
  if not post() then json({error="Authenticated POST required."},403);return end
  local cfg={};for _,k in ipairs({"ip","netmask","dhcp","start","stop","lease","dns","hosts"}) do cfg[k]=http.formvalue(k) or "" end
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
+ do local base,last=m.subnet(cfg);local ok,w=pcall(require("luci.model.hg633wifi").read)
+  if ok and w and w.guest.enabled=="1" and base and base<=3232251135 and last>=3232250880 then json({error="The LAN subnet overlaps the guest Wi-Fi subnet 192.168.60.0/24. Disable the guest network first."},400);return end end
  if require('luci.model.hg633changes').capture('lan',cfg,m.read()) then return end
  local old=m.read()
  local host=http.getenv("HTTP_HOST") or ""

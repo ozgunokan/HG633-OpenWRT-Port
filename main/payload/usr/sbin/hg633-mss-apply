@@ -26,6 +26,9 @@ else
 fi
 iptables -t mangle -A HG633_MSS -i br-lan -o "$wan" -s "$network" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
 iptables -t mangle -A HG633_MSS -i "$wan" -o br-lan -d "$network" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+# Guest Wi-Fi subnet (hg633wifi guestnet) takes the same routed WAN path.
+iptables -t mangle -A HG633_MSS -i br-guest -o "$wan" -s 192.168.60.0/24 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+iptables -t mangle -A HG633_MSS -i "$wan" -o br-guest -d 192.168.60.0/24 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
 while iptables -t mangle -D FORWARD -j HG633_MSS 2>/dev/null; do :; done
 iptables -t mangle -I FORWARD 1 -j HG633_MSS
 echo "HG633_MSS_READY wan=$wan lan=$network"

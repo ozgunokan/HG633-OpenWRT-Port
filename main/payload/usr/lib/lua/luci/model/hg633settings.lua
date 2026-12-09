@@ -65,6 +65,8 @@ function defaults()
  for _,dev in ipairs({'wl0','wl1'}) do
   local r=s.settings.wifi[dev];r.country='PA';r.channel=dev=='wl0' and '6' or '36';r.width='20';r.dfs='1';r.dfs_protection='1';r.power='100'
  end
+ -- Guest Wi-Fi returns to its default (off, <main SSID>-Guest, no key).
+ s.settings.wifi.guest=nil;require('luci.model.hg633wifi').defaults(s.settings.wifi)
  s.system={hostname='HG633',description='',notes=''};s.autohosts='';s.addons=nil
  assert(validate(s));return s
 end

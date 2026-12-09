@@ -24,7 +24,7 @@ function page()
  if not cfg then http.status(500);http.write("Wi-Fi configuration unavailable.");return end
  http.header("Cache-Control","no-store")
  local pending=require('luci.model.hg633changes').read('wifi')~=nil
- require("luci.template").render("hg633/wifi-settings",{settings=display_settings(cfg,stage,pending,{wl0=m.runtime('wl0'),wl1=m.runtime('wl1')}),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key}})
+ require("luci.template").render("hg633/wifi-settings",{settings=display_settings(cfg,stage,pending,{wl0=m.runtime('wl0'),wl1=m.runtime('wl1')}),saved_keys={wl0=cfg.wl0.key,wl1=cfg.wl1.key,guest=cfg.guest.key}})
 end
 function display_settings(cfg,stage,pending,live)
  local out=m.public(cfg)
@@ -35,6 +35,25 @@ function display_settings(cfg,stage,pending,live)
   end
  end
  return out
+end
+-- Checked only when saving: stored settings never fail to load because of it.
+function guest_conflict(cfg)
+ local g=cfg.guest;if g.enabled~="1" then return nil end
+ if g.ssid==cfg.wl0.ssid or g.ssid==cfg.wl1.ssid then return "The guest network name must differ from the main network names." end
+ local selected=false
+ for _,dev in ipairs({"wl0","wl1"}) do if (g.band==dev or g.band=="both") and cfg[dev].enabled=="1" then selected=true end end
+ if not selected then return "Enable the radio selected for the guest network." end
+ local lan=require("luci.model.hg633lan");local base,last=lan.subnet(lan.read())
+ if base and base<=m.guestnet.last and last>=m.guestnet.first then return "The LAN subnet overlaps the guest subnet 192.168.60.0/24. Change the LAN address first." end
+ local lease=fs.readfile("/tmp/hg633-routing/wan.lease") or ""
+ local wi,wm=lease:match("ip=([%d%.]+)"),lease:match("subnet=([%d%.]+)")
+ if wi and wm then
+  local a,b=lan.ipnum(wi),lan.ipnum(wm)
+  if a and b then
+   local size=2^32-b;local wb=a-a%size;local wl=wb+size-1
+   if wb<=m.guestnet.last and wl>=m.guestnet.first then return "The WAN subnet overlaps the guest subnet 192.168.60.0/24." end
+  end
+ end
 end
 function apply()
  if not post() then json({error="A valid authenticated POST is required."},403);return end
@@ -47,7 +66,11 @@ function apply()
   cfg[dev].country=http.formvalue("country") or current[dev].country
   for _,field in ipairs({"power","encryption","cipher","wep_auth","width","dfs","dfs_protection"}) do cfg[dev][field]=http.formvalue(dev.."_"..field) or current[dev][field] end
  end
+ cfg.guest={}
+ for _,field in ipairs({"enabled","ssid","encryption","band"}) do cfg.guest[field]=http.formvalue("guest_"..field) or current.guest[field] end
+ local gkey=http.formvalue("guest_key") or "";cfg.guest.key=gkey~="" and gkey or current.guest.key
  local valid,err=m.validate(cfg);if not valid then json({error=err},400);return end
+ err=guest_conflict(cfg);if err then json({error=err},400);return end
  if require('luci.model.hg633changes').capture('wifi',cfg,m.read()) then return end
  if not pcall(require('luci.model.hg633rf').provision) then json({error="Factory RF data is unavailable; current Wi-Fi settings were preserved."},503);return end
  fs.mkdir(m.workdir,700);fs.chmod(m.workdir,700)
@@ -71,7 +94,7 @@ function status()
  local remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-os.time())
  local cfg=require('luci.model.hg633changes').config('wifi',m.read())
  local live={wl0=m.runtime('wl0'),wl1=m.runtime('wl1')};local pending=require('luci.model.hg633changes').read('wifi')~=nil
- json({error=fs.readfile(m.workdir.."/error"),failure_code=fs.readfile(m.workdir.."/failure_code"),state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,pending=pending,settings=cfg and display_settings(cfg,stage,pending,live) or nil,runtime=live})
+ json({error=fs.readfile(m.workdir.."/error"),failure_code=fs.readfile(m.workdir.."/failure_code"),state=stage,id=fs.readfile(m.workdir.."/id"),remaining=remaining,can_confirm=fs.readfile(m.workdir.."/owner")==require("luci.dispatcher").context.authsession,cac_remaining=tonumber((fs.readfile(m.workdir.."/cac_remaining"))) or 0,pending=pending,settings=cfg and display_settings(cfg,stage,pending,live) or nil,runtime=live,guest=m.guest_runtime()})
 end
 function confirm()
  if not post() then json({error="A valid authenticated POST is required."},403);return end

@@ -1,4 +1,5 @@
 P=[
+(r"Active on (.+) · connected guests: (\d+)", "Etkin: $1 · bağlı misafir: $2"),
 (r"(\d+) seconds left to confirm\.", "$1 saniye kaldı, onaylayın."),
 (r"(\d+) seconds left\. Completing automatically after reconnection\.", "$1 saniye kaldı. Yeniden bağlanınca otomatik tamamlanacak."),
 (r"(\d+) seconds left\. Verify DNS access, then keep the new settings\.", "$1 saniye kaldı. DNS erişimini kontrol edip yeni ayarları koruyun."),

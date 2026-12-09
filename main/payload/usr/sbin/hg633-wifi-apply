@@ -24,7 +24,7 @@ if mode=="--boot" then
    if old and pcall(m.program,old) then m.write(m.configdir.."/wifi",old);cfg=old;ok=true;print("HG633_WIFI_BOOT_RECOVERED") end
   end
   if not ok then
-   sys.call("ifconfig wl0 down; ifconfig wl1 down")
+   pcall(m.guest_stop);sys.call("ifconfig wl0 down; ifconfig wl1 down")
    m.atomic("/tmp/hg633-wifi/state","FAILED\n");print("HG633_WIFI_BOOT_FAILED");os.exit(1)
   end
  end
@@ -92,7 +92,7 @@ if restored and m.cac_seconds(old.wl1)>0 then
  restored=m.wait_cac(old,nil,function(remaining) m.atomic(m.workdir.."/cac_remaining",tostring(remaining)) end)
 end
 if restored then m.state(ok and "ROLLED_BACK" or "FAILED_ROLLED_BACK") else
- sys.call("ifconfig wl0 down; ifconfig wl1 down")
+ pcall(m.guest_stop);sys.call("ifconfig wl0 down; ifconfig wl1 down")
  m.atomic("/tmp/hg633-wifi/state","FAILED\n");m.state("RECOVERY_FAILED")
 end
 fs.unlink(m.workdir.."/wifi");fs.rmdir(m.workdir.."/lock");fs.rmdir("/tmp/hg633-network-change.lock")
