@@ -5,6 +5,10 @@
 - Yeni eklenti **USB storage** (`hg633-usb-storage`, System > Software): USB diskin dosyaları LuCI'den (Services > USB storage) yönetilir: kullanım, güvenli çıkarma, klasör oluşturma, yükleme/indirme, yeniden adlandırma, silme. İsteğe bağlı LAN paylaşımı (port 8000, varsayılan kapalı, yalnız LAN; misafir Wi-Fi ve WAN erişemez; root parolası ister). Firmware'e girmez. Arkadaşın HG633-USB projesinden yeniden yazıldı; /usr'nin USB'ye taşınması (extroot) güncellemeleri bozduğu için alınmadı.
 - USB izleyici: cihazda mdev/hotplug olmadığından `/dev/sdX` düğümleri oluşmuyor ve disk bağlanmıyordu (RETRY_PENDING). İzleyici düğümü `/sys/block` bilgisinden kendisi oluşturur.
 - Paket indirici yeni eklentiyi kabul eder (eski çekirdekler bu eklentiyi indiremez).
+- Misafir Wi-Fi: misafir ağları ana radyonun kipini (802.11n/ac, WMM, toplama) alır; önceden sürücü varsayılanında kalıyor, istemciler eski 54 Mbps a/g ile bağlanıyordu (test: 5 GHz'de 54 → 360 Mbps).
+- Kernel Log: sürücülerin satır başı `^M` karakterleri silinir; "Hide known boot messages" yalnız `^M`'den oluşan satırları da gizler.
+- WAN/DSL olay kaydı: Ethernet WAN kablosu çıkarılıp takıldığında `wan port up -> down` / `down -> up` yazılır (DHCP kiralaması sürdüğü için önceden iz kalmıyordu); açılış satırında `port=` durumu.
+- Cloudflare Tunnel eklentisi: ayar dosyası bozuksa veya başka bir paketin düzenindeyse panel onu varsayılanla değiştirir (eski dosya `/tmp/hg633-cloudflared.invalid`); önceden Save "Saved" deyip hiçbir şey yazmıyordu (eklenti feed'i ile gelir).
 
 ## r30 — clean-52-candidate-20261209-r30
 
