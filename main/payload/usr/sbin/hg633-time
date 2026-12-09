@@ -1,7 +1,9 @@
 #!/usr/bin/lua
 local m=require "luci.model.hg633time"
 -- Online firmware check (hg633updatefinish.channel_check) once the clock is
--- set by NTP or by hand: then every 24 hours, after a failure every hour. The
+-- set by NTP or by hand: then every 24 hours, after a failure every hour.
+-- The same run refreshes the verified package lists and records installed
+-- packages and add-ons with a newer version (hg633opkg.check_updates). The
 -- check runs as its own process so this watcher stays small.
 local function firmware_check_due()
  local fs=require "nixio.fs";local dir="/tmp/hg633-fwcheck"
@@ -15,12 +17,26 @@ local function firmware_check_due()
  end
  if not fs.access(dir) then fs.mkdir(dir,755) end
  local f=io.open(dir.."/last-try","w");if f then f:write("fail");f:close() end
- os.execute("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633updatefinish]].channel_check()\"' >"..dir.."/check.log 2>&1 </dev/null &")
+ os.execute("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633updatefinish]].channel_check() pcall(function() require[[luci.model.hg633opkg]].check_updates() end)\"' >"..dir.."/check.log 2>&1 </dev/null &")
+end
+-- Automatic updates (System > Software): once a day in the chosen local
+-- hour, after the clock is set; runs as its own process.
+local function auto_update_due()
+ local fs=require "nixio.fs";local dir="/tmp/hg633-fwcheck"
+ if os.time()<1704067200 or not (fs.access("/tmp/hg633-time/last-sync") or fs.access("/tmp/hg633-time/manual-sync")) then return end
+ local c=m.read();if c.auto_update~="packages" and c.auto_update~="all" then return end
+ if tonumber(os.date("%H"))~=tonumber(c.auto_hour) then return end
+ local today=os.date("%Y-%m-%d")
+ if fs.readfile(dir.."/auto-day")==today then return end
+ if not fs.access(dir) then fs.mkdir(dir,755) end
+ local f=io.open(dir.."/auto-day","w");if f then f:write(today);f:close() end
+ os.execute("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633opkg]].auto_update()\"' >"..dir.."/auto.log 2>&1 </dev/null &")
 end
 if arg[1]=="--watch" then
  while true do
   local ok,err=pcall(m.refresh);if not ok then io.stderr:write(tostring(err).."\n") end
   pcall(firmware_check_due)
+  pcall(auto_update_due)
   require("nixio").nanosleep(5,0)
  end
 elseif arg[1]=="--refresh" then m.refresh(arg[2]=="force")

@@ -38,6 +38,7 @@ local installed = opkg.installed_set()
 local okupd, updates, fwcurrent = pcall(opkg.updates)
 if not okupd or type(updates) ~= "table" then updates = { } end
 if type(fwcurrent) ~= "table" then fwcurrent = { } end
+if okupd and require("nixio.fs").access("/tmp/hg633-opkg/catalog.json") then pcall(opkg.save_updates, updates) end
 local newer = { }
 for _, u in ipairs(updates) do newer[u.name] = u end
 local function vlabel(v)
@@ -81,7 +82,7 @@ end
 
 
 			<fieldset class="cbi-section-node">
-				<% if (install and next(install)) or (remove and next(remove)) or update or upgrade then %>
+				<% if (install and next(install)) or (remove and next(remove)) or update or upgrade or autosave then %>
 				<div class="cbi-value">
 					<% if #stdout > 0 then %><pre><%=pcdata(stdout)%></pre><% end %>
 					<% if #stderr > 0 then %><pre class="error"><%=pcdata(stderr)%></pre><% end %>
@@ -118,6 +119,22 @@ end
 					<% if #updates > 1 then %><input type="submit" name="upgrade" class="cbi-button cbi-button-apply" value="<%:Update all%>" onclick="return window.confirm('<%:Update all%> ?')" /><% end %>
 				</div>
 				<% end %>
+
+				<% local auto = require("luci.model.hg633time").read() %>
+				<div class="cbi-value hg633-auto-update" style="display:flex;align-items:center;flex-wrap:wrap;gap:.6em">
+					<strong><%:Automatic updates%>:</strong>
+					<select name="auto_update" class="cbi-input-select" style="width:auto">
+						<option value="off"<% if auto.auto_update == "off" then %> selected="selected"<% end %>><%:Off%></option>
+						<option value="packages"<% if auto.auto_update == "packages" then %> selected="selected"<% end %>><%:Packages and add-ons%></option>
+						<option value="all"<% if auto.auto_update == "all" then %> selected="selected"<% end %>><%:Packages, add-ons and firmware%></option>
+					</select>
+					<span><%:at%></span>
+					<select name="auto_hour" class="cbi-input-select" style="width:auto">
+						<% for h = 0, 23 do %><option value="<%=h%>"<% if tonumber(auto.auto_hour) == h then %> selected="selected"<% end %>><%=string.format("%02d:00", h)%></option><% end %>
+					</select>
+					<input type="submit" name="autosave" class="cbi-button cbi-button-apply" value="<%:Save%>" />
+					<div style="flex-basis:100%;font-size:.9em;opacity:.8"><%:Checked once a day at the chosen hour. A firmware update restarts the router; the internet connection is down for about two minutes.%></div>
+				</div>
 
 				<div class="cbi-value cbi-value-last">
 					<%:Free space%>: <strong><%=(100-used_perc)%>%</strong> (<strong><%=wa.byte_format(free_byte)%></strong>)

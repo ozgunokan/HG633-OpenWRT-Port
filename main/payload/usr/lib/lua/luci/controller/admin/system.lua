@@ -118,6 +118,13 @@ function action_packages()
 	end
 
 
+	-- Automatic updates setting
+	local autosave = luci.http.formvalue("autosave")
+	if autosave then
+		local ok, e = require("luci.model.hg633time").set_auto(luci.http.formvalue("auto_update"), luci.http.formvalue("auto_hour"))
+		if ok then stdout[#stdout+1] = "Automatic update setting saved.\n" else stderr[#stderr+1] = tostring(e) .. "\n" end
+	end
+
 	-- Upgrade all packets
 	local upgrade = luci.http.formvalue("upgrade")
 	if upgrade then
@@ -151,6 +158,7 @@ function action_packages()
 		remove    = remove,
 		update    = update,
 		upgrade   = upgrade,
+		autosave  = autosave,
 		no_lists  = no_lists,
 		old_lists = old_lists,
 		stdout    = table.concat(stdout, ""),

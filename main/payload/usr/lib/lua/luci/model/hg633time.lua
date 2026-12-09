@@ -17,7 +17,11 @@ function zones()
  out["UTC"]="UTC0";out["Europe/Istanbul"]="TRT-3";out["Asia/Istanbul"]="TRT-3"
  return out
 end
-function defaults() return {enabled="1",zone="Europe/Istanbul",servers="162.159.200.1 162.159.200.123"} end
+function defaults() return {enabled="1",zone="Europe/Istanbul",servers="162.159.200.1 162.159.200.123",auto_update="off",auto_hour="4"} end
+-- Automatic updates: off, packages (packages and add-ons) or all (also
+-- firmware, which restarts the router), at auto_hour local time.
+local AUTO={off=true,packages=true,all=true}
+local KEYS={"enabled","zone","servers","auto_update","auto_hour"}
 function systemread()
  local u=require("luci.model.uci").cursor();local s
  u:foreach("system","system",function(v) if not s then s=v end end)
@@ -38,11 +42,15 @@ function systemconfigure(c)
 end
 function read()
  local c=defaults();local s=(require("luci.model.hg633lan").uci_all(configdir,"time") or {}).main or {}
- for _,k in ipairs({"enabled","zone","servers"}) do if type(s[k])=="string" then c[k]=s[k] end end
+ for _,k in ipairs(KEYS) do if type(s[k])=="string" then c[k]=s[k] end end
+ if not AUTO[c.auto_update] then c.auto_update="off" end
+ local h=tonumber(c.auto_hour);if not h or h~=math.floor(h) or h<0 or h>23 then c.auto_hour="4" end
  return c
 end
 function validate(c)
  if c.enabled~="0" and c.enabled~="1" then return nil,"Invalid NTP switch." end
+ if c.auto_update~=nil and not AUTO[c.auto_update] then return nil,"Invalid automatic update setting." end
+ if c.auto_hour~=nil and not (type(c.auto_hour)=="string" and c.auto_hour:match("^%d%d?$") and tonumber(c.auto_hour)<=23) then return nil,"Invalid automatic update hour." end
  if not zones()[c.zone] then return nil,"Select a supported time zone." end
  if type(c.servers)~="string" or #c.servers>1024 then return nil,"Invalid NTP servers." end
  local n=0
@@ -148,13 +156,22 @@ function refresh(force)
   atomic(runtime.."/signature",sig)
  end
 end
-function configure(c)
- local ok,err=validate(c);if not ok then return nil,err end
+local function store(c)
  mkdir(configdir)
  local s={"config time 'main'"}
- for _,k in ipairs({"enabled","zone","servers"}) do s[#s+1]="\toption "..k.." "..lan.quote(c[k]) end
+ for _,k in ipairs(KEYS) do s[#s+1]="\toption "..k.." "..lan.quote(c[k]) end
  atomic(configdir.."/time",table.concat(s,"\n").."\n")
- refresh(true);return true
+end
+function configure(c)
+ -- Pages and backups without the automatic update options keep the current ones.
+ local cur=read();c.auto_update=c.auto_update or cur.auto_update;c.auto_hour=c.auto_hour or cur.auto_hour
+ local ok,err=validate(c);if not ok then return nil,err end
+ store(c);refresh(true);return true
+end
+function set_auto(mode,hour)
+ local c=read();c.auto_update=mode;c.auto_hour=hour
+ local ok,err=validate(c);if not ok then return nil,err end
+ store(c);return true
 end
 function snapshot()
  local c=read();local tz=zones()[c.zone] or "UTC0";local list={}

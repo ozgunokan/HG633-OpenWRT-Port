@@ -12,7 +12,7 @@
     "usr/lib/lua/luci/controller/hg633wifi.lua": "c4c9b4c3e143b76b1d5e670fd6d8725f4e33f3964b193b8ad7af97dcc8591c18",
     "usr/lib/lua/luci/controller/hg633zapret.lua": "8b6f69e6f32269eed83d081dd59a8f58e7fcfbd0d91c1c4af63710848388fbbd",
     "usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
-    "usr/lib/lua/luci/model/hg633time.lua": "5603413c05d1d1af1ab2b9647e32595ac6ef535613c6650e28ec618896f6cd9e",
+    "usr/lib/lua/luci/model/hg633time.lua": "681052e2ba8d587e8967947d2bc9a69315963b24cfffa0f92d9914e3fddebaf3",
     "usr/lib/lua/luci/view/hg633/admin.htm": "6c6a4c72af34d0da62fabdfd7da220269a3f453eb6e0d56f0b68e0490fbcddfb",
     "usr/lib/lua/luci/view/hg633/changes.htm": "1fd47152ddf1d4b1024344ff8ab99a113722c367e7a943ba7339c8cb387c8b26",
     "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
@@ -24,7 +24,7 @@
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "a570276dfcc4c240221eec9b0e798882422e17891435054832615c535f7e94a9",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "fdf7b7e048a343c87bb85b770ada3b79a2a1bf2e1718888285e163039d251644",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "cafe979ee7b443a530898df4a00d235f1de642d4821eba51dcb763355851bf78",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "dfe644dc9d643edafe7458fe1ce8c1788836fe6f44ccb33dab7def664ed0508b",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
     "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7"
   },

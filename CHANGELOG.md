@@ -5,6 +5,8 @@
 - Software sayfası: kurulu bir HG633 paketinin veya eklentinin doğrulanmış listelerde daha yeni sürümü varsa üstte "Updates available" kutusu, satırında **Update** bağlantısı ve "kurulu → yeni" sürüm gösterilir; birden fazlaysa **Update all**. Önceden yalnız soluk "Installed" yazıyordu, güncelleme ancak paket adını elle yazınca oluyordu.
 - Sürümler okunur gösterilir: `1.1796844731.b3c882e79db8` yerine `2026-12-09 22:32 (b3c882e)` (tam sürüm üzerine gelince görünür). Katalogdaki sürüm biçimi değişmedi; eski cihazlar etkilenmez.
 - Firmware güncellemesiyle dosyaları zaten yenilenen ana paketler güncelleme olarak gösterilmez ve "Update all" onları yeniden indirmez (kurulu firmware'in dosya listesiyle karşılaştırılır); listede firmware'in getirdiği sürüm görünür.
+- Günlük çevrimiçi kontrol (saat ayarlandıktan sonra 24 saatte bir) artık paket listelerini de yeniler; güncellenebilir paket/eklenti varsa her sayfanın üstünde "Package updates available: N" bildirimi çıkar (Software sayfası açıldığında da tazelenir). `/etc/hg633/software-generation` yalnız değişince yazılır.
+- İsteğe bağlı **otomatik güncelleme** (System > Software, varsayılan kapalı): "Packages and add-ons" veya "Packages, add-ons and firmware", günde bir kez seçilen saatte. Firmware kipi Firmware updates sayfasındaki Install ile aynı yoldan kurar ve yönlendiriciyi yeniden başlatır (~2 dk kesinti). Sonuçlar System Log'a `hg633-update` etiketiyle yazılır. Ayar saat ayarlarıyla (`/etc/hg633/time-config/time`, `auto_update`/`auto_hour`) saklanır, yedeğe girer; eski firmware bu alanları yok sayar.
 
 ## r31 — (hazırlanıyor)
 

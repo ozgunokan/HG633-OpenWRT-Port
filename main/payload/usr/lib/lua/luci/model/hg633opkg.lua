@@ -76,7 +76,8 @@ function update()
    lines[#lines+1]=entry
   end
   upgrade_model.mkdir('/var/opkg-lists');write('/var/opkg-lists/hg633',table.concat(lines,'\n')..'\n')
-  assert(fs.rename(temp,work..'/catalog.json'));write('/etc/hg633/software-generation',tostring(c.generation))
+  assert(fs.rename(temp,work..'/catalog.json'))
+  if read('/etc/hg633/software-generation')~=tostring(c.generation) then write('/etc/hg633/software-generation',tostring(c.generation)) end
   return 0,'Downloading HG633 package lists...\nSignature verified. Updated list of available packages in /var/opkg-lists/hg633 (8 packages'..(addons>0 and ', '..addons..' add-ons' or '')..').\n',''
  end)
 end
@@ -208,6 +209,46 @@ function updates()
  end
  table.sort(out,function(x,y)return x.name<y.name end)
  return out,current
+end
+-- Shown on every page by the theme header; rewritten by the daily check and
+-- whenever the Software page lists updates.
+UPDATES_FILE='/tmp/hg633-fwcheck/packages.json'
+function save_updates(list)
+ local names={};for _,u in ipairs(list or {})do names[#names+1]=u.name end
+ upgrade_model.mkdir('/tmp/hg633-fwcheck')
+ upgrade_model.atomic(UPDATES_FILE,json.encode({checked=os.time(),count=#names,names=names}),420)
+end
+-- Daily check: refresh the verified lists, then record what can be updated.
+function check_updates()
+ local rc,_,err=update()
+ if rc~=0 then return nil,err end
+ local list=updates();save_updates(list);return list
+end
+-- Automatic update (hg633-time, once a day at the chosen hour): refresh the
+-- verified lists, install newer packages and add-ons, then with "all" a newer
+-- firmware release, which restarts the router. Results go to the System Log.
+function auto_update()
+ local mode=require('luci.model.hg633time').read().auto_update
+ if mode~='packages' and mode~='all' then return end
+ local function log(msg)sys.call('logger -t hg633-update '..q(msg))end
+ local list,err=check_updates()
+ if not list then log('Automatic update: package lists could not be updated: '..(tostring(err or ''):gsub('%s+$','')))
+ elseif #list==0 then log('Automatic update: packages are up to date')
+ else
+  local names={};for _,u in ipairs(list)do names[#names+1]=u.name end
+  local rc,_,e=upgrade()
+  if rc==0 then log('Automatic update: updated '..table.concat(names,', '))
+  else log('Automatic update failed: '..(tostring(e or ''):gsub('%s+$',''))) end
+  save_updates(updates())
+ end
+ if mode~='all' then return end
+ local fin=require('luci.model.hg633updatefinish')
+ local t=fin.channel_check()
+ if t.state~='AVAILABLE' then return end
+ log('Automatic update: installing firmware '..tostring(t.release)..'; the router restarts')
+ require('luci.dispatcher')
+ local ok,r=pcall(function()return require('luci.controller.hg633fwreset').auto_install()end)
+ if not ok or not r then log('Automatic firmware update failed: '..tostring(ok and 'not started' or r)) end
 end
 -- Update all: only packages with a newer version (see updates()); packages
 -- whose files the firmware already brought are not downloaded again.

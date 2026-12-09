@@ -177,6 +177,21 @@ function online_install()
  end
  json({state='DOWNLOADING'})
 end
+-- Automatic update (hg633opkg.auto_update): the Install button's path
+-- without a browser session; returns the job state or nil, error.
+function auto_install()
+ local fw=require 'luci.model.hg633firmware'
+ if not fw.available() then return nil,'Maintenance bootstrap is not installed' end
+ if require('luci.model.hg633updatefinish').channel_status().state~='AVAILABLE' then return nil,'No newer firmware' end
+ if fs.access(fw.pending()) and fw.state()~='ROLLED_BACK' then return nil,'Another firmware update is pending' end
+ if not fs.mkdir(LOCK,700) then return nil,'Another network/update operation is running' end
+ require('luci.sys').call("rm -rf '"..JOB.."'");fs.mkdir(JOB,700)
+ require('luci.model.hg633upgrade').atomic(JOB..'/owner','',384)
+ writejob({state='DOWNLOADING'})
+ online_worker()
+ local j=readjob();if j.state=='FAILED' then return nil,j.error end
+ return j
+end
 function online_worker()
  local fw=require 'luci.model.hg633firmware';local app=require 'luci.model.hg633upgrade';local sys=require 'luci.sys'
  app.atomic(JOB..'/pid',tostring(require('nixio').getpid()),420)
