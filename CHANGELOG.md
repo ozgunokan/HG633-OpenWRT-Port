@@ -1,5 +1,15 @@
 # Değişiklikler
 
+## r30 — clean-52-candidate-20261209-r30
+
+- Misafir Wi-Fi: 2,4 GHz ve 5 GHz için ayrı misafir ağları (`br-guest0` 192.168.60.1/25, `br-guest1` 192.168.60.129/25), kendi DHCP/DNS'leri. Misafirler router'a, LAN'a ve IPv6'ya erişemez; DoH, SQM, offload ve Zapret misafir ağlarında da çalışır. Bir misafir ağı açılamazsa ana Wi-Fi etkilenmez, hata sayfada gösterilir.
+- WAN IPv6 (WAN6): temiz sürümlerde WAN6 sayfası vardı ama WAN modeli IPv6 içermediği için hep "desteklenmiyor" görünüyordu (r14–r29). İnceleme overlay'i (`tools/ipv6/prepare-integration-overlay.py`) artık derlemede firmware'e giriyor; IPv6 bağlantısı Disabled/Automatic, varsayılan kapalı. Yeni firmware dosyası eklenmedi.
+- IPv6: LAN için upstream'in verdiği genel önek ULA'ya tercih edilir. IPv6 hazırlığı/bağlanması başarısız olursa hata WAN6 durumunda gösterilir, IPv6 temizlenir ve IPv4 WAN çalışmaya devam eder (önceden açılışta geçici link-local adresi yüzünden WAN hiç başlamayabiliyordu). Kapat/aç döngüsünde `::1` korunur.
+- Zapret: IPv6 kuralları için IPv6 bağlantı takibi (`nf_conntrack_ipv6`) yüklenir; önceden IPv6 açıkken Zapret kuralı reddediliyordu.
+- LAN DHCP `dhcp-authoritative`: açılışta donanımın WAN ile LAN'ı ~2 sn köprülediği pencerede başka sunucudan adres alan istemciler hemen düzeltilir.
+- Ayar okuma: `hg633lan.uci_all` dosyaları saf Lua ile ayrıştırır (libuci'ye girmez).
+- Gecikme Haritası eklentisi: açılışta "can't open … gecikme_haritasi_probe" satırı yazılmaz (eklenti feed'i ile gelir).
+
 ## r29 — clean-52-candidate-20261209-r29
 
 - Kernel Log çekirdek mesajlarını saatleriyle gösteriyor (klogd'nin System Log'a kopyaladığı satırlardan; çekirdek tamponunda zaman damgası yok ve geçmişi kısa). System Log yalnız servis mesajlarını gösteriyor; vendor sürücülerin `^M` karakterleri ve boş satırları temizlendi. syslogd çalışmıyorsa Kernel Log eskisi gibi `dmesg` okur.

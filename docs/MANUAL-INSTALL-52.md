@@ -1,6 +1,13 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r29 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r29). r29 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r30 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r30). r30 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r30'da değişenler (r29'a göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- Misafir Wi-Fi: Wifi sayfasından 2,4 GHz ve/veya 5 GHz için ayrı misafir ağı; misafirler internete çıkar, router'a ve ev ağına erişemez.
+- WAN IPv6: Network > Interfaces > WAN6 sayfasında **IPv6 connection: Automatic** seçilince Ethernet WAN'da IPv6 çalışır (varsayılan kapalı). IPv6 sorunu IPv4 internetini kesmez.
+- Zapret IPv6 açıkken de çalışır; LAN DHCP daha hızlı toparlanır.
 
 **r29'da değişenler (r28'e göre):**
 
