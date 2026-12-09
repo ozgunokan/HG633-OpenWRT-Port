@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## r33 — (hazırlanıyor)
+
+- **Zapret açılmıyordu (r28–r32 firmware güncellemesiyle kurulan cihazlar):** firmware güncelleyicisi `/opt/zapret/nfq/nfqws`'u çalıştırma izni olmadan (0644) yazıyor; cihazdaki korumalı doğrulayıcı bu yol için 0755'e izin vermediğinden paketten düzeltilemiyor. Zapret açılırken deneme çalıştırması `Permission denied` alıyor, sayfa "nfqws rejected this strategy" deyip ayarı geri alıyordu. `hg633zapret` artık denemeden ve başlatmadan önce izni geri veriyor.
+
 ## r32 — (hazırlanıyor)
 
 - Software sayfası: kurulu bir HG633 paketinin veya eklentinin doğrulanmış listelerde daha yeni sürümü varsa üstte "Updates available" kutusu, satırında **Update** bağlantısı ve "kurulu → yeni" sürüm gösterilir; birden fazlaysa **Update all**. Önceden yalnız soluk "Installed" yazıyordu, güncelleme ancak paket adını elle yazınca oluyordu.

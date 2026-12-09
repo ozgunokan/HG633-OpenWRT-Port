@@ -160,12 +160,19 @@ function arguments(c,dir)
  for token in strategy:gmatch("%S+") do args[#args+1]=token end
  return args
 end
+-- The firmware updater (r28-r32 packages, protected validator) writes
+-- nfqws as 0644 because only usr/sbin, usr/libexec/hg633-* and *.sh may be
+-- executable there; give the execute bit back before every use.
+local function executable()
+ if fs.access(binary) and not fs.access(binary,"x") then fs.chmod(binary,755) end
+end
 local function command(c,dir)
  local args=arguments(c,dir);for i,v in ipairs(args) do args[i]=q(v) end
  return q(binary).." "..table.concat(args," ")
 end
 function check(c)
  local ok,e=validate(c);if not ok then return nil,e end
+ executable()
  fs.mkdir(runtime,755);fs.chmod(runtime,755);local dir=runtime.."/validate";fs.mkdir(dir,755);fs.chmod(dir,755);listpaths(dir,c)
  -- Dry-run validates auto mode against an empty temporary list too.
  local cmd=command(c,dir):gsub(configdir.."/hosts%-auto.txt",dir.."/hosts-auto.txt")
@@ -210,6 +217,7 @@ end
 local function apply(c)
  assert(validate(c))
  if c.enabled=="0" then cleanup();return state("DISABLED") end
+ executable()
  local link=require "luci.model.hg633wanlink";local dev=link.logical()
  local wan=fs.readfile("/tmp/hg633-routing/wan.state") or ""
  if not (wan:match("^CONNECTED%s*$") or wan:match("^BOUND%s*$") or wan:match("^STATIC%s*$")) or not index(dev) then cleanup();return state("WAITING_FOR_WAN") end
