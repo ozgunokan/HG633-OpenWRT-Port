@@ -4,7 +4,7 @@ Pages are written in English. tr_core*.py (English -> Turkish) and
 tr_patterns.py produce main/payload/www/luci-static/hg633-modern/i18n-tr.js,
 which the translator in changes.js applies in the browser when the router language is Turkish.
 Add-on pages carry their own dictionary in the second line of panel.htm
-(addons/*.py): NextDNS and Cloudflare Tunnel are English with a Turkish
+(addons/*.py): NextDNS, Cloudflare Tunnel and USB storage are English with a Turkish
 dictionary; Gecikme Haritasi is Turkish with an English dictionary.
 
 Collect untranslated text on a router with ?i18n-collect=1 in the page URL and
@@ -42,10 +42,11 @@ def main():
     new, n = re.subn(r'(i18n-<%=ui_lang%>\.js\?v=)[0-9a-z]+', r'\g<1>' + tag, h)
     assert n == 1, 'i18n script tag not found in header.htm'
     if new != h: head.write_text(new)
-    import nd_tr, cf_tr, gecikme_en
+    import nd_tr, cf_tr, gecikme_en, usb_tr
     for path, line in [
         ('components/addons/hg633-nextdns/payload/usr/lib/lua/luci/view/hg633nextdns/panel.htm', script('tr', nd_tr.T, nd_tr.P)),
         ('components/addons/hg633-cloudflared/payload/usr/lib/lua/luci/view/hg633cloudflared/panel.htm', script('tr', cf_tr.T, cf_tr.P)),
+        ('components/addons/hg633-usb-storage/payload/usr/lib/lua/luci/view/hg633usbstorage/panel.htm', script('tr', usb_tr.T, usb_tr.P)),
         ('components/addons/hg633-gecikme-haritasi/payload/usr/lib/lua/luci/view/gecikme_haritasi/panel.htm', script('en', gecikme_en.E, gecikme_en.EP)),
     ]:
         p = root / path; lines = p.read_text().split('\n')

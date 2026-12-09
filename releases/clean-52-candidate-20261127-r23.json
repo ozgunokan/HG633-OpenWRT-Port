@@ -12,7 +12,7 @@
     "main/logging-dependencies.json": "87bf47122dc9b91cf2a8cb556c2da46bde2534b40b2553a92b19dd79ab21f3a8",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
+    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
     "tools/build-clean-r23-release.py": "4d90e2619dbf4bb293e7c1374661b1059392edcd580480bf2602b7c09a979c39",
     "tools/publish-clean-r23.py": "ebe456664c2124b52c89f14908dfa1c60b6ff75a902ac84bd15a627625358c4f",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
@@ -23,7 +23,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "6b140334a6b117e0eeee567b6198b39e2b3abcc2a4a3066e6aba293f21995a69"
+    "components/ipv6-integration/manifest.json": "5e3b31d4077ef32285518132c80f856729a14498da73c48020db730d3c81246d"
   },
   "documentation_snapshots": {
     "README.md": "fcb48aa69e7870055502653e06cbcf5a4f9c83359e02ac13d91e002914211216",

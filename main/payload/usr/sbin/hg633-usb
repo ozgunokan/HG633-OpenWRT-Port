@@ -42,7 +42,17 @@ ctx.point=function(p)
   for n in fs.dir(p)do if n~='.'and n~='..'then error('Mount path is not empty')end end
  end);return ok
 end
-ctx.block=function(n)local st=fs.lstat('/dev/'..n);return st and st.type=='blk' or false end
+-- Nothing (no mdev/hotplug helper) creates /dev nodes for a newly plugged disk:
+-- make the node from the kernel's major:minor in sysfs.
+ctx.block=function(n)
+ local st=fs.lstat('/dev/'..n)
+ if not st and policy.name(n)then
+  local disk=n:match('^(sd[a-z]+)')
+  local maj,min=read('/sys/block/'..disk..(n==disk and '' or '/'..n)..'/dev'):match('^(%d+):(%d+)%s*$')
+  if maj then sys.call('mknod -m 600 '..q('/dev/'..n)..' b '..maj..' '..min..' >>'..root..'/mount.log 2>&1');st=fs.lstat('/dev/'..n)end
+ end
+ return st and st.type=='blk' or false
+end
 ctx.mount=function(n,p,t)
  local opts='rw,nodev,nosuid,noexec';if t=='vfat'then opts=opts..',shortname=mixed,uid=0,gid=0,umask=077' end
  local rc=sys.call('mount -t '..t..' -o '..opts..' '..q('/dev/'..n)..' '..q(p)..' >>'..root..'/mount.log 2>&1')

@@ -1,0 +1,211 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"Allow uploads from the share page":"Paylaşım sayfasından yüklemeye izin ver","Ask for the router password (user root)":"Yönlendirici parolasını sor (kullanıcı root)","Connected":"Bağlı","Could not create the folder.":"Klasör oluşturulamadı.","Could not delete a file":"Bir dosya silinemedi","Could not delete a folder":"Bir klasör silinemedi","Could not delete.":"Silinemedi.","Could not rename.":"Yeniden adlandırılamadı.","Could not save the file.":"Dosya kaydedilemedi.","Could not write to the USB disk (disk full?).":"USB diske yazılamadı (disk dolu olabilir).","Could not write to the USB disk.":"USB diske yazılamadı.","Create folder":"Klasör oluştur","Delete":"Sil","Delete this file?":"Bu dosya silinsin mi?","Delete this folder and everything in it?":"Bu klasör ve içindeki her şey silinsin mi?","Disks":"Diskler","Download":"İndir","Empty folder.":"Klasör boş.","Empty upload.":"Boş yükleme.","Enable LAN share":"LAN paylaşımını etkinleştir","File system":"Dosya sistemi","Files":"Dosyalar","Files on the USB disk plugged into the router. Supported: FAT32 (vfat), ext2 and ext3. Programs on the disk are never run.":"Yönlendiriciye takılı USB diskteki dosyalar. Desteklenen: FAT32 (vfat), ext2 ve ext3. Diskteki programlar asla çalıştırılmaz.","Folder tree is too deep":"Klasör ağacı çok derin","Invalid file name.":"Geçersiz dosya adı.","Invalid name.":"Geçersiz ad.","Invalid shared folder name. Use letters, digits, space, dot, dash or underscore.":"Geçersiz paylaşım klasörü adı. Harf, rakam, boşluk, nokta, tire veya alt çizgi kullanın.","LAN share":"LAN paylaşımı","Leave the folder empty to share the whole disk. Without the password option every LAN device can read the shared files.":"Tüm diski paylaşmak için klasörü boş bırakın. Parola seçeneği kapalıysa yerel ağdaki her cihaz paylaşılan dosyaları okuyabilir.","Modified":"Değiştirilme","NO_USB_STORAGE":"USB depolama yok","Name":"Ad","New folder name":"Yeni klasör adı","New name:":"Yeni ad:","No USB disk is connected. Plug in a disk with a FAT32, ext2 or ext3 partition; it appears here within a few seconds. NTFS and exFAT are not supported.":"Bağlı USB disk yok. FAT32, ext2 veya ext3 bölümlü bir disk takın; birkaç saniye içinde burada görünür. NTFS ve exFAT desteklenmez.","No disk":"Disk yok","No router password is set, so the share does not start. Set a password in System > Administration or turn off the password option.":"Yönlendirici parolası ayarlı olmadığı için paylaşım başlamıyor. Sistem > Yönetim'den parola belirleyin veya parola seçeneğini kapatın.","Not a folder.":"Klasör değil.","Not enough free space on the USB disk.":"USB diskte yeterli boş yer yok.","Not found.":"Bulunamadı.","Off":"Kapalı","Only the first 2000 items are shown.":"Yalnız ilk 2000 öğe gösteriliyor.","Open":"Aç","Opens a folder of the first USB disk to devices on the LAN at port 8000 (not to guest Wi-Fi or the Internet). Off by default.":"İlk USB diskteki bir klasörü yerel ağdaki cihazlara 8000 portundan açar (misafir Wi-Fi'ye ve internete değil). Varsayılan olarak kapalı.","Path not found.":"Yol bulunamadı.","Rename":"Yeniden adlandır","Request failed.":"İstek başarısız.","Request refused (session expired?).":"İstek reddedildi (oturum süresi dolmuş olabilir).","Running":"Çalışıyor","Safely remove":"Güvenle çıkar","Save & Apply":"Kaydet ve uygula","Saved, but the share does not start while root has no password.":"Kaydedildi, ancak root parolası olmadan paylaşım başlamaz.","Saved.":"Kaydedildi.","Shared folder":"Paylaşılan klasör","Size":"Boyut","Stopped":"Durdu","The USB disk can be removed now. Unplug and plug it in again to use it.":"USB disk artık çıkarılabilir. Yeniden kullanmak için çıkarıp tekrar takın.","The USB disk is not connected.":"USB disk bağlı değil.","The USB disk is read-only.":"USB disk salt okunur.","The disk is in use and was not removed. Close open files and try again.":"Disk kullanımda olduğu için ayrılmadı. Açık dosyaları kapatıp yeniden deneyin.","The share server did not start.":"Paylaşım sunucusu başlamadı.","The upload did not complete.":"Yükleme tamamlanmadı.","This name already exists.":"Bu ad zaten var.","Too many files with this name.":"Bu adla çok fazla dosya var.","USB storage":"USB depolama","Unknown action.":"Bilinmeyen işlem.","Unmount the USB disk now? Copying in progress will be interrupted.":"USB disk şimdi ayrılsın mı? Süren kopyalama yarıda kalır.","Upload":"Yükle","Upload one file at a time.":"Her seferinde bir dosya yükleyin.","Uploaded.":"Yüklendi.","Used / size":"Kullanılan / boyut","Waiting":"Bekliyor"},patterns:[["(\\S+) NOT_MOUNTED_CHECK_LOG","$1 bağlanamadı (desteklenmeyen dosya sistemi olabilir)"],["(\\S+) EJECTED_UNTIL_REINSERT","$1 çıkarıldı; kullanmak için çıkarıp yeniden takın"],["(\\S+) RETRY_PENDING","$1 bağlanamadı, yeniden denenecek"],["(\\S+) REMOVED_BUT_BUSY","$1 çıkarıldı ama kullanımda"],["(.+) · read-only","$1 · salt okunur"]]}});</script>
+<style>
+.usb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.usb-row input[type=text]{flex:1;min-width:180px;max-width:360px}
+.usb-table{width:100%;border-collapse:collapse}
+.usb-table th,.usb-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18);vertical-align:middle}
+.usb-table td.num,.usb-table th.num{text-align:right;white-space:nowrap}
+.usb-table td.act{text-align:right;white-space:nowrap}
+.usb-table td.act button{margin-left:6px}
+.usb-name{word-break:break-all}
+.usb-crumb a{cursor:pointer}
+.usb-toast{display:none;margin:10px 0;padding:9px 12px;border-radius:4px;font-size:13px}
+.usb-bar{height:6px;border-radius:3px;background:rgba(128,128,128,.2);overflow:hidden;margin-top:4px;max-width:220px}
+.usb-bar span{display:block;height:100%;background:var(--teal,#008c87)}
+.usb-note{font-size:12px;opacity:.8;line-height:1.5}
+.usb-check{display:block;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+
+<div class="dashboard-head"><div><h2 name="content">USB storage</h2>
+<p class="page-subtitle">Files on the USB disk plugged into the router. Supported: FAT32 (vfat), ext2 and ext3. Programs on the disk are never run.</p></div>
+<span class="badge" id="usb_badge">-</span></div>
+<div class="usb-toast" id="usb_toast"></div>
+
+<section class="dashboard-card">
+ <div class="card-head"><h3>Disks</h3><span class="card-kicker" id="usb_count"></span></div>
+ <table class="usb-table" id="usb_vols"><thead><tr><th>Disk</th><th>File system</th><th>Used / size</th><th></th></tr></thead><tbody></tbody></table>
+ <p class="usb-note" id="usb_none" hidden>No USB disk is connected. Plug in a disk with a FAT32, ext2 or ext3 partition; it appears here within a few seconds. NTFS and exFAT are not supported.</p>
+ <pre class="usb-note" id="usb_watch" data-i18n-lines hidden></pre>
+</section>
+
+<section class="dashboard-card" id="usb_files" hidden>
+ <div class="card-head"><h3>Files</h3><span class="card-kicker usb-crumb" id="usb_crumb" data-no-i18n></span></div>
+ <div class="usb-row">
+  <input type="text" id="usb_newdir" placeholder="New folder name" maxlength="255">
+  <button type="button" id="usb_mkdir">Create folder</button>
+ </div>
+ <div class="usb-row">
+  <input type="file" id="usb_file">
+  <button type="button" id="usb_up">Upload</button>
+  <span class="usb-note" id="usb_progress"></span>
+ </div>
+ <table class="usb-table" id="usb_list"><thead><tr><th>Name</th><th class="num">Size</th><th class="num">Modified</th><th></th></tr></thead><tbody></tbody></table>
+ <p class="usb-note" id="usb_more" hidden>Only the first 2000 items are shown.</p>
+</section>
+
+<section class="dashboard-card">
+ <div class="card-head"><h3>LAN share</h3><span class="badge" id="sh_badge">-</span></div>
+ <p class="usb-note">Opens a folder of the first USB disk to devices on the LAN at port 8000 (not to guest Wi-Fi or the Internet). Off by default.</p>
+ <label class="usb-check"><input type="checkbox" id="sh_enabled"> Enable LAN share</label>
+ <label class="usb-check"><input type="checkbox" id="sh_password"> Ask for the router password (user root)</label>
+ <label class="usb-check"><input type="checkbox" id="sh_upload"> Allow uploads from the share page</label>
+ <div class="usb-row"><label for="sh_folder">Shared folder</label><input type="text" id="sh_folder" maxlength="64" placeholder="share"></div>
+ <p class="usb-note">Leave the folder empty to share the whole disk. Without the password option every LAN device can read the shared files.</p>
+ <div class="usb-row"><button type="button" id="sh_save">Save &amp; Apply</button><span class="usb-note" id="sh_url" data-no-i18n></span></div>
+ <p class="usb-note" id="sh_warn" hidden></p>
+</section>
+
+<script type="text/javascript">
+(function () {
+	'use strict';
+	var base = '<%=luci.dispatcher.build_url("admin", "services", "hg633usbstorage")%>';
+	var token = '<%=luci.dispatcher.context.urltoken.stok%>';
+	var cur = { vol: null, path: '' }, loaded = false, busy = false;
+	function el(id) { return document.getElementById(id); }
+	function arr(x) { return Array.isArray(x) ? x : []; }
+	function tr(s) { return (window.HG633I18n && HG633I18n.t) ? HG633I18n.t(s) : s; }
+	function toast(msg, err) {
+		var t = el('usb_toast'); t.style.display = 'block';
+		t.style.background = err ? 'rgba(231,76,60,.14)' : 'rgba(0,140,135,.12)';
+		t.style.border = '1px solid ' + (err ? '#e74c3c' : '#008c87');
+		t.textContent = tr(msg); clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 8000);
+	}
+	function api(p) {
+		var b = new URLSearchParams(p); b.append('token', token);
+		return fetch(base + '/action', { method: 'POST', credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: b.toString() })
+			.then(function (r) { return r.json(); });
+	}
+	function td(text, cls) { var c = document.createElement('td'); if (cls) c.className = cls; if (text !== undefined) c.textContent = text; return c; }
+	function btn(label, fn, secondary) { var b = document.createElement('button'); b.type = 'button'; b.textContent = tr(label); if (secondary) b.className = 'secondary'; b.addEventListener('click', fn); return b; }
+	function done(j, after) { if (j && j.ok) { if (j.msg) toast(j.msg); if (after) after(j); } else toast((j && j.msg) || 'Request failed.', true); }
+
+	function renderVols(d) {
+		var tb = el('usb_vols').tBodies[0]; tb.textContent = '';
+		var vols = arr(d.volumes);
+		el('usb_badge').textContent = tr(vols.length ? 'Connected' : 'No disk');
+		el('usb_badge').className = 'badge' + (vols.length ? ' up' : '');
+		el('usb_count').textContent = vols.length ? String(vols.length) : '';
+		el('usb_vols').hidden = !vols.length; el('usb_none').hidden = !!vols.length;
+		var w = arr(d.watcher).filter(function (l) { return !/ MOUNTED |^NO_USB_STORAGE$/.test(l); });
+		el('usb_watch').hidden = !w.length; el('usb_watch').textContent = w.join('\n');
+		vols.forEach(function (v) {
+			var r = document.createElement('tr');
+			var n = td(); n.setAttribute('data-no-i18n', ''); n.textContent = (v.model || v.device) + ' (' + v.device + ')';
+			var small = document.createElement('div'); small.className = 'usb-note'; small.textContent = v.path + (v.readonly ? ' · read-only' : ''); n.appendChild(small);
+			r.appendChild(n); r.appendChild(td(v.type));
+			var u = td(); u.setAttribute('data-no-i18n', ''); u.textContent = v.used_h + ' / ' + v.size_h;
+			var bar = document.createElement('div'); bar.className = 'usb-bar'; var fill = document.createElement('span');
+			fill.style.width = (v.size ? Math.min(100, Math.round(100 * v.used / v.size)) : 0) + '%'; bar.appendChild(fill); u.appendChild(bar);
+			r.appendChild(u);
+			var a = td(undefined, 'act');
+			a.appendChild(btn('Open', function () { open(v.path, ''); }));
+			a.appendChild(btn('Safely remove', function () {
+				if (!confirm(tr('Unmount the USB disk now? Copying in progress will be interrupted.'))) return;
+				api({ cmd: 'eject', vol: v.path }).then(function (j) { done(j, function () { if (cur.vol === v.path) { cur.vol = null; el('usb_files').hidden = true; } refresh(); }); });
+			}, true));
+			r.appendChild(a); tb.appendChild(r);
+		});
+		if (cur.vol && !vols.some(function (v) { return v.path === cur.vol; })) { cur.vol = null; el('usb_files').hidden = true; }
+	}
+	function renderShare(s) {
+		var b = el('sh_badge');
+		var label = !s.enabled ? 'Off' : s.running ? 'Running' : s.state === 'NO_ROOT_PASSWORD' ? 'Waiting' : 'Stopped';
+		b.textContent = tr(label); b.className = 'badge' + (s.running ? ' up' : '');
+		el('sh_url').textContent = s.running && s.url ? s.url : '';
+		var warn = '';
+		if (s.enabled && s.password && !s.root_password) warn = 'No router password is set, so the share does not start. Set a password in System > Administration or turn off the password option.';
+		else if (s.enabled && !s.running && s.state === 'FAILED') warn = 'The share server did not start.';
+		el('sh_warn').hidden = !warn; el('sh_warn').textContent = tr(warn);
+		if (!loaded) {
+			loaded = true;
+			el('sh_enabled').checked = !!s.enabled; el('sh_upload').checked = !!s.upload;
+			el('sh_password').checked = !!s.password; el('sh_folder').value = s.folder || '';
+		}
+	}
+	function refresh() {
+		return api({ cmd: 'status' }).then(function (j) { if (j && j.ok) { renderVols(j.data); renderShare(j.data.share); } }).catch(function () {});
+	}
+
+	function crumb() {
+		var c = el('usb_crumb'); c.textContent = '';
+		var parts = cur.path ? cur.path.split('/') : [], acc = [];
+		var root = document.createElement('a'); root.textContent = cur.vol; root.onclick = function () { open(cur.vol, ''); }; c.appendChild(root);
+		parts.forEach(function (p) {
+			acc.push(p); var target = acc.join('/');
+			c.appendChild(document.createTextNode(' / '));
+			var a = document.createElement('a'); a.textContent = p; a.onclick = function () { open(cur.vol, target); }; c.appendChild(a);
+		});
+	}
+	function join(name) { return cur.path ? cur.path + '/' + name : name; }
+	function open(vol, path) {
+		return api({ cmd: 'list', vol: vol, path: path }).then(function (j) {
+			if (!j || !j.ok) { toast((j && j.msg) || 'Request failed.', true); return; }
+			cur.vol = vol; cur.path = j.path || ''; el('usb_files').hidden = false; crumb();
+			var tb = el('usb_list').tBodies[0]; tb.textContent = '';
+			if (cur.path) {
+				var up = document.createElement('tr'), c = td(); var a = document.createElement('a'); a.textContent = '..'; a.style.cursor = 'pointer';
+				a.onclick = function () { open(cur.vol, cur.path.replace(/\/?[^\/]*$/, '')); }; c.appendChild(a); up.appendChild(c);
+				up.appendChild(td('')); up.appendChild(td('')); up.appendChild(td('')); tb.appendChild(up);
+			}
+			arr(j.entries).forEach(function (e) {
+				var r = document.createElement('tr'), n = td(undefined, 'usb-name'); n.setAttribute('data-no-i18n', '');
+				if (e.dir) { var a = document.createElement('a'); a.style.cursor = 'pointer'; a.textContent = e.name + '/'; a.onclick = function () { open(cur.vol, join(e.name)); }; n.appendChild(a); }
+				else n.textContent = e.name;
+				r.appendChild(n);
+				var sz = td(e.size_h, 'num'); sz.setAttribute('data-no-i18n', ''); r.appendChild(sz);
+				var dt = td(e.date, 'num'); dt.setAttribute('data-no-i18n', ''); r.appendChild(dt);
+				var act = td(undefined, 'act');
+				if (!e.dir) act.appendChild(btn('Download', function () {
+					location.href = base + '/download?vol=' + encodeURIComponent(cur.vol) + '&path=' + encodeURIComponent(join(e.name));
+				}, true));
+				act.appendChild(btn('Rename', function () {
+					var nn = prompt(tr('New name:'), e.name); if (!nn || nn === e.name) return;
+					api({ cmd: 'rename', vol: cur.vol, path: cur.path, name: e.name, newname: nn }).then(function (j) { done(j, function () { open(cur.vol, cur.path); }); });
+				}, true));
+				act.appendChild(btn('Delete', function () {
+					if (!confirm(tr(e.dir ? 'Delete this folder and everything in it?' : 'Delete this file?') + '\n' + e.name)) return;
+					api({ cmd: 'delete', vol: cur.vol, path: cur.path, name: e.name }).then(function (j) { done(j, function () { open(cur.vol, cur.path); refresh(); }); });
+				}, true));
+				r.appendChild(act); tb.appendChild(r);
+			});
+			if (!arr(j.entries).length) { var r = document.createElement('tr'), c = td(tr('Empty folder.')); c.colSpan = 4; r.appendChild(c); tb.appendChild(r); }
+			el('usb_more').hidden = !j.more;
+		}).catch(function () { toast('Request failed.', true); });
+	}
+
+	el('usb_mkdir').addEventListener('click', function () {
+		var n = el('usb_newdir').value.trim(); if (!n || !cur.vol) return;
+		api({ cmd: 'mkdir', vol: cur.vol, path: cur.path, name: n }).then(function (j) { done(j, function () { el('usb_newdir').value = ''; open(cur.vol, cur.path); }); });
+	});
+	el('usb_up').addEventListener('click', function () {
+		var f = el('usb_file').files[0]; if (!f || !cur.vol || busy) return;
+		busy = true; el('usb_up').disabled = true;
+		var fd = new FormData(); fd.append('file', f);
+		var x = new XMLHttpRequest();
+		x.open('POST', base + '/upload?token=' + encodeURIComponent(token) + '&vol=' + encodeURIComponent(cur.vol) + '&path=' + encodeURIComponent(cur.path));
+		x.upload.onprogress = function (ev) { if (ev.lengthComputable) el('usb_progress').textContent = Math.round(100 * ev.loaded / ev.total) + ' %'; };
+		x.onload = function () {
+			var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+			done(j, function () { toast('Uploaded.'); el('usb_file').value = ''; open(cur.vol, cur.path); refresh(); });
+			finish();
+		};
+		x.onerror = function () { toast('Request failed.', true); finish(); };
+		function finish() { busy = false; el('usb_up').disabled = false; el('usb_progress').textContent = ''; }
+		x.send(fd);
+	});
+	el('sh_save').addEventListener('click', function () {
+		el('sh_save').disabled = true;
+		api({ cmd: 'save', enabled: el('sh_enabled').checked ? '1' : '0', upload: el('sh_upload').checked ? '1' : '0',
+			password: el('sh_password').checked ? '1' : '0', folder: el('sh_folder').value })
+			.then(function (j) { done(j, function (r) { loaded = false; renderShare(r.data.share); }); })
+			.catch(function () { toast('Request failed.', true); })
+			.then(function () { el('sh_save').disabled = false; });
+	});
+	refresh().then(function () { var v = el('usb_vols').tBodies[0].rows.length; });
+	setInterval(refresh, 5000);
+})();
+</script>
+<%+footer%>

@@ -137,4 +137,5 @@ T.update({
 "No package lists available":"Paket listesi yok",
 "Package name":"Paket adı",
 "Submit":"Gönder",
+"USB storage":"USB depolama",
 })

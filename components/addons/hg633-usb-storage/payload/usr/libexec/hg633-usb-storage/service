@@ -1,0 +1,56 @@
+#!/usr/bin/lua
+-- HG633 add-on hg633-usb-storage: LAN file share on <LAN address>:8000.
+-- start: only when enabled; idempotent. stop: ends the share server.
+-- The server is the firmware's uhttpd with its own document root in /tmp;
+-- the only CGI is share.cgi from this package, so nothing stored on the USB
+-- disk is ever executed.
+local fs=require'nixio.fs';local nx=require'nixio'
+local m=require'luci.model.hg633usbstorage'
+local RUN=m.RUN
+local function q(s) return "'"..tostring(s):gsub("'","'\\''").."'" end
+local function note(msg) fs.writefile(RUN..'/share.state',msg..'\n') end
+
+local function stop()
+ local pid=m.share_pid()
+ if pid then
+  nx.kill(pid,15)
+  for _=1,20 do if not m.share_pid() then break end;nx.nanosleep(0,100000000) end
+  if m.share_pid() then nx.kill(pid,9) end
+ end
+ fs.unlink(RUN..'/share.pid')
+end
+
+local function start()
+ local s=m.settings()
+ fs.mkdir(RUN,700)
+ if s.enabled~='1' then note('OFF');return end
+ if m.share_pid() then return end
+ if s.password=='1' and not m.root_has_password() then note('NO_ROOT_PASSWORD');return end
+ -- The LAN address can come up after the boot hook starts.
+ local ip
+ for _=1,60 do ip=m.lan_address();if ip then break end;nx.nanosleep(1,0) end
+ if not ip then note('NO_LAN_ADDRESS');return end
+ local www=RUN..'/www'
+ fs.mkdir(www,755);fs.mkdir(www..'/cgi-bin',755)
+ assert(fs.writefile(www..'/index.html','<!DOCTYPE html><meta http-equiv="refresh" content="0;url=/cgi-bin/share/"><a href="/cgi-bin/share/">Files</a>\n'))
+ assert(fs.writefile(www..'/cgi-bin/share',fs.readfile('/usr/libexec/hg633-usb-storage/share.cgi')))
+ fs.chmod(www..'/cgi-bin/share',755)
+ -- Basic authentication against the router's root password ($p$ = system user).
+ assert(fs.writefile(RUN..'/httpd.conf',s.password=='1' and '/:root:$p$root\n' or ''))
+ -- Upload form key (see share.cgi); new on every start.
+ assert(fs.writefile(RUN..'/share.key',require('luci.sys').uniqueid(16)..'\n'));fs.chmod(RUN..'/share.key',600)
+ local args='-f -p '..q(ip..':'..m.PORT)..' -h '..q(www)..' -x /cgi-bin -c '..q(RUN..'/httpd.conf')..' -r '..q('HG633 USB')..' -S -t 600 -T 60'
+ os.execute("sh -c 'trap \"\" HUP; exec /usr/sbin/uhttpd "..args:gsub("'","'\\''").."' >"..RUN.."/share.log 2>&1 </dev/null & echo $! >"..RUN..'/share.pid')
+ for _=1,20 do
+  nx.nanosleep(0,200000000)
+  if not m.share_pid() then break end
+  if (fs.readfile('/proc/net/tcp') or ''):find(':'..string.format('%04X',m.PORT)..' 00000000:0000 0A',1,true) then note('RUNNING http://'..ip..':'..m.PORT..'/');return end
+ end
+ stop();note('FAILED')
+end
+
+local a=arg[1]
+if a=='start' then start()
+elseif a=='stop' then stop();fs.mkdir(RUN,700);note('OFF')
+elseif a=='restart' then stop();start()
+else io.stderr:write('Usage: service start|stop|restart\n');os.exit(2) end

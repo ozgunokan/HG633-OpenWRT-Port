@@ -49,7 +49,7 @@ The public feed supplies maintained components for an already compatible firmwar
 
 ## İsteğe bağlı eklentiler (r16)
 
-`v3-ipv6-52-addons` kanalı aynı anahtarla imzalanır ve ana 8 paketlik kataloğu değiştirmez. Çekirdek bu kataloğu yalnız #52 kanalında ve hata olursa sessizce atlayarak okur. Her eklenti `luci/model/hg633addons.lua` içinde tanımlı yollarla sınırlıdır. Paketler `tools/build-addon-packages.py` ile `components/addons/` kaynaklarından üretilir; ayrıntılar `components/addons/README.md`.
+`v3-ipv6-52-addons` kanalı aynı anahtarla imzalanır ve ana 8 paketlik kataloğu değiştirmez. Çekirdek bu kataloğu yalnız #52 kanalında ve hata olursa sessizce atlayarak okur. Her eklenti `luci/model/hg633addons.lua` içinde tanımlı yollarla sınırlıdır. Paketler `tools/build-addon-packages.py` ile `components/addons/` kaynaklarından üretilir; ayrıntılar `components/addons/README.md`. `hg633-usb-storage` (r31) yalnız r31 ve sonrası çekirdeklerin indiricisiyle indirilebilir.
 
 ## Çevrimiçi firmware güncellemeleri (r28)
 

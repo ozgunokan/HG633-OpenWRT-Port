@@ -96,7 +96,7 @@ static int firmware(const char *tag,const char *name,const char *expected,const 
  return download(url,expected,limit,path,900L);
 }
 static int package(const char *name,const char *expected,const char *size,const char *path){
- const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system","nextdns","gecikme-haritasi","cloudflared"};
+ const char *names[]={"core","network","wifi","dsl","sqm","zapret","doh","system","nextdns","gecikme-haritasi","cloudflared","usb-storage"};
  size_t n=strlen(name);int valid=0;char tag[100]={0};
  for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);i++){
   char prefix[48];snprintf(prefix,sizeof(prefix),"hg633-%s_1.",names[i]);size_t k=strlen(prefix);

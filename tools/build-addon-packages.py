@@ -15,7 +15,9 @@ ADDONS={
   'binaries':{'usr/libexec/gecikme-haritasi/curl.bin':'curl'}},
  'hg633-cloudflared':{'name':'Cloudflare Tunnel','requires':['hg633-core','hg633-doh','hg633-network'],
   'description':'Cloudflare Tunnel connector (cloudflared 2026.11.2, HTTP/2) for access without open ports. Refuses to run while root has no password.',
-  'binaries':{'usr/libexec/hg633-cloudflared/cloudflared':'cloudflared'}}
+  'binaries':{'usr/libexec/hg633-cloudflared/cloudflared':'cloudflared'}},
+ 'hg633-usb-storage':{'name':'USB storage','requires':['hg633-core','hg633-network'],
+  'description':'File manager, safe removal and an optional LAN share (port 8000) for USB disks (FAT32/ext2/ext3). Nothing on the disk is executed.','binaries':{}}
 }
 def mode(path):
  return 493 if path.startswith(('usr/sbin/','usr/bin/','usr/libexec/','usr/share/hg633-addons/')) else 420

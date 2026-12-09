@@ -5,7 +5,7 @@ different channel, package count and texts. The eight-package channels are
 left unchanged.
 """
 from pathlib import Path
-R=[("len(c['packages']) == 8","1 <= len(c['packages']) <= 16 and all(p['id'] in ('hg633-nextdns','hg633-gecikme-haritasi','hg633-cloudflared') for p in c['packages'])"),
+R=[("len(c['packages']) == 8","1 <= len(c['packages']) <= 16 and all(p['id'] in ('hg633-nextdns','hg633-gecikme-haritasi','hg633-cloudflared','hg633-usb-storage') for p in c['packages'])"),
  ("source_tag = 'sources-ipv6-52-20261104'","source_tag = 'sources-addons-20261127'"),
  ("'Corresponding native source delta for #52, used with the original source bundle: '+base+\n                  '. Includes sanitized kernel configuration and build/source changes; excludes keys, RF calibration, settings and firmware images.'",
   "'Sources of the optional HG633 #52 add-ons (NextDNS profiles, Gecikme Haritasi) and the build recipe of the bundled static curl 8.23.0 (MIT) with mbedTLS (Apache-2.0); shared libraries come from the original source bundle: '+base+'.'"),

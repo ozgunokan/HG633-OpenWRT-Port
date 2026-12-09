@@ -40,7 +40,7 @@
     "tests/ipv6-firewall-rules.lua": "73ec0e7e9b3ed3490cb799aa483f4fc035c55251fc7d8f605dd295e8e37d1239",
     "tests/ipv6-firewall-form.js": "715f0fff9f9b16d725d6a758af8a8ee89a6192a7d353c25f3f6cc9e5ca524a9a",
     "tests/sqm-ipv6-dscp.lua": "7c139e006ed89061e0287fe2f89fbbd64431d1e0b86fcf0b46769c70536cacc3",
-    "main/native/software-fetch.c": "4d44ff96ab5f222125ef7b2a0f55456af08060ddb43a00803037f9e58030f25a",
+    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
     "tools/build-opkg-feed.py": "d784323c7b2f3996842547cbe21bedea3b25a2b97812cc4b8e2eba72c203729f",
     "tools/publish-ipv6-feed.py": "175e3ac521ad7806187c158d27b32fb3dcbdb566afb926192e42edc0a3841d13",

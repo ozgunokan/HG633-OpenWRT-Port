@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## r31 — (hazırlanıyor)
+
+- Yeni eklenti **USB storage** (`hg633-usb-storage`, System > Software): USB diskin dosyaları LuCI'den (Services > USB storage) yönetilir: kullanım, güvenli çıkarma, klasör oluşturma, yükleme/indirme, yeniden adlandırma, silme. İsteğe bağlı LAN paylaşımı (port 8000, varsayılan kapalı, yalnız LAN; misafir Wi-Fi ve WAN erişemez; root parolası ister). Firmware'e girmez. Arkadaşın HG633-USB projesinden yeniden yazıldı; /usr'nin USB'ye taşınması (extroot) güncellemeleri bozduğu için alınmadı.
+- USB izleyici: cihazda mdev/hotplug olmadığından `/dev/sdX` düğümleri oluşmuyor ve disk bağlanmıyordu (RETRY_PENDING). İzleyici düğümü `/sys/block` bilgisinden kendisi oluşturur.
+- Paket indirici yeni eklentiyi kabul eder (eski çekirdekler bu eklentiyi indiremez).
+
 ## r30 — clean-52-candidate-20261209-r30
 
 - Misafir Wi-Fi: 2,4 GHz ve 5 GHz için ayrı misafir ağları (`br-guest0` 192.168.60.1/25, `br-guest1` 192.168.60.129/25), kendi DHCP/DNS'leri. Misafirler router'a, LAN'a ve IPv6'ya erişemez; DoH, SQM, offload ve Zapret misafir ağlarında da çalışır. Bir misafir ağı açılamazsa ana Wi-Fi etkilenmez, hata sayfada gösterilir.

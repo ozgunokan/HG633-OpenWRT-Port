@@ -1,0 +1,6 @@
+#!/bin/sh
+# HG633 add-on hg633-usb-storage: start the LAN file share when it is enabled
+# (boot hook from hg633-web-start and the panel). Idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec lua /usr/libexec/hg633-usb-storage/service start
