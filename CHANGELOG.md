@@ -1,10 +1,10 @@
 # Değişiklikler
 
-## r33 — (hazırlanıyor)
+## r33 — clean-52-candidate-20261210-r33
 
 - **Zapret açılmıyordu (r28–r32 firmware güncellemesiyle kurulan cihazlar):** firmware güncelleyicisi `/opt/zapret/nfq/nfqws`'u çalıştırma izni olmadan (0644) yazıyor; cihazdaki korumalı doğrulayıcı bu yol için 0755'e izin vermediğinden paketten düzeltilemiyor. Zapret açılırken deneme çalıştırması `Permission denied` alıyor, sayfa "nfqws rejected this strategy" deyip ayarı geri alıyordu. `hg633zapret` artık denemeden ve başlatmadan önce izni geri veriyor.
 
-## r32 — (hazırlanıyor)
+## r32 — clean-52-candidate-20261210-r32
 
 - Software sayfası: kurulu bir HG633 paketinin veya eklentinin doğrulanmış listelerde daha yeni sürümü varsa üstte "Updates available" kutusu, satırında **Update** bağlantısı ve "kurulu → yeni" sürüm gösterilir; birden fazlaysa **Update all**. Önceden yalnız soluk "Installed" yazıyordu, güncelleme ancak paket adını elle yazınca oluyordu.
 - Sürümler okunur gösterilir: `1.1796844731.b3c882e79db8` yerine `2026-12-09 22:32 (b3c882e)` (tam sürüm üzerine gelince görünür). Katalogdaki sürüm biçimi değişmedi; eski cihazlar etkilenmez.
@@ -14,7 +14,7 @@
 - **Firmware gerektirmeyen eklentiler:** `hg633-addon-<ad>` adlı eklentiler ayrı imzalı `v3-ipv6-52-extra` kataloğundan gelir; adları ve bağımlılıkları katalogdan alınır, dosya yolları addan türetilir (LuCI denetleyici/model/görünüm, statik dosyalar, `usr/libexec/<id>/`, `usr/share/hg633-addons/<id>/`), ayarları `/etc/config/<id>` ile yedeğe girer. Yeni böyle bir eklenti firmware ya da indirici değişikliği istemez. İndirici (`hg633-software-fetch`, sha `72580277…`) bu adları ve `extra-catalog` komutunu kabul eder.
 - Tanınmayan eklenti artık kataloğu düşürmüyor, atlanıyor; yedekteki bilinmeyen eklenti ayarları da geri yüklemeyi durdurmuyor. (r31 ve öncesi `-addons` kataloğunda tanımadığı eklenti görünce tüm eklenti listesini reddeder; r31'de yayınlanan USB eklentisi r30 ve öncesi cihazların eklenti listesini bu yüzden boşaltmış olabilir.)
 
-## r31 — (hazırlanıyor)
+## r31 — clean-52-candidate-20261209-r31
 
 - Yeni eklenti **USB storage** (`hg633-usb-storage`, System > Software): USB diskin dosyaları LuCI'den (Services > USB storage) yönetilir: kullanım, güvenli çıkarma, klasör oluşturma, yükleme/indirme, yeniden adlandırma, silme. İsteğe bağlı LAN paylaşımı (port 8000, varsayılan kapalı, yalnız LAN; misafir Wi-Fi ve WAN erişemez; root parolası ister). Firmware'e girmez. Arkadaşın HG633-USB projesinden yeniden yazıldı; /usr'nin USB'ye taşınması (extroot) güncellemeleri bozduğu için alınmadı.
 - USB izleyici: cihazda mdev/hotplug olmadığından `/dev/sdX` düğümleri oluşmuyor ve disk bağlanmıyordu (RETRY_PENDING). İzleyici düğümü `/sys/block` bilgisinden kendisi oluşturur.

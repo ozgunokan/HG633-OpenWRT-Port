@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r32 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261210-r32). r32 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r33 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261210-r33). r33 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r33'te değişenler (r32'ye göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- **Zapret açılmıyordu:** r28'den beri firmware güncellemesi Zapret motorunu (`nfqws`) çalıştırma izni olmadan yazıyordu; Zapret açılırken "nfqws rejected this strategy" hatası veriyordu. Zapret artık başlamadan önce izni kendisi düzeltir.
 
 **r32'de değişenler (r31'e göre):**
 
