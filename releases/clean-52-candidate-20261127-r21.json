@@ -8,9 +8,9 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3eec11e3fa849650db36b19ef309e3052bbbc0803b3920dfad8198c3043804ef",
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "2460a0eba2088d09c96f078e1fda688e6379a4c6c54773f0574db3c5e45093d5",
-    "main/software-dependencies.json": "50eae46579d6069284efdaa96948c0b072738f939c49c429e228c2266ef45e7a",
+    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r21-release.py": "5e94055fac97be7cefb1ce3c280a84d4aa654ae5c380ebd046bb949ccea15aaf",
     "tools/publish-clean-r21.py": "9dce4ffb5ee153017c0324f1d1af9981988026b4a2e0667692554dd5241d35db",
     "components/storage-integration/ext_erase.c": "73ef103f15debdf89a4c4398cd0d4c5569c15e3ff1346b8fe787d2eeb54ec3f0",
@@ -20,7 +20,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
+    "components/ipv6-integration/manifest.json": "51eb6a99c4891f2b60d2e65b67a9ce2897d8a73ce56906455a6a9aa389cd3ee4"
   },
   "documentation_snapshots": {
     "README.md": "30b0d02122f68d65ff43aef27ba6b54ebc018b4c8acde0a68b011532751bac61",

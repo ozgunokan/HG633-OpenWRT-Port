@@ -21,3 +21,13 @@ selects which one applies.
 `curl.bin` is not stored here. It is rebuilt from curl 8.23.0 with the same
 static mbedTLS prefix as `hg633-software-fetch` and pinned by hash when the
 feed is built with `tools/build-addon-packages.py --binaries <dir>`.
+
+## Catalog-defined add-ons (hg633-addon-*, firmware r32+)
+
+Add-ons named `hg633-addon-<slug>` live in `components/addons/hg633-addon-<slug>/`
+(`addon.json` with name, description and requires, plus `payload/`). They are
+built with `tools/build-addon-packages.py --extra` and published in the
+separately signed `v3-ipv6-52-extra` channel. The device takes their name and
+dependencies from the signed catalog and derives the allowed paths from the
+slug (see `docs/PACKAGE-CHECKLIST.md`), so a new one needs no firmware or
+downloader change. Firmware before r32 does not read this channel.

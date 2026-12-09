@@ -78,3 +78,16 @@ python3 HG633-OpenWRT-Port/tools/publish-firmware-channel.py \
 ```
 
 ve HG633-Packages push edilir. Kanal varlıklardan önce yayınlanırsa cihazlar 404 alır.
+
+## Catalog-defined add-ons (`v3-ipv6-52-extra`, r32+)
+
+`hg633-software-fetch extra-catalog` fetches `v3-ipv6-52-extra/catalog.json`
+and `.sig` (same key). It may hold only `hg633-addon-<slug>` packages; the
+downloader accepts that name form and fetches the IPK from the
+`hg633-addon-<slug>-<version>` release of HG633-Packages, verified by the size
+and SHA256 in the signed catalog. `hg633addons.validate(c, true)` checks name,
+dependencies (`hg633-core` plus optionally `hg633-network`, `hg633-doh`) and
+that every file is inside the slug's paths. From r32 on, an add-on the
+firmware does not know in either catalog is skipped instead of failing the
+whole catalog. Build with `tools/build-addon-packages.py --extra`, publish with
+`tools/publish-addons-feed.py --extra`.

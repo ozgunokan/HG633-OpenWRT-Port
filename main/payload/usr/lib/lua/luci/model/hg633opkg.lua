@@ -38,8 +38,15 @@ end
 local function loadcatalog()return validate(json.decode(read(work..'/catalog.json')))end
 -- Optional add-ons: separately signed catalog, validated by hg633addons.
 local function loadaddons()
- local ok,c=pcall(function() return require('luci.model.hg633addons').validate(json.decode(read(work..'/addons.json'))) end)
- return ok and c or nil
+ local addons=require('luci.model.hg633addons')
+ local ok,c=pcall(function() return addons.validate(json.decode(read(work..'/addons.json'))) end)
+ local okx,x=pcall(function() return addons.validate(json.decode(read(work..'/extras.json')),true) end)
+ if not ok then c=nil end
+ if okx and #x.packages>0 then
+  c=c or {packages={}}
+  for _,p in ipairs(x.packages)do c.packages[#c.packages+1]=p end
+ end
+ return c
 end
 local function listentry(p)
  local entry='Package: '..p.id..'\nVersion: '..p.version..'\nArchitecture: arm\nDescription: '..p.name..'. '..p.description..'\n'
@@ -69,6 +76,13 @@ function update()
    if ok then assert(fs.rename(atemp,work..'/addons.json'));for _,p in ipairs(a.packages)do lines[#lines+1]=listentry(p)end;addons=#a.packages
    else fs.unlink(atemp);fs.unlink(work..'/addons.json') end
   else fs.unlink(atemp);fs.unlink(work..'/addons.json') end
+  -- Catalog-defined add-ons (hg633-addon-*), signed separately.
+  local xtemp=work..'/extras.new';fs.unlink(xtemp)
+  if sys.call('/usr/sbin/hg633-software-fetch extra-catalog '..q(xtemp)..' >'..q(work..'/fetch-extra.log')..' 2>&1')==0 then
+   local ok,x=pcall(function() return require('luci.model.hg633addons').validate(json.decode(read(xtemp)),true) end)
+   if ok then assert(fs.rename(xtemp,work..'/extras.json'));for _,p in ipairs(x.packages)do lines[#lines+1]=listentry(p)end;addons=addons+#x.packages
+   else fs.unlink(xtemp);fs.unlink(work..'/extras.json') end
+  else fs.unlink(xtemp);fs.unlink(work..'/extras.json') end
   for _,p in ipairs(c.packages)do
    local entry='Package: '..p.id..'\nVersion: '..p.version..'\nArchitecture: arm\nDescription: '..p.name..'. '..p.description..'\n'
    if #p.requires>0 then local deps={};for _,id in ipairs(p.requires)do deps[#deps+1]=id..' (>= 1)'end;entry=entry..'Depends: '..table.concat(deps,', ')..'\n'end

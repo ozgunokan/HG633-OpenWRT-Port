@@ -7,10 +7,10 @@
   "kernel_rebuilt": false,
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3eec11e3fa849650db36b19ef309e3052bbbc0803b3920dfad8198c3043804ef",
-    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "271ae271c45be6c761c585c9a91f349a5688fed2ebb4a47dd56d3e75a477c358",
-    "main/software-dependencies.json": "50eae46579d6069284efdaa96948c0b072738f939c49c429e228c2266ef45e7a",
+    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "e0e56e77acdb1a24c7b649b0761ae35305d64d2fa1d503bd2db6c66b7ba0ce11",
+    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r26-release.py": "c506e5169db5ef0dfd900a3f9e600f8a318398708f0a6637fd71308ac11f23a4",
     "tools/publish-clean-r26.py": "0b33e6bc1f65bdabba540a11b4e046cb6917044eb12dfae21f494899e006ad45",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
@@ -21,7 +21,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
+    "components/ipv6-integration/manifest.json": "51eb6a99c4891f2b60d2e65b67a9ce2897d8a73ce56906455a6a9aa389cd3ee4"
   },
   "documentation_snapshots": {
     "README.md": "1717df6cee9acf26c64e1ffd007eb36a501641a46713dc8e7b07ba47aad99afb",

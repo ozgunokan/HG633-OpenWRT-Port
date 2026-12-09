@@ -23,7 +23,10 @@ denetlenebilen kısmı yakalar; geri kalanı bu listeyle elle kontrol edilir.
    `hg633-` olmadan eklenir. Binary yeniden derlenir, strip edilir,
    `main/required-local-files.json` içindeki hash güncellenir. Bu bir **çekirdek
    değişikliğidir**: yeni hg633-core ve firmware sürümü gerekir; eski çekirdekler
-   yeni eklentiyi indiremez.
+   yeni eklentiyi indiremez. Firmware gerektirmeyen yol için aşağıdaki
+   "Basit eklenti" bölümüne bakın. r32'den önceki cihazlar `-addons`
+   kataloğunda tanımadıkları bir eklenti görünce bütün kataloğu reddeder: yeni
+   yerleşik eklenti yayınlamak onların eklenti listesini boşaltır.
 5. **Paketleme:** `tools/build-addon-packages.py` `ADDONS` (açıklama,
    `requires`, varsa kaynaktan derlenmiş `binaries`). Hazır binary kabul
    edilmez; kaynaktan derlenir, tarifi `components/addons/` altına yazılır.
@@ -39,6 +42,42 @@ denetlenebilen kısmı yakalar; geri kalanı bu listeyle elle kontrol edilir.
    - Fabrika ayarı eklentiyi ve dosyalarını kaldırıyor (`hg633pristine`).
    - Backup / Restore eklentinin ayarlarını geri getiriyor.
    - Uzun çalışmada bağlantı kesmiyor (DNS/iptables/cron etkisi).
+
+## Basit eklenti (r32+, firmware gerekmez)
+
+`hg633-addon-<ad>` adlı eklentiler kendi imzalı kataloğunda
+(`v3-ipv6-52-extra`) yayınlanır ve r32 ve sonrası cihazlara **firmware
+güncellemesi olmadan** kurulur. Ad, açıklama ve bağımlılık katalogdan gelir;
+cihaz dosya yollarını addan türetir. r31 ve öncesi bu kataloğu hiç okumaz.
+
+- `<ad>`: küçük harf/rakam, kelimeler tek `-` ile, en fazla 24 karakter.
+  `m` = `<ad>` içindeki `-` yerine `_`.
+- Kaynak: `components/addons/hg633-addon-<ad>/addon.json`
+  (`{"name": "...", "description": "...", "requires": ["hg633-core"]}`;
+  `requires` yalnız `hg633-core`, `hg633-network`, `hg633-doh`, `hg633-core` şart;
+  ad en fazla 48 karakter) ve `payload/`.
+- İzinli dosyalar (başka hiçbir yol kabul edilmez):
+  - `usr/lib/lua/luci/controller/hg633addon_<m>.lua`
+  - `usr/lib/lua/luci/model/hg633addon_<m>.lua`
+  - `usr/lib/lua/luci/view/hg633addon_<m>/`
+  - `www/luci-static/hg633addon_<m>/`
+  - `usr/libexec/hg633-addon-<ad>/`
+  - `usr/share/hg633-addons/hg633-addon-<ad>/` (`start`/`stop` isteğe bağlı;
+    varsa `hg633-web-start` açılışta `start`'ı çalıştırır, kaldırmada `stop`)
+- Ayar: `/etc/config/hg633-addon-<ad>` (çalışırken oluşturulur, yedeğe girer).
+  Pakette `/etc` yok. Dosya başına 2 MB, paket 8,25 MB sınırı.
+- Firmware listelerine (`hg633addons.lua` defs, `software-fetch.c` names[])
+  **eklenmez**; `hg633-addon-` öneki yerleşik eklentilere verilmez.
+- Derleme: `tools/build-addon-packages.py --extra --repo … --binaries r16-addons
+  --output hg633-rNN-extra/feed --main-catalog HG633-Packages/v3-ipv6-52/catalog.json
+  --previous <önceki extra feed>/catalog.unsigned.json` (yollar ve addon.json
+  burada denetlenir), imza, sonra `tools/publish-addons-feed.py --extra --stage …
+  --packages-repo HG633-Packages --source-archive …` (onayla).
+- Güvenlik notu: imzalı katalogdaki eklenti root olarak çalışan kod içerebilir
+  (LuCI denetleyicisi, `start`). Güven kaynağı imza anahtarıdır; yol kuralı
+  yalnız firmware ve diğer eklentilerin dosyalarının ezilmesini önler.
+- Cihaz testi: kurulum, sayfa açılıyor, açılışta `start`, kaldırmada `stop`,
+  yedek/geri yükleme, fabrika ayarı kaldırıyor (`hg633pristine`, `hg633-*`).
 
 ## Ana paketlerde (8 paket) dosya ekleme / taşıma
 

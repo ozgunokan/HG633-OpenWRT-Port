@@ -1,7 +1,7 @@
 {
   "scope": "Stock OpenWrt Software UI with eight real signed HG633 opkg/IPK packages",
   "files": {
-    "usr/lib/lua/luci/model/hg633opkg.lua": "c872b996c74b4f74c527b915bd0da7f929bf82c533c857af0bd26ca2c9cabeed",
+    "usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
     "usr/lib/lua/luci/controller/admin/system.lua": "af0702d366f9c01a6b7cb56285a3200accbd09b3957a09c773306027e7591de9",
     "usr/lib/lua/luci/view/admin_system/packages.htm": "2c14609f6949920e63d952f7d6b7c76cc9cc7552d2310c3cae9569c5869144bc",
     "usr/lib/lua/luci/model/hg633packages.lua": "9b575807a1d63b99e7ae98c1bff434bd975116a847e0502a444ed923e794ccd8",
@@ -21,7 +21,7 @@
     "usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea"
   },
   "source_files": {
-    "native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "native/software-feed-key.h": "ad4909e859554263aaa1682da0542d762f5cb1a72af4f3bdd5a7c1d4ce3f8468",
     "application-package.py": "a728261de65966445142deccc6195097b1c4f19af7f887f036d82f0e390b50fe",
     "opkg-seed.py": "2608e87555728ed99c18422bd21bf19e0a347690428c74b46be066cf6428b09b",

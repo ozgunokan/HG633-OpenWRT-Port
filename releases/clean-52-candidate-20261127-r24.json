@@ -15,7 +15,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633firewall.lua": "3062052787d681b6a36a051f36b29141d38b623335a26dc48cc5e23b26849c9f",
     "main/payload/usr/lib/lua/luci/model/hg633jsonlib.lua": "33acb05e299b0fd64cc5cc7d55e946e946abd85e7696ea50573f353c31ee3298",
     "main/payload/usr/lib/lua/luci/model/hg633offload.lua": "f37ccfad7fcbd50ffb14e41c3d854042ecd4b6ade72ee39aed2cdbe46b16f518",
-    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "c872b996c74b4f74c527b915bd0da7f929bf82c533c857af0bd26ca2c9cabeed",
+    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
     "main/payload/usr/lib/lua/luci/model/hg633packages.lua": "9b575807a1d63b99e7ae98c1bff434bd975116a847e0502a444ed923e794ccd8",
     "main/payload/usr/lib/lua/luci/model/hg633pristine.lua": "22c0c12d4fc8786154c5d519c038f9d1bdaef7e64137c4788560aab814fb6af1",
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "4b32d8f250245ea8312b938e9638c2a67ad1773c235d4f0f42ad6cf93855c25a",
@@ -30,13 +30,13 @@
     "main/dsl-wan-dependencies.json": "9e81d60b9d6e88c0ba2e800fd5bf608330cae533c0c099c5b2a4756079ce1eb5",
     "main/pending-settings-dependencies.json": "bea2cd42e3296452b4a14821181abdec0b1daa3674214a2c268922d4b7b97f29",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "50eae46579d6069284efdaa96948c0b072738f939c49c429e228c2266ef45e7a",
+    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "main/themes-dependencies.json": "bb3ac14bdff7bc64a800f877b147498676b4f3578e6dcc47278df8bb7918a989",
     "main/wan6-dependencies.json": "5485486ca333c0cfcdd3b692d62ac7482986c10a1f6ae62071578d223c70774e",
     "main/wifi-dfs-diagnostics-dependencies.json": "e7582e2b06ed0916139411c2a65bcf6b3e0509589f5257c84bc4e59b67395f25",
     "main/wifi-rf-dependencies.json": "4fab609536307205cfc2a67000c0e205b58059b34b241fad670c3921855312ba",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r24-release.py": "b85bce03e57f28727cf188c973435982009c7c1c797bdf667d565a48822e7494",
     "tools/publish-clean-r24.py": "fc383c50972ee67eff9c3e1efdfd483667588721f3a634c6206931d995e2e683",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
@@ -47,7 +47,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
+    "components/ipv6-integration/manifest.json": "51eb6a99c4891f2b60d2e65b67a9ce2897d8a73ce56906455a6a9aa389cd3ee4"
   },
   "documentation_snapshots": {
     "README.md": "cb9e0a23d60eb538b15fe402fb2402dc30432c252996699fd48a22e7ab2e6d8f",

@@ -6,19 +6,19 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "271ae271c45be6c761c585c9a91f349a5688fed2ebb4a47dd56d3e75a477c358",
-    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "c872b996c74b4f74c527b915bd0da7f929bf82c533c857af0bd26ca2c9cabeed",
+    "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "e0e56e77acdb1a24c7b649b0761ae35305d64d2fa1d503bd2db6c66b7ba0ce11",
+    "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
     "main/payload/usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
     "main/logging-dependencies.json": "b754a07ef6846c39cb36fe8beceea95aa5692d999c2e581da5c71d7c91aefbcd",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "50eae46579d6069284efdaa96948c0b072738f939c49c429e228c2266ef45e7a",
+    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "main/temperature-dependencies.json": "2a3ab886a9416b327bb829c301e021f01583697cd751924fbe3e10f2d2726596",
     "main/usb-automount-dependencies.json": "b7c009f9d9bb359a1d2a8d8479820316e3da5889adb14f5e8876fb8b071d9568",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r16-release.py": "924f90a0f6575cf3f1ed05a25bfb92cc23ef53d22af73572f24439a27ad938ad",
     "tools/publish-clean-r16.py": "f4ee7ba43b895dd2246b6d64c7c4d0df18f9e306e71d6bec3217aa46cdab8962",
-    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
+    "components/ipv6-integration/manifest.json": "51eb6a99c4891f2b60d2e65b67a9ce2897d8a73ce56906455a6a9aa389cd3ee4"
   },
   "documentation_snapshots": {
     "README.md": "e1b3c56405833cb714161d5fe19643f16ccd73e40b6a9620c36c926e737a98c8",

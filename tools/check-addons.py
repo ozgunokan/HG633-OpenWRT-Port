@@ -6,7 +6,7 @@ published). docs/PACKAGE-CHECKLIST.md lists the full procedure; this check
 catches the parts that can be checked statically. Run by check-source.py.
 """
 from pathlib import Path
-import re, sys
+import re, runpy, sys
 
 def check(root):
     root = Path(root); errors = []
@@ -21,13 +21,25 @@ def check(root):
     names = set(re.search(r'const char \*names\[\]=\{([^}]*)\}', fetch).group(1).replace('"', '').split(','))
     publish = (root/'tools/publish-addons-feed.py').read_text()
     published = set(re.findall(r"'(hg633-[a-z0-9-]+)'", publish.split("p['id'] in (", 1)[1].split(')', 1)[0]))
-    dirs = {p.name for p in (root/'components/addons').iterdir() if p.is_dir()}
+    dirs = {p.name for p in (root/'components/addons').iterdir() if p.is_dir() and not p.name.startswith('hg633-addon-')}
+    # Catalog-defined add-ons (r32+): no firmware lists; addon.json and paths
+    # are checked by the same rule the builder and the device use.
+    builder = runpy.run_path(str(root/'tools/build-addon-packages.py'))
+    for folder in sorted((root/'components/addons').glob('hg633-addon-*')):
+        try: builder['generic_definition'](folder)
+        except Exception as e: errors.append(f'Add-on {folder.name}: {e}')
+        if folder.name not in (root/'components/addons/README.md').read_text(): errors.append(f'Add-on {folder.name} not described in components/addons/README.md')
+    lua_rule = addons_lua.split('local function generic_def(p)', 1)[1].split('\nend\n', 1)[0]
+    for piece in ("'controller/hg633addon_'..m..'.lua'", "'model/hg633addon_'..m..'.lua'", "'view/hg633addon_'..m..'/'", "'www/luci-static/hg633addon_'..m..'/'", "'usr/libexec/'..p.id..'/'", "'usr/share/hg633-addons/'..p.id..'/'"):
+        if piece not in lua_rule: errors.append('hg633addons.lua generic_def paths differ from tools/build-addon-packages.py generic_prefixes')
+    if 'hg633-addon-' not in fetch or '"extra-catalog"' not in fetch: errors.append('software-fetch.c does not accept catalog-defined add-ons')
     readme = (root/'components/addons/README.md').read_text()
     if not defs: errors.append('No add-on definitions found in hg633addons.lua')
     for label, found in [('hg633addons.lua settings (backup/restore)', settings), ('tools/build-addon-packages.py ADDONS', built),
                          ('tools/publish-addons-feed.py allowed ids', published), ('components/addons/<id>/', dirs)]:
         for id in sorted(defs - found): errors.append(f'Add-on {id} missing from {label}')
         for id in sorted(found - defs): errors.append(f'{label} lists {id}, not defined in hg633addons.lua defs')
+    for id in sorted(d for d in defs if d.startswith('hg633-addon-')): errors.append(f'{id}: hg633-addon-* names are reserved for catalog-defined add-ons')
     for id in sorted(defs):
         if id[len('hg633-'):] not in names: errors.append(f'Add-on {id} missing from software-fetch.c names[] (download would be refused; rebuild and repin the binary)')
         for script in ('start', 'stop'):

@@ -16,9 +16,9 @@
     "main/led-state-dependencies.json": "54ec3b8cebd0673cd3f850d8fb38b41fd8dfac580ef9b1a9677f0f1a25c4bb52",
     "main/logging-dependencies.json": "b754a07ef6846c39cb36fe8beceea95aa5692d999c2e581da5c71d7c91aefbcd",
     "main/pending-settings-dependencies.json": "bea2cd42e3296452b4a14821181abdec0b1daa3674214a2c268922d4b7b97f29",
-    "main/software-dependencies.json": "50eae46579d6069284efdaa96948c0b072738f939c49c429e228c2266ef45e7a",
+    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
+    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r29-release.py": "d4a3e3a17a796e37836a06eb1a3a74c53925188ad6de6ee8f7641615ddc51db6",
     "tools/publish-clean-r29.py": "e44471f786ccb912e96747e84a24e6739071dcb8e65be8a9870705b66a7d21a5",
     "tools/publish-firmware-channel.py": "f2de6174d73347896f7ee96ca7a5623cc00955b5c6f36b0bc59f7f9364eb8fe8",
@@ -37,7 +37,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
+    "components/ipv6-integration/manifest.json": "51eb6a99c4891f2b60d2e65b67a9ce2897d8a73ce56906455a6a9aa389cd3ee4"
   },
   "documentation_snapshots": {
     "README.md": "23ea689e0a7458a7c9f82e7e975e4009cb7e81bb5743b968fceafd0d2312909b",
