@@ -1,6 +1,14 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r31 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r31). r31 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r32 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261210-r32). r32 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r32'de değişenler (r31'e göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- System > Software: daha yeni sürümü olan kurulu paket ve eklentiler üstte "Updates available" kutusunda, **Update** / **Update all** ile; sürümler okunur gösterilir (ör. `2026-12-09 22:32 (b3c882e)`).
+- Günlük çevrimiçi kontrol paket listelerini de yeniler; güncelleme varsa her sayfada bildirim çıkar.
+- İsteğe bağlı **otomatik güncelleme** (Software sayfası, varsayılan kapalı): paketler ve eklentiler ya da firmware de, günde bir kez seçilen saatte. Firmware güncellemesi yeniden başlatır (~2 dk kesinti).
+- `hg633-addon-*` adlı eklentiler ayrı imzalı katalogdan gelir ve firmware güncellemesi gerektirmez. Tanınmayan eklenti artık eklenti listesini boşaltmaz.
 
 **r31'de değişenler (r30'a göre):**
 
