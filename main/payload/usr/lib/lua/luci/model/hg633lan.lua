@@ -166,7 +166,10 @@ function dhcpconf(c)
  local dnslist={};for s in c.dns:gmatch("[^ ]+") do dnslist[#dnslist+1]=s end
  if fs.access("/usr/lib/lua/luci/model/hg633doh.lua") then dnslist=require("luci.model.hg633doh").dhcp_dns(c) or dnslist end
  local dns=table.concat(dnslist,",")
- local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=lo","bind-interfaces","no-resolv","no-hosts",
+ -- Authoritative: NAK a lease from another server. During the first seconds
+ -- after a hardware reset the switch briefly joins WAN and LAN ports, and a
+ -- LAN client can be NAKed or leased by the upstream router's DHCP server.
+ local lines={"port=0","interface=br-lan","except-interface=eth0","except-interface=eth0.2","except-interface=lo","bind-interfaces","no-resolv","no-hosts","dhcp-authoritative",
  "dhcp-range="..c.start..","..c.stop..","..c.netmask..","..c.lease.."s","dhcp-option=3,"..c.ip,"dhcp-option=6,"..dns,
  "dhcp-leasefile=/tmp/hg633-routing/lan.leases","pid-file=/tmp/hg633-routing/lan-dhcp.pid"}
  for line in c.hosts:gmatch("[^\r\n]+") do

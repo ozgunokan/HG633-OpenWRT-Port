@@ -30,6 +30,7 @@ Bakım `.bin` dosyası mevcut ayarları korur. Temiz profil ayrı DATA kökünde
 - Her DFS kanal/bölgede 80 MHz garantisi yok; seçili/gerçek kanal farkının sürücü nedeni tam kesinleşmedi.
 - Vendor UAS sayacının tutma dönemi/karşı uç kaynağı kesinleşmedi. Büyük toplam tek başına bu oturumda kesinti kanıtı değildir.
 - Genel switch/VLAN editörü ve dinamik interface ekleme ertelendi.
+- Açılışta kısa WAN–LAN köprüsü (2026-12-09, Ethernet WAN): donanım sıfırlamasından ~4 s sonra LAN bağlantısı ~2 s için kalkar ve bu sırada switch WAN ile LAN portlarını ayırmaz. LAN istemcisi üst router'ın RA'larını görür, DHCPv6 kirasını yeniler, DHCPv4 isteği üst router'dan NAK alır. Pencere Linux başlamadan, önyükleyici/donanım aşamasındadır; Linux aşamasında (PHY'ler `network-start.sh` ile açıldıktan sonra) sızıntı ölçülmedi. Önyükleyiciye dokunulmadığı için kaynağı giderilmedi. Azaltma: LAN DHCP `dhcp-authoritative` ile yabancı kiraları reddeder, böylece pencerede üst router'dan adres alan istemci HG633 açılınca düzelir. DSL WAN'da Ethernet üst bağlantı olmadığından bu yol yoktur.
 
 Kaynak denetimleri donanım testi yerine geçmez. Yalnız kaynak klonuyla eksiksiz fabrika imajı derlemesi doğrulanmış değildir.
 
