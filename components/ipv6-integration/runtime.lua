@@ -109,7 +109,7 @@ function M.prepare(wan,generation)
     local local_only=initial.all.disable_ipv6==0 and fs.readfile('/tmp/hg633-clients6/stack-owned')=='LOCAL6_V1\n'
     if local_only then
         for dev,values in pairs(initial) do
-            if dev~='all' and dev~='default' and dev~='br-lan' and dev~='lo' and values.disable_ipv6~=1 then local_only=false end
+            if dev~='all' and dev~='default' and dev~='br-lan' and values.disable_ipv6~=1 then local_only=false end
         end
     end
     assert((initial.all.disable_ipv6==1 or local_only) and initial.default.disable_ipv6==1,"Candidate expects an initially disabled or owned LAN-only IPv6 stack")
@@ -316,15 +316,15 @@ function M.stop()
     local c=read(state.."/config.json")
     if not c then return end
     M.detach(c.wan,c.generation)
-    component("engine").new(component("plan"),component("policy"),backend(),c.wan,"br-lan").stop()
+    -- Keep ::1 while lo is still enabled: on 2.6.30 deleting the last address
+    -- of lo destroys its IPv6 device (conf/lo disappears) and the next prepare
+    -- fails until reboot. Disabling lo below removes ::1 without that.
+    component("engine").new(component("plan"),component("policy"),backend(),c.wan,"br-lan").stop(true)
     -- This candidate owns the entire IPv6 stack, initially disabled at boot.
     -- 2.6.30 all.disable_ipv6 is not a propagating handler: disable each device.
     sysctl("default","disable_ipv6",1)
-    -- Keep loopback enabled: on 2.6.30 disabling lo destroys its IPv6 device
-    -- (conf/lo disappears) and the next prepare cannot re-enable it. lo only
-    -- carries ::1, so this exposes nothing.
     for dev in fs.dir("/proc/sys/net/ipv6/conf") do
-        if dev~="all" and dev~="default" and dev~="lo" then sysctl(dev,"disable_ipv6",1) end
+        if dev~="all" and dev~="default" then sysctl(dev,"disable_ipv6",1) end
     end
     sysctl("all","disable_ipv6",1)
     for _,dev in ipairs({"all","default"}) do

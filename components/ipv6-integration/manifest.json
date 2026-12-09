@@ -7,7 +7,7 @@
     "components/ipv6-integration/plan.lua": "318797c3d71df30e33938af735baf72ece34718fc12dc5e9a0fac2161e2b5724",
     "components/ipv6-integration/policy.lua": "1bd460a797dcbf6867494fe460c6809529a07e985df9531df497738434f68e5c",
     "components/ipv6-integration/README.md": "eb216aac0e29f382d0f40dda9db7c7c6c0ddc3567f2f0a6cbb0e890513726be1",
-    "components/ipv6-integration/runtime.lua": "75bc53c41fbd1f4dc09f733255d2df33aa1cfc2ac5a121fd346d78db125d3291",
+    "components/ipv6-integration/runtime.lua": "f5c26761af48bd04f44280e0e48cabe96357efccee98758137546440fd2a6a8a",
     "components/ipv6-integration/service.lua": "cff41519c9565c1fa8049bafffbcd1a491ded53393a98c7d233c2668a8744db9",
     "firmware/guard-test.c": "1d60003c7db214a7a4b2e437917e403032377f1cfeafbc28dc4ee571360c5d00",
     "firmware/prepare-driver.py": "523787192597479805b9bfa2d38bd2d9ed9fb60521910f6a80b0c556101753d9",
