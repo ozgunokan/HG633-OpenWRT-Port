@@ -21,7 +21,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "5e3b31d4077ef32285518132c80f856729a14498da73c48020db730d3c81246d"
+    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55"
   },
   "documentation_snapshots": {
     "README.md": "1717df6cee9acf26c64e1ffd007eb36a501641a46713dc8e7b07ba47aad99afb",

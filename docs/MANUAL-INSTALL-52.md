@@ -1,6 +1,15 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r30 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r30). r30 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r31 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261209-r31). r31 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r31'de değişenler (r30'a göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- USB bellek yeniden bağlanıyor (r30 ve öncesinde takılan disk görünmüyordu).
+- Yeni isteğe bağlı eklenti **USB storage** (System > Software): Services > USB storage sayfasından disk kullanımı, güvenli çıkarma ve dosya yönetimi (yükleme, indirme, klasör, yeniden adlandırma, silme). İstenirse ev ağına `http://192.168.50.1:8000/` paylaşımı (varsayılan kapalı, root parolası ister). Firmware'e girmez; yalnız r31 ve sonrası çekirdekle indirilir.
+- Misafir Wi-Fi artık 802.11n/ac hızında (önceden en fazla 54 Mbps).
+- Kernel Log'da sürücülerin `^M` satırları görünmez; WAN kablosu çıkarılıp takıldığında olay kaydına yazılır.
+- Cloudflare Tunnel eklentisi bozuk ayar dosyasını onarır (eklentiyi Software'den güncelleyin).
 
 **r30'da değişenler (r29'a göre):**
 

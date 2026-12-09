@@ -13,7 +13,7 @@
     "main/wan6-dependencies.json": "5485486ca333c0cfcdd3b692d62ac7482986c10a1f6ae62071578d223c70774e",
     "tools/build-clean-r13-release.py": "cd5e06c5286fc0fe5eed853c8122a9a6981d87d0b3c811145ef60092b6064e5e",
     "tools/publish-clean-r13.py": "3f529b23530d3d44df259f8bec12833bb70f08cd7a97a1fb9d3fe1882aaba032",
-    "components/ipv6-integration/manifest.json": "5e3b31d4077ef32285518132c80f856729a14498da73c48020db730d3c81246d",
+    "components/ipv6-integration/manifest.json": "deb9ca11d107ee220ba279c0a555b0f613fe32065181e76df19cb1736d940b55",
     "tools/publish-r13-feed.py": "f5f367aa4dc663e45062b7b9dc35aa469c0995717aea0b126b2a521d903b89fe"
   },
   "documentation_snapshots": {
