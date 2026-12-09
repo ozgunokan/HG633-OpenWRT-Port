@@ -137,5 +137,5 @@ T.update({
 "No package lists available":"Paket listesi yok",
 "Package name":"Paket adı",
 "Submit":"Gönder",
-"USB storage":"USB depolama",
+"USB storage":"USB depolama","Update":"Güncelle","Update all":"Tümünü güncelle","Updates available":"Güncellemeler var","Updates available:":"Güncellemeler var:","Update lists":"Listeleri güncelle","Configuration":"Yapılandırma","Remove":"Kaldır","All packages are up to date.":"Tüm paketler güncel.",
 })

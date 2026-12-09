@@ -8,7 +8,7 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b55bb0ebe3d3a38af6ab3873ea8e90620eac59c26de1c10e9824562a4eb43093",
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "271ae271c45be6c761c585c9a91f349a5688fed2ebb4a47dd56d3e75a477c358",
-    "main/software-dependencies.json": "ce7cd9649727c6c855a58b34f5cf4f46c1dfdb4851ffdd1387b964e9f708baa8",
+    "main/software-dependencies.json": "f5d367eb5fdae282b9a6bdf9027ce12c13c8da74623e3b21811de7e163c2b72d",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
     "tools/build-clean-r26-release.py": "c506e5169db5ef0dfd900a3f9e600f8a318398708f0a6637fd71308ac11f23a4",

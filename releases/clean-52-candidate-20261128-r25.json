@@ -8,7 +8,7 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "b55bb0ebe3d3a38af6ab3873ea8e90620eac59c26de1c10e9824562a4eb43093",
     "main/payload/usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
-    "main/pending-settings-dependencies.json": "f19168b71bdbd10feb83d92ac228ab9fd86aefb4200a248eae63dbbeb80eaac2",
+    "main/pending-settings-dependencies.json": "58c9ae3a08b604153945270753f557803aa9574f0e7f1142de045b6bd204af56",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "b2592920fab796d347d9a26cdb323a77b3cca69dc1fb35f785062aa8a6c4f644",
     "tools/build-clean-r25-release.py": "e8270ff44c1b36a91fe5fbdabde72a540593d3da7b30b042801395e3c4988f29",

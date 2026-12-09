@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## r32 — (hazırlanıyor)
+
+- Software sayfası: kurulu bir HG633 paketinin veya eklentinin doğrulanmış listelerde daha yeni sürümü varsa üstte "Updates available" kutusu, satırında **Update** bağlantısı ve "kurulu → yeni" sürüm gösterilir; birden fazlaysa **Update all**. Önceden yalnız soluk "Installed" yazıyordu, güncelleme ancak paket adını elle yazınca oluyordu.
+- Sürümler okunur gösterilir: `1.1796844731.b3c882e79db8` yerine `2026-12-09 22:32 (b3c882e)` (tam sürüm üzerine gelince görünür). Katalogdaki sürüm biçimi değişmedi; eski cihazlar etkilenmez.
+- Firmware güncellemesiyle dosyaları zaten yenilenen ana paketler güncelleme olarak gösterilmez ve "Update all" onları yeniden indirmez (kurulu firmware'in dosya listesiyle karşılaştırılır); listede firmware'in getirdiği sürüm görünür.
+
 ## r31 — (hazırlanıyor)
 
 - Yeni eklenti **USB storage** (`hg633-usb-storage`, System > Software): USB diskin dosyaları LuCI'den (Services > USB storage) yönetilir: kullanım, güvenli çıkarma, klasör oluşturma, yükleme/indirme, yeniden adlandırma, silme. İsteğe bağlı LAN paylaşımı (port 8000, varsayılan kapalı, yalnız LAN; misafir Wi-Fi ve WAN erişemez; root parolası ister). Firmware'e girmez. Arkadaşın HG633-USB projesinden yeniden yazıldı; /usr'nin USB'ye taşınması (extroot) güncellemeleri bozduğu için alınmadı.

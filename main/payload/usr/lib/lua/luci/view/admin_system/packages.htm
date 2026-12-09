@@ -34,6 +34,20 @@ local free_byte = space_free * fstat.frsize
 
 local installed = opkg.installed_set()
 
+-- Newer versions of installed HG633 packages and add-ons (verified lists).
+local okupd, updates, fwcurrent = pcall(opkg.updates)
+if not okupd or type(updates) ~= "table" then updates = { } end
+if type(fwcurrent) ~= "table" then fwcurrent = { } end
+local newer = { }
+for _, u in ipairs(updates) do newer[u.name] = u end
+local function vlabel(v)
+	local ok, l = pcall(opkg.version_label, v)
+	return ok and l or v
+end
+local function update_link(n)
+	return '<a class="hg633-update-link" onclick="return window.confirm(\'' .. translate("Update") .. ' &quot;' .. luci.util.pcdata(n) .. '&quot; ?\')" href="' .. REQUEST_URI .. '?submit=1&amp;install=' .. luci.util.pcdata(n) .. '">' .. translate("Update") .. '</a>'
+end
+
 
 local querypat
 if query and #query > 0 then
@@ -93,6 +107,18 @@ end
 					<input type="submit" name="update" class="cbi-button cbi-button-apply" value="<%:Update lists%>" />
 				</div>
 
+				<% if #updates > 0 then %>
+				<div class="cbi-value hg633-updates">
+					<strong><%:Updates available%>:</strong>
+					<ul style="margin:6px 0 8px 1.2em;padding:0">
+					<% for _, u in ipairs(updates) do %>
+						<li><%=update_link(u.name)%> &#160; <%=pcdata(u.name)%> &#160; <span title="<%=pcdata(u.installed)%>"><%=pcdata(vlabel(u.installed))%></span> &#8594; <span title="<%=pcdata(u.available)%>"><%=pcdata(vlabel(u.available))%></span></li>
+					<% end %>
+					</ul>
+					<% if #updates > 1 then %><input type="submit" name="upgrade" class="cbi-button cbi-button-apply" value="<%:Update all%>" onclick="return window.confirm('<%:Update all%> ?')" /><% end %>
+				</div>
+				<% end %>
+
 				<div class="cbi-value cbi-value-last">
 					<%:Free space%>: <strong><%=(100-used_perc)%>%</strong> (<strong><%=wa.byte_format(free_byte)%></strong>)
 					<% local okspace,updfree,reserve=pcall(function() local u=require('luci.model.hg633updatefinish');return u.update_free(),u.UPDATE_RESERVE end); if okspace and updfree<reserve then %>
@@ -146,9 +172,9 @@ end
 					</tr>
 					<% local empty = true; opkg.list_installed(querypat, function(n, v, d) empty = false %>
 					<tr class="cbi-section-table-row cbi-rowstyle-<%=rowstyle()%>">
-						<td style="text-align:left; width:10%"><a onclick="return window.confirm('<%:Remove%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;remove=<%=luci.util.pcdata(n)%>"><%:Remove%></a></td>
+						<td style="text-align:left; width:10%"><a onclick="return window.confirm('<%:Remove%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;remove=<%=luci.util.pcdata(n)%>"><%:Remove%></a><% if newer[n] then %><br /><%=update_link(n)%><% end %></td>
 						<td style="text-align:left"><%=luci.util.pcdata(n)%></td>
-						<td style="text-align:left"><%=luci.util.pcdata(v)%></td>
+						<% local shown = fwcurrent[n] or v %><td style="text-align:left"><span title="<%=luci.util.pcdata(shown)%>"><%=luci.util.pcdata(vlabel(shown))%></span><% if newer[n] then %> &#8594; <span title="<%=luci.util.pcdata(newer[n].available)%>"><%=luci.util.pcdata(vlabel(newer[n].available))%></span><% end %></td>
 					</tr>
 					<% end) %>
 					<% if empty then %>
@@ -181,9 +207,9 @@ end
 					</tr>
 					<% local empty = true; opkg.list_all(querypat or letterpat, function(n, v, d) empty = false %>
 					<tr class="cbi-section-table-row cbi-rowstyle-<%=rowstyle()%>">
-						<td style="text-align:left; width:10%"><% if installed[n] then %><span class="installed-status" aria-disabled="true" style="opacity:.65"><%:Installed%></span><% else %><a onclick="return window.confirm('<%:Install%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;install=<%=luci.util.pcdata(n)%>"><%:Install%></a><% end %></td>
+						<td style="text-align:left; width:10%"><% if newer[n] then %><%=update_link(n)%><% elseif installed[n] then %><span class="installed-status" aria-disabled="true" style="opacity:.65"><%:Installed%></span><% else %><a onclick="return window.confirm('<%:Install%> &quot;<%=luci.util.pcdata(n)%>&quot; ?')" href="<%=REQUEST_URI%>?submit=1&amp;install=<%=luci.util.pcdata(n)%>"><%:Install%></a><% end %></td>
 						<td style="text-align:left"><%=luci.util.pcdata(n)%></td>
-						<td style="text-align:left"><%=luci.util.pcdata(v)%></td>
+						<% local shown = fwcurrent[n] or v %><td style="text-align:left"><span title="<%=luci.util.pcdata(shown)%>"><%=luci.util.pcdata(vlabel(shown))%></span><% if newer[n] then %> &#8594; <span title="<%=luci.util.pcdata(newer[n].available)%>"><%=luci.util.pcdata(vlabel(newer[n].available))%></span><% end %></td>
 						<td style="text-align:left"><%=luci.util.pcdata(d)%></td>
 					</tr>
 					<% end) %>

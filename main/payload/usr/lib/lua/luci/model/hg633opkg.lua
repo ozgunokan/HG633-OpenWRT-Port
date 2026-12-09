@@ -165,11 +165,57 @@ function list_all(pattern,callback)
  local names={};for name in pairs(rows)do names[#names+1]=name end;table.sort(names)
  for _,name in ipairs(names)do local row=rows[name];callback(name,row.version,row.description or '')end
 end
-function upgrade()
- local ok,c=pcall(loadcatalog);if not ok then return 1,'','Update package lists first.\n'end
- local out,err={},{}
- local list={};for _,p in ipairs(c.packages)do list[#list+1]=p end
+-- HG633 package versions are 1.<build time>.<content hash>; the build time
+-- orders them. Other versions (stock opkg packages) are shown unchanged.
+local function stamp(v)
+ local n,h=tostring(v or ''):match('^1%.(%d%d%d%d%d%d%d%d%d%d)%.([0-9a-f]+)$')
+ return tonumber(n),h
+end
+function version_label(v)
+ local n,h=stamp(v)
+ if not n then return v end
+ return os.date('%Y-%m-%d %H:%M',n)..' ('..h:sub(1,7)..')'
+end
+-- Installed HG633 packages and add-ons with a newer version in the verified
+-- package lists: {{name=,installed=,available=},...} sorted by name, and a
+-- table of packages whose files came current with the firmware (name ->
+-- catalog version; their opkg record still names the older version).
+function updates()
+ local list={}
+ local ok,c=pcall(loadcatalog);if ok then for _,p in ipairs(c.packages)do list[#list+1]=p end end
  local a=loadaddons();if a then for _,p in ipairs(a.packages)do list[#list+1]=p end end
- for _,p in ipairs(list)do if original.installed(p.id)then local rc,o,e=install(p.id);out[#out+1]=o;err[#err+1]=e;if rc~=0 then return rc,table.concat(out),table.concat(err)end end end
+ if #list==0 then return {},{} end
+ local have={};list_installed(nil,function(name,version)have[name]=version end)
+ -- A firmware update replaces package files but not the opkg record, so an
+ -- old recorded version can carry current files: compare them with the
+ -- installed firmware's file list instead.
+ local fw=nil
+ local function firmware_current(p)
+  if fw==nil then
+   local ok,m=pcall(function() return json.decode(read('/usr/share/hg633-routing/factory-files.json')).files end)
+   fw=ok and type(m)=='table' and m or false
+  end
+  if not fw or type(p.files)~='table' or #p.files==0 then return false end
+  for _,f in ipairs(p.files)do if fw[f.path]~=f.sha256 then return false end end
+  return true
+ end
+ local out,current={},{}
+ for _,p in ipairs(list)do
+  local cur=have[p.id];local old,new=stamp(cur),stamp(p.version)
+  if cur and new and cur~=p.version and (not old or new>old) then
+   if firmware_current(p) then current[p.id]=p.version else out[#out+1]={name=p.id,installed=cur,available=p.version} end
+  end
+ end
+ table.sort(out,function(x,y)return x.name<y.name end)
+ return out,current
+end
+-- Update all: only packages with a newer version (see updates()); packages
+-- whose files the firmware already brought are not downloaded again.
+function upgrade()
+ local ok=pcall(loadcatalog);if not ok then return 1,'','Update package lists first.\n'end
+ local out,err={},{}
+ local list=updates()
+ if #list==0 then return 0,'All packages are up to date.\n','' end
+ for _,u in ipairs(list)do local rc,o,e=install(u.name);out[#out+1]=o;err[#err+1]=e;if rc~=0 then return rc,table.concat(out),table.concat(err)end end
  return 0,table.concat(out),table.concat(err)
 end

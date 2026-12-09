@@ -24,7 +24,7 @@
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "a570276dfcc4c240221eec9b0e798882422e17891435054832615c535f7e94a9",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "fdf7b7e048a343c87bb85b770ada3b79a2a1bf2e1718888285e163039d251644",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "b19471d2d472c81db503897ddfa7f35b18e1773637bb5e3c8c619b1193852609",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "cafe979ee7b443a530898df4a00d235f1de642d4821eba51dcb763355851bf78",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
     "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7"
   },
