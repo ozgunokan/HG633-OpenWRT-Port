@@ -66,10 +66,20 @@ local function linklocal(dev)
     end
     return false
 end
+local function anylinklocal(dev)
+    for line in (fs.readfile("/proc/net/if_inet6") or ""):gmatch("[^\n]+") do
+        local address,name=line:match("^(%x+)%s+%x+%s+%x+%s+%x+%s+%x+%s+(%S+)$")
+        if name==dev and address:sub(1,4)=="fe80" then return true end
+    end
+    return false
+end
 local function enable(dev,ppp)
     sysctl(dev,"disable_ipv6",0);sysctl(dev,"accept_ra",0);sysctl(dev,"autoconf",0)
     sysctl(dev,"forwarding",1)
-    if not ppp and not linklocal(dev) then
+    -- A link-local address still in DAD (e.g. br-lan's, added by the LAN
+    -- client helper during boot) is not usable yet; adding it again fails
+    -- with "File exists". Wait for it instead.
+    if not ppp and not anylinklocal(dev) then
         local mac=(fs.readfile("/sys/class/net/"..dev.."/address") or ""):match("^([%x:]+)")
         local a={}
         if mac then for byte in mac:gmatch("%x%x") do a[#a+1]=tonumber(byte,16) end end

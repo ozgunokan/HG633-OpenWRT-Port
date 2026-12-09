@@ -38,6 +38,16 @@ function ipv6_status()
  if raw then local ok,s=pcall(require("luci.model.hg633upgradejson").decode,raw);if ok then return s end end
  return {state=ipv6_supported() and "DISABLED" or "UNSUPPORTED_KERNEL"}
 end
+-- IPv6 must never take IPv4 WAN down: record the failure, clean up, go on.
+local function ipv6safe(what,fn,...)
+ local ok,err=pcall(fn,...)
+ if not ok then
+  if what~="stop" then pcall(function() ipv6runtime().stop() end) end
+  fs.mkdir("/tmp/hg633-ipv6",700)
+  pcall(lan.atomic,"/tmp/hg633-ipv6/status.json",require("luci.model.hg633upgradejson").encode({state="FAILED",error=what..": "..tostring(err)}))
+ end
+ return ok
+end
 function ppp6_event(action)
  local runid=fs.readfile(active.."/runid");local c=read(active)
  if not runid or c.ipv6~="1" or c.enabled~="1" or c.protocol~="pppoe" or os.getenv("HG633_PPP_PARAM")~="hg633-"..runid or os.getenv("HG633_PPP_IFACE")~="pppoe-wan" then return end
@@ -53,8 +63,11 @@ end
  if c.dns=="" then out[#out+1]="usepeerdns" end''')
     s=replace(s,'function validate(c)\n','function validate(c)\n local valid6,error6=require("luci.model.hg633wan6").validate(c);if not valid6 then return nil,error6 end\n if c.ipv6==nil then c.ipv6="0" end\n if c.ipv6~="0" and c.ipv6~="1" then return nil,"Choose disabled or automatic IPv6." end\n if c.ipv6=="1" and (not ipv6_supported() or c.protocol=="bridge") then return nil,"IPv6 routing requires the matching IPv6 kernel and routed WAN mode." end\n')
     s=replace(s,'function program(c,opts)\n','''function program(c,opts)
+ -- Saved IPv6 on a kernel without IPv6 support (e.g. after a kernel change) must not block boot.
+ if c.ipv6=="1" and not ipv6_supported() then c.ipv6="0" end
  assert(validate(c))
- if fs.access(active.."/network") then
+ -- WAN6-only shortcut: only while WAN and IPv6 really run (a failed start leaves active/network behind).
+ if fs.access(active.."/network") and fs.access("/tmp/hg633-ipv6/config.json") and not (fs.readfile("/tmp/hg633-routing/wan.state") or "STOPPED"):match("^STOPPED") then
   local before=read(active);local same=before.enabled=="1" and c.enabled=="1" and before.ipv6=="1" and c.ipv6=="1"
   local six={ipv6_address=true,ipv6_pd=true,ipv6_dns_auto=true,ipv6_dns=true}
   for _,key in ipairs(fields) do if not six[key] and c[key]~=before[key] then same=false end end
@@ -68,10 +81,10 @@ end
   end
  end
 ''')
-    s=replace(s,' lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)',' if fs.access("/tmp/hg633-ipv6/config.json") then ipv6runtime().stop() end\n lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)')
-    s=replace(s,' if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end',' if c.enabled=="1" and c.ipv6=="1" and c.protocol~="bridge" then ipv6runtime().prepare(link.logical(c),id) end\n if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end')
+    s=replace(s,' lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)',' if fs.access("/tmp/hg633-ipv6/config.json") then ipv6safe("stop",function() ipv6runtime().stop() end) end\n lan.atomic(active.."/runid",id);stopclient();clearroutes(olddev)')
+    s=replace(s,' if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end',' if c.enabled=="1" and c.ipv6=="1" and c.protocol~="bridge" then ipv6safe("prepare",function() ipv6runtime().prepare(link.logical(c),id) end) end\n if c.enabled=="0" then lan.atomic("/tmp/hg633-routing/wan.state","STOPPED\\n");return end')
     # For Ethernet DHCP/static, RA/DHCPv6 is independent of IPv4 acquisition.
-    s=replace(s,' if c.protocol~="static" then\n',' if c.ipv6=="1" and c.protocol~="pppoe" then ipv6runtime().attach(link.logical(c),id) end\n if c.protocol~="static" then\n')
+    s=replace(s,' if c.protocol~="static" then\n',' if c.ipv6=="1" and c.protocol~="pppoe" and fs.access("/tmp/hg633-ipv6/config.json") then ipv6safe("attach",function() ipv6runtime().attach(link.logical(c),id) end) end\n if c.protocol~="static" then\n')
     s=replace(s,' while fs.readfile(active.."/runid")==id and owned(pid) do\n',''' while fs.readfile(active.."/runid")==id and owned(pid) do
   if read(active).ipv6=="1" then
    local ready,reason=pcall(ipv6runtime().sync_ppp,"pppoe-wan",id)
