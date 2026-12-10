@@ -17,6 +17,15 @@ local function cli(path,args)
  assert(not out:find('ERROR CODE',1,true)and not out:find('invalid filepath',1,true),'DSL bridge CFE command failed')
  return out
 end
+-- Releases shipped only local_cpu_set; the matching delete descriptor is written
+-- on demand (hi_cli format: CRLF text, every byte XOR 0xA5).
+local delete_cli='/v/cli/hg633/local_cpu_delete'
+local function xa5(t)local o={}for i=1,#t do local b,k,r,v=t:byte(i),165,0,1;for _=1,8 do local x,y=b%2,k%2;if x~=y then r=r+v end;b=(b-x)/2;k=(k-y)/2;v=v*2 end;o[i]=string.char(r)end;return table.concat(o)end
+function M.ensure_cli()
+ if fs.access(delete_cli)then return true end
+ lan.atomic(delete_cli,xa5(table.concat({'[settings]','functionname=hi_kernel_sdk_iflow_deletecmd;','attributenum=1;','attributeflag=1;','[parameter]','attribute=alias<fid> type<uint> range<0,0xffffffff> default<0>;','[help]',''},'\r\n')))
+ return true
+end
 function M.validate(c)
  if c.bridge_port~='lan4'then return nil,'DSL bridge output currently supports LAN4 only.'end
  if c.bridge_tagged~='0'and c.bridge_tagged~='1'then return nil,'Choose tagged or untagged bridge output.'end
@@ -55,6 +64,7 @@ function M.start(c,lower)
  run('iptables -A HG633_BRIDGE_IN -j DROP');run('iptables -I INPUT 1 -i br-dsl -j HG633_BRIDGE_IN');s.input_hook=true;save(s)
  -- Both directions are required. Special PPP/ICMP traps alone hide missing
  -- ordinary UDP/TCP delivery from LAN4 (CFE port11, ingress bitmap2048).
+ M.ensure_cli()
  flow(s,'dsl_fid',1);flow(s,'lan_fid',2048)
  run('brctl delif br-lan eth0.5')
  if s.child~='eth0.5'then
@@ -88,6 +98,7 @@ function M.stop()
   assert(s.child_index==index(s.child),'Output VLAN ownership changed');run('ifconfig '..s.child..' down');cli('api/intf/delete','ifname '..s.child);assert(index(s.child)=='','Output VLAN was not deleted');s.child_index=nil;save(s)
  end
  if not fs.access('/sys/class/net/br-lan/brif/eth0.5')then assert(not fs.access('/sys/class/net/eth0.5/brport'),'LAN4 was moved elsewhere');run('brctl addif br-lan eth0.5')end
+ if s.lan_fid or s.dsl_fid then M.ensure_cli()end
  for _,key in ipairs({'lan_fid','dsl_fid'})do if s[key]then assert(type(s[key])=='number'and s[key]>=2 and s[key]<=383);cli('hg633/local_cpu_delete','fid '..s[key]);s[key]=nil;save(s)end end
  if s.input_hook then run('iptables -D INPUT -i br-dsl -j HG633_BRIDGE_IN');s.input_hook=nil;save(s)end
  if s.input_chain then run('iptables -F HG633_BRIDGE_IN');run('iptables -X HG633_BRIDGE_IN');s.input_chain=nil;save(s)end

@@ -19,14 +19,14 @@
     "main/payload/usr/share/hg633-dsl-runtime/prepare.sh": "6ebe9bbfe724ea8087d0aa6a0d3a60d985555562fefd9aa6e1f9e3e9e08a2ee9",
     "main/payload/www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "main/action-layout-dependencies.json": "c5801b274a0de88e8582e7bd6c059a035353476e7b38cd176d0245ed3f630da6",
-    "main/dsl-bridge-dependencies.json": "359e2699707e58ffb1189bc7ab3d0b2dd41e422d34097ecf7683889b13992f71",
+    "main/dsl-bridge-dependencies.json": "d55f6c84bc7a42b8584433d12a8aa89eee9880e3f7a29be66c782faf1d202f81",
     "main/dsl-wan-dependencies.json": "908847ee0cfc51f44a5fb35938c8aae7706c8205afa898f857d3426003dc9a38",
     "main/pending-settings-dependencies.json": "65b015b39f037700fae2df67a1e1782c1e1d8f5ad38776884996c2713d05ea01",
     "main/wan6-dependencies.json": "484f414fbc97dd0d062c85d6587d1b2e653caaa16a84189644a3ab2db6607a3b",
     "main/wifi-dfs-diagnostics-dependencies.json": "45d03dbc2200a75a077cecc60742f5252df497bd1efe38137084c11c31a528fd",
     "tools/build-clean-fixes-release.py": "49126be7193f6392bed994daf8fb7d88f74c9edd2d80c927bdb9dc0f929d7411",
     "tools/publish-clean-fixes.py": "46d58c05b7d44184b39b09e8d1d5024777b69dea285534f121938d38f80578c6",
-    "components/ipv6-integration/manifest.json": "dc274f83a9e5ef8469d6b7b7e317a1ddec774e2cc4701cfc55a30b93569bcaf2",
+    "components/ipv6-integration/manifest.json": "c2f3192f7f16e4dd91f23d6cab174e9a0b49da98df9f96af32a6d628ee2bcc70",
     "tools/publish-fixes-feed.py": "98b4a25ff2a4899de1b932c0511f21b9ea9bbf82d0e1d48ab8d4f212fcf67305"
   },
   "documentation_snapshots": {

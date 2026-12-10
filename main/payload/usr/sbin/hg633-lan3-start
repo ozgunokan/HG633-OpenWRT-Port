@@ -21,7 +21,7 @@ rollback() {
  if [ -f "$state/joined" ]; then brctl delif br-lan eth0.4; fi
  ifconfig eth0.4 192.168.0.100 netmask 255.255.255.0 up
  if [ -f "$state/alias" ]; then ifconfig br-lan:rescue down; fi
- if [ -f "$state/fid" ]; then /v/hc /v/cli/hg633/local_cpu_delete -v fid "$(cat "$state/fid")" >> "$state/rollback.log" 2>&1; fi
+ if [ -f "$state/fid" ]; then lua -e "require('luci.model.hg633wanbridge').ensure_cli()" >> "$state/rollback.log" 2>&1; /v/hc /v/cli/hg633/local_cpu_delete -v fid "$(cat "$state/fid")" >> "$state/rollback.log" 2>&1; fi
  rmdir "$state/lock"
 }
 trap 'code=$?; if [ "$code" -ne 0 ]; then rollback; fi' 0

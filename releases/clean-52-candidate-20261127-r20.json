@@ -17,7 +17,7 @@
     "main/payload/usr/sbin/hg633-wifi-apply": "35bfc619b854938814e1b26b03af6d169c00c022231fcfbbbaf60e70c1054c6d",
     "main/payload/www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "main/action-layout-dependencies.json": "c5801b274a0de88e8582e7bd6c059a035353476e7b38cd176d0245ed3f630da6",
-    "main/dsl-bridge-dependencies.json": "359e2699707e58ffb1189bc7ab3d0b2dd41e422d34097ecf7683889b13992f71",
+    "main/dsl-bridge-dependencies.json": "d55f6c84bc7a42b8584433d12a8aa89eee9880e3f7a29be66c782faf1d202f81",
     "main/dsl-wan-dependencies.json": "908847ee0cfc51f44a5fb35938c8aae7706c8205afa898f857d3426003dc9a38",
     "main/pending-settings-dependencies.json": "65b015b39f037700fae2df67a1e1782c1e1d8f5ad38776884996c2713d05ea01",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
@@ -29,7 +29,7 @@
     "tools/build-clean-r20-release.py": "ea3fdb7ebf395a01c9d4f97aa5e36568be44da3725ef72d4b9cbf6e7caec785d",
     "tools/publish-clean-r20.py": "3783fb675663233ec6001946f555bcc9d6e1a6e661d4dfbc7ae0f37f05197a37",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "dc274f83a9e5ef8469d6b7b7e317a1ddec774e2cc4701cfc55a30b93569bcaf2"
+    "components/ipv6-integration/manifest.json": "c2f3192f7f16e4dd91f23d6cab174e9a0b49da98df9f96af32a6d628ee2bcc70"
   },
   "documentation_snapshots": {
     "README.md": "0776d8b54e8ff79af5aa148747f8a74db53aad0a58abdf301bc599affeec2b6e",

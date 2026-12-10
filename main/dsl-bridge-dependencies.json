@@ -11,6 +11,6 @@
     "usr/sbin/hg633-mss-apply": "465137b55cf9a314b87ea9c31be2e43f5f0cd7feec18e5c7a19f9f3d0d2d502e",
     "www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "usr/share/hg633-packages/policy.json": "db755b5b0697d27fb664d7b6dbc34cc096a27757b8ee12bda0bb6f0f94d4c194",
-    "usr/lib/lua/luci/model/hg633wanbridge.lua": "aa05cdac18d14e932365a2a8c307b890df01870caa8a09b98700e600449cdf59"
+    "usr/lib/lua/luci/model/hg633wanbridge.lua": "895a38f1f9f413df1a5f02fc187f01cef374173893bc410ce62c25c2416aedf3"
   }
 }

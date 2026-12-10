@@ -20,7 +20,7 @@
     "main/payload/www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "main/payload/www/luci-static/hg633-modern/i18n-tr.js": "d19c9934c984b2132c40eaa160c8dda80188e68e33d4f9a6a428a2f35c369da1",
     "main/action-layout-dependencies.json": "c5801b274a0de88e8582e7bd6c059a035353476e7b38cd176d0245ed3f630da6",
-    "main/dsl-bridge-dependencies.json": "359e2699707e58ffb1189bc7ab3d0b2dd41e422d34097ecf7683889b13992f71",
+    "main/dsl-bridge-dependencies.json": "d55f6c84bc7a42b8584433d12a8aa89eee9880e3f7a29be66c782faf1d202f81",
     "main/dsl-wan-dependencies.json": "908847ee0cfc51f44a5fb35938c8aae7706c8205afa898f857d3426003dc9a38",
     "main/logging-dependencies.json": "b754a07ef6846c39cb36fe8beceea95aa5692d999c2e581da5c71d7c91aefbcd",
     "main/login-layout-dependencies.json": "b4a64f863d52b14ba82c8fe0c641deb900207b8b79a5de3e0ef54c57841b6695",
@@ -45,7 +45,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "dc274f83a9e5ef8469d6b7b7e317a1ddec774e2cc4701cfc55a30b93569bcaf2"
+    "components/ipv6-integration/manifest.json": "c2f3192f7f16e4dd91f23d6cab174e9a0b49da98df9f96af32a6d628ee2bcc70"
   },
   "documentation_snapshots": {
     "README.md": "2a0da4951df5eda463ad4aca730f31f87c58949f89c391c827c96fbb8fbc7333",

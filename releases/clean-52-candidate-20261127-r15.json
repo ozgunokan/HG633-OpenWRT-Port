@@ -16,7 +16,7 @@
     "main/payload/usr/sbin/hg633-firmware": "01b69573e0af6999fbaad5a96645cda0abbd88a21c80e66c229fd21d377dd68c",
     "main/payload/www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "main/action-layout-dependencies.json": "c5801b274a0de88e8582e7bd6c059a035353476e7b38cd176d0245ed3f630da6",
-    "main/dsl-bridge-dependencies.json": "359e2699707e58ffb1189bc7ab3d0b2dd41e422d34097ecf7683889b13992f71",
+    "main/dsl-bridge-dependencies.json": "d55f6c84bc7a42b8584433d12a8aa89eee9880e3f7a29be66c782faf1d202f81",
     "main/dsl-wan-dependencies.json": "908847ee0cfc51f44a5fb35938c8aae7706c8205afa898f857d3426003dc9a38",
     "main/pending-settings-dependencies.json": "65b015b39f037700fae2df67a1e1782c1e1d8f5ad38776884996c2713d05ea01",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
@@ -26,7 +26,7 @@
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r15-release.py": "3a4195267b987c0ac198eb58e7e3a6bca9d5c5cd27f5751ee0a29fc68e7cd9aa",
     "tools/publish-clean-r15.py": "d6815e3e34ad11fc25c241b106392e7c22be8d865dd2f4eeeb7dff976494d099",
-    "components/ipv6-integration/manifest.json": "dc274f83a9e5ef8469d6b7b7e317a1ddec774e2cc4701cfc55a30b93569bcaf2"
+    "components/ipv6-integration/manifest.json": "c2f3192f7f16e4dd91f23d6cab174e9a0b49da98df9f96af32a6d628ee2bcc70"
   },
   "documentation_snapshots": {
     "README.md": "969b24053fa806c03658fa255752eb6cdde76809c42b7c7fac4ff48154fe5f5c",

@@ -3,6 +3,7 @@
 ## r34 — (hazırlanıyor)
 
 - **DSL köprü modunda SNR (eğitim payı) ayarı:** önceden yalnız modemin kendi PPPoE profilinde değiştirilebiliyordu. Köprü modunda hat yeni hedefle yeniden senkronlanır, modem köprüden hem sağlayıcı (DSL) hem LAN4 tarafında trafiğin geri geldiğini bekler (90 sn), sonra Save & Apply penceresinde **Keep these settings / Revert now** ve 120 saniyelik geri sayım çıkar. Onay gelmezse, trafik gelmezse ya da geri alınırsa önceki hedefe dönülür (geri dönüşte yalnız DSL senkronu ve köprü aranır). PPPoE profilindeki davranış değişmedi.
+- **DSL köprüsünden çıkış ve LAN3 geri alma takılıyordu:** köprü LAN4/DSL için CPU'ya iletim kuralı ekliyor, çıkarken bunları `local_cpu_delete` ile siliyordu; ancak bu komut tanımı hiçbir sürümde cihaza konmamıştı (`invalid filepath`). Köprüden PPPoE'ye dönüş "DSL bridge CFE command failed" ile yarıda kalıyordu. Tanım artık gerektiğinde `/v/cli/hg633/` altına yazılıyor (SDK `hi_kernel_sdk_iflow_deletecmd`); test cihazında kural ekleme/silme ve numaranın yeniden kullanılması doğrulandı. Gerçek DSL köprüsünden çıkış henüz denenmedi.
 
 ## r33 — clean-52-candidate-20261210-r33
 

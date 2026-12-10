@@ -25,7 +25,7 @@
     "main/payload/usr/sbin/hg633-leds": "bb9b8e86e583d10a6de9558c6cd9f4b787b6cf477f50e8dbf3048080633fae1f",
     "main/payload/www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
     "main/action-layout-dependencies.json": "c5801b274a0de88e8582e7bd6c059a035353476e7b38cd176d0245ed3f630da6",
-    "main/dsl-bridge-dependencies.json": "359e2699707e58ffb1189bc7ab3d0b2dd41e422d34097ecf7683889b13992f71",
+    "main/dsl-bridge-dependencies.json": "d55f6c84bc7a42b8584433d12a8aa89eee9880e3f7a29be66c782faf1d202f81",
     "main/dsl-dependencies.json": "6cd39ea76505f9d3e8208142e9ceb254d288ecfb3d78de1a103838f5c395b59d",
     "main/dsl-wan-dependencies.json": "908847ee0cfc51f44a5fb35938c8aae7706c8205afa898f857d3426003dc9a38",
     "main/led-state-dependencies.json": "54ec3b8cebd0673cd3f850d8fb38b41fd8dfac580ef9b1a9677f0f1a25c4bb52",
@@ -37,7 +37,7 @@
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "tools/build-clean-r14-release.py": "98990ecce5a28420444f40bebbec08af90463745cea170c93981091f6ef45a05",
     "tools/publish-clean-r14.py": "d92191d860aeeedc2be62e199632c596f5f388c86652702ec79196ca86d8cd50",
-    "components/ipv6-integration/manifest.json": "dc274f83a9e5ef8469d6b7b7e317a1ddec774e2cc4701cfc55a30b93569bcaf2"
+    "components/ipv6-integration/manifest.json": "c2f3192f7f16e4dd91f23d6cab174e9a0b49da98df9f96af32a6d628ee2bcc70"
   },
   "documentation_snapshots": {
     "README.md": "be15c2371b6fa9e9b3c2ce85c2f0d1fc128b449f42973fc7f3f9ef32dcbe4544",

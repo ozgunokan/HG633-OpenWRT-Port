@@ -53,7 +53,7 @@
     "main/payload/usr/lib/lua/luci/controller/hg633.lua": "3e1e73d2e11ae7de255d5cc30dc02d92a3fbe4a77fb73faf5db5541e3af57027",
     "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258",
     "tests/reports/overview-ipv6-20261104.json": "a27c7f3b51cd7a7b1bc45b9155c139c673a852e1e9f81b4500548398893973da",
-    "main/payload/usr/sbin/hg633-lan3-start": "cefb40285cbd79e559f1dd4933cb0202f3913857501be7ac4d7a9f30864ae1ef",
+    "main/payload/usr/sbin/hg633-lan3-start": "fdadb77f026a9a03fc3ac168d8305e126184a13d27f4e27389f3a612a726d70f",
     "main/payload/usr/sbin/hg633-routing-start": "00350cf4c65223da25d75b8206fab54d960e6419fe63248b9999141674ea27de",
     "main/payload/usr/lib/lua/luci/model/hg633lan.lua": "df8755888540488a3b2543f44da006d4e1b7f6928d2482666bd92f0b8369dcab",
     "main/payload/usr/lib/lua/luci/model/hg633wan.lua": "bd8ad16f6a33f59a5ce092f613a2fab49a0511b54bcf3056a30baa77ba36389e",

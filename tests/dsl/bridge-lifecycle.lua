@@ -34,6 +34,7 @@ for _,vid in ipairs({'','0','4095','01','-1','1;reboot','1.5'})do check(not m.va
 local c=cfg('0','35');check(m.validate(c));check(c.bridge_vid=='')
 c=cfg();c.bridge_port='lan3';check(not m.validate(c));c=cfg();c.uplink='ethernet';check(not m.validate(c));c=cfg();c.dsl_mode='adsl';check(not m.validate(c))
 reset();check(m.start(cfg(),'dsl_wan.35'));check(not dirs['/sys/class/net/br-lan/brif/eth0.5']);check(dirs['/sys/class/net/br-dsl/brif/eth0.5']and dirs['/sys/class/net/br-dsl/brif/dsl_wan.35']);local count=0;for _ in pairs(fids)do count=count+1 end;check(count==2);check(m.stop());check(dirs['/sys/class/net/br-lan/brif/eth0.5']and not files['/sys/class/net/br-dsl/ifindex']and not next(fids));check(m.stop())
+reset();check(m.ensure_cli());local enc=files['/v/cli/hg633/local_cpu_delete'];local dec={};for i=1,#enc do local b,k,r,v=enc:byte(i),165,0,1;for _=1,8 do local x,y=b%2,k%2;if x~=y then r=r+v end;b=(b-x)/2;k=(k-y)/2;v=v*2 end;dec[i]=string.char(r)end;dec=table.concat(dec);check(dec:find('functionname=hi_kernel_sdk_iflow_deletecmd;\r\n',1,true)and dec:find('alias<fid>',1,true)and not dec:find('[^\r]\n'))
 reset();check(m.start(cfg('1','100'),'dsl_wan.35'));check(dirs['/sys/class/net/br-dsl/brif/eth0.5.100']);check(m.stop());check(not files['/sys/class/net/eth0.5.100/ifindex']and dirs['/sys/class/net/br-lan/brif/eth0.5'])
 reset();create('br-dsl');local before=#commands;check(not pcall(m.preflight,cfg()));check(#commands==before)
 reset();create('eth0.5.35');check(not pcall(m.preflight,cfg('1','35')))
