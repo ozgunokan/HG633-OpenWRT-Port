@@ -1,8 +1,8 @@
 {
   "files": {
-    "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
-    "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "dfe644dc9d643edafe7458fe1ce8c1788836fe6f44ccb33dab7def664ed0508b"
+    "www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
+    "www/luci-static/hg633-modern/changes.css": "b1175a19ef0c205200cebe09dfb4693c14db7ff901947a6c936a4e8f1b795b75",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "05506225e1bb262a34242b7f1a9048126c539cc83bc58ec1c0b390e2218f981c"
   },
   "verification": {
     "layoutCases": 72,

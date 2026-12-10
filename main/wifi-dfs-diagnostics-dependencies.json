@@ -5,7 +5,7 @@
     "usr/lib/lua/luci/model/hg633settings.lua": "1c427c59ed45bf8a68e79f9f8fcec5cfbb99eeed7a56502995ba81db7344e36d",
     "usr/lib/lua/luci/controller/hg633wifi.lua": "c4c9b4c3e143b76b1d5e670fd6d8725f4e33f3964b193b8ad7af97dcc8591c18",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "fdf7b7e048a343c87bb85b770ada3b79a2a1bf2e1718888285e163039d251644",
-    "www/luci-static/hg633-modern/changes.js": "5ff3b0e9efb9e65f0238df6b4d97bedc96c0f560e16d9d010a95463ddbea26b7",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "dfe644dc9d643edafe7458fe1ce8c1788836fe6f44ccb33dab7def664ed0508b"
+    "www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "05506225e1bb262a34242b7f1a9048126c539cc83bc58ec1c0b390e2218f981c"
   }
 }

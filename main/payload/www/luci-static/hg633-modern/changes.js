@@ -120,7 +120,7 @@
 (function () {
  'use strict';
  var api = window.HG633Changes = {}, base, token, active = false, saveOnly = false, items = [], overlay, notice, list, toggle;
- var specs = {snr:['hg633_snr_apply','hg633_snr_status'],admin:['hg633_admin_apply','hg633_admin_status','hg633_admin_confirm'],wan:['hg633_wan_apply','hg633_wan_status','hg633_wan_confirm'],lan:['hg633_lan_apply','hg633_lan_status','hg633_lan_confirm'],wifi:['hg633_wifi_apply','hg633_wifi_status','hg633_wifi_confirm'],firewall:['hg633_firewall_apply','hg633_firewall_status','hg633_firewall_confirm'],doh:['hg633_doh_apply','hg633_doh_status','hg633_doh_confirm'],sqm:['hg633_sqm_apply'],zapret:['hg633_zapret_apply'],time:['hg633_time_apply'],system:['hg633_time_apply'],theme:['hg633_theme_apply'],offload:['hg633_offload_policy']};
+ var specs = {snr:['hg633_snr_apply','hg633_snr_status','hg633_snr_confirm'],admin:['hg633_admin_apply','hg633_admin_status','hg633_admin_confirm'],wan:['hg633_wan_apply','hg633_wan_status','hg633_wan_confirm'],lan:['hg633_lan_apply','hg633_lan_status','hg633_lan_confirm'],wifi:['hg633_wifi_apply','hg633_wifi_status','hg633_wifi_confirm'],firewall:['hg633_firewall_apply','hg633_firewall_status','hg633_firewall_confirm'],doh:['hg633_doh_apply','hg633_doh_status','hg633_doh_confirm'],sqm:['hg633_sqm_apply'],zapret:['hg633_zapret_apply'],time:['hg633_time_apply'],system:['hg633_time_apply'],theme:['hg633_theme_apply'],offload:['hg633_offload_policy']};
  function encode(fields) { return Object.keys(fields).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(fields[k]);}).join('&'); }
  function fields(data) { if(typeof data !== 'string') return data; var out={};data.split('&').forEach(function(p){var i=p.indexOf('=');if(i>=0)out[decodeURIComponent(p.slice(0,i).replace(/\+/g,' '))]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '));});return out; }
  function endpoint(url) { return url.split('/').pop().split('?')[0]; }
@@ -132,9 +132,15 @@
   x.onload=x.onerror=x.ontimeout=finish;x.send(data===null?null:encode(data));
  }
  function text(s) { if(notice)notice.textContent=s; }
+ // A section that needs the user's own check (DSL bridge SNR) waits with
+ // Keep / Revert buttons; the router restores the old value on timeout.
+ function decide(show,path,id) {
+  ['keep','revert'].forEach(function(a){var b=document.getElementById('hg633-changes-'+a);if(!b)return;b.hidden=!show;b.disabled=false;
+   b.onclick=show?function(){document.getElementById('hg633-changes-keep').disabled=document.getElementById('hg633-changes-revert').disabled=true;text(a==='keep'?'Keeping the new setting...':'Restoring the previous setting...');request(path,{id:id,action:a},function(){});}:null;});
+ }
  function sectionLabel(kind) { return {admin:'SSH access',wan:'WAN / WAN6',snr:'DSL training margin',lan:'LAN and DHCP',wifi:'Wi-Fi',firewall:'firewall',doh:'DNS',sqm:'SQM',zapret:'Zapret',time:'time and NTP',system:'system settings',theme:'theme',offload:'acceleration'}[kind]||'settings'; }
  function fieldLabel(key) {
-  var names={ipv6:'IPv6 connection',ipv6_address:'IPv6 address request',ipv6_pd:'Delegated prefix request',ipv6_dns_auto:'IPv6 DNS source',ipv6_dns:'IPv6 DNS servers',enabled:'Enabled',hostname:'Hostname',description:'Description',notes:'Notes',zone:'Time zone',servers:'NTP servers',mode:'Mode',ip:'IPv4 address',netmask:'Netmask',gateway:'Gateway',dns:'DNS servers',vlan:'Uplink VLAN ID',protocol:'Protocol',uplink:'WAN connection',bridge_port:'Bridge output port',bridge_tagged:'Bridge output tagging',bridge_vid:'Bridge output VLAN ID',username:'PPPoE username',password:'PPPoE password',service:'PPPoE service',mtu:'MTU',dhcp:'DHCP server',start:'DHCP range start',stop:'DHCP range end',lease:'Lease time',hosts:'Static leases',ssid:'Network name',key:'Wi-Fi password',country:'Country',power:'Transmit power',encryption:'Security',cipher:'Cipher',channel:'Channel',width:'Channel width',dfs:'DFS channels',download:'Download limit',upload:'Upload limit',qdisc:'Queue discipline',script:'Queue setup',strategy:'Strategy',provider:'DNS provider',transport:'DoH HTTPS transport',custom_primary6:'Primary resolver IPv6',custom_secondary6:'Secondary resolver IPv6',redirect:'DNS redirect',wan_ping:'WAN IPv4 ping',wan_ping6:'WAN IPv6 ping',family:'IP family',family:'IP family',port:'Port',interface:'Interface',keepalive:'Keepalive',password_auth:'Password login',root_login:'Root login',forwarding:'SSH forwarding',idle:'Idle timeout'};
+  var names={target:'Target margin',ipv6:'IPv6 connection',ipv6_address:'IPv6 address request',ipv6_pd:'Delegated prefix request',ipv6_dns_auto:'IPv6 DNS source',ipv6_dns:'IPv6 DNS servers',enabled:'Enabled',hostname:'Hostname',description:'Description',notes:'Notes',zone:'Time zone',servers:'NTP servers',mode:'Mode',ip:'IPv4 address',netmask:'Netmask',gateway:'Gateway',dns:'DNS servers',vlan:'Uplink VLAN ID',protocol:'Protocol',uplink:'WAN connection',bridge_port:'Bridge output port',bridge_tagged:'Bridge output tagging',bridge_vid:'Bridge output VLAN ID',username:'PPPoE username',password:'PPPoE password',service:'PPPoE service',mtu:'MTU',dhcp:'DHCP server',start:'DHCP range start',stop:'DHCP range end',lease:'Lease time',hosts:'Static leases',ssid:'Network name',key:'Wi-Fi password',country:'Country',power:'Transmit power',encryption:'Security',cipher:'Cipher',channel:'Channel',width:'Channel width',dfs:'DFS channels',download:'Download limit',upload:'Upload limit',qdisc:'Queue discipline',script:'Queue setup',strategy:'Strategy',provider:'DNS provider',transport:'DoH HTTPS transport',custom_primary6:'Primary resolver IPv6',custom_secondary6:'Secondary resolver IPv6',redirect:'DNS redirect',wan_ping:'WAN IPv4 ping',wan_ping6:'WAN IPv6 ping',family:'IP family',family:'IP family',port:'Port',interface:'Interface',keepalive:'Keepalive',password_auth:'Password login',root_login:'Root login',forwarding:'SSH forwarding',idle:'Idle timeout'};
   var parts=key.split('.'),prefix='';if(parts[0]==='wl0'||parts[0]==='wl1')prefix=(parts.shift()==='wl0'?'2.4 GHz: ':'5 GHz: ');else if(parts[0]==='rules'||parts[0]==='redirects')prefix=(parts.shift()==='rules'?'Traffic rule ':'Port forward ')+parts.shift()+': ';
   return prefix+(names[parts.join('.')]||parts.join(' ').replace(/_/g,' '));
  }
@@ -156,7 +162,7 @@
  api.apply=function(done){
   if(active){if(done)done(false,'An apply is already running.');return;}
   active=true;show();text('Applying saved changes...');render({items:items,count:items.length});
-  function finish(ok,error){error=String(error||'').replace(/\/[\w.\/-]+\.lua:\d+:\s*/g,'');request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){var h=window.location.href,i=h.replace(/\/admin\/network\/network\/wan6?(?=[?#]|$)/,'/admin/network/network');if(i!==h)window.location.href=i;else window.location.reload();},1000);});}
+  function finish(ok,error){decide(false);error=String(error||'').replace(/\/[\w.\/-]+\.lua:\d+:\s*/g,'');request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){var h=window.location.href,i=h.replace(/\/admin\/network\/network\/wan6?(?=[?#]|$)/,'/admin/network/network');if(i!==h)window.location.href=i;else window.location.reload();},1000);});}
   function next(){request('hg633_changes_action',{action:'next'},function(d,c){
    if(c!==200||!d){finish(false,d&&d.error||'Connection lost. Reconnect and retry Save & Apply.');return;}
    if(d.complete){finish(true);return;}
@@ -171,6 +177,11 @@
      if(Date.now()>deadline){finish(false,'Apply timed out; inspect runtime status before retrying.');return;}
      if(sc!==200||!status||status.id!==id){text('Reconnecting to the router... Keep this window open.');setTimeout(poll,2000);return;}
      var state=status.transaction||status.state;
+     if(state==='AWAITING_USER'){
+      var keep=document.getElementById('hg633-changes-keep');if(keep&&keep.hidden)decide(true,spec[2],id);
+      if(!keep||!keep.disabled)text(status.remaining+' seconds left. Verify Internet on the downstream router, then keep these settings.');setTimeout(poll,1000);return;
+     }
+     decide(false);
      if(state==='COMMITTED'){ack();return;}
      if(['ROLLED_BACK','FAILED_ROLLED_BACK','RECOVERY_FAILED'].indexOf(state)>=0){finish(false,'Could not apply '+sectionLabel(d.kind)+': '+(status.error||state)+'.');return;}
      if(state==='AWAITING_CONFIRMATION'){

@@ -131,3 +131,9 @@ The target is a requested vendor training control, not a promise that the separa
 The owner reports setting the training target to 20 on the live DSL line. The separately displayed SNR margin rose to approximately 20 dB and the synchronization speed decreased. This is a positive owner-observed field result for target20, beyond the earlier target6 tests; the control changes the physical training outcome rather than only the selected UI value.
 
 This observation was supplied by the owner, not independently captured by this agent. Exact before/after rates, direction-specific margins, retrain duration and error/soak measurements were not supplied. It does not qualify targets30/40/45 or guarantee exact target-to-reported-margin equality on other lines. The earlier deployment report records its historical unchanged6 state and is not the current user-selected target.
+
+## DSL bridge mode (r34)
+
+In DSL bridge mode the PPP session belongs to the downstream router, so the modem cannot ping through it. A bridge-mode change resynchronizes the line with the new target, rebuilds the owned bridge and waits up to 90 seconds until both bridge ports (the DSL lower device and the LAN4 child) receive at least 10 new packets. The browser then shows Keep these settings / Revert now with a 120-second countdown (`AWAITING_USER`, endpoint `hg633_snr_confirm`). No answer, Revert, missing bridge traffic or a stopped bridge restores the previous target; that restore requires DSL ShowTime and a ready bridge only. The PPPoE profile keeps its own Internet verification.
+
+Tested on the home device with simulated DSL commands, PHY readback and bridge state (keep, revert, timeout, no traffic, unchanged value; English and Turkish dialog). Not yet tested on a real DSL line in bridge mode.

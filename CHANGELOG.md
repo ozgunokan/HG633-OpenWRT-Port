@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## r34 — (hazırlanıyor)
+
+- **DSL köprü modunda SNR (eğitim payı) ayarı:** önceden yalnız modemin kendi PPPoE profilinde değiştirilebiliyordu. Köprü modunda hat yeni hedefle yeniden senkronlanır, modem köprüden hem sağlayıcı (DSL) hem LAN4 tarafında trafiğin geri geldiğini bekler (90 sn), sonra Save & Apply penceresinde **Keep these settings / Revert now** ve 120 saniyelik geri sayım çıkar. Onay gelmezse, trafik gelmezse ya da geri alınırsa önceki hedefe dönülür (geri dönüşte yalnız DSL senkronu ve köprü aranır). PPPoE profilindeki davranış değişmedi.
+
 ## r33 — clean-52-candidate-20261210-r33
 
 - **Zapret açılmıyordu (r28–r32 firmware güncellemesiyle kurulan cihazlar):** firmware güncelleyicisi `/opt/zapret/nfq/nfqws`'u çalıştırma izni olmadan (0644) yazıyor; cihazdaki korumalı doğrulayıcı bu yol için 0755'e izin vermediğinden paketten düzeltilemiyor. Zapret açılırken deneme çalıştırması `Permission denied` alıyor, sayfa "nfqws rejected this strategy" deyip ayarı geri alıyordu. `hg633zapret` artık denemeden ve başlatmadan önce izni geri veriyor.
