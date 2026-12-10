@@ -6,8 +6,8 @@ local link=require "luci.model.hg633wanlink"
 configdir="/etc/hg633/wan-config"
 active="/tmp/hg633-wan-active"
 workdir="/tmp/hg633-wan-apply"
-local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu","bridge_port","bridge_tagged","bridge_vid"}
-function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492",bridge_port="lan4",bridge_tagged="0",bridge_vid=""} end
+local fields={"uplink","dsl_mode","enabled","protocol","ip","netmask","gateway","dns","vlan","username","password","service","mtu","bridge_port","bridge_tagged","bridge_vid","bridge_mgmt","bridge_mgmt_vid"}
+function defaults() return {uplink="ethernet",dsl_mode="vdsl",enabled="1",protocol="dhcp",ip="",netmask="255.255.255.0",gateway="",dns="",vlan="",username="",password="",service="",mtu="1492",bridge_port="lan4",bridge_tagged="0",bridge_vid="",bridge_mgmt="0",bridge_mgmt_vid="4000"} end
 function read(dir)
  local t=(lan.uci_all(dir or configdir,"network") or {}).wan;local c=defaults()
  if t then for _,k in ipairs(fields) do c[k]=t[k] or c[k] end end
@@ -61,7 +61,7 @@ function leasevalid(ip,mask,gateway)
 end
 function validate(c)
  if c.uplink==nil then c.uplink="ethernet" end;if c.dsl_mode==nil then c.dsl_mode="vdsl" end
- for _,k in ipairs({"bridge_port","bridge_tagged","bridge_vid"})do if c[k]==nil then c[k]=defaults()[k]end end
+ for _,k in ipairs({"bridge_port","bridge_tagged","bridge_vid","bridge_mgmt","bridge_mgmt_vid"})do if c[k]==nil then c[k]=defaults()[k]end end
  local bv,be=require("luci.model.hg633wanbridge").validate(c);if not bv then return nil,be end
  if c.protocol=="bridge"then local ok,d=pcall(require,"luci.model.hg633dslwan");if not ok or not d.bridge_supported then return nil,"Update the matching DSL component before selecting bridge mode."end end
  for _,k in ipairs(fields) do if type(c[k])~="string" then return nil,"Missing WAN field." end end

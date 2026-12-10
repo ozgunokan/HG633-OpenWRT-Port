@@ -42,4 +42,14 @@ reset();m.start(cfg(),'dsl_wan.35');files['/proc/sys/kernel/random/boot_id']='an
 reset();m.start(cfg(),'dsl_wan.35');files['/sys/class/net/eth0.5/ifindex']='foreign';before=#commands;check(not pcall(m.stop));check(#commands==before)
 reset();fail='brctl addbr';check(not pcall(m.start,cfg(),'dsl_wan.35'));fail=nil;check(m.stop());check(dirs['/sys/class/net/br-lan/brif/eth0.5'])
 reset();learning=true;check(not pcall(m.start,cfg(),'dsl_wan.35'));local saved=json.decode(files['/tmp/hg633-dsl-bridge/state.json']);check(not saved.ready);learning=false;check(m.stop());check(dirs['/sys/class/net/br-lan/brif/eth0.5']and not next(fids))
+-- Tagged management VLAN on LAN4 (joins br-lan; untagged LAN4 stays bridged).
+for _,v in ipairs({'2','4000','4094'})do local x=cfg();x.bridge_mgmt='1';x.bridge_mgmt_vid=v;check(m.validate(x))end
+for _,v in ipairs({'','0','1','4095','04000','4000;reboot'})do local x=cfg();x.bridge_mgmt='1';x.bridge_mgmt_vid=v;check(not m.validate(x))end
+c=cfg();c.bridge_mgmt='yes';check(not m.validate(c));c=cfg('1','100');c.bridge_mgmt='1';c.bridge_mgmt_vid='100';check(not m.validate(c))
+c=cfg();check(m.validate(c));check(c.bridge_mgmt=='0'and c.bridge_mgmt_vid=='4000')
+reset();c=cfg();c.bridge_mgmt='1';check(m.start(c,'dsl_wan.35'));check(dirs['/sys/class/net/br-lan/brif/eth0.5.4000']and dirs['/sys/class/net/br-dsl/brif/eth0.5']and not dirs['/sys/class/net/br-lan/brif/eth0.5'])
+check(m.stop());check(not files['/sys/class/net/eth0.5.4000/ifindex']and not dirs['/sys/class/net/br-lan/brif/eth0.5.4000']and dirs['/sys/class/net/br-lan/brif/eth0.5']and not next(fids))
+reset();create('eth0.5.4000');c=cfg();c.bridge_mgmt='1';before=#commands;check(not pcall(m.preflight,c));check(#commands==before)
+reset();c=cfg('1','100');c.bridge_mgmt='1';check(m.start(c,'dsl_wan.35'));check(dirs['/sys/class/net/br-dsl/brif/eth0.5.100']and dirs['/sys/class/net/br-lan/brif/eth0.5.4000']);check(m.stop());check(not files['/sys/class/net/eth0.5.100/ifindex']and not files['/sys/class/net/eth0.5.4000/ifindex'])
+reset();fail='brctl addif br-lan eth0.5.4000';c=cfg();c.bridge_mgmt='1';check(not pcall(m.start,c,'dsl_wan.35'));fail=nil;check(m.stop());check(not files['/sys/class/net/eth0.5.4000/ifindex']and dirs['/sys/class/net/br-lan/brif/eth0.5']and not next(fids))
 print('BRIDGE_VALIDATION_OWNERSHIP_AND_LIFECYCLE_FIXTURES_PASSED='..n)

@@ -4,7 +4,8 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : fs.readFileSync(0, 'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
-const elements = new Map(ids.map(id => [id, {value: '', hidden: false, parentNode: {}, elements: [], options: []}]));
+// children/querySelectorAll: the r28 DNS list renders one existing input box.
+const elements = new Map(ids.map(id => [id, {value: '', hidden: false, parentNode: {}, elements: [], options: [], children: [{}], querySelectorAll() {return [];}}]));
 for(const id of ['wan-ip','wan-netmask','wan-gateway'])if(!elements.has(id))elements.set(id,{value:''});
 const get = id => { assert(elements.has(id), `Missing DOM target: ${id}`); return elements.get(id); };
 get('wan-uplink').value = 'dsl';
@@ -13,8 +14,10 @@ get('wan-protocol').options = ['dhcp','pppoe','bridge','static'].map(value => ({
 get('wan-bridge_tagged').value = '1';
 get('wan-bridge_vid').value = '100';
 get('wan-vlan').value = '35';
+get('wan-bridge_mgmt').value = '0';
+get('wan-bridge_mgmt_vid').value = '4000';
 class XHR { open() {} setRequestHeader() {} send() {} }
-const context = vm.createContext({document: {getElementById: get}, XMLHttpRequest: XHR, setInterval() {}, HG633Changes: {handles() {return false;}}});
+const context = vm.createContext({document: {getElementById: get, querySelectorAll() {return [];}}, XMLHttpRequest: XHR, setInterval() {}, HG633Changes: {handles() {return false;}}});
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.includes("form=document.getElementById('wan-form')"));
 assert.equal(scripts.length, 1);
 vm.runInContext(scripts[0].replace(/<%[\s\S]*?%>/g, 'null'), context);
@@ -38,6 +41,14 @@ get('wan-form').onsubmit({preventDefault() {}});
 assert.equal(submitted.get('vlan'), '35');
 assert.equal(submitted.get('bridge_tagged'), '0');
 assert.equal(submitted.get('bridge_vid'), '');
+assert.equal(submitted.get('bridge_mgmt'), '0');
+assert.equal(get('wan-bridge-mgmt-vid-field').hidden, true);
+get('wan-bridge_mgmt').value = '1'; get('wan-bridge_mgmt').onchange();
+assert.equal(get('wan-bridge-mgmt-vid-field').hidden, false);
+get('wan-form').onsubmit({preventDefault() {}});
+assert.equal(submitted.get('bridge_mgmt'), '1');
+assert.equal(submitted.get('bridge_mgmt_vid'), '4000');
+assert.equal(submitted.get('bridge_tagged'), '0');
 get('wan-protocol').value = 'pppoe'; get('wan-protocol').onchange();
 assert.equal(get('wan-bridge-fields').hidden, true);
 assert.equal(get('wan-ppp-fields').hidden, false);

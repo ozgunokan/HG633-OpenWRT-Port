@@ -2,15 +2,15 @@
   "format": 1,
   "scope": "Owned LAN4 VDSL/PTM bridge with separate tagged/untagged output VLAN",
   "files": {
-    "usr/lib/lua/luci/model/hg633wan.lua": "bd8ad16f6a33f59a5ce092f613a2fab49a0511b54bcf3056a30baa77ba36389e",
+    "usr/lib/lua/luci/model/hg633wan.lua": "8546cb502a1427176929a2f7f95341d5c8a49b07261f102b68ad16ce37e3b8a7",
     "usr/lib/lua/luci/model/hg633wanlink.lua": "736d0562606137a64a34358d58dfe63d0d7d830a80b20760626f5918c020a0c9",
     "usr/lib/lua/luci/model/hg633dslwan.lua": "679859b1239d3aa325227c2068dbc7d00349e913b5753a866eda550f109af39f",
     "usr/lib/lua/luci/model/hg633firewall.lua": "3062052787d681b6a36a051f36b29141d38b623335a26dc48cc5e23b26849c9f",
-    "usr/lib/lua/luci/controller/hg633wan.lua": "3246e0fdf990cee8e4980395407b9f088f1b6f722095dc884892be55b367be47",
-    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "a570276dfcc4c240221eec9b0e798882422e17891435054832615c535f7e94a9",
+    "usr/lib/lua/luci/controller/hg633wan.lua": "5a350bb210b1327fa7267091d511aa051b5dd70f206dca862884aa0cdd9f8211",
+    "usr/lib/lua/luci/view/hg633/wan-settings.htm": "31d9702f41aa7b717ff482fac2100771643643761360e29ea0e932911627d42a",
     "usr/sbin/hg633-mss-apply": "465137b55cf9a314b87ea9c31be2e43f5f0cd7feec18e5c7a19f9f3d0d2d502e",
-    "www/luci-static/hg633-modern/changes.js": "96aa505679594e8e3a30727b39d567aabb348b617857f37b979b2d02bdb7b67c",
+    "www/luci-static/hg633-modern/changes.js": "ce80b0c2b5e7535c10a8866879ba3faecb20b30aa31ba181d4de9885cdcbe166",
     "usr/share/hg633-packages/policy.json": "db755b5b0697d27fb664d7b6dbc34cc096a27757b8ee12bda0bb6f0f94d4c194",
-    "usr/lib/lua/luci/model/hg633wanbridge.lua": "895a38f1f9f413df1a5f02fc187f01cef374173893bc410ce62c25c2416aedf3"
+    "usr/lib/lua/luci/model/hg633wanbridge.lua": "b6c71aaea3c03b71b4bd44db208f8f2d0357029caa54a6ec8507c30ac2b8b6a0"
   }
 }

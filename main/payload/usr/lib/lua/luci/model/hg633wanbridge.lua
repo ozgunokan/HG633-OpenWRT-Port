@@ -31,6 +31,10 @@ function M.validate(c)
  if c.bridge_tagged~='0'and c.bridge_tagged~='1'then return nil,'Choose tagged or untagged bridge output.'end
  if c.bridge_tagged=='0'then c.bridge_vid=''
  elseif type(c.bridge_vid)~='string'or not c.bridge_vid:match('^%d+$')or tostring(tonumber(c.bridge_vid))~=c.bridge_vid or tonumber(c.bridge_vid)<1 or tonumber(c.bridge_vid)>4094 then return nil,'Bridge output VLAN ID must be 1 to 4094.'end
+ if c.bridge_mgmt==nil then c.bridge_mgmt='0'end;if c.bridge_mgmt_vid==nil then c.bridge_mgmt_vid='4000'end
+ if c.bridge_mgmt~='0'and c.bridge_mgmt~='1'then return nil,'Choose whether LAN4 management VLAN is enabled.'end
+ if type(c.bridge_mgmt_vid)~='string'or not c.bridge_mgmt_vid:match('^%d+$')or tostring(tonumber(c.bridge_mgmt_vid))~=c.bridge_mgmt_vid or tonumber(c.bridge_mgmt_vid)<2 or tonumber(c.bridge_mgmt_vid)>4094 then return nil,'Management VLAN ID must be 2 to 4094.'end
+ if c.bridge_mgmt=='1'and c.bridge_tagged=='1'and c.bridge_vid==c.bridge_mgmt_vid then return nil,'Management VLAN ID must differ from the bridge output VLAN.'end
  if c.protocol=='bridge'and(c.uplink~='dsl'or c.dsl_mode~='vdsl')then return nil,'Bridge mode requires VDSL/PTM.'end
  return true
 end
@@ -41,6 +45,8 @@ function M.preflight(c)
  else assert(not fs.access('/sys/class/net/br-dsl')and fs.access('/sys/class/net/br-lan/brif/eth0.5'),'LAN4 is owned by another configuration')end
  local child=c.bridge_tagged=='1'and'eth0.5.'..c.bridge_vid or'eth0.5'
  if child~='eth0.5'and fs.access('/sys/class/net/'..child)then assert(s and s.child==child and s.child_index==index(child),'Output VLAN is owned by another configuration')end
+ local mgmt=c.bridge_mgmt=='1'and'eth0.5.'..c.bridge_mgmt_vid
+ if mgmt and fs.access('/sys/class/net/'..mgmt)then assert(s and s.mgmt==mgmt and s.mgmt_index==index(mgmt),'Management VLAN is owned by another configuration')end
 end
 local function flow(s,key,ingress)
  assert(not s.pending,'Ambiguous CFE allocation; restore through recovery before retrying')
@@ -75,6 +81,20 @@ function M.start(c,lower)
   s.child_index=index(s.child);s.child_pending=nil;save(s)
   run('ifconfig '..s.child..' down');run('ifconfig '..s.child..' hw ether '..mac);run('ifconfig '..s.child..' 0.0.0.0 up')
  end
+ -- Optional tagged management VLAN on LAN4: joins the normal LAN, so the
+ -- downstream router reaches the HG633 web/SSH at its LAN address. Ordinary
+ -- TCP/UDP from LAN4 needs the lan_fid CPU rule above (ICMP alone is trapped).
+ if c.bridge_mgmt=='1'then
+  local mac=trim(read('/sys/class/net/eth0.5/address'));assert(mac:match('^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$'))
+  s.mgmt='eth0.5.'..c.bridge_mgmt_vid;s.mgmt_pending=true;save(s)
+  cli('api/intf/add','fatherifname eth0.5 ifname '..s.mgmt..' mapmode 4 matchmode 0 vid '..c.bridge_mgmt_vid..' dmac '..mac..' pri 0 allocwanid 1')
+  assert(index(s.mgmt)~=''and not fs.access('/proc/net/vlan/'..s.mgmt),'Management VLAN was not created')
+  s.mgmt_index=index(s.mgmt);s.mgmt_pending=nil;save(s)
+  run('ifconfig '..s.mgmt..' down');run('ifconfig '..s.mgmt..' hw ether '..mac);run('ifconfig '..s.mgmt..' 0.0.0.0 up')
+  -- br-lan keeps its 15 s forward delay; the management port is not part of
+  -- bridge readiness and starts forwarding on its own.
+  run('brctl addif br-lan '..s.mgmt)
+ end
  run('brctl addif br-dsl '..s.child);run('brctl addif br-dsl '..lower)
  -- Do not report success while the kernel still holds either port in learning.
  local n=require'nixio'
@@ -87,7 +107,12 @@ end
 function M.stop()
  local s=state();if not s then assert(not fs.access('/sys/class/net/br-dsl'),'Foreign DSL bridge exists');return true end
  assert(s.boot==boot()and s.port_index==index('eth0.5'),'Bridge port identity changed')
- assert(not s.pending and not s.child_pending,'Bridge allocation ownership is ambiguous')
+ assert(not s.pending and not s.child_pending and not s.mgmt_pending,'Bridge allocation ownership is ambiguous')
+ if s.mgmt then
+  if fs.access('/sys/class/net/br-lan/brif/'..s.mgmt)then assert(s.mgmt_index==index(s.mgmt),'Management VLAN identity changed');run('brctl delif br-lan '..s.mgmt)end
+  if s.mgmt_index then assert(s.mgmt_index==index(s.mgmt),'Management VLAN ownership changed');run('ifconfig '..s.mgmt..' down');cli('api/intf/delete','ifname '..s.mgmt);assert(index(s.mgmt)=='','Management VLAN was not deleted')end
+  s.mgmt=nil;s.mgmt_index=nil;save(s)
+ end
  if s.bridge_index then assert(s.bridge_index==index('br-dsl'),'Bridge identity changed')end
  if fs.access('/sys/class/net/br-dsl/brif/'..s.lower)then assert(s.lower_index==index(s.lower));run('brctl delif br-dsl '..s.lower)end
  if fs.access('/sys/class/net/br-dsl/brif/'..s.child)then

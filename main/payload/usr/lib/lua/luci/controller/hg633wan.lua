@@ -20,7 +20,7 @@ end
 function apply()
  if not post() then json({error="Authenticated POST required."},403);return end
  if fs.access("/tmp/hg633-lan-apply/lock") or fs.access("/tmp/hg633-wifi-apply/lock") then json({error="Wait for the current network update to finish."},409);return end
- local cfg=m.read();for _,k in ipairs({"uplink","dsl_mode","protocol","ip","netmask","gateway","dns","vlan","username","service","mtu","bridge_port","bridge_tagged","bridge_vid"}) do local v=http.formvalue(k);if v~=nil then cfg[k]=v end end
+ local cfg=m.read();for _,k in ipairs({"uplink","dsl_mode","protocol","ip","netmask","gateway","dns","vlan","username","service","mtu","bridge_port","bridge_tagged","bridge_vid","bridge_mgmt","bridge_mgmt_vid"}) do local v=http.formvalue(k);if v~=nil then cfg[k]=v end end
  local password=http.formvalue("password");if password and password~="" then cfg.password=password end
  local ok,err=m.validate(cfg);if not ok then json({error=err},400);return end
  if require('luci.model.hg633changes').capture('wan',cfg,m.read()) then return end

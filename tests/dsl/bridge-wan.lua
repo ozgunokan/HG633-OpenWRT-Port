@@ -5,6 +5,7 @@ assert(loadfile(source))();local m=package.loaded['luci.model.hg633wan'];local n
 local function check(v)n=n+1;assert(v,'WAN bridge case '..n)end
 local c=m.defaults();check(m.validate(c));check(c.protocol=='dhcp'and c.uplink=='ethernet')
 c=m.defaults();c.bridge_port=nil;c.bridge_tagged=nil;c.bridge_vid=nil;check(m.validate(c));check(c.bridge_port=='lan4'and c.bridge_tagged=='0')
+c=m.defaults();check(c.bridge_mgmt=='0'and c.bridge_mgmt_vid=='4000');c.bridge_mgmt=nil;c.bridge_mgmt_vid=nil;check(m.validate(c));check(c.bridge_mgmt=='0'and c.bridge_mgmt_vid=='4000');c.bridge_mgmt='1';c.bridge_mgmt_vid='0';check(not m.validate(c))
 c=m.defaults();c.uplink='dsl';c.protocol='bridge';check(m.validate(c));check(c.username==''and c.password=='')
 local pub=m.public(c);check(pub.password==nil and not pub.password_set and pub.bridge_port=='lan4')
 c.bridge_tagged='1';for _,v in ipairs({'1','35','100','4094'})do c.bridge_vid=v;check(m.validate(c))end
