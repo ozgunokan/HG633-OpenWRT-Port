@@ -21,7 +21,7 @@
     "tools/i18n/gen.py": "7b2da3ebac1aa39d40e7a690a01b7cb0c38dfed32f6ea67605e1219415480073",
     "tools/i18n/tr_core1.py": "3f829e009d0a5a32fe208b9374ecd28c34902eae180a068f792861a77b172b8f",
     "tools/i18n/tr_core2.py": "e78bd3a80ec4f7b2da1b8dcd427ecaeae5691bf3f9e1cd412343c60c44145a09",
-    "tools/i18n/tr_core3.py": "d66afd551ba68a0ab88b0dc95d90e1fe678c50322100792c53a6c7572ab5e1e2",
+    "tools/i18n/tr_core3.py": "ae743409d2f0556e358c88e4f9d0059c644dd5d95686d87136631c555fdef3b9",
     "tools/i18n/tr_patterns.py": "e2f64c082b8e27a3e8be28d50a2d9657ec81f3d3b55c29b2fdb123e436b40d65",
     "tools/test/luci-crawl.py": "e26834b6318ea9aca39523f8714407156604485f7c7cd07f4cbb6d9b0661f0bc",
     "components/storage-integration/ext_erase.c": "73ef103f15debdf89a4c4398cd0d4c5569c15e3ff1346b8fe787d2eeb54ec3f0",
@@ -31,7 +31,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "a8bf38efcbe0253e26901f294e99b339726cb017e424661d6a2a1b7ce0fc4740",
+    "components/ipv6-integration/manifest.json": "18540c36c99d33be790fc6e5fa4d236bcf72714358d42a3519d6b4c769ce945d",
     "tools/ipv6/prepare-integration-overlay.py": "25a67e0a76e47540a5b90455def98f2d79c41aabef50f7aade9751e65ceda1e4",
     "components/ipv6-integration/runtime.lua": "a02d109a2b9ecc35c4f774b0af5d6a6bec12fa72a7051911780a2ee4ff931d69",
     "components/ipv6-integration/plan.lua": "318797c3d71df30e33938af735baf72ece34718fc12dc5e9a0fac2161e2b5724"
