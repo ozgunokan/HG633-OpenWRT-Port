@@ -45,8 +45,42 @@ Existing saved/pending runtime settings are not applied or rewritten just by loa
 
 Optional and off by default (`bridge_mgmt=0`, `bridge_mgmt_vid=4000`, valid 2-4094, different from a tagged output VID). When enabled, the bridge creates a native CFE child `eth0.5.<vid>` (`api/intf/add ... mapmode 4 matchmode 0`) with the LAN4 MAC and adds it to `br-lan`. Tagged frames with that VID from the downstream router reach the normal HG633 LAN (web, SSH, DHCP); untagged LAN4 traffic stays in `br-dsl`, whose INPUT is still dropped. Ordinary TCP/UDP from LAN4 depends on the bridge's existing `lan_fid` CPU rule (`mask 1 igr 2048`); without it only ICMP reaches the CPU, which was the cause of the first trial's TCP timeouts. `br-lan` keeps its 15 s forward delay, so the management port is not part of bridge readiness. Teardown removes it from `br-lan` and deletes the child before the bridge.
 
-Downstream OpenWrt example: device `wan.4000` on the WAN port, interface proto `static`, address `192.168.50.2/24`, no gateway/DNS (or `dhcp` with `defaultroute 0` and `peerdns 0`), firewall zone `lan` or a zone that allows output to it.
+### Downstream OpenWrt setup
+
+The management interface must use a VLAN device. An address on the plain `wan` device is sent untagged, crosses `br-dsl` to the DSL line and never reaches 192.168.50.1.
+
+LuCI steps (OpenWrt 21.02 or later):
+
+1. Network > Interfaces > Devices > Add device configuration: type `VLAN (802.1q)`, base device `wan` (the port that goes to HG633 LAN4), VLAN ID `4000` (the HG633 management VID). Save. The device is named `wan.4000`.
+2. Network > Interfaces > Add new interface (for example `hg633`): protocol `Static address`, device `wan.4000`, IPv4 address `192.168.50.2`, netmask `255.255.255.0`. Leave the gateway and DNS empty: the default route stays on the PPPoE interface.
+3. DHCP Server tab: tick `Ignore interface`. Otherwise dnsmasq offers leases on the HG633 LAN.
+4. Firewall Settings tab: zone `wan` (LAN clients reach HG633 through masquerading) or `lan`.
+5. Save & Apply, then check from the router: `ping -c3 -I wan.4000 192.168.50.1`. The web interface is at `http://192.168.50.1/`.
+
+PPPoE keeps running untagged on `wan`; the VLAN device does not change it. Equivalent UCI:
+
+```
+uci set network.hg633dev=device
+uci set network.hg633dev.type='8021q'
+uci set network.hg633dev.ifname='wan'
+uci set network.hg633dev.vid='4000'
+uci set network.hg633dev.name='wan.4000'
+uci set network.hg633=interface
+uci set network.hg633.proto='static'
+uci set network.hg633.device='wan.4000'
+uci set network.hg633.ipaddr='192.168.50.2'
+uci set network.hg633.netmask='255.255.255.0'
+uci set dhcp.hg633=dhcp
+uci set dhcp.hg633.interface='hg633'
+uci set dhcp.hg633.ignore='1'
+uci add_list firewall.@zone[1].network='hg633'
+uci commit; /etc/init.d/network reload; /etc/init.d/firewall reload
+```
+
+(`@zone[1]` is `wan` in the default configuration; check it first.) A `dhcp` client on `wan.4000` also works when `defaultroute 0` and `peerdns 0` are set.
 
 Teardown deletes the CPU flow rules through `/v/cli/hg633/local_cpu_delete` (`hi_kernel_sdk_iflow_deletecmd`). Earlier releases never installed this descriptor, so leaving bridge mode failed with `invalid filepath`; the bridge module now writes it on demand. Flow rules are reference counted: adding the same key twice returns the same fid and needs two deletes.
 
-Hardware check (2026-12-11, test device, LAN1 standing in for the DSL lower device): bridge start/stop with management VLAN 4000, PC tagged VLAN 4000 on LAN4 reached ping/SSH/HTTP at 192.168.50.1, all three bridge ports forwarding, clean teardown. Not run on a real DSL line.
+Hardware check (2026-12-11, test device, LAN1 standing in for the DSL lower device): bridge start/stop with management VLAN 4000, PC tagged VLAN 4000 on LAN4 reached ping/SSH/HTTP at 192.168.50.1, all three bridge ports forwarding, clean teardown.
+
+Real DSL check (2026-12-11, r34 candidate on a VDSL line, downstream OpenWrt): PPPoE on untagged `wan` carried internet while `wan.4000` with 192.168.50.2/24 opened the HG633 login page at 192.168.50.1. The first attempt failed because the static address was on the untagged `wan` device.
