@@ -1,6 +1,13 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r33 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261210-r33). r33 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r34 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261211-r34). r34 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r34'te değişenler (r33'e göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- **DSL köprü modunda arayüze erişim:** WAN ayarlarında isteğe bağlı yönetim VLAN'ı (varsayılan kapalı, VLAN 4000). LAN4'e bağlı cihaz bu VLAN etiketiyle modemin sayfasına ulaşır; etiketsiz trafik köprüden geçmeye devam eder.
+- **Köprüden çıkış:** köprü kapatılırken eksik CPU kuralı tanımı yüzünden takılma düzeltildi.
+- **SNR hedefi köprü modunda:** değişiklikten sonra Keep/Revert onayı; 120 saniye içinde onay yoksa eski hedef geri gelir.
 
 **r33'te değişenler (r32'ye göre):**
 
