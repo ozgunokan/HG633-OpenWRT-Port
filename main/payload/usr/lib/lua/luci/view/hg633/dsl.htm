@@ -12,7 +12,7 @@
   <form id="snr-form">
    <label for="snr-target">Target margin</label>
    <select id="snr-target" name="target" required aria-describedby="snr-help"><option value="0">Auto</option><% for i=1,45 do %><option value="<%=i%>"><%=i%></option><% end %></select>
-   <p id="snr-help" class="snr-help">Select Auto or a value from 1 to 45. Changing the target briefly interrupts DSL. In DSL bridge mode, keep the new target after the downstream router is online again; otherwise the previous target returns after 120 seconds. The reported SNR below can differ from the selected target.</p>
+   <p id="snr-help" class="snr-help">Select Auto or a value from 1 to 45. Changing the target briefly interrupts DSL. The reported SNR below can differ from the selected target.</p>
    <p id="snr-feedback" class="snr-help" role="status"></p>
    <div class="snr-actions"><button id="snr-save" data-pending-apply type="submit">Save &amp; Apply</button></div>
   </form>

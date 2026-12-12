@@ -134,6 +134,6 @@ This observation was supplied by the owner, not independently captured by this a
 
 ## DSL bridge mode (r34)
 
-In DSL bridge mode the PPP session belongs to the downstream router, so the modem cannot ping through it. A bridge-mode change resynchronizes the line with the new target, rebuilds the owned bridge and waits up to 90 seconds until both bridge ports (the DSL lower device and the LAN4 child) receive at least 10 new packets. The browser then shows Keep these settings / Revert now with a 120-second countdown (`AWAITING_USER`, endpoint `hg633_snr_confirm`). No answer, Revert, missing bridge traffic or a stopped bridge restores the previous target; that restore requires DSL ShowTime and a ready bridge only. The PPPoE profile keeps its own Internet verification.
+In DSL bridge mode the PPP session belongs to the downstream router, so the modem cannot verify Internet access through it. A bridge-mode change saves the new target first, resynchronizes the line with it and rebuilds the owned bridge after ShowTime. There is no traffic check, no confirmation dialog and no automatic return to the previous target; a missing ShowTime within 120 seconds is reported as a warning in the result while the saved target stays. The PPPoE profile keeps its own Internet verification and rollback.
 
-Tested on the home device with simulated DSL commands, PHY readback and bridge state (keep, revert, timeout, no traffic, unchanged value; English and Turkish dialog). Not yet tested on a real DSL line in bridge mode.
+An earlier r34 build waited for bridge traffic and asked Keep these settings / Revert now with a 120-second countdown; the owner asked to save directly instead (2026-12-12).

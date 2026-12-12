@@ -23,7 +23,7 @@
   },
   "source_sha256": {
     "main/payload/usr/lib/lua/luci/model/hg633dsl.lua": "96630dcf1456673069003566f29440e6f197d79b1207f84da8ca0891fe5103e2",
-    "main/payload/usr/lib/lua/luci/controller/hg633dsl.lua": "9d8c5d813fac09e65324681b3f5cf8b08067082b859829d48867dbafd9ed4041",
+    "main/payload/usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "main/payload/usr/lib/lua/luci/controller/hg633.lua": "3e1e73d2e11ae7de255d5cc30dc02d92a3fbe4a77fb73faf5db5541e3af57027",
     "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258"
   }

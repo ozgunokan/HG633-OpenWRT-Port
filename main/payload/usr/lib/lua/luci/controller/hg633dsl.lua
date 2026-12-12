@@ -5,7 +5,6 @@ function index()
  entry({'admin','hg633_dsl_overview'},call('overview')).leaf=true
  entry({'admin','hg633_snr_status'},call('snrstatus')).leaf=true
  entry({'admin','hg633_snr_apply'},call('snrapply')).leaf=true
- entry({'admin','hg633_snr_confirm'},call('snrconfirm')).leaf=true
 end
 function page()
  luci.http.header('Cache-Control','no-store')
@@ -39,11 +38,4 @@ function snrapply()
  local cfg={target=value}
  if require('luci.model.hg633changes').capture('snr',cfg,{target=m.saved()}) then return end
  local ok,result=pcall(m.queue,value);json(ok and result or {error=tostring(result)},ok and 200 or 409)
-end
--- DSL bridge: keep or revert a retrained target (see hg633snr.runtask).
-function snrconfirm()
- local http=luci.http;local c=require('luci.dispatcher').context
- if http.getenv('REQUEST_METHOD')~='POST' or c.authuser~='root' or not c.urltoken or not c.urltoken.stok or http.formvalue('token')~=c.urltoken.stok then json({error='Authenticated POST required'},403);return end
- local ok,result=pcall(require('luci.model.hg633snr').decide,http.formvalue('id'),http.formvalue('action') or 'keep')
- json(ok and result or {error=tostring(result)},ok and 200 or 409)
 end

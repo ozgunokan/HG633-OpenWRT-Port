@@ -7,7 +7,7 @@
 - **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
 - **DSL köprü modunda arayüze erişim:** WAN ayarlarında isteğe bağlı yönetim VLAN'ı (varsayılan kapalı, VLAN 4000). LAN4'e bağlı cihaz bu VLAN etiketiyle modemin sayfasına ulaşır; etiketsiz trafik köprüden geçmeye devam eder.
 - **Köprüden çıkış:** köprü kapatılırken eksik CPU kuralı tanımı yüzünden takılma düzeltildi.
-- **SNR hedefi köprü modunda:** değişiklikten sonra Keep/Revert onayı; 120 saniye içinde onay yoksa eski hedef geri gelir.
+- **SNR hedefi köprü modunda:** doğrudan kaydedilir; hat yeni hedefle yeniden senkronlanır. Onay penceresi ve otomatik geri dönüş yoktur.
 
 **r33'te değişenler (r32'ye göre):**
 

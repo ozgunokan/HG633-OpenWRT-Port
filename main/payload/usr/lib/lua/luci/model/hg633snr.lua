@@ -50,32 +50,13 @@ local function close_ppp()
 end
 local function tri(cmd) return run('/tmp/hg633-dsl-test/stock/bin/tricmd '..cmd) end
 local function uptime() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
--- DSL bridge: the PPP session belongs to the downstream router, so the modem
--- can only see frames crossing its bridge. Both ports must receive traffic
--- again: the provider side (PPPoE replies) and LAN4 (the router itself).
-local bridgestate='/tmp/hg633-dsl-bridge/state.json'
-local function bridge_rx()
- local s=require('luci.model.hg633jsonlib').decode(fs.readfile(bridgestate) or 'null')
- assert(type(s)=='table' and s.ready and type(s.lower)=='string' and type(s.child)=='string','DSL bridge is not ready')
- local function rx(d) return tonumber((fs.readfile('/sys/class/net/'..d..'/statistics/rx_packets') or ''):match('%d+')) or 0 end
- return rx(s.lower),rx(s.child)
-end
-function bridge_verify(seconds)
- local a,b=bridge_rx()
- for i=1,seconds or 90 do
-  nx.nanosleep(1,0)
-  local c,d=bridge_rx()
-  if c-a>=10 and d-b>=10 then return true end
- end
- error('SNR change: no provider traffic through the DSL bridge; check PPPoE on the downstream router')
-end
-local function resync(value,cfg,verify)
+local function resync(value,cfg)
  close_ppp();tri('dsl-line disable');phy(value);tri('dsl-line enable')
  local deadline=uptime()+120
  repeat
   if tri('get-dsl-status'):find('state: ShowTime',1,true) then
    require('luci.model.hg633wan').program(cfg)
-   if cfg.protocol=='bridge' then bridge_rx();if verify~=false then bridge_verify() end;return end
+   if cfg.protocol=='bridge' then return end
    for i=1,20 do
     if (fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('CONNECTED',1,true) then
      if sys.call('ping -I pppoe-wan -c 2 -W 2 1.1.1.1 >/dev/null 2>&1')==0 then return end
@@ -88,10 +69,7 @@ local function resync(value,cfg,verify)
  until tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+'))>=deadline
  error('SNR change: DSL sync timeout')
 end
--- confirm: optional callback for DSL bridge mode, called after the bridge
--- carries traffic again; it raises an error when the user does not keep the
--- new target, which restores the previous one.
-function set(value,confirm)
+function set(value)
  assert(validate(value),'Select Auto (0) or an integer from 1 to 45')
  local cfg=require('luci.model.hg633wan').read()
  local bridge=cfg.protocol=='bridge'
@@ -103,21 +81,25 @@ function set(value,confirm)
  nx.nanosleep(3,0) -- the read-only query wrapper now excludes new diagnostics
  local ok,result=pcall(function()
   original=phy();assert(validate(original),'Unqualified active SNR setting')
-  if original~=value then resync(value,cfg);if bridge and confirm then confirm() end end
   assert(fs.mkdir(dir,'700') or fs.access(dir),'Cannot create SNR settings directory')
+  -- DSL bridge: the PPP session belongs to the downstream router. The target
+  -- is saved first and the line retrains with it; there is no verification
+  -- and no automatic return to the previous target.
   if bridge then
-   assert((fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('BRIDGED',1,true),'DSL bridge stopped before save');bridge_rx()
-  else
-   assert((fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('CONNECTED',1,true) and sys.call('ping -I pppoe-wan -c 2 -W 2 1.1.1.1 >/dev/null 2>&1')==0,'Internet verification failed before save')
+   lan.atomic(dir..'/target',value..'\n')
+   local synced,why=true,nil
+   if original~=value then synced,why=pcall(resync,value,cfg) end
+   local read,current=pcall(phy)
+   return {saved=value,runtime=read and current or 'changing',internet='bridge',warning=not synced and tostring(why) or nil}
   end
+  if original~=value then resync(value,cfg) end
+  assert((fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('CONNECTED',1,true) and sys.call('ping -I pppoe-wan -c 2 -W 2 1.1.1.1 >/dev/null 2>&1')==0,'Internet verification failed before save')
   local current=phy();assert(current==value,'SNR changed before save')
   lan.atomic(dir..'/target',value..'\n')
-  return {saved=value,runtime=current,internet=bridge and 'bridge' or 'verified'}
+  return {saved=value,runtime=current,internet='verified'}
  end)
- if not ok and original and validate(original) then
-  -- The restored target needs DSL sync and a forwarding bridge only: the
-  -- downstream router may itself be the reason the change failed.
-  local restored,why=pcall(resync,original,cfg,false)
+ if not ok and not bridge and original and validate(original) then
+  local restored,why=pcall(resync,original,cfg)
   if not restored then result=tostring(result)..'; ROLLBACK FAILED: '..tostring(why) end
  end
  fs.rmdir(lock);assert(ok,result);return result
@@ -137,7 +119,6 @@ function webstatus()
  if not ok then s={saved=saved(),runtime=fs.access(lock) and 'changing' or 'Unavailable'} end
  local q=webread()
  s.id=q and q.id or '';s.state=q and q.state or 'IDLE';s.error=q and q.error or nil
- if q and q.state=='AWAITING_USER' and tonumber(q.deadline) then s.remaining=math.max(0,math.floor(tonumber(q.deadline)-uptime())) end
  s.settings=require('luci.model.hg633changes').config('snr',{target=s.saved})
  return s
 end
@@ -159,31 +140,10 @@ end
 function runtask(id)
  assert(type(id)=='string' and id:match('^%x+$') and #id==32,'Invalid operation ID')
  local q=assert(webread());assert(q.id==id and q.state=='QUEUED','SNR operation changed')
- q.state='APPLYING';webwrite(q);fs.unlink(web..'/decision')
- -- DSL bridge: the user keeps the target after checking the downstream
- -- router's Internet access; no answer within 120 seconds restores it.
- local function confirm()
-  q.state='AWAITING_USER';q.deadline=uptime()+120;webwrite(q)
-  repeat
-   local d=fs.readfile(web..'/decision') or ''
-   if d==id..' keep\n' then break end
-   if d==id..' revert\n' then q.state='APPLYING';q.deadline=nil;webwrite(q);error('Reverted by the user') end
-   nx.nanosleep(1,0)
-  until uptime()>=q.deadline
-  local kept=(fs.readfile(web..'/decision') or '')==id..' keep\n'
-  q.state='APPLYING';q.deadline=nil;webwrite(q);fs.unlink(web..'/decision')
-  assert(kept,'Not confirmed within 120 seconds')
- end
- local ok,result=pcall(set,q.target,confirm)
+ q.state='APPLYING';webwrite(q)
+ local ok,result=pcall(set,q.target)
  q.state=ok and 'COMMITTED' or (tostring(result):find('ROLLBACK FAILED',1,true) and 'RECOVERY_FAILED' or 'FAILED_ROLLED_BACK')
  q.error=not ok and tostring(result) or nil
- webwrite(q);fs.unlink(web..'/decision');fs.rmdir(web..'/lock')
+ webwrite(q);fs.rmdir(web..'/lock')
  return ok
-end
-function decide(id,action)
- assert(type(id)=='string' and id:match('^%x+$') and #id==32 and (action=='keep' or action=='revert'),'Invalid SNR confirmation')
- local q=assert(webread(),'No SNR change is running')
- assert(q.id==id and q.state=='AWAITING_USER','The SNR change is not waiting for confirmation')
- lan.atomic(web..'/decision',id..' '..action..'\n')
- return {id=id,state=q.state}
 end
