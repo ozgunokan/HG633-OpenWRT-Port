@@ -11,7 +11,7 @@
     "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
     "usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
-    "www/luci-static/hg633-modern/changes.js": "5bdf06474ea71f7fbb5f7f1c30f552f3dd11be2de6a9026e7f45c76ae6f93cea",
+    "www/luci-static/hg633-modern/changes.js": "27c92a23fc7bcf9da85612c4da5ec038a3ab6d41e6d384c7f7ccd2b91b2d657c",
     "usr/lib/lua/luci/controller/hg633doh.lua": "405428037e72e9103ffdfaf5470d00e39320a940bfab49185393e7d593217d44"
   },
   "native_runtime": "components/ipv6-integration/network-runtime-review.json",

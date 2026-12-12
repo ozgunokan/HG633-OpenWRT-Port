@@ -126,10 +126,16 @@ function setepoch(epoch,session)
   if fs.access(path) then fs.utimes(path,epoch,epoch) end
  end
  local stamp=os.date("!%Y-%m-%d %H:%M:%S",epoch)
+ local first=not (fs.access(runtime.."/last-sync") or fs.access(runtime.."/manual-sync"))
+ local before=os.time()
  assert(sys.call("/bin/busybox date -u -s "..lan.quote(stamp).." >/dev/null")==0,"Could not set system time")
  mkdir(configdir);mkdir(runtime)
  atomic(configdir.."/last-good-epoch",tostring(epoch).."\n")
  atomic(runtime.."/manual-sync",tostring(epoch).."\n")
+ if first then
+  pcall(fix_events,epoch)
+  pcall(sys.call,"/bin/busybox logger -t hg633-time "..lan.quote(string.format("Clock set from the browser (moved %+d s); earlier lines of this boot use the clock restored at start",epoch-before)))
+ end
 end
 function refresh(force)
  mkdir(runtime)

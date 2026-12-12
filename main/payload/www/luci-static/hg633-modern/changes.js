@@ -146,7 +146,10 @@
   document.getElementById('hg633-changes-apply').disabled=active||!items.length;
   document.getElementById('hg633-changes-discard').disabled=active||!items.length;
  }
- api.refresh=function(){if(!base)return;request('hg633_changes_status',null,function(s,c){if(c===200)render(s);});};
+ var clockSent=false;
+ // Without NTP (DSL bridge mode has no modem Internet) the router takes this browser's clock once.
+ function clock(s){if(clockSent||!s||!s.clock_unsynced)return;var e=Math.floor(Date.now()/1000);if(e<1704067200||e>=2147483647)return;clockSent=true;request('hg633_time_apply',{action:'browser',epoch:String(e)},function(){});}
+ api.refresh=function(){if(!base)return;request('hg633_changes_status',null,function(s,c){if(c===200){render(s);clock(s);}});};
  api.handles=function(url,data){return !!kind(url,fields(data));};
  api.stage=function(url,data,cb){data=Object.assign({},fields(data),{save_only:'1'});request(endpoint(url),data,function(s,c){api.refresh();cb(s,c);});};
  api.submit=function(url,data,cb){

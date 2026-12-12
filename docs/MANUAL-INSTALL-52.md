@@ -8,6 +8,7 @@
 - **DSL köprü modunda arayüze erişim:** WAN ayarlarında isteğe bağlı yönetim VLAN'ı (varsayılan kapalı, VLAN 4000). LAN4'e bağlı cihaz bu VLAN etiketiyle modemin sayfasına ulaşır; etiketsiz trafik köprüden geçmeye devam eder.
 - **Köprüden çıkış:** köprü kapatılırken eksik CPU kuralı tanımı yüzünden takılma düzeltildi.
 - **SNR hedefi köprü modunda:** doğrudan kaydedilir; hat yeni hedefle yeniden senkronlanır. Onay penceresi ve otomatik geri dönüş yoktur.
+- **Saat (NTP yokken):** köprü modunda modemin kendi interneti yoktur; arayüz açıldığında saat tarayıcıdan alınır ve bu açılışın olay kaydı saatleri düzeltilir.
 
 **r33'te değişenler (r32'ye göre):**
 

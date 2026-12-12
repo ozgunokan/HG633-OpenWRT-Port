@@ -93,9 +93,9 @@
     "usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "6741483f820665e4ddce47c31ec82446aa271fa561d12693cac302d89e069a90",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "925ddaf58e450220e36e1e375e8d7b8c7173e9d13f5abd7bb13b68400e117c80",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
-    "www/luci-static/hg633-modern/changes.js": "5bdf06474ea71f7fbb5f7f1c30f552f3dd11be2de6a9026e7f45c76ae6f93cea"
+    "www/luci-static/hg633-modern/changes.js": "27c92a23fc7bcf9da85612c4da5ec038a3ab6d41e6d384c7f7ccd2b91b2d657c"
   },
   "real_line_router_https_verified": true,
   "real_wifi_client_https_via_temporary_dsl_nat_verified": true,

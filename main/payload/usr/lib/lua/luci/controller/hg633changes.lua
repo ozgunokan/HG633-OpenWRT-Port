@@ -9,7 +9,11 @@ function index()
 end
 function status()
  if ctx().authuser~='root' or http.getenv('REQUEST_METHOD')~='GET' then json({error='Authenticated GET required'},403);return end
- local ok,s=pcall(m.list);json(ok and s or {error='Pending settings are unavailable'},ok and 200 or 500)
+ local ok,s=pcall(m.list)
+ -- No NTP or browser time yet this boot (for example DSL bridge mode, where
+ -- the modem has no Internet): the page sends the browser clock once.
+ if ok then local fs=require 'nixio.fs';s.clock_unsynced=not (fs.access('/tmp/hg633-time/last-sync') or fs.access('/tmp/hg633-time/manual-sync')) or nil end
+ json(ok and s or {error='Pending settings are unavailable'},ok and 200 or 500)
 end
 function action()
  local c=ctx()

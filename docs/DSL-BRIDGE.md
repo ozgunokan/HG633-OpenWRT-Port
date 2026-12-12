@@ -87,6 +87,8 @@ uci commit; /etc/init.d/network reload; /etc/init.d/firewall reload
 
 (`@zone[1]` is `wan` in the default configuration; check it first.) A `dhcp` client on `wan.4000` also works when `defaultroute 0` and `peerdns 0` are set.
 
+Clock: in bridge mode the modem itself has no Internet, so NTP never synchronizes. While neither NTP nor a browser has set the clock in this boot, `hg633_changes_status` reports `clock_unsynced` and any authenticated page sends the browser clock once (`hg633_time_apply` action `browser`); the current boot's WAN/DSL event lines are corrected as after a first NTP sync. NTP still runs and takes over if it becomes reachable.
+
 Teardown deletes the CPU flow rules through `/v/cli/hg633/local_cpu_delete` (`hi_kernel_sdk_iflow_deletecmd`). Earlier releases never installed this descriptor, so leaving bridge mode failed with `invalid filepath`; the bridge module now writes it on demand. Flow rules are reference counted: adding the same key twice returns the same fid and needs two deletes.
 
 Hardware check (2026-12-11, test device, LAN1 standing in for the DSL lower device): bridge start/stop with management VLAN 4000, PC tagged VLAN 4000 on LAN4 reached ping/SSH/HTTP at 192.168.50.1, all three bridge ports forwarding, clean teardown.
