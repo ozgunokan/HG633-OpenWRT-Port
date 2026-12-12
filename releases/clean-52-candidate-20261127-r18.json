@@ -15,7 +15,7 @@
     "tools/build-clean-r18-release.py": "a5006dfa5ec4079ba652ac20413845d07ef3b6994075c5001e564bcba44040af",
     "tools/publish-clean-r18.py": "ab12328b2ce66a6543c5f66991b54b54957c58adba11db294589e6b74db6542f",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "50f8dce6872535b2e01d39db7f4b7de910f5db3e60ea2dca633ccaf4bb99177b"
+    "components/ipv6-integration/manifest.json": "07dc92a3d189bbdbf7d46e2de8a2c85b6b24ca5521273f6b418824b8882e4f94"
   },
   "documentation_snapshots": {
     "README.md": "ccaf635bb65ef88afbfacbd886c5f5c94aad7e9c850896e714bb16d4b7930e92",

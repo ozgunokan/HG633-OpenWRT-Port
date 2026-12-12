@@ -83,8 +83,8 @@
   },
   "private_firmware_matching_live_payload": {
     "file": "candidate.bin",
-    "bytes": 10316514,
-    "sha256": "c12f041e192e86a8e281fe4edc433b6bf6492430d4d349e98248db95c59cd3a1",
+    "bytes": 10317538,
+    "sha256": "b6dcc84e30873a8681b0dcfbe00500bf3f3d23104eccd769eb5b32403116c9ff",
     "release": "r34-52-20261211",
     "application_and_module_files": 256,
     "native_kernel_modules": 30,

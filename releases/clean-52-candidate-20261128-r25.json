@@ -8,7 +8,7 @@
   "source_files": {
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3eec11e3fa849650db36b19ef309e3052bbbc0803b3920dfad8198c3043804ef",
     "main/payload/usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
-    "main/pending-settings-dependencies.json": "d6569f31dca5a9c43c312533228852d2097b65a3a80c97fd97c8541f8bc9b8ce",
+    "main/pending-settings-dependencies.json": "5b46cff64a5ab6b78f1831783ade651a4e57f804c251c900851f2a99510035e6",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
     "tools/build-clean-r25-release.py": "e8270ff44c1b36a91fe5fbdabde72a540593d3da7b30b042801395e3c4988f29",
@@ -21,7 +21,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "50f8dce6872535b2e01d39db7f4b7de910f5db3e60ea2dca633ccaf4bb99177b"
+    "components/ipv6-integration/manifest.json": "07dc92a3d189bbdbf7d46e2de8a2c85b6b24ca5521273f6b418824b8882e4f94"
   },
   "documentation_snapshots": {
     "README.md": "32d44338107c17cf2ca9e80ebb02b4f3fe4233bb911ecfb7a2c0b606edb0ddff",
