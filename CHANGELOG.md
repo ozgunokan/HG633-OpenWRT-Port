@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## r36 (geliştiriliyor, yayınlanmadı)
+
+- **OpenWrt yardımcısı API'si 2 (luci-app-hg633 1.1.0 için):** `status` artık `api: 2`, `features` ve `kernel` döndürür. Yeni uçlar: `snr` (SNR eğitim hedefinin durumu; `?target=N` ile hemen uygular), `events` (WAN/DSL olay kaydının son 200 satırı), `reboot`, `dslreset` (DSL hattını yeniden senkronlar) ve `update`. `update?action=install&port=N` ile modem, isteği yapan router'dan `channel.json`, `channel.sig` ve paketi indirir; kanal imzasını, daha yeni sürümü, çekirdeği, boyutu ve SHA256'yı kendisi doğrular, sonra firmware sayfasındaki **Install update** gibi kurar. Köprü modunda modemin interneti olmadığından güncellemeyi router getirir; modem router'dan gelen hiçbir hash'e güvenmez. Uç içindeki hatalar artık HTTP 200 + `{"error":...}` ile döner (uclient-fetch hata durumunda gövdeyi atıyordu). Ayrıntı: `docs/COMPANION-API.md`.
+
 ## r35 — clean-52-candidate-20261212-r35
 
 - **OpenWrt yardımcısı API'si (luci-app-hg633 için):** System > Administration > **OpenWrt Companion** sekmesi erişimi açar/kapatır ve 32 karakterlik bir erişim anahtarı üretir (varsayılan kapalı). Modemin arkasındaki OpenWrt router'daki [luci-app-hg633](https://github.com/ozgunokan/luci-app-HG633) bu anahtarla `/cgi-bin/luci/hg633api/status` (sürüm, WAN/köprü durumu, saat, SNR hedefi, DSL tabloları; kimlik bilgisi yok) ve `/cgi-bin/luci/hg633api/time` (NTP yoksa saati ayarlar) adreslerini kullanır. Anahtar Basic auth parolası, Bearer ya da POST form alanı olarak gelir; anahtarsız istek 401, yanlış anahtar ve adres satırındaki anahtar 403 alır. LuCI yönetim sayfaları yine oturum ister. Ayrıntı: `docs/COMPANION-API.md`.

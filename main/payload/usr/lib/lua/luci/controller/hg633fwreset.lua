@@ -192,12 +192,12 @@ function auto_install()
  local j=readjob();if j.state=='FAILED' then return nil,j.error end
  return j
 end
-function online_worker()
+function online_worker(download)
  local fw=require 'luci.model.hg633firmware';local app=require 'luci.model.hg633upgrade';local sys=require 'luci.sys'
  app.atomic(JOB..'/pid',tostring(require('nixio').getpid()),420)
  local path=JOB..'/upload.bin'
  local ok,r=pcall(function()
-  local sha,bytes,release=require('luci.model.hg633updatefinish').channel_download(path)
+  local sha,bytes,release=(download or require('luci.model.hg633updatefinish').channel_download)(path)
   writejob({state='PREPARING',release=release})
   local j=stage(path,sha,fs.readfile(JOB..'/owner'))
   fs.unlink(FLAG)
@@ -211,6 +211,48 @@ function online_worker()
   fs.rmdir(LOCK);writejob({state='FAILED',error=clean(r)})
  end
 end
+-- OpenWrt companion (hg633api/update) -------------------------------------------
+-- In DSL bridge mode this router has no Internet. The companion router fetches
+-- the signed channel and the package from GitHub and serves them over plain
+-- HTTP on the management VLAN; everything is verified here as for an online
+-- update: channel signature, newer release, running kernel, size, SHA256.
+local function companion_download(base,path)
+ local finish=require 'luci.model.hg633updatefinish';local sys=require 'luci.sys'
+ local q=require('luci.model.hg633lan').quote
+ local dir=JOB..'/companion';sys.call("rm -rf '"..dir.."'");fs.mkdir(dir,700)
+ -- busybox wget -T bounds reads only; a stopped watchdog bounds the connect.
+ local function get(name,dst,max,secs)
+  fs.unlink(dst)
+  assert(sys.call('U='..q(base..name)..' D='..q(dst)..' T='..secs..' sh -c \'/usr/bin/wget -q -T 30 -O "$D" "$U" & p=$!; (sleep $T; kill $p) >/dev/null 2>&1 & k=$!; wait $p; r=$?; kill $k 2>/dev/null; exit $r\' >/dev/null 2>&1')==0,'Could not download '..name..' from the companion router')
+  local st=fs.stat(dst);assert(st and st.size>0 and st.size<=max,'Invalid '..name..' from the companion router')
+ end
+ get('channel.json',dir..'/channel.json',65536,30);get('channel.sig',dir..'/channel.sig',4096,30)
+ assert(sys.call('/usr/sbin/hg633-software-fetch verify-catalog '..q(dir..'/channel.json')..' '..q(dir..'/channel.sig')..' >/dev/null 2>&1')==0,'Firmware channel signature verification failed')
+ local c=finish.validate_channel(require('luci.model.hg633jsonlib').decode(fs.readfile(dir..'/channel.json') or ''))
+ local function n(r) r=r or '';return tonumber(r:match('%-r(%d+)%-') or r:match('%-r(%d+)$')) or 0 end
+ assert(n(c.release)>n(finish.installed_release()),'No newer firmware is available for this router.')
+ local p=assert(finish.channel_package(c),'No firmware package for the running kernel')
+ get(p.name,path,12845068,300)
+ assert(fs.stat(path).size==p.bytes,'Firmware package size mismatch')
+ sys.call("rm -rf '"..dir.."'")
+ return p.sha256,p.bytes,c.release
+end
+function companion_worker(base) online_worker(function(path) return companion_download(base,path) end) end
+function companion_install(base)
+ assert(type(base)=='string' and base:match('^http://%d+%.%d+%.%d+%.%d+:%d+/$'),'Invalid companion address')
+ local fw=require 'luci.model.hg633firmware'
+ assert(fw.available(),'Maintenance bootstrap must be installed before kernel firmware updates')
+ assert(not (fs.access(fw.pending()) and fw.state()~='ROLLED_BACK'),'Another firmware update is pending')
+ assert(fs.mkdir(LOCK,700),'Another network/update operation is running')
+ local sys=require 'luci.sys';sys.call("rm -rf '"..JOB.."'");fs.mkdir(JOB,700)
+ require('luci.model.hg633upgrade').atomic(JOB..'/owner','',384)
+ writejob({state='DOWNLOADING'})
+ if sys.call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.dispatcher]];require[[luci.controller.hg633fwreset]].companion_worker([["..base.."]])\"' >"..JOB.."/worker.log 2>&1 </dev/null &")~=0 then
+  fs.rmdir(LOCK);writejob({state='FAILED',error='Could not start the download.'});error('Could not start the download.')
+ end
+ return {state='DOWNLOADING'}
+end
+function job_status() return readjob() end
 function prepare_status()
  if ctx().authuser~='root' then json({error='Authentication required'},403);return end
  json(readjob())

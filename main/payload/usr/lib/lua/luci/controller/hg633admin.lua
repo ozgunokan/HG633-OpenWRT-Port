@@ -12,6 +12,11 @@ function index()
  node("hg633api")
  entry({"hg633api","status"},call("api_status")).leaf=true
  entry({"hg633api","time"},call("api_time")).leaf=true
+ entry({"hg633api","snr"},call("api_snr")).leaf=true
+ entry({"hg633api","events"},call("api_events")).leaf=true
+ entry({"hg633api","reboot"},call("api_reboot")).leaf=true
+ entry({"hg633api","dslreset"},call("api_dslreset")).leaf=true
+ entry({"hg633api","update"},call("api_update")).leaf=true
 end
 function page() http.header("Cache-Control","no-store");require("luci.template").render("hg633/admin",{snapshot=(function() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);return s end)()}) end
 function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);s.can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession;json(s) end
@@ -72,15 +77,18 @@ local function api(fn)
  local k=api_key()
  if not k or k=="" then http.header("WWW-Authenticate",'Basic realm="hg633api"');json({error="Companion access denied"},401);return end
  if not m.companion_check(k) then json({error="Companion access denied"},403);return end
- local ok,r=pcall(fn);json(ok and r or {error=tostring(r)},ok and 200 or 500)
+ -- Errors come back as 200 {"error":...}: uclient-fetch drops the body of
+ -- any other status, and with it the reason.
+ local ok,r=pcall(fn);json(ok and r or {error=(tostring(r):gsub("^[^:]*%.lua:%d+: ",""))})
 end
 local function try(fn,...) local ok,r=pcall(fn,...);if ok then return r end end
 function api_status() api(function()
  local w=try(function() return require("luci.model.hg633wan").read() end) or {}
  local tm="/tmp/hg633-time"
  local d=try(function() return require("luci.model.hg633dsl").snapshot() end)
- return {api=1,
+ return {api=2,features={"snr","events","reboot","dslreset","update"},
   release=((fs.readfile("/etc/hg633/firmware-update/installed-release") or ""):gsub("%s+$","")),
+  kernel=((fs.readfile("/proc/version") or ""):gsub("%s+$","")),
   hostname=require("luci.sys").hostname(),uptime=math.floor(m.uptime()),epoch=os.time(),
   clock={ntp=fs.access(tm.."/last-sync") and true or false,set=fs.access(tm.."/manual-sync") and true or false},
   wan={state=((fs.readfile("/tmp/hg633-routing/wan.state") or "UNKNOWN"):gsub("%s+$","")),uplink=w.uplink,dsl_mode=w.dsl_mode,protocol=w.protocol,vlan=w.vlan,bridge_port=w.bridge_port,bridge_mgmt=w.bridge_mgmt,bridge_mgmt_vid=w.bridge_mgmt_vid},
@@ -94,4 +102,73 @@ function api_time() api(function()
  if fs.access(tm.runtime.."/last-sync") then return {set=false,reason="ntp"} end
  if fs.access(tm.runtime.."/manual-sync") and math.abs(e-os.time())<=2 then return {set=false,reason="in-sync"} end
  tm.setepoch(e,nil,"the OpenWrt companion");return {set=true}
+end) end
+-- Companion actions (api 2). They use GET like the rest of the API (see
+-- api_key); every request still needs the key. Long work runs in the
+-- background and is followed with the matching status call.
+local function busy() return fs.access("/tmp/hg633-network-change.lock") or fs.access("/hg633-reset.pending") end
+local function spawn(code,log)
+ assert(require("luci.sys").call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.dispatcher]];"..code.."\"' >"..log.." 2>&1 </dev/null &")==0,"Could not start the operation")
+end
+-- GET: training target status; ?target=N (0 = Auto, 1-45) applies it at once
+-- (the line retrains; in DSL bridge mode the target is kept even if the line
+-- does not come back in time, as on the DSL page).
+function api_snr() api(function()
+ local s=require "luci.model.hg633snr"
+ local t=http.formvalue("target")
+ if t then assert(s.validate(t),"Select Auto (0) or an integer from 1 to 45");return s.queue(t) end
+ -- Not webstatus(): its pending-changes lookup needs a LuCI session.
+ local ok,r=pcall(s.status)
+ if not ok then r={saved=s.saved(),runtime="Unavailable"} end
+ local q=try(function() return require("luci.model.hg633jsonlib").decode(fs.readfile("/tmp/hg633-snr-web/state.json") or "") end)
+ r.state=type(q)=="table" and q.state or "IDLE"
+ -- Not "error": that would mark the status call itself as failed.
+ r.job_error=type(q)=="table" and type(q.error)=="string" and (q.error:gsub("^[^:]*%.lua:%d+: ","")) or nil
+ return r
+end) end
+-- The WAN/DSL event log kept on flash (newest last, at most 200 lines).
+function api_events() api(function()
+ local lines={}
+ for l in (fs.readfile("/etc/hg633/wan-events/log") or ""):gmatch("[^\n]+") do lines[#lines+1]=l end
+ local first=math.max(1,#lines-199);local out={}
+ for i=first,#lines do out[#out+1]=lines[i] end
+ return {lines=out}
+end) end
+function api_reboot() api(function()
+ assert(not busy(),"Another settings or update operation is running. Try again after it finishes.")
+ assert(require("luci.sys").call("sh -c 'trap \"\" HUP; sleep 2; exec lua /usr/sbin/hg633-button --perform REBOOT' >/tmp/hg633-reboot.log 2>&1 </dev/null &")==0,"Could not start the reboot")
+ return {rebooting=true}
+end) end
+-- Resynchronize the DSL line like Interfaces > WAN > Restart.
+function dsl_retrain()
+ local wan=require "luci.model.hg633wan"
+ if not fs.mkdir(wan.workdir,700) and not fs.access(wan.workdir) then return end
+ if not fs.mkdir(wan.workdir.."/lock",700) then return end
+ if not fs.mkdir("/tmp/hg633-network-change.lock",700) then fs.rmdir(wan.workdir.."/lock");return end
+ local ok,err=pcall(function() local c=wan.read();assert(c.uplink=="dsl" and c.enabled=="1","DSL WAN is not enabled");wan.program(c,{retrain=true}) end)
+ fs.rmdir("/tmp/hg633-network-change.lock");fs.rmdir(wan.workdir.."/lock")
+ assert(ok,err)
+end
+function api_dslreset() api(function()
+ local w=require("luci.model.hg633wan").read()
+ assert(w.uplink=="dsl" and w.enabled=="1","The DSL WAN is not enabled")
+ assert(not busy() and not fs.access(require("luci.model.hg633wan").workdir.."/lock"),"Another network update is in progress")
+ spawn("require[[luci.controller.hg633admin]].dsl_retrain()","/tmp/hg633-dslreset.log")
+ return {restarting=true}
+end) end
+-- GET: firmware job state. ?action=install&port=N: fetch the signed channel and
+-- package from http://<requesting router>:N/ and install them (the modem
+-- restarts); see hg633fwreset.companion_install.
+function api_update() api(function()
+ local f=require "luci.controller.hg633fwreset"
+ local fw=require "luci.model.hg633firmware"
+ if http.formvalue("action")=="install" then
+  local ip=http.getenv("REMOTE_ADDR") or ""
+  local port=tonumber(http.formvalue("port") or "8633")
+  assert(ip:match("^%d+%.%d+%.%d+%.%d+$"),"The companion must use IPv4")
+  assert(port and port==math.floor(port) and port>=1024 and port<=65535,"Invalid port")
+  return f.companion_install("http://"..ip..":"..port.."/")
+ end
+ local j=f.job_status()
+ return {job=j,firmware=fw.state(),release=((fs.readfile("/etc/hg633/firmware-update/installed-release") or ""):gsub("%s+$",""))}
 end) end
