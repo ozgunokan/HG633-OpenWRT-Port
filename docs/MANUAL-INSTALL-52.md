@@ -1,6 +1,11 @@
 # HG633 #52 — UART/TFTP ile manuel kurulum
 
-[Güncel r34 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261211-r34). r34 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+[Güncel r35 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261212-r35). r35 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
+
+**r35'te değişenler (r34'e göre):**
+
+- **OpenWrt yardımcısı:** modemin arkasındaki OpenWrt router'a [luci-app-hg633](https://github.com/ozgunokan/luci-app-HG633) kurulursa router, yönetim VLAN'ı üzerinden modemin DSL durumunu gösterir ve modemin saatini güncel tutar (köprü modunda modemin kendi interneti yoktur). Modemde System > Administration > **OpenWrt Companion** sekmesinden açılır (varsayılan kapalı); router'a buradaki erişim anahtarı girilir, modemin root parolası kullanılmaz. Ayrıntı: `docs/COMPANION-API.md`.
+- **Açılış saati kaydı:** son bilinen saat flash'a en fazla 15 dakikada bir yazılır.
 
 **r34'te değişenler (r33'e göre):**
 

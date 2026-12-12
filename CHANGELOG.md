@@ -1,6 +1,11 @@
 # Değişiklikler
 
-## r34 — (hazırlanıyor)
+## r35 — clean-52-candidate-20261212-r35
+
+- **OpenWrt yardımcısı API'si (luci-app-hg633 için):** System > Administration > **OpenWrt Companion** sekmesi erişimi açar/kapatır ve 32 karakterlik bir erişim anahtarı üretir (varsayılan kapalı). Modemin arkasındaki OpenWrt router'daki [luci-app-hg633](https://github.com/ozgunokan/luci-app-HG633) bu anahtarla `/cgi-bin/luci/hg633api/status` (sürüm, WAN/köprü durumu, saat, SNR hedefi, DSL tabloları; kimlik bilgisi yok) ve `/cgi-bin/luci/hg633api/time` (NTP yoksa saati ayarlar) adreslerini kullanır. Anahtar Basic auth parolası, Bearer ya da POST form alanı olarak gelir; anahtarsız istek 401, yanlış anahtar ve adres satırındaki anahtar 403 alır. LuCI yönetim sayfaları yine oturum ister. Ayrıntı: `docs/COMPANION-API.md`.
+- **Açılış saati kaydı:** `last-good-epoch` en fazla 15 dakikada bir yazılır (saat her ayarlandığında flash'a yazılmaz); System Log satırı saati kimin ayarladığını yazar.
+
+## r34 — clean-52-candidate-20261211-r34 (yayınlanmadı; değişiklikleri r35'te)
 
 - **DSL köprü modunda SNR (eğitim payı) ayarı:** önceden yalnız modemin kendi PPPoE profilinde değiştirilebiliyordu. Köprü modunda hedef doğrudan kaydedilir ve hat yeni hedefle yeniden senkronlanır; trafik kontrolü, Keep/Revert onayı ve otomatik geri dönüş yoktur (PPP oturumu alttaki yönlendiricide). Senkron 120 saniyede gelmezse hedef yine kayıtlı kalır. PPPoE profilindeki davranış (İnternet doğrulaması ve geri dönüş) değişmedi.
 - **NTP yokken saat tarayıcıdan:** köprü modunda modemin kendi interneti olmadığından NTP hiç senkronlanmıyor, saat son kayıtlı değerde (fabrika ayarından sonra 2010) kalıyordu. Bu açılışta NTP ya da tarayıcı saati alınmadıysa, oturum açılmış herhangi bir sayfa tarayıcının saatini bir kez gönderir; olay kaydındaki bu açılışın "(clock not synced)" satırları düzeltilir ve System Log'a bir satır yazılır. NTP sonradan erişilebilirse saati yine NTP yönetir.
