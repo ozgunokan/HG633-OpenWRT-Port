@@ -50,8 +50,28 @@ function confirm()
  if http.formvalue("id")~=fs.readfile(m.workdir.."/id") or fs.readfile(m.workdir.."/owner")~=ctx().authsession or m.state()~="AWAITING_CONFIRMATION" then json({error="No owned SSH change is awaiting confirmation"},409);return end
  require("luci.model.hg633lan").atomic(m.workdir..(http.formvalue("revert")=="1" and "/revert" or "/confirm"),http.formvalue("id"));json({accepted=true})
 end
+-- The key comes as the Basic auth password (any user name) or as a Bearer
+-- token in the Authorization header, with GET or POST; or as form field
+-- "key" with POST. OpenWrt's uclient-fetch sends POST bodies chunked, which
+-- this uhttpd does not decode, and resends only a GET after the 401
+-- challenge, so luci-app-hg633 uses GET with --user/--password. A key in
+-- the URL query is always refused.
+local function api_key()
+ local a=http.getenv("HTTP_AUTHORIZATION") or ""
+ local t=a:match("^Bearer%s+(%x+)%s*$")
+ if t then return t,true end
+ local b=a:match("^Basic%s+([%w%+/=]+)%s*$")
+ local d=b and require("nixio").bin.b64decode(b)
+ local k=d and d:match("^[^:]*:(.*)$")
+ if k and k~="" then return k,true end
+ if http.getenv("REQUEST_METHOD")=="POST" then return http.formvalue("key"),false end
+end
 local function api(fn)
- if http.getenv("REQUEST_METHOD")~="POST" or not m.companion_check(http.formvalue("key")) then json({error="Companion access denied"},403);return end
+ local meth=http.getenv("REQUEST_METHOD")
+ if (meth~="GET" and meth~="POST") or (http.getenv("QUERY_STRING") or ""):match("key=") then json({error="Companion access denied"},403);return end
+ local k=api_key()
+ if not k or k=="" then http.header("WWW-Authenticate",'Basic realm="hg633api"');json({error="Companion access denied"},401);return end
+ if not m.companion_check(k) then json({error="Companion access denied"},403);return end
  local ok,r=pcall(fn);json(ok and r or {error=tostring(r)},ok and 200 or 500)
 end
 local function try(fn,...) local ok,r=pcall(fn,...);if ok then return r end end

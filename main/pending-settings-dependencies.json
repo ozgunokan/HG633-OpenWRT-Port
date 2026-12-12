@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/lib/lua/luci/controller/hg633admin.lua": "e394d764644bd8714ee969a72676b7669a083808daf42386f32c90ee944453e9",
+    "usr/lib/lua/luci/controller/hg633admin.lua": "8da0dcca8d7500e2182e54797490e770327c840e6738e540bb75c5e7dcaebde5",
     "usr/lib/lua/luci/controller/hg633changes.lua": "75160156e01fb0eb3d442053a48ea0da44f37d688fe8a73c7fd37743d62f8be8",
     "usr/lib/lua/luci/controller/hg633doh.lua": "405428037e72e9103ffdfaf5470d00e39320a940bfab49185393e7d593217d44",
     "usr/lib/lua/luci/controller/hg633firewall.lua": "7ab38128c48ed2c203167fad09257817d65c16ffafd28ca0e0b96729a571a790",
