@@ -57,7 +57,15 @@ LuCI steps (OpenWrt 21.02 or later):
 4. Firewall Settings tab: zone `wan` (LAN clients reach HG633 through masquerading) or `lan`.
 5. Save & Apply, then check from the router: `ping -c3 -I wan.4000 192.168.50.1`. The web interface is at `http://192.168.50.1/`.
 
-PPPoE keeps running untagged on `wan`; the VLAN device does not change it. Equivalent UCI:
+Older routers with a swconfig switch (Network > Switch page; `wan` is a switch VLAN such as `eth0.2`) also need the VID in the switch table, otherwise the switch drops the tagged frames and the interface shows RX 0:
+
+1. Network > Switch > Add VLAN: VLAN ID `4000`, the CPU port that carries `wan` (for example `CPU (eth0)`) `tagged`, `WAN` `tagged`, all LAN ports `off`. Leave the existing WAN VLAN (for example VLAN 2: CPU tagged, WAN untagged) unchanged, or PPPoE stops. Save & Apply (the link may drop for a few seconds).
+2. Use the switch VLAN device `eth0.4000` (CPU port name plus VID) for the interface instead of `wan.4000`; remove any separately added software VLAN device with the same name.
+3. If the switch rejects VID 4000, tick `Enable 4K VLANs` when offered, or choose a small VID such as `100` on both HG633 and the switch.
+
+UCI equivalent for step 1: `config switch_vlan` with `device 'switch0'`, `vlan '<next index>'`, `vid '4000'`, `ports '<cpu>t <wan>t'` (port numbers from the Switch page).
+
+PPPoE keeps running untagged on `wan`; the VLAN device does not change it. Equivalent UCI (DSA routers):
 
 ```
 uci set network.hg633dev=device
@@ -84,3 +92,5 @@ Teardown deletes the CPU flow rules through `/v/cli/hg633/local_cpu_delete` (`hi
 Hardware check (2026-12-11, test device, LAN1 standing in for the DSL lower device): bridge start/stop with management VLAN 4000, PC tagged VLAN 4000 on LAN4 reached ping/SSH/HTTP at 192.168.50.1, all three bridge ports forwarding, clean teardown.
 
 Real DSL check (2026-12-11, r34 candidate on a VDSL line, downstream OpenWrt): PPPoE on untagged `wan` carried internet while `wan.4000` with 192.168.50.2/24 opened the HG633 login page at 192.168.50.1. The first attempt failed because the static address was on the untagged `wan` device.
+
+Second downstream router (2026-12-12, swconfig switch, `wan` = `eth0.2`): a software VLAN `eth0.4000` alone received nothing (RX 0); adding switch VLAN 4000 with CPU eth0 and WAN tagged made 192.168.50.1 reachable.
