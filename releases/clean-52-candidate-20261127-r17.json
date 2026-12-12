@@ -25,7 +25,7 @@
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
     "tools/publish-clean-r17.py": "ba4bd0c998d74e67be21ac78eb40e6b9cc94b5b84de5c3b37305faf02b1ffe9d",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "18540c36c99d33be790fc6e5fa4d236bcf72714358d42a3519d6b4c769ce945d"
+    "components/ipv6-integration/manifest.json": "50f8dce6872535b2e01d39db7f4b7de910f5db3e60ea2dca633ccaf4bb99177b"
   },
   "documentation_snapshots": {
     "README.md": "2343d83332e3991649935532f5a751548d6d632285adb5a6b6ea5161caebf7f2",

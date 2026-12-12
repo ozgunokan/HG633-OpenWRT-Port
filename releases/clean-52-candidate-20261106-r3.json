@@ -18,7 +18,7 @@
     "main/payload/usr/lib/lua/luci/model/hg633admin.lua": "afa3ab501fb63c46291d411f00c5795b92c8c0279f1151bc4e7dd2146c66fd76",
     "main/payload/usr/lib/lua/luci/controller/hg633.lua": "3e1e73d2e11ae7de255d5cc30dc02d92a3fbe4a77fb73faf5db5541e3af57027",
     "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258",
-    "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "8e0f064619eef8eed828961e03b3707de3555a859198b1f81c9f9f9c8a315234",
+    "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "6741483f820665e4ddce47c31ec82446aa271fa561d12693cac302d89e069a90",
     "main/payload/usr/sbin/hg633-routing-start": "00350cf4c65223da25d75b8206fab54d960e6419fe63248b9999141674ea27de",
     "components/ipv6-integration/runtime.lua": "a02d109a2b9ecc35c4f774b0af5d6a6bec12fa72a7051911780a2ee4ff931d69",
     "tests/root-password-warning.lua": "6d32a7fdacde532969a0464471c51cf131fe2fc8f6a27e524b12cae56cc60481",
