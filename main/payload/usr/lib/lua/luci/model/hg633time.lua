@@ -118,7 +118,7 @@ function event()
   end
  end
 end
-function setepoch(epoch,session)
+function setepoch(epoch,session,source)
  epoch=tonumber(epoch)
  assert(epoch and epoch==math.floor(epoch) and epoch>=1704067200 and epoch<2147483647,"Time must be between 2024 and January 2038")
  if session and session:match("^%x+$") then
@@ -130,11 +130,13 @@ function setepoch(epoch,session)
  local before=os.time()
  assert(sys.call("/bin/busybox date -u -s "..lan.quote(stamp).." >/dev/null")==0,"Could not set system time")
  mkdir(configdir);mkdir(runtime)
- atomic(configdir.."/last-good-epoch",tostring(epoch).."\n")
+ -- Flash write at most every 15 minutes (the companion sets the clock often).
+ local last=tonumber(fs.readfile(configdir.."/last-good-epoch") or "0") or 0
+ if first or math.abs(epoch-last)>900 then atomic(configdir.."/last-good-epoch",tostring(epoch).."\n") end
  atomic(runtime.."/manual-sync",tostring(epoch).."\n")
  if first then
   pcall(fix_events,epoch)
-  pcall(sys.call,"/bin/busybox logger -t hg633-time "..lan.quote(string.format("Clock set from the browser (moved %+d s); earlier lines of this boot use the clock restored at start",epoch-before)))
+  pcall(sys.call,"/bin/busybox logger -t hg633-time "..lan.quote(string.format("Clock set from %s (moved %+d s); earlier lines of this boot use the clock restored at start",source or "the browser",epoch-before)))
  end
 end
 function refresh(force)

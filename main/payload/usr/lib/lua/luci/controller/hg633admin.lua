@@ -8,6 +8,10 @@ function index()
  entry({"admin","hg633_admin_status"},call("status")).leaf=true
  entry({"admin","hg633_admin_apply"},call("apply")).leaf=true
  entry({"admin","hg633_admin_confirm"},call("confirm")).leaf=true
+ -- OpenWrt companion API: no LuCI session; every request carries the key.
+ node("hg633api")
+ entry({"hg633api","status"},call("api_status")).leaf=true
+ entry({"hg633api","time"},call("api_time")).leaf=true
 end
 function page() http.header("Cache-Control","no-store");require("luci.template").render("hg633/admin",{snapshot=(function() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);return s end)()}) end
 function status() local s=m.snapshot();s.settings=require('luci.model.hg633changes').config('admin',s.settings);s.can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession;json(s) end
@@ -24,6 +28,7 @@ function apply()
   local action=http.formvalue("action")
   if action=="password" then m.password(http.formvalue("password"),http.formvalue("confirmation"));return {accepted=true}
   elseif action=="keys" then m.savekeys(http.formvalue("keys"));return {accepted=true}
+  elseif action=="companion" then return m.companion_set(http.formvalue("op"))
   elseif action~="ssh" then error("Invalid administration action") end
   local c={};for _,k in ipairs(m.fields) do c[k]=http.formvalue(k) or "" end
   local valid,why=m.validate(c);assert(valid,why)
@@ -45,3 +50,28 @@ function confirm()
  if http.formvalue("id")~=fs.readfile(m.workdir.."/id") or fs.readfile(m.workdir.."/owner")~=ctx().authsession or m.state()~="AWAITING_CONFIRMATION" then json({error="No owned SSH change is awaiting confirmation"},409);return end
  require("luci.model.hg633lan").atomic(m.workdir..(http.formvalue("revert")=="1" and "/revert" or "/confirm"),http.formvalue("id"));json({accepted=true})
 end
+local function api(fn)
+ if http.getenv("REQUEST_METHOD")~="POST" or not m.companion_check(http.formvalue("key")) then json({error="Companion access denied"},403);return end
+ local ok,r=pcall(fn);json(ok and r or {error=tostring(r)},ok and 200 or 500)
+end
+local function try(fn,...) local ok,r=pcall(fn,...);if ok then return r end end
+function api_status() api(function()
+ local w=try(function() return require("luci.model.hg633wan").read() end) or {}
+ local tm="/tmp/hg633-time"
+ local d=try(function() return require("luci.model.hg633dsl").snapshot() end)
+ return {api=1,
+  release=((fs.readfile("/etc/hg633/firmware-update/installed-release") or ""):gsub("%s+$","")),
+  hostname=require("luci.sys").hostname(),uptime=math.floor(m.uptime()),epoch=os.time(),
+  clock={ntp=fs.access(tm.."/last-sync") and true or false,set=fs.access(tm.."/manual-sync") and true or false},
+  wan={state=((fs.readfile("/tmp/hg633-routing/wan.state") or "UNKNOWN"):gsub("%s+$","")),uplink=w.uplink,dsl_mode=w.dsl_mode,protocol=w.protocol,vlan=w.vlan,bridge_port=w.bridge_port,bridge_mgmt=w.bridge_mgmt,bridge_mgmt_vid=w.bridge_mgmt_vid},
+  snr_target=try(function() return require("luci.model.hg633snr").saved() end),
+  dsl=try(function() return require("luci.model.hg633dsl").overview() end),
+  dsl_groups=d and d.groups or nil,dsl_state=d and d.line_state or nil}
+end) end
+function api_time() api(function()
+ local e=tonumber(http.formvalue("epoch"));assert(e and e==math.floor(e),"Invalid epoch")
+ local tm=require "luci.model.hg633time"
+ if fs.access(tm.runtime.."/last-sync") then return {set=false,reason="ntp"} end
+ if fs.access(tm.runtime.."/manual-sync") and math.abs(e-os.time())<=2 then return {set=false,reason="in-sync"} end
+ tm.setepoch(e,nil,"the OpenWrt companion");return {set=true}
+end) end

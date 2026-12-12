@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/lib/lua/luci/controller/hg633admin.lua": "12881df0e946f601e034af41a63e2c741ab14203522f4d72735f852f7437df20",
+    "usr/lib/lua/luci/controller/hg633admin.lua": "e394d764644bd8714ee969a72676b7669a083808daf42386f32c90ee944453e9",
     "usr/lib/lua/luci/controller/hg633changes.lua": "75160156e01fb0eb3d442053a48ea0da44f37d688fe8a73c7fd37743d62f8be8",
     "usr/lib/lua/luci/controller/hg633doh.lua": "405428037e72e9103ffdfaf5470d00e39320a940bfab49185393e7d593217d44",
     "usr/lib/lua/luci/controller/hg633firewall.lua": "7ab38128c48ed2c203167fad09257817d65c16ffafd28ca0e0b96729a571a790",
@@ -12,8 +12,8 @@
     "usr/lib/lua/luci/controller/hg633wifi.lua": "c4c9b4c3e143b76b1d5e670fd6d8725f4e33f3964b193b8ad7af97dcc8591c18",
     "usr/lib/lua/luci/controller/hg633zapret.lua": "8b6f69e6f32269eed83d081dd59a8f58e7fcfbd0d91c1c4af63710848388fbbd",
     "usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
-    "usr/lib/lua/luci/model/hg633time.lua": "588b8ae12cdbc87e6e3c594c676096c3e3394bc8f765b7e03348279a29c8731e",
-    "usr/lib/lua/luci/view/hg633/admin.htm": "6c6a4c72af34d0da62fabdfd7da220269a3f453eb6e0d56f0b68e0490fbcddfb",
+    "usr/lib/lua/luci/model/hg633time.lua": "0215b1fe5f7eeb3a20e8b983ad75651b810a4be520a151849b26c083ad5ed41b",
+    "usr/lib/lua/luci/view/hg633/admin.htm": "4852a3b13ba7b273a741a776800a20f4fdfa213ca08417a01826bba6390b2fa7",
     "usr/lib/lua/luci/view/hg633/changes.htm": "1fd47152ddf1d4b1024344ff8ab99a113722c367e7a943ba7339c8cb387c8b26",
     "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
     "usr/lib/lua/luci/view/hg633/firewall-settings.htm": "c6f46f25270275b85386618e344ca6245c3f48fd8d9d034592934db285c78d74",
@@ -24,7 +24,7 @@
     "usr/lib/lua/luci/view/hg633/wan-settings.htm": "31d9702f41aa7b717ff482fac2100771643643761360e29ea0e932911627d42a",
     "usr/lib/lua/luci/view/hg633/wifi-settings.htm": "fdf7b7e048a343c87bb85b770ada3b79a2a1bf2e1718888285e163039d251644",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "925ddaf58e450220e36e1e375e8d7b8c7173e9d13f5abd7bb13b68400e117c80",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "8814ffed787995faeacee074ae51bdf4763aeb61e2c71981d6404692a72e64ca",
     "www/luci-static/hg633-modern/changes.css": "854d4dcf60e9ed5435788016d217f55b28ef31dbbd1b55bb8f1310b453cbc382",
     "www/luci-static/hg633-modern/changes.js": "27c92a23fc7bcf9da85612c4da5ec038a3ab6d41e6d384c7f7ccd2b91b2d657c"
   },

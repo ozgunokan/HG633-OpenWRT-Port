@@ -113,7 +113,7 @@ function state(s) if s then mkdir(workdir);lan.atomic(workdir.."/state",s) end;r
 function uptime() return tonumber((fs.readfile("/proc/uptime") or "0"):match("^[%d%.]+")) or 0 end
 function snapshot()
  local c=read();local s=state()
- return {settings=c,running=pid()~=nil,addresses=addresses(c),state=s,id=fs.readfile(workdir.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(workdir.."/deadline") or "0")) or 0)-uptime())),keys=keytext(),log=(fs.readfile("/tmp/hg633-ssh/server.log") or ""):sub(-4096)}
+ return {settings=c,running=pid()~=nil,addresses=addresses(c),state=s,id=fs.readfile(workdir.."/id"),remaining=math.max(0,math.ceil((tonumber((fs.readfile(workdir.."/deadline") or "0")) or 0)-uptime())),keys=keytext(),companion=companion(),log=(fs.readfile("/tmp/hg633-ssh/server.log") or ""):sub(-4096)}
 end
 function savekeys(text)
  assert(not fs.access(workdir.."/lock"),"Finish the pending SSH change first")
@@ -135,4 +135,24 @@ function password(p1,p2)
  rd:close();assert(wr:writeall(p1.."\n"));nx.nanosleep(1,0);wr:writeall(p2.."\n");wr:close()
  local _,kind,code=nx.waitpid(child);assert(kind=="exited" and code==0,"Password was not changed")
  sys.call("sync")
+end
+-- OpenWrt companion (luci-app-hg633): a router behind this modem reads the
+-- status and sets the clock with an access key. No key, no access.
+companiondir="/etc/hg633/companion"
+function companion()
+ local t=(fs.readfile(companiondir.."/key") or ""):match("^(%x+)\n?$")
+ return t and #t==32 and t or nil
+end
+function companion_set(op)
+ if op=="disable" then fs.unlink(companiondir.."/key");return {enabled=false} end
+ assert(op=="enable" or op=="rotate","Invalid companion action")
+ if op=="enable" and companion() then return {enabled=true,key=companion()} end
+ mkdir(companiondir)
+ local t=sys.uniqueid(16);assert(t:match("^%x+$") and #t==32,"Cannot create an access key")
+ lan.atomic(companiondir.."/key",t.."\n");return {enabled=true,key=t}
+end
+function companion_check(t)
+ local k=companion();if not k or type(t)~="string" or #t~=#k then return false end
+ local d=0;for i=1,#k do if k:byte(i)~=t:byte(i) then d=d+1 end end
+ return d==0
 end
