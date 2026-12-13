@@ -6,7 +6,7 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "3eec11e3fa849650db36b19ef309e3052bbbc0803b3920dfad8198c3043804ef",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "cb9fb4f1f3e5f3ab2c4c56c10e5e03f8437996ba848c2f1cd0479a9cde587fae",
     "main/payload/usr/lib/lua/luci/controller/hg633settings.lua": "dc025b89ecdd88250dfe5ba9f784a05c5f69a3da926d8ff8704e73de88ffc957",
     "main/payload/usr/lib/lua/luci/model/hg633changes.lua": "e3ef5ea67c482acae9aedd60ae65dd4687f23694a26e0862a3a3573cf45c23c8",
     "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "8181b979359c1b1c8045e9e0d5e517b761f77e37720440b19aedc84c2fce6ec8",
@@ -28,7 +28,7 @@
     "main/dsl-bridge-dependencies.json": "2520649474c0a1300b35b91bed343ab53c0f1a31eae190955e68d53d8f84019e",
     "main/dsl-dependencies.json": "7c5f26dac98b7142f48cc8b836e42c5fcd2cbdc63b71abd0f606dbf0af6b0e35",
     "main/dsl-wan-dependencies.json": "eb2ef31962e4186393843d1c295ff1d9ab08b7c4ea9eea7d3f863eb5d0aeb813",
-    "main/pending-settings-dependencies.json": "79302b3ce2f4b7e57f1da2de8bcf0b661118d3cc43077becd43d51161771d6e1",
+    "main/pending-settings-dependencies.json": "d28bbad08cc0dc0917b8f3f86142015d4d099d996381623f1d8d12e5e9974998",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "main/themes-dependencies.json": "da4582b94c212a9070c7ba993cd4f1ace8ec47e04e57f220cfb428b8a6c3e915",
@@ -47,7 +47,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "f1a524323433a7eed9ea8eb26294a5f0e7f35456a3f6e667031eef2ef7af5c07"
+    "components/ipv6-integration/manifest.json": "8eb8f4a6c1d100ef37b3b1b8e52bfe89383bf3f06ff4949e0bf1a92604cda20a"
   },
   "documentation_snapshots": {
     "README.md": "cb9e0a23d60eb538b15fe402fb2402dc30432c252996699fd48a22e7ab2e6d8f",

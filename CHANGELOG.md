@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r36 (geliştiriliyor, yayınlanmadı)
+## r36 — clean-52-candidate-20261213-r36
 
 - **OpenWrt yardımcısı API'si 2 (luci-app-hg633 1.1.0 için):** `status` artık `api: 2`, `features` ve `kernel` döndürür. Yeni uçlar: `snr` (SNR eğitim hedefinin durumu; `?target=N` ile hemen uygular), `events` (WAN/DSL olay kaydının son 200 satırı), `reboot`, `dslreset` (DSL hattını yeniden senkronlar) ve `update`. `update?action=install&port=N` ile modem, isteği yapan router'dan `channel.json`, `channel.sig` ve paketi indirir; kanal imzasını, daha yeni sürümü, çekirdeği, boyutu ve SHA256'yı kendisi doğrular, sonra firmware sayfasındaki **Install update** gibi kurar. Köprü modunda modemin interneti olmadığından güncellemeyi router getirir; modem router'dan gelen hiçbir hash'e güvenmez. Uç içindeki hatalar artık HTTP 200 + `{"error":...}` ile döner (uclient-fetch hata durumunda gövdeyi atıyordu). Ayrıntı: `docs/COMPANION-API.md`.
 

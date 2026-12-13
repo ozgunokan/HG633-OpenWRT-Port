@@ -21,12 +21,12 @@
     "main/action-layout-dependencies.json": "f3e532d33df275db32be67088ab18c4abe18725c7dc39e99669f4b1fa8d721b5",
     "main/dsl-bridge-dependencies.json": "2520649474c0a1300b35b91bed343ab53c0f1a31eae190955e68d53d8f84019e",
     "main/dsl-wan-dependencies.json": "eb2ef31962e4186393843d1c295ff1d9ab08b7c4ea9eea7d3f863eb5d0aeb813",
-    "main/pending-settings-dependencies.json": "79302b3ce2f4b7e57f1da2de8bcf0b661118d3cc43077becd43d51161771d6e1",
+    "main/pending-settings-dependencies.json": "d28bbad08cc0dc0917b8f3f86142015d4d099d996381623f1d8d12e5e9974998",
     "main/wan6-dependencies.json": "a16b9ae07127f3a9ea826307034fe93c50c8be0e75fff68b1d799f50ba6c9fee",
     "main/wifi-dfs-diagnostics-dependencies.json": "4037dc55136f1c1a34795e4077fbcbd904a0377afcf32e3898d653fa96c63813",
     "tools/build-clean-fixes-release.py": "49126be7193f6392bed994daf8fb7d88f74c9edd2d80c927bdb9dc0f929d7411",
     "tools/publish-clean-fixes.py": "46d58c05b7d44184b39b09e8d1d5024777b69dea285534f121938d38f80578c6",
-    "components/ipv6-integration/manifest.json": "f1a524323433a7eed9ea8eb26294a5f0e7f35456a3f6e667031eef2ef7af5c07",
+    "components/ipv6-integration/manifest.json": "8eb8f4a6c1d100ef37b3b1b8e52bfe89383bf3f06ff4949e0bf1a92604cda20a",
     "tools/publish-fixes-feed.py": "98b4a25ff2a4899de1b932c0511f21b9ea9bbf82d0e1d48ab8d4f212fcf67305"
   },
   "documentation_snapshots": {

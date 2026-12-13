@@ -15,7 +15,7 @@
     "main/dsl-wan-dependencies.json": "eb2ef31962e4186393843d1c295ff1d9ab08b7c4ea9eea7d3f863eb5d0aeb813",
     "main/led-state-dependencies.json": "54ec3b8cebd0673cd3f850d8fb38b41fd8dfac580ef9b1a9677f0f1a25c4bb52",
     "main/logging-dependencies.json": "b754a07ef6846c39cb36fe8beceea95aa5692d999c2e581da5c71d7c91aefbcd",
-    "main/pending-settings-dependencies.json": "79302b3ce2f4b7e57f1da2de8bcf0b661118d3cc43077becd43d51161771d6e1",
+    "main/pending-settings-dependencies.json": "d28bbad08cc0dc0917b8f3f86142015d4d099d996381623f1d8d12e5e9974998",
     "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
@@ -37,7 +37,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "f1a524323433a7eed9ea8eb26294a5f0e7f35456a3f6e667031eef2ef7af5c07"
+    "components/ipv6-integration/manifest.json": "8eb8f4a6c1d100ef37b3b1b8e52bfe89383bf3f06ff4949e0bf1a92604cda20a"
   },
   "documentation_snapshots": {
     "README.md": "23ea689e0a7458a7c9f82e7e975e4009cb7e81bb5743b968fceafd0d2312909b",
