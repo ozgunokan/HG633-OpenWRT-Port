@@ -139,8 +139,19 @@ function setepoch(epoch,session,source)
   pcall(sys.call,"/bin/busybox logger -t hg633-time "..lan.quote(string.format("Clock set from %s (moved %+d s); earlier lines of this boot use the clock restored at start",source or "the browser",epoch-before)))
  end
 end
+-- ntpd logs every failed send (once a second without internet, as in DSL
+-- bridge mode): keep its RAM log small. Only an ntpd started in append mode
+-- (marker) is trimmed; an older one would leave a sparse file behind.
+local function caplog()
+ local p=runtime.."/ntp.log";local st=fs.stat(p)
+ if not st or st.size<=65536 or not fs.access(runtime.."/ntp.append") then return end
+ local f=io.open(p,"r");if not f then return end
+ f:seek("set",st.size-16384);local tail=(f:read("*a") or ""):gsub("^[^\n]*\n","");f:close()
+ f=io.open(p,"w");if f then f:write(tail);f:close() end
+end
 function refresh(force)
  mkdir(runtime)
+ pcall(caplog)
  local c=read();assert(validate(c));local sig=c.enabled.."\n"..c.servers
  local host=systemread().hostname
  if host and host~="" and sys.hostname()~=host then sys.hostname(host) end
@@ -159,7 +170,8 @@ function refresh(force)
  if not pid then
   local args={"/usr/sbin/ntpd -n -S /usr/sbin/hg633-ntp-event"}
   for server in c.servers:gmatch("%S+") do args[#args+1]="-p "..lan.quote(server) end
-  local cmd=table.concat(args," ").." >"..runtime.."/ntp.log 2>&1 </dev/null & echo $! >"..runtime.."/ntp.pid"
+  fs.writefile(runtime.."/ntp.log","");fs.writefile(runtime.."/ntp.append","1\n")
+  local cmd=table.concat(args," ").." >>"..runtime.."/ntp.log 2>&1 </dev/null & echo $! >"..runtime.."/ntp.pid"
   assert(sys.call(cmd)==0,"Could not start NTP client")
   atomic(runtime.."/signature",sig)
  end
