@@ -71,6 +71,9 @@ run_once() {
   # Keep the log small (RAM disk); tailscaled appends, so truncation is safe.
   s=$(wc -c < "$LOG" 2>/dev/null); [ "${s:-0}" -gt 131072 ] && tail -c 32768 "$LOG" > "$LOG.tmp" && cat "$LOG.tmp" > "$LOG" && rm -f "$LOG.tmp"
  done
+ wait "$TPID"; rc=$?
+ # 137 = SIGKILL: on this 100 MB modem that is the kernel freeing memory.
+ [ "$rc" = 137 ] && note "tailscaled was killed by the system (not enough free memory). Turn off other add-ons and try again."
  rm -f "$RUN/tailscaled.pid" "$SOCK"
 }
 

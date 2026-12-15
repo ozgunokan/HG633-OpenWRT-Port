@@ -36,7 +36,11 @@ T={
 "Tailscale is not running. Enable it and save first.":"Tailscale çalışmıyor. Önce etkinleştirip kaydedin.",
 "Invalid auth key (tskey-...).":"Geçersiz yetki anahtarı (tskey-...).",
 "Could not write the settings.":"Ayarlar yazılamadı.","Unknown action.":"Bilinmeyen işlem.",
+"The tailscaled program is missing or not executable. Reinstall the add-on.":"tailscaled programı eksik ya da çalıştırılamıyor. Eklentiyi yeniden kurun.",
+"tailscaled has not written any output yet.":"tailscaled henüz hiçbir çıktı yazmadı.",
 }
 P=[
 (r"(\d+) online","$1 çevrimiçi"),
+(r"(.*)hg633-tailscale: tailscaled was killed by the system \(not enough free memory\)\. Turn off other add-ons and try again\.","$1hg633-tailscale: tailscaled sistem tarafından durduruldu (yeterli boş bellek yok). Diğer eklentileri kapatıp yeniden deneyin."),
+(r"The RAM disk /tmp is almost full \((\d+) KB free\)\. Tailscale cannot start\.","RAM diski /tmp neredeyse dolu ($1 KB boş). Tailscale başlayamıyor."),
 ]
