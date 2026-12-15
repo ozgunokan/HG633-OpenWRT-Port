@@ -1,0 +1,111 @@
+#!/bin/sh
+# HG633 add-on hg633-tailscale: supervisor and helper for tailscaled.
+# Settings: /etc/config/hg633-tailscale (written by LuCI). The kernel has no
+# TUN driver, so tailscaled runs with userspace networking (gVisor netstack):
+# the router itself, the advertised LAN route and the exit node are served
+# through netstack; nothing changes in the kernel routing table or iptables.
+# Only the node state (keys) is kept on flash, in /etc/hg633-tailscale.
+#   --supervise        run and restart tailscaled while enabled
+#   apply              push hostname/route/exit-node settings to tailscaled
+#   login [keyfile]    start a login (URL in "status"), or use an auth key file
+#   logout             log this router out of the tailnet
+#   status             tailscale status --json
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+BIN=/usr/libexec/hg633-tailscale/tailscaled
+RUN=/tmp/hg633-tailscale
+STATE=/etc/hg633-tailscale
+SOCK=$RUN/tailscaled.sock
+LOG=$RUN/log
+CA=/usr/share/hg633-doh/ca-certificates.crt
+
+get() { uci -q get "hg633-tailscale.main.$1" 2>/dev/null; }
+note() { echo "$(date '+%Y-%m-%d %H:%M:%S') hg633-tailscale: $*" >> "$LOG"; }
+cli() { TS_BE_CLI=1 "$BIN" --socket="$SOCK" "$@"; }
+
+# LAN network of br-lan as a.b.c.d/n (address AND mask).
+lan_cidr() {
+ ifconfig br-lan 2>/dev/null | awk '/inet addr:/{
+  split($2,a,":"); split($4,m,":"); split(a[2],ip,"."); split(m[2],mk,"."); bits=0; net=""
+  for(n=1;n<=4;n++){ x=mk[n]+0; o=ip[n]+0; r=0; b=128
+   while(b>=1){ if(x>=b){ x-=b; if(int(o/b)%2==1) r+=b; bits++ } b=b/2 }
+   net=net (n>1?".":"") r }
+  print net "/" bits; exit }'
+}
+
+prefs() {
+ H=$(get hostname); case "$H" in ''|*[!a-z0-9-]*) H=hg633 ;; esac
+ R=""; [ "$(get advertise_lan)" = "1" ] && R=$(lan_cidr)
+ E=false; [ "$(get exit_node)" = "1" ] && E=true
+ echo "--hostname=$H --advertise-routes=$R --advertise-exit-node=$E --accept-dns=false --accept-routes=false"
+}
+
+wait_socket() {
+ i=0; while [ $i -lt 30 ]; do [ -S "$SOCK" ] && return 0; sleep 1; i=$((i+1)); done; return 1
+}
+
+run_once() {
+ mkdir -p "$STATE" "$RUN/state"; chmod 700 "$STATE" "$RUN/state"
+ P=$(get port); case "$P" in ''|*[!0-9]*) P=41641 ;; esac
+ [ -r "$CA" ] && export SSL_CERT_FILE=$CA
+ TS_NO_LOGS_NO_SUPPORT=true GOMEMLIMIT=32MiB GOGC=50 \
+  "$BIN" --tun=userspace-networking --state="$STATE/tailscaled.state" --statedir="$RUN/state" \
+  --socket="$SOCK" --port="$P" >> "$LOG" 2>&1 </dev/null &
+ TPID=$!
+ echo "$TPID" > "$RUN/tailscaled.pid"
+ if wait_socket; then
+  # shellcheck disable=SC2046
+  cli set $(prefs) >> "$LOG" 2>&1 || note "could not apply settings"
+ else
+  note "tailscaled did not open its socket"
+ fi
+ while kill -0 "$TPID" 2>/dev/null; do
+  sleep 10
+  # Keep the log small (RAM disk); tailscaled appends, so truncation is safe.
+  s=$(wc -c < "$LOG" 2>/dev/null); [ "${s:-0}" -gt 131072 ] && tail -c 32768 "$LOG" > "$LOG.tmp" && cat "$LOG.tmp" > "$LOG" && rm -f "$LOG.tmp"
+ done
+ rm -f "$RUN/tailscaled.pid" "$SOCK"
+}
+
+case "$1" in
+ --supervise)
+  mkdir -p "$RUN"; chmod 700 "$RUN"
+  echo $$ > "$RUN/supervisor.pid"
+  : > "$LOG"; chmod 600 "$LOG"
+  delay=10
+  while [ "$(get enabled)" = "1" ]; do
+   started=$(date +%s)
+   run_once
+   [ $(( $(date +%s) - started )) -gt 300 ] && delay=10
+   [ "$(get enabled)" = "1" ] || break
+   note "tailscaled exited; restarting in ${delay}s"
+   sleep "$delay"; [ "$delay" -lt 120 ] && delay=$((delay*2))
+  done
+  rm -f "$RUN/supervisor.pid"
+  ;;
+ apply)
+  [ -S "$SOCK" ] || exit 1
+  # shellcheck disable=SC2046
+  cli set $(prefs)
+  ;;
+ login)
+  [ -S "$SOCK" ] || { echo "tailscaled is not running"; exit 1; }
+  K=""
+  if [ -n "$2" ]; then [ -r "$2" ] || exit 1; K="--auth-key=file:$2"; fi
+  # "up" must repeat every non-default setting; prefs() gives all of them.
+  # shellcheck disable=SC2046
+  ( cli up $(prefs) $K --timeout=600s > "$RUN/login.log" 2>&1 </dev/null; [ -n "$2" ] && rm -f "$2" ) &
+  # The key file is read at once; remove it as soon as tailscale has it.
+  [ -n "$2" ] && { sleep 3; rm -f "$2"; }
+  exit 0
+  ;;
+ logout)
+  [ -S "$SOCK" ] || exit 1
+  cli logout
+  ;;
+ status)
+  [ -S "$SOCK" ] || exit 1
+  cli status --json
+  ;;
+ *) echo "usage: $0 --supervise|apply|login [keyfile]|logout|status"; exit 1 ;;
+esac

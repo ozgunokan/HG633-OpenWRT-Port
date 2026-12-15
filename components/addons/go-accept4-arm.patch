@@ -1,0 +1,24 @@
+--- a/src/syscall/zsyscall_linux_arm.go	2026-12-15 16:25:42.085817963 +0300
++++ b/src/syscall/zsyscall_linux_arm.go	2026-12-15 16:25:42.086817940 +0300
+@@ -1088,6 +1088,21 @@
+ 
+ func accept4(s int, rsa *RawSockaddrAny, addrlen *_Socklen, flags int) (fd int, err error) {
+ 	r0, _, e1 := Syscall6(SYS_ACCEPT4, uintptr(s), uintptr(unsafe.Pointer(rsa)), uintptr(unsafe.Pointer(addrlen)), uintptr(flags), 0, 0)
++	if e1 == ENOSYS {
++		// HG633: the 2.6.30 ARM kernel has no accept4 (added in 2.6.36).
++		ForkLock.RLock()
++		r0, _, e1 = Syscall(SYS_ACCEPT, uintptr(s), uintptr(unsafe.Pointer(rsa)), uintptr(unsafe.Pointer(addrlen)))
++		if e1 == 0 && flags&SOCK_CLOEXEC != 0 {
++			CloseOnExec(int(r0))
++		}
++		ForkLock.RUnlock()
++		if e1 == 0 && flags&SOCK_NONBLOCK != 0 {
++			if err = SetNonblock(int(r0), true); err != nil {
++				Close(int(r0))
++				return -1, err
++			}
++		}
++	}
+ 	fd = int(r0)
+ 	if e1 != 0 {
+ 		err = errnoErr(e1)

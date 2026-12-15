@@ -18,6 +18,9 @@ local defs={
  -- cloudflared is one static Go binary (about 25 MB, 11 MB packed).
  ['hg633-cloudflared']={name='Cloudflare Tunnel',requires={'hg633-core','hg633-network','hg633-doh'},max_bytes=16777216,max_file=33554432,
   prefixes={'usr/sbin/hg633-cloudflared','usr/libexec/hg633-cloudflared/','usr/lib/lua/luci/controller/hg633cloudflared.lua','usr/lib/lua/luci/view/hg633cloudflared/','usr/share/hg633-addons/hg633-cloudflared/'}},
+ -- tailscaled with the CLI linked in: one static Go binary (about 17 MB, 7 MB packed).
+ ['hg633-tailscale']={name='Tailscale',requires={'hg633-core','hg633-network'},max_bytes=16777216,max_file=33554432,
+  prefixes={'usr/sbin/hg633-tailscale','usr/libexec/hg633-tailscale/','usr/lib/lua/luci/controller/hg633tailscale.lua','usr/lib/lua/luci/view/hg633tailscale/','usr/share/hg633-addons/hg633-tailscale/'}},
  -- File manager, safe removal and LAN share for USB disks mounted by /usr/sbin/hg633-usb.
  ['hg633-usb-storage']={name='USB storage',requires={'hg633-core','hg633-network'},
   prefixes={'usr/lib/lua/luci/controller/hg633usbstorage.lua','usr/lib/lua/luci/model/hg633usbstorage.lua','usr/lib/lua/luci/view/hg633usbstorage/','usr/libexec/hg633-usb-storage/','usr/share/hg633-addons/hg633-usb-storage/'}},
@@ -106,6 +109,7 @@ local settings={
  ['hg633-nextdns']={files={'etc/config/nextdns-hg633'}},
  ['hg633-cloudflared']={files={'etc/config/hg633-cloudflared'}},
  ['hg633-usb-storage']={files={'etc/config/hg633-usb-storage'}},
+ ['hg633-tailscale']={files={'etc/config/hg633-tailscale'}},
  ['hg633-gecikme-haritasi']={prefix='etc/config/gecikme_haritasi',cron='^0 %d%d? %*/%d%d? %* %* /usr/bin/gecikme_haritasi%.sh >/dev/null 2>&1$'},
 }
 -- hg633-addon-* keep their settings in /etc/config/<id>.

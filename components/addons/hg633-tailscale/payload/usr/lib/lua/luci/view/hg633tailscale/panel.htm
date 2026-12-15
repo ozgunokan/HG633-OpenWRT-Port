@@ -1,0 +1,149 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"(none)":"(yok)","Account":"Hesap","Address":"Adres","Advertises the LAN as a subnet route, so tailnet devices can reach home devices by their LAN address. Approve the route in the Tailscale admin console.":"LAN'ı alt ağ yolu olarak duyurur; tailnet'teki cihazlar evdeki cihazlara LAN adresleriyle ulaşır. Yolu Tailscale yönetim konsolunda onaylayın.","Already signed in.":"Zaten giriş yapılmış.","Applying...":"Uygulanıyor...","Approved":"Onaylandı","Auth key":"Yetki anahtarı","Awaiting approval":"Onay bekliyor","Connected":"Bağlı","Connection":"Bağlantı","Could not write the settings.":"Ayarlar yazılamadı.","Device name":"Cihaz adı","Devices":"Cihazlar","Devices in the tailnet":"Tailnet'teki cihazlar","Direct":"Doğrudan","Enable":"Etkinleştir","Enter an auth key.":"Bir yetki anahtarı girin.","Exit node":"Çıkış düğümü","Get sign-in link":"Giriş bağlantısı al","Invalid auth key (tskey-...).":"Geçersiz yetki anahtarı (tskey-...).","Invalid device name: use letters, digits and '-'.":"Geçersiz cihaz adı: harf, rakam ve '-' kullanın.","Invalid port (1024-65535).":"Geçersiz port (1024-65535).","Joins this router to your Tailscale network (tailnet): reach the router and, if you allow it, your home network from anywhere, or use the home connection as an exit node. No ports need to be opened.":"Bu yönlendiriciyi Tailscale ağınıza (tailnet) katar: yönlendiriciye ve izin verirseniz ev ağınıza her yerden ulaşın ya da ev bağlantısını çıkış düğümü olarak kullanın. Port açmak gerekmez.","Key sent; the status updates in a few seconds.":"Anahtar gönderildi; durum birkaç saniye içinde güncellenir.","Lets tailnet devices send their Internet traffic through this connection. Approve it in the Tailscale admin console.":"Tailnet'teki cihazların İnternet trafiğini bu bağlantı üzerinden göndermesini sağlar. Tailscale yönetim konsolunda onaylayın.","Log out":"Çıkış yap","Log this router out of the tailnet?":"Bu yönlendirici tailnet'ten çıkarılsın mı?","Logged out.":"Çıkış yapıldı.","Logging out...":"Çıkış yapılıyor...","Memory":"Bellek","Name":"Ad","Name of this router in the tailnet (letters, digits and '-').":"Bu yönlendiricinin tailnet'teki adı (harf, rakam ve '-').","No other devices":"Başka cihaz yok","Not connected":"Bağlı değil","Not signed in":"Giriş yapılmadı","Off":"Kapalı","Offline":"Çevrimdışı","Online":"Çevrimiçi","Open the link above to sign in.":"Giriş için yukarıdaki bağlantıyı açın.","Optional, instead of the link. The key is passed to Tailscale once and is not saved.":"İsteğe bağlı, bağlantı yerine. Anahtar Tailscale'e bir kez verilir ve kaydedilmez.","Paused":"Duraklatıldı","Recent warnings and errors":"Son uyarılar ve hatalar","Relay":"Aktarma","Removes this router from the tailnet on this device. Delete it in the admin console as well if you do not need it any more.":"Bu yönlendiriciyi bu cihazda tailnet'ten çıkarır. Artık gerekmiyorsa yönetim konsolundan da silin.","Request failed.":"İstek başarısız.","Request refused (session expired?).":"İstek reddedildi (oturum süresi dolmuş olabilir).","Requesting a sign-in link...":"Giriş bağlantısı isteniyor...","Restart":"Yeniden başlat","Restarted.":"Yeniden başlatıldı.","Restarting...":"Yeniden başlatılıyor...","Save & Apply":"Kaydet ve uygula","Saved.":"Kaydedildi.","Settings":"Ayarlar","Share home network":"Ev ağını paylaş","Shows a link to sign in with your Tailscale account and approve this router.":"Tailscale hesabınızla giriş yapıp bu yönlendiriciyi onaylamanız için bir bağlantı gösterir.","Sign in":"Giriş","Sign in with key":"Anahtarla giriş","Signing in...":"Giriş yapılıyor...","Starting":"Başlatılıyor","Status":"Durum","Stopped":"Durdu","System":"Sistem","Tailscale address":"Tailscale adresi","Tailscale is not running. Enable it and save first.":"Tailscale çalışmıyor. Önce etkinleştirip kaydedin.","The link appears in a few seconds.":"Bağlantı birkaç saniye içinde görünür.","The modem has no Internet route (for example in DSL bridge mode, where the router behind the modem has the Internet connection). Tailscale cannot connect from here.":"Modemin İnternet yolu yok (örneğin DSL köprü modunda İnternet bağlantısı modemin arkasındaki yönlendiricidedir). Tailscale buradan bağlanamaz.","To add this router to your tailnet, open this link and sign in:":"Bu yönlendiriciyi tailnet'inize eklemek için bu bağlantıyı açıp giriş yapın:","UDP port":"UDP portu","Unknown action.":"Bilinmeyen işlem.","Userspace networking: the HG633 kernel has no TUN driver, so the router itself cannot open connections to tailnet addresses; other devices reach the router, the shared home network and the exit node normally. In the tailnet, the router answers at its Tailscale address on the same services as on the LAN (for example this page on port 80).":"Kullanıcı alanı ağı: HG633 çekirdeğinde TUN sürücüsü yok, bu yüzden yönlendiricinin kendisi tailnet adreslerine bağlantı açamaz; diğer cihazlar yönlendiriciye, paylaşılan ev ağına ve çıkış düğümüne normal şekilde ulaşır. Tailnet'te yönlendirici, Tailscale adresinde LAN'dakiyle aynı servislerle yanıt verir (örneğin bu sayfa 80 portunda).","Waiting for approval":"Onay bekleniyor"},patterns:[["(\\d+) online","$1 çevrimiçi"]]}});</script>
+<%
+local ctl = require("luci.controller.hg633tailscale")
+local st = ctl.status()
+local s = st.settings
+-%>
+<style>
+.ts{--ts-a:#008c87;--ts-line:#cdd7e0;--ts-mute:#64748b}
+.ts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 16px}
+.ts-card,.ts-sec{background:#fff;border:1px solid var(--ts-line);border-radius:4px;padding:16px;margin:0 0 16px}
+.ts-card .k{font-size:12px;color:var(--ts-mute);text-transform:uppercase;letter-spacing:.04em}
+.ts-card .v{font-size:22px;font-weight:700;margin:8px 0 4px;word-break:break-word}
+.ts-card .s{font-size:13px;color:var(--ts-mute);word-break:break-word}
+.ts-sec h3{margin:0 0 12px;font-size:16px}
+.ts-note{font-size:12px;color:var(--ts-mute);margin:8px 0 0;line-height:1.5}
+.ts-warn{border:1px solid #d97706;background:rgba(217,119,6,.08);border-radius:4px;padding:10px 14px;font-size:13px;margin:0 0 16px}
+.ts-login{border:1px solid var(--ts-a);background:rgba(0,140,135,.07);border-radius:4px;padding:12px 14px;margin:0 0 16px;font-size:13px}
+.ts-login a{font-weight:700;word-break:break-all}
+.ts-pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;background:#e6edf2;color:#475569}
+.ts-pill.ok{background:rgba(0,140,135,.12);color:#00706c}.ts-pill.bad{background:#fdecec;color:#b91c1c}.ts-pill.wait{background:rgba(217,119,6,.12);color:#b45309}
+.ts-table{width:100%;border-collapse:collapse;font-size:13px}.ts-table th,.ts-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18)}
+.ts-log{font-family:monospace;font-size:12px;white-space:pre-wrap;margin:0;max-height:180px;overflow:auto}
+.ts [hidden]{display:none!important}
+</style>
+<div class="ts">
+<h2 name="content">Tailscale</h2>
+<div class="cbi-map-descr">Joins this router to your Tailscale network (tailnet): reach the router and, if you allow it, your home network from anywhere, or use the home connection as an exit node. No ports need to be opened.</div>
+
+<div class="ts-warn" id="ts-noinet" hidden>The modem has no Internet route (for example in DSL bridge mode, where the router behind the modem has the Internet connection). Tailscale cannot connect from here.</div>
+<div class="ts-login" id="ts-login" hidden><span>To add this router to your tailnet, open this link and sign in:</span><br><a id="ts-login-url" href="#" target="_blank" rel="noopener noreferrer" data-no-i18n></a></div>
+
+<div class="ts-grid">
+ <div class="ts-card"><div class="k">Status</div><div class="v" id="ts-state">-</div><div class="s" id="ts-state-sub" data-no-i18n>-</div></div>
+ <div class="ts-card"><div class="k">Tailscale address</div><div class="v" id="ts-ip" data-no-i18n>-</div><div class="s" id="ts-dns" data-no-i18n>-</div></div>
+ <div class="ts-card"><div class="k">Devices</div><div class="v" id="ts-peers">-</div><div class="s" id="ts-peers-sub">-</div></div>
+ <div class="ts-card"><div class="k">Memory</div><div class="v" id="ts-mem" data-no-i18n>-</div><div class="s">tailscaled (RSS)</div></div>
+</div>
+
+<fieldset class="cbi-section">
+ <legend>Settings</legend>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-enabled">Enable</label>
+  <div class="cbi-value-field"><input type="checkbox" id="ts-enabled"<%=s.enabled == "1" and " checked" or ""%>></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-hostname">Device name</label>
+  <div class="cbi-value-field"><input class="cbi-input-text" type="text" id="ts-hostname" maxlength="63" value="<%=luci.util.pcdata(s.hostname)%>" data-no-i18n>
+  <div class="cbi-value-description">Name of this router in the tailnet (letters, digits and '-').</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-lan">Share home network</label>
+  <div class="cbi-value-field"><input type="checkbox" id="ts-lan"<%=s.advertise_lan == "1" and " checked" or ""%>>
+  <span id="ts-lan-cidr" data-no-i18n><%=luci.util.pcdata(st.lan or "")%></span> <span class="ts-pill" id="ts-lan-pill" hidden></span>
+  <div class="cbi-value-description">Advertises the LAN as a subnet route, so tailnet devices can reach home devices by their LAN address. Approve the route in the Tailscale admin console.</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-exit">Exit node</label>
+  <div class="cbi-value-field"><input type="checkbox" id="ts-exit"<%=s.exit_node == "1" and " checked" or ""%>> <span class="ts-pill" id="ts-exit-pill" hidden></span>
+  <div class="cbi-value-description">Lets tailnet devices send their Internet traffic through this connection. Approve it in the Tailscale admin console.</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-port">UDP port</label>
+  <div class="cbi-value-field"><input class="cbi-input-text" type="number" id="ts-port" min="1024" max="65535" value="<%=luci.util.pcdata(s.port)%>" data-no-i18n></div></div>
+</fieldset>
+<div class="cbi-page-actions">
+ <button type="button" class="cbi-button cbi-button-reset" id="ts-restart">Restart</button>
+ <button type="button" class="cbi-button cbi-button-apply" id="ts-save">Save &amp; Apply</button>
+</div>
+<p id="ts-msg" role="status"></p>
+
+<fieldset class="cbi-section" id="ts-account">
+ <legend>Account</legend>
+ <div class="cbi-value"><label class="cbi-value-title">Sign in</label>
+  <div class="cbi-value-field"><button type="button" class="cbi-button cbi-button-apply" id="ts-login-btn">Get sign-in link</button>
+  <div class="cbi-value-description">Shows a link to sign in with your Tailscale account and approve this router.</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ts-key">Auth key</label>
+  <div class="cbi-value-field"><input class="cbi-input-password" type="password" id="ts-key" autocomplete="off" placeholder="tskey-auth-..." data-no-i18n>
+  <button type="button" class="cbi-button cbi-button-apply" id="ts-key-btn">Sign in with key</button>
+  <div class="cbi-value-description">Optional, instead of the link. The key is passed to Tailscale once and is not saved.</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title">Log out</label>
+  <div class="cbi-value-field"><button type="button" class="cbi-button cbi-button-reset" id="ts-logout">Log out</button>
+  <div class="cbi-value-description">Removes this router from the tailnet on this device. Delete it in the admin console as well if you do not need it any more.</div></div></div>
+</fieldset>
+
+<div class="ts-sec">
+ <h3>Devices in the tailnet</h3>
+ <table class="ts-table"><thead><tr><th>Name</th><th>Address</th><th>System</th><th>Connection</th><th>Status</th></tr></thead>
+ <tbody id="ts-peer-rows"><tr><td colspan="5">-</td></tr></tbody></table>
+ <p class="ts-note">Userspace networking: the HG633 kernel has no TUN driver, so the router itself cannot open connections to tailnet addresses; other devices reach the router, the shared home network and the exit node normally. In the tailnet, the router answers at its Tailscale address on the same services as on the LAN (for example this page on port 80).</p>
+</div>
+
+<div class="ts-sec">
+ <h3>Recent warnings and errors</h3>
+ <pre class="ts-log" id="ts-log" data-no-i18n>-</pre>
+</div>
+</div>
+<script>
+(function(){
+ var base='<%=luci.dispatcher.build_url("admin","services","hg633tailscale")%>',token='<%=luci.dispatcher.context.urltoken.stok%>';
+ var tr=function(s){return window.HG633I18n&&HG633I18n.t?HG633I18n.t(s):s;};
+ var $=function(id){return document.getElementById(id);};
+ function text(id,v){$(id).textContent=v==null||v===''?'-':v;}
+ function pill(id,on,okText,waitText){var p=$(id);p.hidden=!on.show;if(!on.show)return;p.className='ts-pill '+(on.ok?'ok':'wait');p.textContent=tr(on.ok?okText:waitText);}
+ function arr(x){return Array.isArray(x)?x:[];}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function render(d){
+  var s=d.settings||{},state=d.state||'',on=s.enabled==='1';
+  var label,cls='';
+  if(!on){label='Off';}
+  else if(!d.running){label=d.supervisor?'Starting':'Stopped';}
+  else if(state==='Running'){label='Connected';cls='ok';}
+  else if(state==='NeedsLogin'||state==='NoState'){label='Not signed in';cls='wait';}
+  else if(state==='NeedsMachineAuth'){label='Waiting for approval';cls='wait';}
+  else if(state==='Stopped'){label='Paused';}
+  else {label='Starting';}
+  $('ts-state').textContent=tr(label);$('ts-state').style.color=cls==='ok'?'#00706c':cls==='wait'?'#b45309':'';
+  text('ts-state-sub',d.tailnet||(d.name?d.name:''));
+  var ips=arr(d.ips);text('ts-ip',ips[0]||'');text('ts-dns',d.dns_name||ips[1]||'');
+  var peers=arr(d.peers),online=peers.filter(function(p){return p.online;}).length;
+  $('ts-peers').textContent=d.running&&state==='Running'?String(peers.length):'-';
+  $('ts-peers-sub').textContent=d.running&&state==='Running'?online+' online':'-';
+  $('ts-mem').textContent=d.rss_kb?(Math.round(d.rss_kb/102.4)/10+' MB'):'-';
+  $('ts-noinet').hidden=!!d.internet||!on;
+  var url=d.auth_url||'';$('ts-login').hidden=!url;$('ts-login-url').textContent=url;$('ts-login-url').href=url||'#';
+  var running=state==='Running';
+  pill('ts-lan-pill',{show:running&&s.advertise_lan==='1',ok:!!d.route_ok},'Approved','Awaiting approval');
+  pill('ts-exit-pill',{show:running&&s.exit_node==='1',ok:!!d.exit_ok},'Approved','Awaiting approval');
+  if(d.lan)$('ts-lan-cidr').textContent=d.lan;
+  $('ts-logout').disabled=!running&&state!=='NeedsMachineAuth';
+  $('ts-login-btn').disabled=$('ts-key-btn').disabled=!d.running;
+  $('ts-peer-rows').innerHTML=peers.length?peers.map(function(p){
+   var conn=!p.online?'-':p.direct?tr('Direct'):(p.relay?tr('Relay')+' ('+esc(p.relay)+')':tr('Relay'));
+   return '<tr><td data-no-i18n>'+esc(p.name)+(p.exit?' <span class="ts-pill">'+esc(tr('Exit node'))+'</span>':'')+'</td><td data-no-i18n>'+esc(p.ip)+'</td><td data-no-i18n>'+esc(p.os)+'</td><td data-no-i18n>'+conn+'</td><td><span class="ts-pill'+(p.online?' ok':'')+'">'+esc(tr(p.online?'Online':'Offline'))+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="5">'+esc(tr(running?'No other devices':'Not connected'))+'</td></tr>';
+  var errs=arr(d.errors);$('ts-log').textContent=errs.length?errs.join('\n'):tr('(none)');
+ }
+ function msg(t){$('ts-msg').textContent=t?tr(t):'';}
+ function post(act,extra,busyText){
+  var b=new URLSearchParams();b.append('act',act);b.append('token',token);
+  for(var k in (extra||{}))b.append(k,extra[k]);
+  if(busyText)msg(busyText);
+  return fetch(base+'/action',{method:'POST',credentials:'same-origin',body:b}).then(function(r){return r.json();}).then(function(d){
+   if(d.error){msg(d.error);return null;}render(d);return d;
+  }).catch(function(){msg('Request failed.');return null;});
+ }
+ $('ts-save').addEventListener('click',function(){
+  post('save',{enabled:$('ts-enabled').checked?'1':'0',hostname:$('ts-hostname').value,advertise_lan:$('ts-lan').checked?'1':'0',exit_node:$('ts-exit').checked?'1':'0',port:$('ts-port').value},'Applying...').then(function(d){if(d)msg('Saved.');});
+ });
+ $('ts-restart').addEventListener('click',function(){post('restart',{},'Restarting...').then(function(d){if(d)msg('Restarted.');});});
+ $('ts-login-btn').addEventListener('click',function(){post('login',{},'Requesting a sign-in link...').then(function(d){if(d)msg(d.auth_url?'Open the link above to sign in.':d.state==='Running'?'Already signed in.':'The link appears in a few seconds.');});});
+ $('ts-key-btn').addEventListener('click',function(){var k=$('ts-key').value;if(!k){msg('Enter an auth key.');return;}post('login',{authkey:k},'Signing in...').then(function(d){$('ts-key').value='';if(d)msg('Key sent; the status updates in a few seconds.');});});
+ $('ts-logout').addEventListener('click',function(){if(!confirm(tr('Log this router out of the tailnet?')))return;post('logout',{},'Logging out...').then(function(d){if(d)msg('Logged out.');});});
+ render(<%=require("luci.hg633json").encode(st)%>);
+ setInterval(function(){post('status');},5000);
+})();
+</script>
+<%+footer%>

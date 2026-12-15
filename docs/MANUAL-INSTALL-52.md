@@ -2,6 +2,13 @@
 
 [Güncel r36 kurulum dosyaları](https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/tag/clean-52-candidate-20261213-r36). r36 temiz DATA; SSH'yi açık başlatır, boş root parolasıyla terminal girişini destekler ve LuCI'de parola belirleme bildirimi gösterir. [Yerel istemci/SSH düzeltmeleri](LOCAL-CLIENTS-SSH.md).
 
+**r37'de değişenler (r36'ya göre):**
+
+- **Güncelleme:** r28 veya sonrası kurulu modemlerde System > Firmware updates sayfasındaki **Install update** ile kurulur.
+- Yeni isteğe bağlı eklenti **Tailscale** (System > Software, yalnız r37 ve sonrası): Services > Tailscale sayfasından yönlendiriciyi Tailscale ağınıza katın; modeme ve isterseniz ev ağına her yerden ulaşın ya da ev bağlantısını çıkış düğümü yapın. Port açmak gerekmez. Çekirdekte TUN olmadığından kullanıcı alanı ağıyla çalışır.
+- Genel bakış, DSL köprü modunda "Unknown" ve "reconnecting" yerine köprü durumunu gösterir.
+- Firmware gerektirmeyen yeni eklentiler: **LED effects** ve **Home network** paneli.
+
 **r36'da değişenler (r35'e göre):**
 
 - **OpenWrt yardımcısı 2:** [luci-app-hg633](https://github.com/ozgunokan/luci-app-HG633) 1.1 veya sonrası, arkadaki router'dan SNR hedefini değiştirir, WAN/DSL olay kaydını gösterir, modemi ve DSL hattını yeniden başlatır ve firmware güncellemesini kurar. Köprü modunda modemin interneti olmadığından güncellemeyi router indirir; modem imzalı kanalı, sürümü, çekirdeği, boyutu ve SHA256'yı kendisi doğrular. Ayrıntı: `docs/COMPANION-API.md`.

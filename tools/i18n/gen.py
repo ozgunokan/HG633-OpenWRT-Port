@@ -42,10 +42,11 @@ def main():
     new, n = re.subn(r'(i18n-<%=ui_lang%>\.js\?v=)[0-9a-z]+', r'\g<1>' + tag, h)
     assert n == 1, 'i18n script tag not found in header.htm'
     if new != h: head.write_text(new)
-    import nd_tr, cf_tr, gecikme_en, usb_tr, led_tr, home_tr
+    import nd_tr, cf_tr, gecikme_en, usb_tr, led_tr, home_tr, ts_tr
     for path, line in [
         ('components/addons/hg633-nextdns/payload/usr/lib/lua/luci/view/hg633nextdns/panel.htm', script('tr', nd_tr.T, nd_tr.P)),
         ('components/addons/hg633-cloudflared/payload/usr/lib/lua/luci/view/hg633cloudflared/panel.htm', script('tr', cf_tr.T, cf_tr.P)),
+        ('components/addons/hg633-tailscale/payload/usr/lib/lua/luci/view/hg633tailscale/panel.htm', script('tr', ts_tr.T, ts_tr.P)),
         ('components/addons/hg633-usb-storage/payload/usr/lib/lua/luci/view/hg633usbstorage/panel.htm', script('tr', usb_tr.T, usb_tr.P)),
         ('components/addons/hg633-addon-led-effects/payload/usr/lib/lua/luci/view/hg633addon_led_effects/panel.htm', script('tr', led_tr.T, led_tr.P)),
         ('components/addons/hg633-addon-home-panel/payload/usr/lib/lua/luci/view/hg633addon_home_panel/panel.htm', script('tr', home_tr.T, home_tr.P)),

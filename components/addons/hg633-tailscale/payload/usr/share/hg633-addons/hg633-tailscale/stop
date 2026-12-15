@@ -1,0 +1,16 @@
+#!/bin/sh
+# HG633 add-on hg633-tailscale: stop the supervisor and tailscaled. The node
+# state in /etc/hg633-tailscale stays, so the router keeps its tailnet
+# identity after a restart or reinstall (Log out in LuCI removes it).
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+RUN=/tmp/hg633-tailscale
+for f in supervisor tailscaled; do
+ P=$(cat "$RUN/$f.pid" 2>/dev/null | tr -d ' \t\r\n')
+ case "$P" in ''|*[!0-9]*) continue ;; esac
+ if [ -r "/proc/$P/cmdline" ] && tr '\000' ' ' < "/proc/$P/cmdline" | grep -q -e "hg633-tailscale --supervise" -e "/usr/libexec/hg633-tailscale/tailscaled"; then kill "$P" 2>/dev/null; fi
+ rm -f "$RUN/$f.pid"
+done
+i=0; while [ $i -lt 10 ] && [ -S "$RUN/tailscaled.sock" ] && pidof tailscaled >/dev/null 2>&1; do sleep 1; i=$((i+1)); done
+rm -f "$RUN/tailscaled.sock" "$RUN/login.log" "$RUN"/authkey.*
+exit 0
