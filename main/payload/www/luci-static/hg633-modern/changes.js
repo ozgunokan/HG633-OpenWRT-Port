@@ -142,9 +142,13 @@
  function render(s) {
   if(!s||!s.items)return;items=Array.isArray(s.items)?s.items:[];toggle.textContent='Unsaved changes ('+s.count+')';toggle.hidden=s.count===0&&!active;
   list.textContent='';items.forEach(function(i){var row=document.createElement('li'),title=document.createElement('strong'),detail=document.createElement('span');title.textContent=i.label;detail.textContent=i.changed.map(fieldLabel).join(', ');row.appendChild(title);row.appendChild(detail);list.appendChild(row);});
-  if(!items.length&&!active)text('No pending changes.');
-  document.getElementById('hg633-changes-apply').disabled=active||!items.length;
-  document.getElementById('hg633-changes-discard').disabled=active||!items.length;
+  // s.applying: an apply started on another page or tab (for example a 5 GHz
+  // DFS channel still in its radar check) is running; nothing can be discarded.
+  var busy=active||!!s.applying;
+  if(s.applying&&!active)text('Changes are still being applied. Wait until this finishes. A 5 GHz DFS channel first waits for its radar check (up to 10 minutes).');
+  else if(!items.length&&!active)text('No pending changes.');
+  document.getElementById('hg633-changes-apply').disabled=busy||!items.length;
+  document.getElementById('hg633-changes-discard').disabled=busy||!items.length;
  }
  var clockSent=false;
  // Without NTP (DSL bridge mode has no modem Internet) the router takes this browser's clock once.
@@ -189,7 +193,7 @@
   toggle=document.getElementById('hg633-changes-toggle');overlay=document.getElementById('hg633-changes-dialog');notice=document.getElementById('hg633-changes-notice');list=document.getElementById('hg633-changes-list');
   toggle.onclick=show;document.getElementById('hg633-changes-close').onclick=function(){overlay.hidden=true;toggle.focus();};
   document.getElementById('hg633-changes-apply').onclick=function(){api.apply();};
-  document.getElementById('hg633-changes-discard').onclick=function(){request('hg633_changes_action',{action:'discard',kind:'all'},function(s,c){if(c===200)window.location.reload();else text(s&&s.error||'Could not discard changes.');});};
+  document.getElementById('hg633-changes-discard').onclick=function(){request('hg633_changes_action',{action:'discard',kind:'all'},function(s,c){if(c===200)window.location.reload();else text(String(s&&s.error||'Could not discard changes.').replace(/\/[\w.\/-]+\.lua:\d+:\s*/g,''));});};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&b.type==='submit')saveOnly=b.getAttribute('data-save-only')==='1';},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden){overlay.hidden=true;toggle.focus();}});
   document.addEventListener('submit',function(e){if(e.submitter)saveOnly=e.submitter.getAttribute('data-save-only')==='1';},true);

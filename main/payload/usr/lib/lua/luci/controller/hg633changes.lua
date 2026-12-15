@@ -30,5 +30,6 @@ function action()
   elseif a=='discard' then return m.discard(kind)
   else error('Invalid changes action') end
  end)
- json(ok and result or {error=tostring(result)},ok and 200 or 409)
+ -- Errors reach the page without Lua file positions.
+ json(ok and result or {error=(tostring(result):gsub('/[%w_./%-]+%.lua:%d+:%s*',''))},ok and 200 or 409)
 end

@@ -52,14 +52,19 @@ function capture(kind,cfg,active)
  http.header('Cache-Control','no-store');http.prepare_content('application/json');http.write(require('luci.hg633json').encode(result));return true
 end
 function config(kind,current) local d=read(kind);return d and d.config or current end
+-- An apply whose page went away: untouched for 2 minutes and no network,
+-- Wi-Fi (also a DFS radar check) or SNR operation is still running.
+local function stale()
+ return now()-(tonumber(fs.readfile(root..'/touched')) or 0)>120 and not fs.access('/tmp/hg633-network-change.lock') and not fs.access('/tmp/hg633-snr-operation') and not fs.access('/tmp/hg633-snr-web/lock')
+end
 function list()
  local out={};for _,kind in ipairs(order) do local d=read(kind);if d then out[#out+1]={kind=kind,label=labels[kind],version=d.version,changed=d.changed} end end
- return {items=out,count=#out,applying=fs.access(root..'/apply.lock') and true or false}
+ return {items=out,count=#out,applying=fs.access(root..'/apply.lock') and not stale() or false}
 end
 function begin(owner)
  return locked(function()
   if fs.access(root..'/apply.lock') then
-   assert(now()-(tonumber(fs.readfile(root..'/touched')) or 0)>120 and not fs.access('/tmp/hg633-network-change.lock') and not fs.access('/tmp/hg633-snr-operation') and not fs.access('/tmp/hg633-snr-web/lock'),'An apply is already running; keep its window open or retry after recovery')
+   assert(stale(),'An apply is already running; keep its window open or retry after recovery')
   else assert(fs.mkdir(root..'/apply.lock',700)) end
   atomic(root..'/owner',owner);atomic(root..'/touched',tostring(now()))
   return list()
@@ -76,7 +81,10 @@ end
 function finish(owner) assert(owned(owner),'No owned apply is running');fs.unlink(root..'/owner');fs.unlink(root..'/touched');assert(fs.rmdir(root..'/apply.lock'));return list() end
 function discard(kind)
  return locked(function()
-  assert(not fs.access(root..'/apply.lock'),'Cannot discard during apply')
+  if fs.access(root..'/apply.lock') then
+   assert(stale(),'Cannot discard during apply')
+   fs.unlink(root..'/owner');fs.unlink(root..'/touched');fs.rmdir(root..'/apply.lock')
+  end
   if kind=='all' then for _,k in ipairs(order) do fs.unlink(root..'/'..k..'.json') end else assert(labels[kind]);fs.unlink(root..'/'..kind..'.json') end
   return list()
  end)

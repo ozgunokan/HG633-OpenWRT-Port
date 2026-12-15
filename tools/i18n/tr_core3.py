@@ -148,4 +148,6 @@ T.update({
 "DSL VLAN ID (optional)":"DSL VLAN ID (isteğe bağlı)",
 "HG633 uses this VLAN on the DSL line (for example, 35). LAN4 output is untagged; do not enter a VLAN ID on the downstream router.":"HG633 bu VLAN'ı DSL hattında kullanır (örneğin 35). LAN4 çıkışı etiketsizdir; alttaki yönlendiricide VLAN ID girmeyin.",
 "On the router behind the modem":"Modemin arkasındaki yönlendiricide","LED effects":"LED efektleri","Home network":"Ev ağı","Ad blocker":"Reklam engelleyici","Bridged":"Köprü açık","Starting bridge":"Köprü başlatılıyor",
+"Could not discard changes.":"Değişiklikler atılamadı.","Cannot discard during apply":"Uygulama sürerken değişiklikler atılamaz",
+"Changes are still being applied. Wait until this finishes. A 5 GHz DFS channel first waits for its radar check (up to 10 minutes).":"Değişiklikler hâlâ uygulanıyor. Bitmesini bekleyin. 5 GHz DFS kanalı önce radar taramasını bekler (en fazla 10 dakika).",
 })
