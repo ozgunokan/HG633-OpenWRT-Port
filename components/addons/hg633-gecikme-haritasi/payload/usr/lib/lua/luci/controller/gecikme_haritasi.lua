@@ -244,6 +244,8 @@ function do_action()
             fs.unlink("/tmp/gecikme_probe.pid")
             fs.unlink("/tmp/gecikme_probe_remote.pid")
             fs.unlink(probe_state_file)
+            fs.unlink("/tmp/gecikme_telemetry.kv")
+            fs.unlink("/tmp/gecikme_pppoe_cache")
             json_out({status = "ok", msg = "Probe servisi durduruldu ve devre dışı bırakıldı."})
         end
 
@@ -345,9 +347,18 @@ function do_action()
         local raw_token = (fs.readfile(token_file) or ""):gsub("%s+", "")
         local meta = jsonc.parse(fs.readfile(meta_file) or "{}") or {}
         local cron_days, cron_hour = get_cron_config(cron_pref)
+        -- Line / PPPoE telemetry written by the probe service (3.2.0).
+        local telemetry = {}
+        if probe_running then
+            for line in (fs.readfile("/tmp/gecikme_telemetry.kv") or ""):gmatch("[^\r\n]+") do
+                local k, v = line:match("^([%w_]+)=(.*)$")
+                if k then telemetry[k] = v end
+            end
+        end
 
         json_out({
-            version = "3.1.5",
+            version = "3.2.0",
+            telemetry = telemetry,
             running = running,
             probe_running = probe_running,
             probe_state = probe_state,

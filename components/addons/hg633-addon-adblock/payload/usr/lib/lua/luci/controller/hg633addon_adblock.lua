@@ -26,7 +26,17 @@ function action()
 	local m = require "luci.model.hg633addon_adblock"
 	local act = http.formvalue("act")
 	local ok, res = pcall(function()
-		if act == "status" then return m.status() end
+		if act == "status" then
+			-- Add-on services start at boot; after an install or update from
+			-- System > Software an enabled filter would stay off until then.
+			local st = m.status()
+			if st.settings and st.settings.enabled == "1" and not st.service then
+				os.execute("lua " .. SERVICE .. " start >/dev/null 2>&1 </dev/null &")
+				st = m.status()
+				st.starting = true
+			end
+			return st
+		end
 		if act == "save" then
 			local s = m.settings()
 			local list = http.formvalue("list") or ""

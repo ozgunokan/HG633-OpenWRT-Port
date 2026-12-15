@@ -1,9 +1,9 @@
 #!/bin/sh
 
-# Gecikme Haritasi - 5 Dakikalik Ozel IP Probe Daemon v3.1.5 Pro
+# Gecikme Haritasi - 5 Dakikalik Ozel IP & Hat Telemetri Probe Daemon v3.2.0 Pro
 # HG633 add-on: TLS istemcisi /usr/libexec/gecikme-haritasi/curl (HG633 kaynak agacindan curl 8.23.0)
 CURL=/usr/libexec/gecikme-haritasi/curl
-LOCAL_VERSION="3.1.5"
+LOCAL_VERSION="3.2.0"
 PROBE_API="https://gecikmeharitasi.net/admin/probe_api.php"
 TOKEN_FILE="/etc/config/gecikme_haritasi_token"
 META_FILE="/etc/config/gecikme_haritasi_meta.json"
@@ -160,6 +160,107 @@ if [ -z "$CIHAZ_ID" ]; then
     printf '%s\n' "$CIHAZ_ID" > "$DEVICE_ID_FILE"
     chmod 600 "$DEVICE_ID_FILE"
 fi
+
+# HG633: hat / PPPoE telemetrisi (3.2.0). Bu cihazda ubus, iproute2 ve
+# logread yok; bilgiler /proc ve ifconfig'ten okunur.
+PPPOE_CACHE="/tmp/gecikme_pppoe_cache"
+collect_line_telemetry() {
+    TEL_WAN_IP=""
+    TEL_PPPOE_CONN=""
+    TEL_PPPOE_UPTIME=""
+    TEL_PPPOE_SID=""
+    TEL_PPPOE_REMOTE=""
+    TEL_WAN_LINK=""
+    TEL_WAN_SPEED=""   # 2.6.30 cekirdeginde /sys/class/net/*/speed yok
+
+    DEF_DEV=$(awk '$2=="00000000" {print $1; exit}' /proc/net/route 2>/dev/null)
+    if [ -n "$DEF_DEV" ]; then
+        TEL_WAN_IP=$(ifconfig "$DEF_DEV" 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -n 1)
+    fi
+
+    # /proc/net/pppoe: "Id Address Device". Oturum numarasi cekirdekte ag bayt
+    # sirasinda tutulup oldugu gibi %08X ile yaziliyor; bu cihaz little-endian
+    # oldugu icin son iki bayt yer degistirmeli (0x1234 -> "00003412").
+    PPP_LINE=$(awk 'NR==2 {print $1, $2, $3; exit}' /proc/net/pppoe 2>/dev/null)
+    case "$DEF_DEV" in
+        pppoe-*|ppp*) ;;
+        *) [ -z "$PPP_LINE" ] && return 0 ;;
+    esac
+
+    PPP_IP=$(ifconfig pppoe-wan 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -n 1)
+    [ -z "$TEL_WAN_IP" ] && TEL_WAN_IP="$PPP_IP"
+    if [ -n "$PPP_IP" ]; then TEL_PPPOE_CONN="1"; else TEL_PPPOE_CONN="0"; fi
+
+    set -- $PPP_LINE
+    P_HEX="$1"; P_MAC="$2"; P_DEV="$3"
+    case "$P_HEX" in
+        [0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f])
+            P_LOW=${P_HEX#????}
+            P_SW="${P_LOW#??}${P_LOW%??}"
+            P_SID=$(printf '%d' "0x$P_SW" 2>/dev/null)
+            [ -n "$P_SID" ] && [ "$P_SID" -gt 0 ] 2>/dev/null && TEL_PPPOE_SID="$P_SID"
+            ;;
+    esac
+    case "$P_MAC" in
+        [0-9A-Fa-f][0-9A-Fa-f]:*:*:*:*:*) TEL_PPPOE_REMOTE="$P_MAC" ;;
+    esac
+    P_BASE=${P_DEV%%.*}
+    if [ -n "$P_BASE" ] && [ -r "/sys/class/net/$P_BASE/carrier" ]; then
+        case "$(cat "/sys/class/net/$P_BASE/carrier" 2>/dev/null)" in
+            1) TEL_WAN_LINK="1" ;;
+            0) TEL_WAN_LINK="0" ;;
+        esac
+    fi
+
+    # Oturum suresi: pppd "persist" ile ayni surecte yeniden baglanir, bu
+    # yuzden surec yasi yetmez. Oturum (arayuz, SID, IP) degisince sayac
+    # sifirlanir; ilk gorulen oturum icin pppd baslangici tahmin olarak alinir.
+    if [ "$TEL_PPPOE_CONN" = "1" ]; then
+        NOW_UP=$(awk '{print int($1)}' /proc/uptime 2>/dev/null)
+        P_IDX=$(cat /sys/class/net/pppoe-wan/ifindex 2>/dev/null)
+        P_KEY="${P_IDX}-${TEL_PPPOE_SID}-${PPP_IP}"
+        C_KEY=""; C_START=""
+        [ -f "$PPPOE_CACHE" ] && read -r C_KEY C_START < "$PPPOE_CACHE" 2>/dev/null
+        if [ "$C_KEY" = "$P_KEY" ] && [ -n "$C_START" ]; then
+            P_START="$C_START"
+        elif [ -n "$C_KEY" ]; then
+            P_START="$NOW_UP"
+        else
+            P_START="$NOW_UP"
+            PPPD_PID=$(pidof pppd 2>/dev/null | awk '{print $1}')
+            if [ -n "$PPPD_PID" ]; then
+                P_ST=$(awk '{print $22}' "/proc/$PPPD_PID/stat" 2>/dev/null)
+                case "$P_ST" in
+                    ''|*[!0-9]*) ;;
+                    *) P_START=$(( P_ST / 100 )) ;;   # USER_HZ=100
+                esac
+            fi
+        fi
+        case "$P_START" in ''|*[!0-9]*) P_START="$NOW_UP" ;; esac
+        printf '%s %s\n' "$P_KEY" "$P_START" > "$PPPOE_CACHE" 2>/dev/null
+        TEL_PPPOE_UPTIME=$(( NOW_UP - P_START ))
+        [ "$TEL_PPPOE_UPTIME" -lt 0 ] 2>/dev/null && TEL_PPPOE_UPTIME=0
+    else
+        TEL_PPPOE_UPTIME="0"
+        rm -f "$PPPOE_CACHE" 2>/dev/null
+    fi
+    return 0
+}
+
+is_private_ip() {
+    case "$1" in
+        10.*|192.168.*|127.*|169.254.*) return 0 ;;
+        172.1[6-9].*|172.2[0-9].*|172.3[0-1].*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+is_cgnat_ip() {
+    case "$1" in
+        100.6[4-9].*|100.[7-9][0-9].*|100.1[0-1][0-9].*|100.12[0-7].*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 
 REMOTE_PID_FILE="/tmp/gecikme_probe_remote.pid"
 REMOTE_POLL_INTERVAL=60         # HG633: TLS ve CPU yukunu azaltmak icin 60 sn
@@ -632,6 +733,7 @@ while true; do
     : > "$TMP_TSV"
     # Duzeltme 4: Hedef listesini maksimum 100 satirla sinirla
     printf '%s\n' "$TARGETS_RAW" | head -n 100 > "$TMP_TARGETS"
+    INTERNET_OK="0"
 
     while IFS='=' read -r T_NAME T_IP; do
         T_NAME=$(printf '%s' "$T_NAME" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr -d '\t\r\n|')
@@ -648,6 +750,7 @@ while true; do
             P_AVG=999
         else
             P_AVG=$(get_avg "$P_OUT")
+            INTERNET_OK="1"
         fi
 
         printf "%s\t%s\t%s\t%s\n" "$T_NAME" "$T_IP" "$P_AVG" "$P_LOSS" >> "$TMP_TSV"
@@ -657,6 +760,19 @@ while true; do
     mv -f "$TMP_TSV" "$PROBE_RESULTS" 2>/dev/null
     T_COUNT=$(wc -l < "$PROBE_RESULTS" 2>/dev/null | tr -d ' ')
     REPORT_PAYLOAD=$(tr '\t' '|' < "$PROBE_RESULTS" 2>/dev/null)
+
+    collect_line_telemetry
+    # Panel icin son ozet (yalniz yerel, RAM)
+    {
+        printf 'wan_ip=%s\n' "$TEL_WAN_IP"
+        printf 'pppoe_connected=%s\n' "$TEL_PPPOE_CONN"
+        printf 'pppoe_uptime=%s\n' "$TEL_PPPOE_UPTIME"
+        printf 'pppoe_session_id=%s\n' "$TEL_PPPOE_SID"
+        printf 'pppoe_remote=%s\n' "$TEL_PPPOE_REMOTE"
+        printf 'wan_link=%s\n' "$TEL_WAN_LINK"
+        printf 'wan_speed=%s\n' "$TEL_WAN_SPEED"
+        printf 'updated=%s\n' "$(date '+%H:%M:%S')"
+    } > /tmp/gecikme_telemetry.kv.$$ 2>/dev/null && mv -f /tmp/gecikme_telemetry.kv.$$ /tmp/gecikme_telemetry.kv
 
     USER_NAME="Uye"
     CITY_NAME="Bilinmiyor"
@@ -668,6 +784,13 @@ while true; do
         [ -n "$U_TMP" ] && USER_NAME="$U_TMP"
         [ -n "$C_TMP" ] && CITY_NAME="$C_TMP"
         [ -n "$CG_TMP" ] && CGNAT="$CG_TMP"
+    fi
+    if [ -n "$TEL_WAN_IP" ]; then
+        if is_cgnat_ip "$TEL_WAN_IP"; then
+            CGNAT="CGNAT Havuzu ($TEL_WAN_IP)"
+        elif is_private_ip "$TEL_WAN_IP"; then
+            CGNAT="Çift NAT / Modem Arkası ($TEL_WAN_IP)"
+        fi
     fi
 SCRIPT_HASH=$(sha256sum /usr/bin/gecikme_probe.sh 2>/dev/null | awk '{print $1}')
     RESP=$("$CURL" -fsS --connect-timeout 5 --max-time 20 --max-filesize 65536 -X POST \
@@ -683,6 +806,14 @@ SCRIPT_HASH=$(sha256sum /usr/bin/gecikme_probe.sh 2>/dev/null | awk '{print $1}'
         --data-urlencode "uptime=$UPTIME" \
         --data-urlencode "gw_ping=$GW_PING" \
         --data-urlencode "cgnat=$CGNAT" \
+        --data-urlencode "wan_ip=$TEL_WAN_IP" \
+        --data-urlencode "pppoe_connected=$TEL_PPPOE_CONN" \
+        --data-urlencode "pppoe_uptime=$TEL_PPPOE_UPTIME" \
+        --data-urlencode "pppoe_session_id=$TEL_PPPOE_SID" \
+        --data-urlencode "pppoe_remote=$TEL_PPPOE_REMOTE" \
+        --data-urlencode "wan_link=$TEL_WAN_LINK" \
+        --data-urlencode "wan_speed=$TEL_WAN_SPEED" \
+        --data-urlencode "internet_ok=$INTERNET_OK" \
         --data-urlencode "results=$REPORT_PAYLOAD" \
         "$PROBE_API" 2>/dev/null | tr -d '\r')
 

@@ -10,4 +10,5 @@ for f in /tmp/gecikme_probe_remote.pid /tmp/gecikme_probe.pid; do
  esac
  rm -f "$f"
 done
+rm -f /tmp/gecikme_telemetry.kv /tmp/gecikme_pppoe_cache
 exit 0

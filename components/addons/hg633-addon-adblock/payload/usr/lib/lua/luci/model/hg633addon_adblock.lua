@@ -330,6 +330,12 @@ local function stats()
 	return t
 end
 
+-- The background loop (service script), not the filter itself.
+function service_running()
+	local pid = (read(RUN .. "/service.pid") or ""):match("^(%d+)")
+	return pid ~= nil and ((fs.readfile("/proc/" .. pid .. "/cmdline") or ""):gsub("%z", " "):find("adblock/service loop", 1, true)) ~= nil
+end
+
 function status()
 	local s = settings()
 	local pid = daemon_pid()
@@ -345,6 +351,7 @@ function status()
 		settings = s,
 		lists = lists,
 		running = pid ~= nil,
+		service = service_running(),
 		active = pid ~= nil and redirect_active(),
 		updating = fs.access(RUN .. "/update.lock") and true or false,
 		stats = stats(),

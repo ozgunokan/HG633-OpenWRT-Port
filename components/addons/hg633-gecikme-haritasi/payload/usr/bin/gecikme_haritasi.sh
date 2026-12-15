@@ -2,9 +2,9 @@
 # HG633 add-on: TLS istemcisi /usr/libexec/gecikme-haritasi/curl (HG633 kaynak agacindan curl 8.23.0)
 CURL=/usr/libexec/gecikme-haritasi/curl
 
-# Gecikme Haritasi Tam Analiz Araci - OpenWrt v3.1.5 Pro
+# Gecikme Haritasi Tam Analiz Araci - OpenWrt v3.2.0 Pro
 
-LOCAL_VERSION="3.1.5"
+LOCAL_VERSION="3.2.0"
 SCRIPT_PATH="/usr/bin/gecikme_haritasi.sh"
 if command -v readlink >/dev/null 2>&1; then
     RP=$(readlink -f "$0" 2>/dev/null)
@@ -129,6 +129,8 @@ if [ "$1" = "--uninstall" ]; then
           /tmp/gecikme_probe.lock \
           /tmp/gecikme_probe_status.json \
           /tmp/gecikme_probe_results.tsv \
+          /tmp/gecikme_telemetry.kv \
+          /tmp/gecikme_pppoe_cache \
           /etc/config/gecikme_haritasi_token \
           /etc/config/gecikme_haritasi_meta.json \
           /etc/config/gecikme_haritasi_cron \
@@ -422,7 +424,8 @@ resolve_first_hop() {
     DEV_CAND=$(printf '%s\n' "$DEF_ROUTE" | awk '/dev/ {for(i=1;i<=NF;i++) if($i=="dev") {print $(i+1); exit}}')
 
     if [ -z "$GW_CAND" ] && [ -n "$DEV_CAND" ]; then
-        GW_CAND=$(ip -4 addr show dev "$DEV_CAND" 2>/dev/null | awk '/peer/ {for(i=1;i<=NF;i++) if($i=="peer") {sub(/\/.*/, "", $(i+1)); print $(i+1); exit}}')
+        # HG633: no iproute2; the PPP peer comes from ifconfig.
+        GW_CAND=$(ifconfig "$DEV_CAND" 2>/dev/null | sed -n 's/.*P-t-P:\([0-9.]*\).*/\1/p' | head -n 1)
     fi
 
     if [ -z "$GW_CAND" ] || ! validate_target "$GW_CAND"; then
