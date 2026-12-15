@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## r38 — (geliştiriliyor)
+
+- **Reklam engelleyici eklentisi (`hg633-addon-adblock`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** LAN cihazlarının modeme giden DNS sorgularında listedeki alan adlarını ve alt alan adlarını NXDOMAIN ile engeller; diğer sorgular değişmeden modemin DNS'ine (dnsmasq, DoH, NextDNS) gider. dnsmasq 2.55 büyük listelerde alt alan adı eşleştiremediği için küçük bir C DNS süzgeci (`hg633-adblockd`, ~50 KB statik; HaGeZi Light 91 000 alan adıyla ~3 MB RAM) kullanılır. Yönlendirme (nat `HG633_ADBLOCK`, DNAT; bu iptables'ta REDIRECT yok) yalnız süzgeç sağlık sorgusunu yanıtlarken açık kalır; yanıt yoksa DNS doğrudan modeme gider. Listeler: HaGeZi Light (varsayılan), HaGeZi Normal, OISD Small, StevenBlack, AdAway; günlük HTTPS indirme (eklentideki statik curl), derlenmiş liste `/etc/hg633-addon-adblock`'ta (açılışta indirmeden çalışır). İzin/engel listeleri ayarlarda (yedeğe girer). DoH yönlendirmesi açıkken başka DNS sunucusu kullanan cihazlar da süzülür. Süzülmeyenler: IPv6 ve TCP DNS, misafir Wi-Fi. Services > Ad blocker; Türkçe sözlük `tools/i18n/addons/adblock_tr.py`.
+- **Basit eklentilerde derlenmiş dosya:** `addon.json` `binaries` (yalnız `usr/libexec/<id>/`, en fazla 4 dosya, 2 MB), tarif eklenti klasöründe `BUILD.md`.
+- Menüde "Ad blocker" Türkçesi çekirdek sözlüğe eklendi (firmware ile gelir; önceki sürümlerde menü adı İngilizce kalır, sayfa Türkçe).
+
 ## r37 — clean-52-candidate-20261215-r37
 
 - **Genel bakış, DSL köprü modu:** Internet kartı köprü modunda protokolü "DSL bridge", aygıtı `DSL (VLAN n) → LAN4`, rozeti "Bridged"/"Starting bridge"/"Disabled" gösterir; IPv4 adresi ve DNS "On the router behind the modem" olur (önce "Unknown", "Waiting for lease" ve "DoH (…, reconnecting)" yazıyordu).

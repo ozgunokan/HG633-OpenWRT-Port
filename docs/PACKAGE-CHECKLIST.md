@@ -66,6 +66,7 @@ cihaz dosya yollarını addan türetir. r31 ve öncesi bu kataloğu hiç okumaz.
     varsa `hg633-web-start` açılışta `start`'ı çalıştırır, kaldırmada `stop`)
 - Ayar: `/etc/config/hg633-addon-<ad>` (çalışırken oluşturulur, yedeğe girer).
   Pakette `/etc` yok. Dosya başına 2 MB, paket 8,25 MB sınırı.
+- Derlenmiş ikili (isteğe bağlı): `addon.json` `binaries` alanı (`{"usr/libexec/hg633-addon-<ad>/<dosya>": "<--binaries içindeki ad>"}`, en fazla 4 dosya, her biri 2 MB'a kadar). Yalnız kaynaktan derlenmiş dosya; tarif eklenti klasöründe `BUILD.md`.
 - Firmware listelerine (`hg633addons.lua` defs, `software-fetch.c` names[])
   **eklenmez**; `hg633-addon-` öneki yerleşik eklentilere verilmez.
 - Derleme: `tools/build-addon-packages.py --extra --repo … --binaries r16-addons

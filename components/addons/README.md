@@ -32,11 +32,15 @@ separately signed `v3-ipv6-52-extra` channel. The device takes their name and
 dependencies from the signed catalog and derives the allowed paths from the
 slug (see `docs/PACKAGE-CHECKLIST.md`), so a new one needs no firmware or
 downloader change. Firmware before r32 does not read this channel.
+`addon.json` may also name up to four native files (`binaries`, only under
+`usr/libexec/<id>/`, each at most 2 MB) that are built from source; the
+recipe lives in the add-on folder (`BUILD.md`).
 
 | Add-on | Based on | Main changes |
 | --- | --- | --- |
 | hg633-addon-led-effects | led-efektleri (community build) | One Lua loop with `nixio.nanosleep` that writes a GPIO only when its level changes (the original started a `lua` process for every sleep). Pauses the firmware LED watcher and restores it with `hg633-leds-start` on stop or removal. Settings in UCI `/etc/config/hg633-addon-led-effects`; actions are POST with the session token (the original changed LEDs with plain GET links). Requires only `hg633-core`. Page: System > LED effects. |
 | hg633-addon-home-panel | Ev Ağı paneli (community build) | Rewritten in English with a Turkish dictionary and the theme colours. Clients come from the ARP table and the firmware lease file (`/tmp/hg633-routing/lan.leases`; `/tmp/dhcp.leases` does not exist here). Internet blocking is by IPv4 address (the firmware has no `xt_mac`); the `HG633_HOMEPANEL` jump is kept first in FORWARD after firewall rebuilds. Traffic history samples the default-route device (or `br-dsl` when bridged) every 5 minutes in RAM, up to 7 days. Removed: writes under `/etc/hg633`, `/usr/sbin` and cron, the static-IP form, a USB log and a uci cursor opened at module load (it leaked memory). Page: Status > Home network. |
+| hg633-addon-adblock | New (OpenWrt adblock-lean / adblock-fast as reference) | dnsmasq 2.55 cannot match large domain lists with subdomains efficiently, so a small C DNS filter (`src/hg633-adblockd.c`, about 50 KB static, BUILD.md) answers listed domains and their subdomains with NXDOMAIN and passes everything else unchanged to the router DNS (DoH, NextDNS and the dnsmasq cache keep working). LAN DNS to the router is redirected to it (nat `HG633_ADBLOCK`, kept first) only while it answers a health query, so DNS never depends on it. Lists: HaGeZi Light (default), HaGeZi Normal, OISD Small, StevenBlack, AdAway, downloaded daily over HTTPS with the bundled static curl and kept compiled in `/etc/hg633-addon-adblock`; allow and block lists in UCI `/etc/config/hg633-addon-adblock`. About 3 MB RAM with HaGeZi Light. Not filtered: IPv6 and TCP DNS, guest Wi-Fi. Page: Services > Ad blocker. |
 
 Both pages carry their dictionary on line 2 of `panel.htm` (`tools/i18n/addons/led_tr.py`, `home_tr.py`).
 

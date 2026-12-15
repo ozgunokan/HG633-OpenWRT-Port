@@ -1,0 +1,6 @@
+#!/bin/sh
+# HG633 add-on hg633-addon-adblock: DNS filter and redirect
+# (boot hook from hg633-web-start and install). Idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec lua /usr/libexec/hg633-addon-adblock/service start

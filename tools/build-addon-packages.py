@@ -39,7 +39,7 @@ def generic_prefixes(pid):
 def generic_definition(folder):
  """Read and check components/addons/hg633-addon-*/addon.json; returns the ADDONS-style entry."""
  pid=folder.name;assert generic_slug(pid),'Invalid add-on id '+pid
- d=json.loads((folder/'addon.json').read_text());assert set(d)<={'name','description','requires'},'Unknown addon.json field'
+ d=json.loads((folder/'addon.json').read_text());assert set(d)<={'name','description','requires','binaries'},'Unknown addon.json field'
  assert isinstance(d['name'],str) and 0<len(d['name'])<=48 and not re.search(r'[\x00-\x1f<>&"\']',d['name']),'Invalid name'
  assert isinstance(d['description'],str) and len(d['description'])<=256 and '\n' not in d['description'],'Invalid description'
  req=sorted(d['requires']);assert 'hg633-core' in req and set(req)<=BASE and len(set(req))==len(req),'requires: hg633-core plus optionally hg633-network, hg633-doh'
@@ -49,7 +49,14 @@ def generic_definition(folder):
    rel=f.relative_to(folder/'payload').as_posix()
    assert any(rel.startswith(p) for p in prefixes),pid+': '+rel+' is outside '+', '.join(prefixes)
    assert f.stat().st_size<=2097152,pid+': '+rel+' is larger than 2 MB'
- return {'name':d['name'],'requires':req,'description':d['description'],'binaries':{}}
+ # Optional native files built from source in the add-on folder (recipe in
+ # its BUILD.md), taken from --binaries: only under usr/libexec/<id>/.
+ binaries=d.get('binaries',{});assert isinstance(binaries,dict) and len(binaries)<=4,'binaries: object with at most 4 files'
+ for dst,src in binaries.items():
+  assert isinstance(dst,str) and dst.startswith('usr/libexec/'+pid+'/') and re.fullmatch(r'[a-z0-9_./-]+',dst) and '..' not in dst,pid+': binary path '+str(dst)
+  assert isinstance(src,str) and re.fullmatch(r'[A-Za-z0-9_.-]+',src),pid+': binary source '+str(src)
+  assert not (folder/'payload'/dst).exists(),pid+': '+dst+' is both a payload file and a binary'
+ return {'name':d['name'],'requires':req,'description':d['description'],'binaries':dict(binaries)}
 def generic_addons(source):
  return {f.name:generic_definition(f) for f in sorted(source.glob('hg633-addon-*')) if f.is_dir()}
 def mode(path):
@@ -66,7 +73,9 @@ def build(repo,binaries,output,main_catalog,previous=None,extra=False,source=Non
   root=source/pid/'payload';files=[]
   for f in sorted(root.rglob('*')):
    if f.is_file():files.append((f.relative_to(root).as_posix(),f.read_bytes()))
-  for dst,src in d['binaries'].items():files.append((dst,(binaries/src).read_bytes()))
+  for dst,src in d['binaries'].items():
+   data=(binaries/src).read_bytes();assert not extra or len(data)<=2097152,pid+': '+dst+' is larger than 2 MB'
+   files.append((dst,data))
   files.sort();assert len({n for n,_ in files})==len(files)
   for n,_ in files:assert not n.startswith(('etc/','root/')) and not n.endswith('.ko'),n
   inv=[{'path':n,'size':len(b),'mode':mode(n),'sha256':hashlib.sha256(b).hexdigest()} for n,b in files]

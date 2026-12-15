@@ -1,0 +1,118 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"Active":"Etkin","Ad blocker":"Reklam engelleyici","Ads and trackers, tuned not to break sites.":"Reklam ve izleyiciler; siteleri bozmayacak şekilde ayarlanmış.","Ads, trackers, malware; very few false blocks. Recommended.":"Reklam, izleyici, zararlı yazılım; çok az yanlış engel. Önerilir.","All LAN DNS is filtered":"Tüm LAN DNS'i süzülüyor","Also block":"Ayrıca engelle","An update is already running.":"Zaten bir güncelleme sürüyor.","Block list":"Engel listesi","Blocked queries":"Engellenen sorgular","Blocks ads, trackers and malware sites for every device on the home network by answering their DNS queries for listed domains with \"not found\". Works with DNS over HTTPS and NextDNS.":"Listedeki alan adları için DNS sorgularını \"bulunamadı\" diye yanıtlayarak ev ağındaki her cihazda reklamları, izleyicileri ve zararlı siteleri engeller. HTTPS üzerinden DNS ve NextDNS ile birlikte çalışır.","Blocks more; uses about twice the memory.":"Daha fazlasını engeller; yaklaşık iki kat bellek kullanır.","Classic hosts list of ads and malware.":"Reklam ve zararlı yazılım için klasik hosts listesi.","Could not store the list.":"Liste kaydedilemedi.","Devices may keep earlier answers for a few minutes after a change.":"Cihazlar bir değişiklikten sonra eski yanıtları birkaç dakika tutabilir.","Enable":"Etkinleştir","Enable the ad blocker and save first.":"Önce reklam engelleyiciyi etkinleştirip kaydedin.","IPv6 is on: devices that send DNS queries to the router's IPv6 address are not filtered.":"IPv6 açık: DNS sorgularını yönlendiricinin IPv6 adresine gönderen cihazlar süzülmez.","LAN DNS through this router is filtered":"Bu yönlendirici üzerinden giden LAN DNS'i süzülüyor","Last update failed":"Son güncelleme başarısız","Memory":"Bellek","Never block":"Asla engelleme","No queries yet":"Henüz sorgu yok","Not downloaded yet":"Henüz indirilmedi","Not filtering":"Süzmüyor","Nothing blocked yet":"Henüz engellenen yok","Off":"Kapalı","One domain per line; its subdomains are allowed too. Use this when a site or app stops working.":"Her satıra bir alan adı; alt alan adlarına da izin verilir. Bir site veya uygulama çalışmazsa bunu kullanın.","One domain per line; its subdomains are blocked too.":"Her satıra bir alan adı; alt alan adları da engellenir.","Recently blocked":"Son engellenenler","Request refused (session expired?).":"İstek reddedildi (oturum süresi doldu mu?).","Save & Apply":"Kaydet ve uygula","Saved.":"Kaydedildi.","Saving...":"Kaydediliyor...","Settings":"Ayarlar","Small list of mobile ad servers.":"Mobil reklam sunucularının küçük listesi.","Starting":"Başlıyor","Status":"Durum","The downloaded list has too few domains.":"İndirilen listede çok az alan adı var.","The filter is not answering; DNS goes to the router directly until it recovers.":"Süzgeç yanıt vermiyor; düzelene kadar DNS doğrudan yönlendiriciye gidiyor.","The filter is not running":"Süzgeç çalışmıyor","The list is being downloaded; this page shows the result.":"Liste indiriliyor; sonuç bu sayfada görünecek.","The modem has no Internet route (for example in DSL bridge mode, where the router behind the modem answers DNS). The list cannot be updated and LAN devices do not use this router for DNS.":"Modemin internet yolu yok (örneğin DSL köprü modunda DNS'i modemin arkasındaki yönlendirici yanıtlar). Liste güncellenemez ve LAN cihazları DNS için bu yönlendiriciyi kullanmaz.","The modem has no Internet route.":"Modemin internet yolu yok.","The router clock is not set yet.":"Yönlendirici saati henüz ayarlanmadı.","The router did not answer.":"Yönlendirici yanıt vermedi.","Unexpected answer from the router.":"Yönlendiriciden beklenmeyen yanıt.","Unknown action.":"Bilinmeyen işlem.","Unknown block list.":"Bilinmeyen engel listesi.","Update list now":"Listeyi şimdi güncelle","Updating the list...":"Liste güncelleniyor...","Waiting for the filter":"Süzgeç bekleniyor","cut to the size limit":"boyut sınırında kesildi","just now":"az önce","new list not loaded yet":"yeni liste henüz yüklenmedi","no answer":"yanıt yok","updated":"güncellendi"},patterns:[["(\\d+) minutes ago","$1 dakika önce"],["(\\d+) hours ago","$1 saat önce"],["(\\d+) days ago","$1 gün önce"],["([\\d.]+)% of ([\\d ]+) queries since start","başlangıçtan beri $2 sorgunun %$1'i"],["Invalid domain: (.+)","Geçersiz alan adı: $1"],["At most (\\d+) domains per list\\.","Liste başına en fazla $1 alan adı."],["Download failed: (.+)","İndirme başarısız: $1"],["about ([\\d ]+) domains","yaklaşık $1 alan adı"],["(.+) \\(about ([\\d ]+) domains\\)","$1 (yaklaşık $2 alan adı)"]]}});</script>
+<%
+local m = require("luci.model.hg633addon_adblock")
+local s = m.settings()
+local util = require("luci.util")
+-%>
+<style>
+.ab{--ab-a:#008c87;--ab-line:#cdd7e0;--ab-mute:#64748b}
+.ab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 16px}
+.ab-card,.ab-sec{background:#fff;border:1px solid var(--ab-line);border-radius:4px;padding:16px;margin:0 0 16px}
+.ab-card .k{font-size:12px;color:var(--ab-mute);text-transform:uppercase;letter-spacing:.04em}
+.ab-card .v{font-size:22px;font-weight:700;margin:8px 0 4px;word-break:break-word}
+.ab-card .s{font-size:13px;color:var(--ab-mute);word-break:break-word}
+.ab-sec h3{margin:0 0 12px;font-size:16px}
+.ab-warn{border:1px solid #d97706;background:rgba(217,119,6,.08);border-radius:4px;padding:10px 14px;font-size:13px;margin:0 0 16px}
+.ab-table{width:100%;border-collapse:collapse;font-size:13px}.ab-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18)}
+.ab textarea{width:100%;max-width:520px;min-height:96px;box-sizing:border-box;border:1px solid var(--ab-line);border-radius:4px;padding:8px 10px;font-family:monospace;font-size:13px}
+.ab select{min-width:260px}
+.ab [hidden]{display:none!important}
+</style>
+<div class="ab">
+<h2 name="content">Ad blocker</h2>
+<div class="cbi-map-descr">Blocks ads, trackers and malware sites for every device on the home network by answering their DNS queries for listed domains with "not found". Works with DNS over HTTPS and NextDNS.</div>
+
+<div class="ab-warn" id="ab-noinet" hidden>The modem has no Internet route (for example in DSL bridge mode, where the router behind the modem answers DNS). The list cannot be updated and LAN devices do not use this router for DNS.</div>
+<div class="ab-warn" id="ab-ipv6" hidden>IPv6 is on: devices that send DNS queries to the router's IPv6 address are not filtered.</div>
+<div class="ab-warn" id="ab-down" hidden>The filter is not answering; DNS goes to the router directly until it recovers.</div>
+
+<div class="ab-grid">
+ <div class="ab-card"><div class="k">Status</div><div class="v" id="ab-state">-</div><div class="s" id="ab-state-sub">-</div></div>
+ <div class="ab-card"><div class="k">Blocked queries</div><div class="v" id="ab-blocked" data-no-i18n>-</div><div class="s" id="ab-blocked-sub">-</div></div>
+ <div class="ab-card"><div class="k">Block list</div><div class="v" id="ab-domains" data-no-i18n>-</div><div class="s" id="ab-list-sub">-</div></div>
+ <div class="ab-card"><div class="k">Memory</div><div class="v" id="ab-mem" data-no-i18n>-</div><div class="s">hg633-adblockd (RSS)</div></div>
+</div>
+
+<fieldset class="cbi-section">
+ <legend>Settings</legend>
+ <div class="cbi-value"><label class="cbi-value-title" for="ab-enabled">Enable</label>
+  <div class="cbi-value-field"><input type="checkbox" id="ab-enabled"<%=s.enabled == "1" and " checked" or ""%>></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ab-list">Block list</label>
+  <div class="cbi-value-field"><select class="cbi-input-select" id="ab-list">
+<% for _, l in ipairs(m.LISTS) do %>   <option value="<%=l.id%>"<%=s.list == l.id and " selected" or ""%>><%=util.pcdata(l.name)%> (<%=util.pcdata(l.size)%>)</option>
+<% end %>  </select>
+  <div class="cbi-value-description" id="ab-list-about">-</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ab-allow">Never block</label>
+  <div class="cbi-value-field"><textarea id="ab-allow" spellcheck="false" placeholder="example.com" data-no-i18n><%=util.pcdata(table.concat(s.allow, "\n"))%></textarea>
+  <div class="cbi-value-description">One domain per line; its subdomains are allowed too. Use this when a site or app stops working.</div></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="ab-block">Also block</label>
+  <div class="cbi-value-field"><textarea id="ab-block" spellcheck="false" placeholder="example.com" data-no-i18n><%=util.pcdata(table.concat(s.block, "\n"))%></textarea>
+  <div class="cbi-value-description">One domain per line; its subdomains are blocked too.</div></div></div>
+</fieldset>
+<div class="cbi-page-actions">
+ <button type="button" class="cbi-button cbi-button-reset" id="ab-update">Update list now</button>
+ <button type="button" class="cbi-button cbi-button-apply" id="ab-save">Save &amp; Apply</button>
+</div>
+<p id="ab-msg" role="status"></p>
+
+<div class="ab-sec">
+ <h3>Recently blocked</h3>
+ <table class="ab-table"><tbody id="ab-recent"><tr><td>-</td></tr></tbody></table>
+ <div class="cbi-value-description">Devices may keep earlier answers for a few minutes after a change.</div>
+</div>
+</div>
+<script>
+(function(){
+var url='<%=luci.dispatcher.build_url("admin","services","hg633addon_adblock","action")%>',tok='<%=luci.dispatcher.context.urltoken.stok%>';
+var $=function(i){return document.getElementById(i)};
+var tr=function(s){return window.HG633I18n&&HG633I18n.t?HG633I18n.t(s):s};
+var L=function(v){return Array.isArray(v)?v:[]};
+var lists={},busy=false;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(n){return(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function ago(t,now){if(!t)return'';var d=Math.max(0,now-t);if(d<120)return tr('just now');if(d<7200)return tr(Math.floor(d/60)+' minutes ago');if(d<172800)return tr(Math.floor(d/3600)+' hours ago');return tr(Math.floor(d/86400)+' days ago')}
+function post(data,cb){
+ var b='token='+encodeURIComponent(tok);for(var k in data)b+='&'+k+'='+encodeURIComponent(data[k]);
+ var x=new XMLHttpRequest();x.open('POST',url,true);x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){r={error:tr('Unexpected answer from the router.')}}cb(r)};
+ x.onerror=function(){cb({error:tr('The router did not answer.')})};x.send(b)}
+function about(){var l=lists[$('ab-list').value];$('ab-list-about').textContent=l?tr(l.about):''}
+function show(d){
+ if(!d||d.error){if(d&&d.error)$('ab-msg').textContent=tr(d.error);return}
+ L(d.lists).forEach(function(l){lists[l.id]=l});about();
+ var on=d.settings.enabled=='1',st=d.stats||{},state,sub;
+ if(!on){state='Off';sub='Not filtering'}
+ else if(d.active){state='Active';sub=d.force?'All LAN DNS is filtered':'LAN DNS through this router is filtered'}
+ else if(d.running){state='Starting';sub='Waiting for the filter'}
+ else{state='Not filtering';sub='The filter is not running'}
+ if(on&&d.updating)sub='Updating the list...';
+ $('ab-state').textContent=tr(state);$('ab-state-sub').textContent=tr(sub);
+ var q=st.queries||0,b=st.blocked||0;
+ $('ab-blocked').textContent=on&&d.running?num(b):'-';
+ $('ab-blocked-sub').textContent=on&&d.running?(q?tr(Math.round(b*1000/q)/10+'% of '+num(q)+' queries since start'):tr('No queries yet')):'-';
+ var li=d.list||{};
+ $('ab-domains').textContent=li.domains?num(li.domains):'-';
+ var ls=li.name?li.name+' · '+tr('updated')+' '+ago(li.time,d.now):tr('Not downloaded yet');
+ if(li.name&&!li.current)ls+=' · '+tr('new list not loaded yet');
+ if(li.truncated)ls+=' · '+tr('cut to the size limit');
+ if(d.error)ls+=' · '+tr('Last update failed')+': '+tr(d.error);
+ $('ab-list-sub').textContent=ls;
+ $('ab-mem').textContent=d.rss_kb?(Math.round(d.rss_kb/102.4)/10+' MB'):'-';
+ $('ab-noinet').hidden=!!d.internet;$('ab-ipv6').hidden=!(on&&d.ipv6);$('ab-down').hidden=!(on&&d.running&&!d.active&&!busy);
+ var r=L(st.recent),h='';
+ r.forEach(function(n){h+='<tr><td data-no-i18n>'+esc(n)+'</td></tr>'});
+ $('ab-recent').innerHTML=h||'<tr><td>'+esc(tr('Nothing blocked yet'))+'</td></tr>';
+}
+function refresh(){if(!busy)post({act:'status'},show)}
+$('ab-list').onchange=about;
+$('ab-save').onclick=function(){
+ busy=true;$('ab-msg').textContent=tr('Saving...');
+ post({act:'save',enabled:$('ab-enabled').checked?'1':'0',list:$('ab-list').value,allow:$('ab-allow').value,block:$('ab-block').value},function(d){busy=false;if(!d.error)$('ab-msg').textContent=tr('Saved.');show(d)})};
+$('ab-update').onclick=function(){
+ $('ab-msg').textContent=tr('Updating the list...');
+ post({act:'update'},function(d){if(!d.error)$('ab-msg').textContent=tr('The list is being downloaded; this page shows the result.');show(d)})};
+refresh();setInterval(refresh,5000);
+})();
+</script>
+<%+footer%>

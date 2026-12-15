@@ -1,0 +1,38 @@
+-- HG633 add-on hg633-addon-adblock background service.
+-- lua service start|stop|loop|update
+-- loop: every 10 seconds the filter is health-checked (DNS falls back to the
+-- router when it does not answer), the redirect is kept first in nat
+-- PREROUTING and the block list is updated once a day.
+local fs = require "nixio.fs"
+local nixio = require "nixio"
+local m = require "luci.model.hg633addon_adblock"
+local PID = m.RUN .. "/service.pid"
+local SELF = "/usr/libexec/hg633-addon-adblock/service"
+
+local function running()
+	local pid = (fs.readfile(PID) or ""):match("^(%d+)")
+	if pid and (fs.readfile("/proc/" .. pid .. "/cmdline") or ""):gsub("%z", " "):find("adblock/service loop", 1, true) then return tonumber(pid) end
+end
+
+math.randomseed(os.time())
+local cmd = arg[1]
+if cmd == "start" then
+	fs.mkdirr(m.RUN)
+	pcall(m.apply)
+	if not running() then os.execute("lua " .. SELF .. " loop >/dev/null 2>&1 </dev/null & echo $! >" .. PID) end
+elseif cmd == "stop" then
+	local pid = running(); if pid then nixio.kill(pid, 15) end
+	fs.unlink(PID)
+	pcall(m.stop)
+elseif cmd == "update" then
+	local ok, err = pcall(m.update)
+	if not ok then io.stderr:write(tostring(err) .. "\n"); os.exit(1) end
+elseif cmd == "loop" then
+	nixio.nanosleep(5, 0)
+	while true do
+		pcall(m.ensure)
+		nixio.nanosleep(10, 0)
+	end
+else
+	io.stderr:write("Usage: service start|stop|loop|update\n"); os.exit(2)
+end
