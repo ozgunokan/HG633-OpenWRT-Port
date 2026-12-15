@@ -38,6 +38,12 @@ local base = dsp.build_url("admin", "status", "hg633addon_home_panel")
 .hp-drawer .head{padding:16px 18px;border-bottom:1px solid var(--hp-line);display:flex;justify-content:space-between;gap:10px}
 .hp-drawer .body{padding:14px 18px;overflow:auto}.hp-drawer .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .hp-msg{margin-top:10px;font-size:12px;min-height:15px}
+html[data-theme=dark] .hp{--hp-line:var(--line);--hp-mute:var(--muted)}
+html[data-theme=dark] .hp-card,html[data-theme=dark] .hp-sec,html[data-theme=dark] .hp-drawer aside{background:var(--card)}
+html[data-theme=dark] .hp-card .v,html[data-theme=dark] .hp-sec h3,html[data-theme=dark] .hp-kv .v,html[data-theme=dark] .hp-table td,html[data-theme=dark] .hp-radio .ssid,html[data-theme=dark] .hp-drawer .head{color:var(--text)}
+html[data-theme=dark] .hp-bar{background:var(--field)}html[data-theme=dark] .hp-sig i{background:#465c73}
+html[data-theme=dark] .hp-pill{background:#2c4055;color:#c8d8e9}html[data-theme=dark] .hp-pill.ok{background:#19483c;color:#83e2ba}html[data-theme=dark] .hp-pill.bad{background:#482d33;color:#ffb3ad}
+html[data-theme=dark] .hp-table tbody tr.click:hover{background:#243447}
 </style>
 <div class="hp" id="hp-root">
 <h2 name="content">Home network</h2>
@@ -100,7 +106,7 @@ local base = dsp.build_url("admin", "status", "hg633addon_home_panel")
  function chart(id,pts,opt){
   var c=$(id);if(!c)return;var k=window.devicePixelRatio||1;if(c.clientWidth){c.width=Math.round(c.clientWidth*k);c.height=Math.round(c.clientHeight*k);}var x=c.getContext('2d'),W=c.width,H=c.height,L=opt.pad?82*k:2,R=opt.pad?12:2,Tp=opt.pad?16*k:4,B=opt.pad?26*k:2,iw=W-L-R,ih=H-Tp-B;opt.L=L;opt.iw=iw;
   x.clearRect(0,0,W,H);var max=1024;pts.forEach(function(p){max=Math.max(max,p.rx,p.tx);});max*=1.2;
-  if(opt.pad){x.font=Math.round(12*k)+'px sans-serif';x.fillStyle='#64748b';x.strokeStyle='#e6edf2';x.textAlign='right';x.textBaseline='middle';
+  if(opt.pad){x.font=Math.round(12*k)+'px sans-serif';var dk=document.documentElement.getAttribute('data-theme')==='dark';x.fillStyle=dk?'#a6b6c8':'#64748b';x.strokeStyle=dk?'#334458':'#e6edf2';x.textAlign='right';x.textBaseline='middle';
    for(var g=0;g<=4;g++){var y=Tp+ih*g/4;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(rate(max*(4-g)/4),L-8,y);}
    x.textAlign='center';x.textBaseline='top';(opt.labels||[]).forEach(function(l,i,a){x.fillText(l,L+iw*i/(a.length-1),H-B+8);});}
   if(pts.length<2){if(opt.pad){x.textAlign='left';x.fillText(T('Collecting data...'),L+10,Tp+10);}return;}

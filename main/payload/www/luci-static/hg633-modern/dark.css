@@ -81,3 +81,4 @@ html[data-theme=dark] .dsl-guide p,html[data-theme=dark] .dsl-guide dd,html[data
 html[data-theme=dark] .dsl-section td,html[data-theme=dark] .dsl-section th{border-color:var(--line)}
 html[data-theme=dark] .dsl-page .dsl-notice{background:#193d36;border-color:#35685c;color:#a2e2d1}
 html[data-theme=dark] .dsl-page .dsl-notice.warn{background:#493c24;border-color:#79613c;color:#ffda9c}
+html[data-theme=dark] #firmware-update-notice,html[data-theme=dark] #package-update-notice{background:#193d36!important;border-color:#35685c!important;color:#a2e2d1!important}

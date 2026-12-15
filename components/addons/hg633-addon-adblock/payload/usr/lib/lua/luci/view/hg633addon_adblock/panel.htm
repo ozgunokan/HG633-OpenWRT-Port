@@ -18,6 +18,10 @@ local util = require("luci.util")
 .ab textarea{width:100%;max-width:520px;min-height:96px;box-sizing:border-box;border:1px solid var(--ab-line);border-radius:4px;padding:8px 10px;font-family:monospace;font-size:13px}
 .ab select{min-width:260px}
 .ab [hidden]{display:none!important}
+html[data-theme=dark] .ab{--ab-a:var(--teal);--ab-line:var(--line);--ab-mute:var(--muted)}
+html[data-theme=dark] .ab-card,html[data-theme=dark] .ab-sec{background:var(--card)}
+html[data-theme=dark] .ab-card .v,html[data-theme=dark] .ab-sec h3,html[data-theme=dark] .ab-table td{color:var(--text)}
+html[data-theme=dark] .ab-warn{background:#493c24;border-color:#79613c;color:#ffda9c}
 </style>
 <div class="ab">
 <h2 name="content">Ad blocker</h2>

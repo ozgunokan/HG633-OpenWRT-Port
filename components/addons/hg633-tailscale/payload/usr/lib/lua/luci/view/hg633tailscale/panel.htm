@@ -22,6 +22,14 @@ local s = st.settings
 .ts-table{width:100%;border-collapse:collapse;font-size:13px}.ts-table th,.ts-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18)}
 .ts-log{font-family:monospace;font-size:12px;white-space:pre-wrap;margin:0;max-height:180px;overflow:auto}
 .ts [hidden]{display:none!important}
+.ts-card .v.ok{color:#00706c}.ts-card .v.wait{color:#b45309}
+html[data-theme=dark] .ts{--ts-a:var(--teal);--ts-line:var(--line);--ts-mute:var(--muted)}
+html[data-theme=dark] .ts-card,html[data-theme=dark] .ts-sec{background:var(--card)}
+html[data-theme=dark] .ts-card .v,html[data-theme=dark] .ts-sec h3,html[data-theme=dark] .ts-table td{color:var(--text)}
+html[data-theme=dark] .ts-warn{background:#493c24;border-color:#79613c;color:#ffda9c}
+html[data-theme=dark] .ts-login{background:#193d36;border-color:#35685c}
+html[data-theme=dark] .ts-pill{background:#2c4055;color:#c8d8e9}html[data-theme=dark] .ts-pill.ok{background:#19483c;color:#83e2ba}html[data-theme=dark] .ts-pill.bad{background:#482d33;color:#ffb3ad}html[data-theme=dark] .ts-pill.wait{background:#493c24;color:#ffda9c}
+html[data-theme=dark] .ts-card .v.ok{color:#83e2ba}html[data-theme=dark] .ts-card .v.wait{color:#ffda9c}
 </style>
 <div class="ts">
 <h2 name="content">Tailscale</h2>
@@ -105,7 +113,7 @@ local s = st.settings
   else if(state==='NeedsMachineAuth'){label='Waiting for approval';cls='wait';}
   else if(state==='Stopped'){label='Paused';}
   else {label='Starting';}
-  $('ts-state').textContent=tr(label);$('ts-state').style.color=cls==='ok'?'#00706c':cls==='wait'?'#b45309':'';
+  $('ts-state').textContent=tr(label);$('ts-state').className='v'+(cls==='ok'||cls==='wait'?' '+cls:'');
   text('ts-state-sub',d.tailnet||(d.name?d.name:''));
   var ips=arr(d.ips);text('ts-ip',ips[0]||'');text('ts-dns',d.dns_name||ips[1]||'');
   var peers=arr(d.peers),online=peers.filter(function(p){return p.online;}).length;

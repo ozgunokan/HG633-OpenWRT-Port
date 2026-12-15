@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## r39 (hazırlanıyor)
+
+- **Koyu temada eklenti sayfaları okunmuyordu:** Ev ağı paneli, Reklam engelleyici ve Tailscale kartları sabit beyaz arka planla çiziliyordu; koyu temada açık renkli yazılar beyaz kartta kayboluyordu. Kartlar, tablolar, etiketler, grafik ızgarası ve durum rengi artık temanın renklerini kullanıyor (açık tema değişmedi). Eklenti paketleriyle gelir.
+- **Koyu temada güncelleme bandı:** "Firmware/Paket güncellemesi var" bandı koyu temada da açık yeşil kalıyordu; artık koyu temaya uygun (`dark.css`, firmware ile gelir).
+
 ## r38 — clean-52-candidate-20261215-r38
 
 - **Reklam engelleyici eklentisi (`hg633-addon-adblock`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** LAN cihazlarının modeme giden DNS sorgularında listedeki alan adlarını ve alt alan adlarını NXDOMAIN ile engeller; diğer sorgular değişmeden modemin DNS'ine (dnsmasq, DoH, NextDNS) gider. dnsmasq 2.55 büyük listelerde alt alan adı eşleştiremediği için küçük bir C DNS süzgeci (`hg633-adblockd`, ~50 KB statik; HaGeZi Light 91 000 alan adıyla ~3 MB RAM) kullanılır. Yönlendirme (nat `HG633_ADBLOCK`, DNAT; bu iptables'ta REDIRECT yok) yalnız süzgeç sağlık sorgusunu yanıtlarken açık kalır; yanıt yoksa DNS doğrudan modeme gider. Listeler: HaGeZi Light (varsayılan), HaGeZi Normal, OISD Small, StevenBlack, AdAway; günlük HTTPS indirme (eklentideki statik curl), derlenmiş liste `/etc/hg633-addon-adblock`'ta (açılışta indirmeden çalışır). İzin/engel listeleri ayarlarda (yedeğe girer). DoH yönlendirmesi açıkken başka DNS sunucusu kullanan cihazlar da süzülür. Süzülmeyenler: IPv6 ve TCP DNS, misafir Wi-Fi. Services > Ad blocker; Türkçe sözlük `tools/i18n/addons/adblock_tr.py`.
