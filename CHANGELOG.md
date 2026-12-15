@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r39 (hazırlanıyor)
+## r39 — clean-52-candidate-20261216-r39
 
 - **Koyu temada eklenti sayfaları okunmuyordu:** Ev ağı paneli, Reklam engelleyici ve Tailscale kartları sabit beyaz arka planla çiziliyordu; koyu temada açık renkli yazılar beyaz kartta kayboluyordu. Kartlar, tablolar, etiketler, grafik ızgarası ve durum rengi artık temanın renklerini kullanıyor (açık tema değişmedi). Eklenti paketleriyle gelir.
 - **Koyu temada güncelleme bandı:** "Firmware/Paket güncellemesi var" bandı koyu temada da açık yeşil kalıyordu; artık koyu temaya uygun (`dark.css`, firmware ile gelir).
