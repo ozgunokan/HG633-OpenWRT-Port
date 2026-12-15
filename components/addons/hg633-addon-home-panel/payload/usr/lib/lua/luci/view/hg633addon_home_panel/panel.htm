@@ -1,0 +1,194 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"(no name)":"(adsız)","24 hours":"24 saat","7 days":"7 gün","Allow Internet":"İnterneti aç","Allow Internet for this device?":"Bu cihazın interneti açılsın mı?","At most 64 devices can be blocked.":"En fazla 64 cihaz engellenebilir.","Band":"Bant","Block Internet":"İnterneti kes","Block Internet for this device?":"Bu cihazın interneti kesilsin mi?","Block Internet stops routed IPv4 traffic of the device; the LAN still works. IPv6 is not blocked. Blocked devices stay blocked after a reboot. Click a row for details.":"İnterneti kes, cihazın yönlendirilen IPv4 trafiğini durdurur; yerel ağ çalışmaya devam eder. IPv6 engellenmez. Engellenen cihazlar yeniden başlatmadan sonra da engelli kalır. Ayrıntılar için satıra tıklayın.","Blocked":"Engelli","CPU":"İşlemci","Channel":"Kanal","Clients":"İstemciler","Close":"Kapat","Collecting data...":"Veri toplanıyor...","Connected":"Bağlı","Connecting":"Bağlanıyor","Connection":"Bağlantı","Connection failed":"Bağlantı başarısız","Connections":"Bağlantılar","Could not save the block list.":"Engel listesi kaydedilemedi.","DSL bridge":"DSL köprüsü","DSL bridge: the router behind the modem has the Internet address":"DSL köprüsü: İnternet adresi modemin arkasındaki yönlendiricide","Device":"Cihaz","Devices":"Cihazlar","Disabled":"Kapalı","Disconnected":"Bağlı değil","Download":"İndirme","Enabled":"Açık","Ethernet ports":"Ethernet portları","Gateway":"Ağ geçidi","Gateway ping":"Ağ geçidi gecikmesi","Home network":"Ev ağı","IP address":"IP adresi","Interface":"Arayüz","Interface traffic":"Arayüz trafiği","Internet":"İnternet","Invalid IPv4 address.":"Geçersiz IPv4 adresi.","LAN address":"LAN adresi","Lease obtained":"Adres alındı","Link rate":"Bağlantı hızı","Live speed":"Anlık hız","Live traffic (15 min)":"Canlı trafik (15 dk)","Loading...":"Yükleniyor...","Measuring...":"Ölçülüyor...","Memory":"Bellek","Name":"Ad","Name shown for this device (saved in this browser):":"Bu cihaz için görünen ad (bu tarayıcıda saklanır):","Network":"Ağ","No USB device":"USB cihaz yok","No Wi-Fi radio":"Wi-Fi radyosu yok","No answer":"Yanıt yok","No devices found":"Cihaz bulunamadı","No samples yet. One sample every 5 minutes, kept up to 7 days in memory (cleared on reboot).":"Henüz örnek yok. 5 dakikada bir örnek alınır, bellekte 7 güne kadar tutulur (yeniden başlatmada silinir).","No wireless clients":"Kablosuz istemci yok","Offline":"Çevrimdışı","On the router behind the modem":"Modemin arkasındaki yönlendiricide","Online":"Çevrimiçi","PPPoE connected":"PPPoE bağlı","RX packets":"RX paket","Rename":"Yeniden adlandır","Request failed.":"İstek başarısız.","Request refused (session expired?).":"İstek reddedildi (oturum süresi dolmuş olabilir).","Samples":"Örnek","Signal":"Sinyal","Speed now":"Anlık hız","Static address":"Statik adres","Static lease (LAN)":"Statik kiralama (LAN)","Status":"Durum","Storage":"Depolama","TX packets":"TX paket","Temperature":"Sıcaklık","The router itself cannot be blocked.":"Yönlendiricinin kendisi engellenemez.","Total":"Toplam","Traffic history":"Trafik geçmişi","USB device(s)":"USB cihaz","Unknown":"Bilinmiyor","Unknown action.":"Bilinmeyen işlem.","Upload":"Yükleme","Uptime":"Çalışma süresi","WAN address":"WAN adresi","Waiting":"Bekliyor","Wired / LAN":"Kablolu / LAN","Wireless":"Kablosuz","clients":"istemci","guest":"misafir","now":"şimdi","one sample every 5 minutes, kept up to 7 days in memory (cleared on reboot).":"5 dakikada bir örnek, bellekte 7 güne kadar (yeniden başlatmada silinir).","online":"çevrimiçi","storage mounted":"depolama bağlı"},patterns:[["(\\d+) online","$1 çevrimiçi"],["(\\d+) clients","$1 istemci"]]}});</script>
+<%
+local dsp = require "luci.dispatcher"
+local base = dsp.build_url("admin", "status", "hg633addon_home_panel")
+-%>
+<style>
+.hp{--hp-a:#008c87;--hp-b:#d97706;--hp-line:#cdd7e0;--hp-mute:#64748b}
+.hp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 16px}
+.hp-row{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media (max-width:980px){.hp-row{grid-template-columns:1fr}}
+.hp-card,.hp-sec{background:#fff;border:1px solid var(--hp-line);border-radius:4px;padding:16px;margin:0 0 16px}
+.hp-card .k{font-size:12px;color:var(--hp-mute);text-transform:uppercase;letter-spacing:.04em}
+.hp-card .v{font-size:26px;font-weight:700;margin:8px 0 4px}
+.hp-card .s{font-size:13px;color:var(--hp-mute)}
+.hp-sec h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hp-bar{height:6px;background:#e6edf2;border-radius:4px;overflow:hidden;margin-top:10px}.hp-bar>i{display:block;height:100%;background:var(--hp-a)}
+.hp-spark{display:block;width:100%;height:54px;margin-top:10px}
+.hp-chart{width:100%;height:220px;border:1px solid var(--hp-line);border-radius:4px;display:block}
+.hp-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--hp-mute);margin-top:8px}
+.hp-dot{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.hp-kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}.hp-kv .k{color:var(--hp-mute)}
+.hp-note{font-size:12px;color:var(--hp-mute);margin-top:10px}
+.hp-pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;background:#e6edf2;color:#475569}
+.hp-pill.ok{background:rgba(0,140,135,.12);color:#00706c}.hp-pill.bad{background:#fdecec;color:#b91c1c}
+.hp-table{width:100%;border-collapse:collapse;font-size:13px}.hp-table th,.hp-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18)}
+.hp-table tbody tr.click{cursor:pointer}.hp-table tbody tr.click:hover{background:rgba(0,140,135,.05)}
+.hp-ports{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media (max-width:700px){.hp-ports{grid-template-columns:repeat(2,1fr)}}
+.hp-port{border:1px solid var(--hp-line);border-radius:4px;padding:14px 10px;text-align:center}
+.hp-port.up{border-color:var(--hp-a)}.hp-port b{display:block;margin-bottom:4px}.hp-port small{display:block;color:var(--hp-mute);margin-bottom:8px}
+.hp-tabs{display:inline-flex;gap:4px}.hp-tabs button{font:inherit;font-size:12px;border:1px solid var(--hp-line);background:transparent;color:inherit;padding:4px 10px;border-radius:4px;cursor:pointer}
+.hp-tabs button.on{background:var(--hp-a);border-color:var(--hp-a);color:#fff}
+.hp-radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.hp-radio{border:1px solid var(--hp-line);border-radius:4px;padding:12px}.hp-radio .ssid{font-weight:700;margin:6px 0 2px;word-break:break-all}.hp-radio small{color:var(--hp-mute)}
+.hp-sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:6px}.hp-sig i{width:3px;background:#cbd5e1}.hp-sig i.on{background:var(--hp-a)}.hp-sig.weak i.on{background:#d97706}.hp-sig.bad i.on{background:#dc2626}
+.hp-drawer{position:fixed;inset:0;z-index:120}.hp-drawer[hidden]{display:none}.hp-drawer .bg{position:absolute;inset:0;background:rgba(5,9,16,.45)}
+.hp-drawer aside{position:absolute;top:0;right:0;bottom:0;width:min(420px,94vw);background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.hp-drawer .head{padding:16px 18px;border-bottom:1px solid var(--hp-line);display:flex;justify-content:space-between;gap:10px}
+.hp-drawer .body{padding:14px 18px;overflow:auto}.hp-drawer .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hp-msg{margin-top:10px;font-size:12px;min-height:15px}
+</style>
+<div class="hp" id="hp-root">
+<h2 name="content">Home network</h2>
+<div class="cbi-map-descr" id="hp-sub" data-no-i18n></div>
+<div class="hp-grid">
+ <div class="hp-card"><div class="k">Internet</div><div class="v" id="hp-wanstate">-</div><div class="s" id="hp-wanip" data-no-i18n>-</div></div>
+ <div class="hp-card"><div class="k">Live speed</div><div class="v" id="hp-speed" data-no-i18n>-</div><div class="s" id="hp-speedsub" data-no-i18n>-</div><canvas id="hp-spark" class="hp-spark" width="600" height="120"></canvas></div>
+ <div class="hp-card"><div class="k">CPU</div><div class="v" id="hp-cpu" data-no-i18n>-</div><div class="s" id="hp-load" data-no-i18n>-</div><div class="hp-bar"><i id="hp-cpubar" style="width:0"></i></div></div>
+ <div class="hp-card"><div class="k">Memory</div><div class="v" id="hp-mem" data-no-i18n>-</div><div class="s" id="hp-memsub" data-no-i18n>-</div><div class="hp-bar"><i id="hp-membar" style="width:0"></i></div></div>
+ <div class="hp-card"><div class="k">Devices</div><div class="v" id="hp-clients" data-no-i18n>-</div><div class="s" id="hp-clsub">-</div></div>
+ <div class="hp-card"><div class="k">Temperature</div><div class="v" id="hp-temp" data-no-i18n>-</div><div class="s" id="hp-store">-</div></div>
+</div>
+<div class="hp-row">
+ <div class="hp-sec"><h3>Live traffic (15 min) <span class="hp-pill" id="hp-ratedev" data-no-i18n>-</span></h3>
+  <canvas id="hp-chart" class="hp-chart" width="1000" height="260"></canvas>
+  <div class="hp-legend"><span><i class="hp-dot" style="background:#008c87"></i>Download</span><span><i class="hp-dot" style="background:#d97706"></i>Upload</span></div></div>
+ <div class="hp-sec"><h3>Network</h3><div class="hp-kv">
+  <div class="k">Internet</div><div id="hp-wansum">-</div>
+  <div class="k">WAN address</div><div id="hp-wanip2" data-no-i18n>-</div>
+  <div class="k">Gateway</div><div id="hp-wangw" data-no-i18n>-</div>
+  <div class="k">Gateway ping</div><div id="hp-ping">-</div>
+  <div class="k">DNS</div><div id="hp-dns">-</div>
+  <div class="k">LAN address</div><div id="hp-lanip" data-no-i18n>-</div>
+  <div class="k">Uptime</div><div id="hp-uptime" data-no-i18n>-</div></div></div>
+</div>
+<div class="hp-sec"><h3>Traffic history <span class="hp-tabs" id="hp-tabs"><button type="button" data-range="24h" class="on">24 hours</button><button type="button" data-range="7d">7 days</button></span></h3>
+ <canvas id="hp-hist" class="hp-chart" width="1000" height="260"></canvas>
+ <div class="hp-legend"><span><i class="hp-dot" style="background:#008c87"></i>Download</span><span><i class="hp-dot" style="background:#d97706"></i>Upload</span></div>
+ <div class="hp-note" id="hp-histnote">Collecting data...</div></div>
+<div class="hp-sec"><h3>Clients <span class="hp-pill" id="hp-clientcount" data-no-i18n>0</span></h3>
+ <div style="overflow:auto"><table class="hp-table"><thead><tr><th>Name</th><th>IP</th><th>MAC</th><th>Connections</th><th>Status</th><th></th></tr></thead><tbody id="hp-devices"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+ <div class="hp-note">Block Internet stops routed IPv4 traffic of the device; the LAN still works. IPv6 is not blocked. Blocked devices stay blocked after a reboot. Click a row for details.</div></div>
+<div class="hp-sec"><h3>Wi-Fi <span class="hp-pill" id="hp-wificount">-</span></h3>
+ <div class="hp-radios" id="hp-radios">Loading...</div>
+ <div style="overflow:auto;margin-top:12px"><table class="hp-table"><thead><tr><th>Device</th><th>MAC</th><th>Band</th><th>Signal</th><th>Link rate</th><th>Connected</th></tr></thead><tbody id="hp-stations"><tr><td colspan="6">Loading...</td></tr></tbody></table></div></div>
+<div class="hp-sec"><h3>Ethernet ports</h3><div id="hp-ports" class="hp-ports">Loading...</div><div class="hp-note" id="hp-usb"></div></div>
+<div class="hp-sec"><h3>Interface traffic</h3><div style="overflow:auto"><table class="hp-table"><thead><tr><th>Interface</th><th>RX</th><th>TX</th><th>RX packets</th><th>TX packets</th></tr></thead><tbody id="hp-ifaces" data-no-i18n></tbody></table></div></div>
+</div>
+<div id="hp-drawer" class="hp-drawer" hidden><div class="bg" data-hp="close"></div>
+ <aside role="dialog" aria-modal="true"><div class="head"><div><strong id="hp-dname" data-no-i18n>-</strong><div class="hp-note" id="hp-dmac" data-no-i18n style="margin:2px 0 0">-</div></div><button type="button" class="cbi-button" data-hp="close" aria-label="Close">&#215;</button></div>
+ <div class="body"><div class="hp-kv" id="hp-dkv"></div><div class="acts" id="hp-dacts"></div><div class="hp-msg" id="hp-dmsg"></div></div></aside></div>
+<script>
+(function(){
+ var TOKEN='<%=dsp.context.urltoken.stok%>',BASE='<%=base%>',LAN='<%=dsp.build_url("admin","network","network","lan")%>';
+ var CA='#008c87',CB='#d97706',live=[],MAX=180,data=null,openMac=null,range='24h',hist=[],lastPing=0,prev={},names={};
+ try{names=JSON.parse(localStorage.getItem('hg633-home-names')||'{}')||{};}catch(e){names={};}
+ var T=function(s){return window.HG633I18n&&HG633I18n.t?HG633I18n.t(s):s;};
+ function $(id){return document.getElementById(id);}
+ function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function text(id,v){var e=$(id);if(e)e.textContent=v;}
+ function html(id,v){var e=$(id);if(e)e.innerHTML=v;}
+ function kb(k){return k>1048576?(k/1048576).toFixed(1)+' GB':k>1024?(k/1024).toFixed(0)+' MB':k+' KB';}
+ function bytes(b){var u=['B','KB','MB','GB','TB'],i=0;b=Number(b)||0;while(b>=1024&&i<4){b/=1024;i++;}return (i?b.toFixed(1):Math.round(b))+' '+u[i];}
+ function rate(bps){var b=(Number(bps)||0)*8,u=['bps','Kbps','Mbps','Gbps'],i=0;while(b>=1000&&i<3){b/=1000;i++;}return (i?b.toFixed(2):Math.round(b))+' '+u[i];}
+ function post(act,p,cb){
+  var b=new URLSearchParams();b.append('token',TOKEN);b.append('act',act);for(var k in p)b.append(k,p[k]==null?'':p[k]);
+  fetch(BASE+'/action',{method:'POST',credentials:'same-origin',body:b}).then(function(r){return r.json();}).then(cb).catch(function(){cb(null);});
+ }
+ var WAN={CONNECTED:'PPPoE connected',BOUND:'Lease obtained',STATIC:'Static address',BRIDGED:'DSL bridge',STOPPED:'Disabled',CONNECTING:'Connecting',FAILED:'Connection failed'};
+ function chart(id,pts,opt){
+  var c=$(id);if(!c)return;var k=window.devicePixelRatio||1;if(c.clientWidth){c.width=Math.round(c.clientWidth*k);c.height=Math.round(c.clientHeight*k);}var x=c.getContext('2d'),W=c.width,H=c.height,L=opt.pad?82*k:2,R=opt.pad?12:2,Tp=opt.pad?16*k:4,B=opt.pad?26*k:2,iw=W-L-R,ih=H-Tp-B;opt.L=L;opt.iw=iw;
+  x.clearRect(0,0,W,H);var max=1024;pts.forEach(function(p){max=Math.max(max,p.rx,p.tx);});max*=1.2;
+  if(opt.pad){x.font=Math.round(12*k)+'px sans-serif';x.fillStyle='#64748b';x.strokeStyle='#e6edf2';x.textAlign='right';x.textBaseline='middle';
+   for(var g=0;g<=4;g++){var y=Tp+ih*g/4;x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillText(rate(max*(4-g)/4),L-8,y);}
+   x.textAlign='center';x.textBaseline='top';(opt.labels||[]).forEach(function(l,i,a){x.fillText(l,L+iw*i/(a.length-1),H-B+8);});}
+  if(pts.length<2){if(opt.pad){x.textAlign='left';x.fillText(T('Collecting data...'),L+10,Tp+10);}return;}
+  var px=opt.px||function(i){return L+iw*i/(pts.length-1);};
+  ['rx','tx'].forEach(function(k){var col=k==='rx'?CA:CB;x.beginPath();pts.forEach(function(p,i){var y=Tp+ih-Math.min(1,p[k]/max)*ih;if(i)x.lineTo(px(i,p),y);else x.moveTo(px(i,p),y);});
+   x.strokeStyle=col;x.lineWidth=2*k;x.stroke();x.lineTo(px(pts.length-1,pts[pts.length-1]),Tp+ih);x.lineTo(px(0,pts[0]),Tp+ih);x.closePath();x.fillStyle=col+'22';x.fill();});
+ }
+ function drawLive(){
+  chart('hp-spark',live,{});
+  var o={pad:true,labels:['-15 min','-10 min','-5 min',T('now')]};o.px=function(i){return o.L+o.iw*(MAX-live.length+i)/(MAX-1);};chart('hp-chart',live,o);
+ }
+ function drawHist(){
+  var pts=hist;if(!pts.length){chart('hp-hist',[],{pad:true});text('hp-histnote',T('No samples yet. One sample every 5 minutes, kept up to 7 days in memory (cleared on reboot).'));return;}
+  var t0=pts[0].t,t1=Math.max(pts[pts.length-1].t,t0+60),labels=[];
+  for(var k=0;k<=4;k++){var d=new Date((t0+(t1-t0)*k/4)*1000);labels.push(range==='7d'?d.getDate()+'.'+(d.getMonth()+1):('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2));}
+  var o={pad:true,labels:labels};o.px=function(i,p){return o.L+o.iw*(p.t-t0)/(t1-t0);};chart('hp-hist',pts,o);
+  text('hp-histnote',T('Samples')+': '+pts.length+' · '+T('one sample every 5 minutes, kept up to 7 days in memory (cleared on reboot).'));
+ }
+ function sig(v){var p=Math.max(0,Math.min(100,Math.round(((v>0?-v:v)+90)/60*100))),on=Math.ceil(p/20),b='';for(var i=1;i<=5;i++)b+='<i class="'+(i<=on?'on':'')+'" style="height:'+(3+i*1.6)+'px"></i>';
+  return '<span class="hp-sig '+(p<25?'bad':p<50?'weak':'')+'">'+b+'</span>'+p+'% ('+(v>0?-v:v)+' dBm)';}
+ function name(c){return names[c.mac]||c.name||'';}
+ function client(mac){return ((data&&data.clients)||[]).filter(function(c){return c.mac===mac;})[0];}
+ function sta(mac){return ((data&&data.wifi.stations)||[]).filter(function(s){return s.mac===mac;})[0];}
+ function render(d){
+  if(!d||!d.ok)return;
+  // Empty Lua tables arrive as JSON objects.
+  var L=function(x){return Array.isArray(x)?x:[];};d.clients=L(d.clients);d.ifaces=L(d.ifaces);d.ports=L(d.ports);d.storage=L(d.storage);d.load=L(d.load);
+  d.wifi=d.wifi||{};d.wifi.radios=L(d.wifi.radios);d.wifi.stations=L(d.wifi.stations);d.usb=d.usb||{};d.usb.devices=L(d.usb.devices);d.rates=d.rates||{};
+  data=d;var w=d.wan,r=(d.rates||{})[w.device]||{rx_bps:0,tx_bps:0};
+  text('hp-sub',(d.hostname||'HG633')+(w.bridged?' · '+T('DSL bridge: the router behind the modem has the Internet address'):''));
+  text('hp-wanstate',T(WAN[w.state]||'Waiting'));text('hp-wansum',T(WAN[w.state]||'Waiting'));
+  text('hp-wanip',w.bridged?(w.device||''):(w.ip||'-')+(w.device?' · '+w.device:''));
+  text('hp-wanip2',w.bridged?'-':(w.ip||'-'));text('hp-wangw',w.gw||'-');text('hp-dns',w.bridged?T('On the router behind the modem'):(w.dns||'-'));
+  text('hp-lanip',(d.lan.ip||'-')+(d.lan.mask?' / '+d.lan.mask:''));
+  var u=d.uptime;text('hp-uptime',Math.floor(u/86400)+'d '+Math.floor(u%86400/3600)+'h '+Math.floor(u%3600/60)+'m');
+  text('hp-speed',rate(r.rx_bps));text('hp-speedsub','\u2193 '+rate(r.rx_bps)+' / \u2191 '+rate(r.tx_bps));text('hp-ratedev',w.device||'-');
+  live.push({rx:r.rx_bps,tx:r.tx_bps});if(live.length>MAX)live.shift();drawLive();
+  text('hp-cpu',d.cpu.pct+'%');text('hp-load',d.load.join(' '));$('hp-cpubar').style.width=d.cpu.pct+'%';
+  text('hp-mem',d.mem.pct+'%');text('hp-memsub',kb(d.mem.used)+' / '+kb(d.mem.total));$('hp-membar').style.width=d.mem.pct+'%';
+  var on=d.clients.filter(function(c){return c.online;}).length;text('hp-clients',String(d.clients.length));text('hp-clsub',on+' '+T('online'));
+  text('hp-temp',d.temp.ok&&d.temp.c!=null?d.temp.c+' \u00b0C':'-');
+  var root=d.storage.filter(function(s){return s.mount==='/';})[0];text('hp-store',root?T('Storage')+': '+root.pct+'% ('+kb(root.used)+' / '+kb(root.total)+')':'');
+  html('hp-ports',d.ports.map(function(p){return '<div class="hp-port'+(p.link==='up'?' up':'')+'"><b>'+esc(p.port)+'</b><small>'+esc(p.iface)+'</small><span class="hp-pill'+(p.link==='up'?' ok':'')+'">'+esc(T(p.link==='up'?'Connected':p.link==='down'?'Disconnected':'Unknown'))+'</span></div>';}).join(''));
+  var us=d.usb.devices;text('hp-usb',us.length?us.length+' '+T('USB device(s)')+(d.usb.storage_mounted?' · '+T('storage mounted'):''):T('No USB device'));
+  text('hp-clientcount',String(d.clients.length));
+  html('hp-devices',d.clients.length?d.clients.map(function(c){
+   var st=c.blocked?'<span class="hp-pill bad">'+esc(T('Blocked'))+'</span>':c.online?'<span class="hp-pill ok">'+esc(T('Online'))+'</span>':'<span class="hp-pill">'+esc(T('Offline'))+'</span>';
+   var bt='<button type="button" class="cbi-button '+(c.blocked?'cbi-button-apply':'cbi-button-reset')+'" data-act="'+(c.blocked?'unblock':'block')+'" data-ip="'+esc(c.ip)+'" data-name="'+esc(name(c))+'">'+esc(T(c.blocked?'Allow Internet':'Block Internet'))+'</button>';
+   return '<tr class="click" data-mac="'+esc(c.mac)+'"><td data-no-i18n>'+esc(name(c)||'-')+'</td><td data-no-i18n>'+esc(c.ip)+'</td><td data-no-i18n>'+esc(c.mac||'-')+'</td><td data-no-i18n>'+c.conns+'</td><td>'+st+'</td><td>'+bt+'</td></tr>';
+  }).join(''):'<tr><td colspan="6">'+esc(T('No devices found'))+'</td></tr>');
+  var now=Date.now()/1000,cur={};d.wifi.stations.forEach(function(s){var p=prev[s.mac];if(p&&now-p.t>2){s.tx_bps=Math.max(0,(s.tx_bytes-p.tx)/(now-p.t));s.rx_bps=Math.max(0,(s.rx_bytes-p.rx)/(now-p.t));}cur[s.mac]={t:now,tx:s.tx_bytes||0,rx:s.rx_bytes||0};});prev=cur;
+  text('hp-wificount',d.wifi.stations.length+' '+T('clients'));
+  html('hp-radios',d.wifi.radios.map(function(r){return '<div class="hp-radio"><b>'+esc(r.band)+'</b> <span class="hp-pill'+(r.up?' ok':'')+'">'+esc(T(r.up?'Enabled':'Disabled'))+'</span><div class="ssid" data-no-i18n>'+esc(r.ssid||'-')+'</div><small>'+esc(T('Channel'))+' '+esc(r.channel||'-')+' · '+r.stations+' '+esc(T('clients'))+'</small></div>';}).join('')||esc(T('No Wi-Fi radio')));
+  var ss=d.wifi.stations.slice().sort(function(a,b){return (b.rssi||-999)-(a.rssi||-999);});
+  html('hp-stations',ss.length?ss.map(function(s){var c=client(s.mac)||{mac:s.mac};return '<tr><td data-no-i18n>'+esc(name(c)||'-')+'</td><td data-no-i18n>'+esc(s.mac)+'</td><td>'+esc(s.band)+(s.guest?' · '+esc(T('guest')):'')+'</td><td data-no-i18n>'+sig(s.rssi||0)+'</td><td data-no-i18n>'+(s.tx_rate||0)+' / '+(s.rx_rate||0)+' Mbps</td><td data-no-i18n>'+esc(s.link_time||'-')+'</td></tr>';}).join(''):'<tr><td colspan="6">'+esc(T('No wireless clients'))+'</td></tr>');
+  html('hp-ifaces',d.ifaces.filter(function(i){return i.rx||i.tx;}).map(function(i){return '<tr><td>'+esc(i.name)+'</td><td>'+bytes(i.rx)+'</td><td>'+bytes(i.tx)+'</td><td>'+i.rxp+'</td><td>'+i.txp+'</td></tr>';}).join(''));
+  if(!w.bridged&&Date.now()-lastPing>20000){lastPing=Date.now();post('ping',{},function(p){var e=$('hp-ping');e.textContent=p&&p.ok?p.ms+' ms':T('No answer');e.style.color=p&&p.ok?(p.ms<20?CA:p.ms<60?CB:'#dc2626'):'#dc2626';});}
+  if(w.bridged)text('hp-ping','-');
+  if(openMac)drawer();
+ }
+ function drawer(){
+  var c=client(openMac)||{mac:openMac},s=sta(openMac),rows=[['IP address',c.ip||'-'],['Status',T(c.blocked?'Blocked':c.online?'Online':'Offline')],['Connection',s?T('Wireless')+' · '+s.band:T('Wired / LAN')],['Connections',String(c.conns||0)]];
+  if(s){rows.push(['Signal',sig(s.rssi||0)]);rows.push(['Link rate',(s.tx_rate||0)+' / '+(s.rx_rate||0)+' Mbps']);rows.push(['Connected',s.link_time||'-']);
+   rows.push(['Speed now',s.rx_bps!=null?'\u2193 '+rate(s.tx_bps)+' · \u2191 '+rate(s.rx_bps):T('Measuring...')]);rows.push(['Total','\u2193 '+bytes(s.tx_bytes)+' · \u2191 '+bytes(s.rx_bytes)]);}
+  text('hp-dname',name(c)||T('(no name)'));text('hp-dmac',openMac);
+  html('hp-dkv',rows.map(function(r){return '<div class="k">'+esc(T(r[0]))+'</div><div data-no-i18n>'+(r[0]==='Signal'?r[1]:esc(r[1]))+'</div>';}).join(''));
+  html('hp-dacts',(c.ip?'<button type="button" class="cbi-button '+(c.blocked?'cbi-button-apply':'cbi-button-reset')+'" data-act="'+(c.blocked?'unblock':'block')+'" data-ip="'+esc(c.ip)+'" data-name="'+esc(name(c))+'">'+esc(T(c.blocked?'Allow Internet':'Block Internet'))+'</button>':'')+
+   '<a class="cbi-button" href="'+LAN+'">'+esc(T('Static lease (LAN)'))+'</a><button type="button" class="cbi-button" data-hp="rename">'+esc(T('Rename'))+'</button>');
+ }
+ function load(){fetch(BASE+'/status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(render).catch(function(){});}
+ function loadHist(){post('history',{range:range},function(d){hist=d&&Array.isArray(d.points)?d.points:[];drawHist();});}
+ document.addEventListener('click',function(ev){
+  var t=ev.target.closest?ev.target:null;if(!t)return;
+  var b=t.closest('[data-act]');
+  if(b){var blk=b.getAttribute('data-act')==='block',ip=b.getAttribute('data-ip');
+   if(!confirm(T(blk?'Block Internet for this device?':'Allow Internet for this device?')+'\n'+(b.getAttribute('data-name')||'')+' '+ip))return;
+   post(blk?'block':'unblock',{ip:ip,name:b.getAttribute('data-name')},function(d){if(d&&d.ok)load();else{var m=$('hp-dmsg');if(m&&openMac)m.textContent=T((d&&d.error)||'Request failed.');else alert(T((d&&d.error)||'Request failed.'));}});return;}
+  var h=t.closest('[data-hp]');
+  if(h){var a=h.getAttribute('data-hp');if(a==='close'){openMac=null;$('hp-drawer').hidden=true;}
+   else if(a==='rename'){var c=client(openMac)||{mac:openMac},v=prompt(T('Name shown for this device (saved in this browser):'),name(c));if(v===null)return;v=v.trim();if(v)names[openMac]=v;else delete names[openMac];
+    try{localStorage.setItem('hg633-home-names',JSON.stringify(names));}catch(e){}render(data);}return;}
+  var tab=t.closest('#hp-tabs button');
+  if(tab){range=tab.getAttribute('data-range');[].forEach.call($('hp-tabs').querySelectorAll('button'),function(x){x.className=x===tab?'on':'';});loadHist();return;}
+  var tr=t.closest('#hp-devices tr.click');
+  if(tr&&tr.getAttribute('data-mac')){openMac=tr.getAttribute('data-mac');$('hp-dmsg').textContent='';$('hp-drawer').hidden=false;drawer();}
+ });
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){openMac=null;$('hp-drawer').hidden=true;}});
+ load();setInterval(load,5000);loadHist();setInterval(loadHist,60000);
+})();
+</script>
+<%+footer%>

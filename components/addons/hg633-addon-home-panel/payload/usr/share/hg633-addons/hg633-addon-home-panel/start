@@ -1,0 +1,6 @@
+#!/bin/sh
+# HG633 add-on hg633-addon-home-panel: traffic history and Internet block rules
+# (boot hook from hg633-web-start and install). Idempotent.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+exec lua /usr/libexec/hg633-addon-home-panel/service start

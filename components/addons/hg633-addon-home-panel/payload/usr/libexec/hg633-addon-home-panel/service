@@ -1,0 +1,36 @@
+-- HG633 add-on hg633-addon-home-panel background service.
+-- lua service start|stop|loop
+-- loop: WAN traffic sample every 5 minutes; every minute the Internet
+-- block jump is kept first in FORWARD (firewall reloads rebuild the chain).
+local fs = require "nixio.fs"
+local nixio = require "nixio"
+local m = require "luci.model.hg633addon_home_panel"
+local PID = m.RUN .. "/service.pid"
+local SELF = "/usr/libexec/hg633-addon-home-panel/service"
+
+local function running()
+	local pid = (fs.readfile(PID) or ""):match("^(%d+)")
+	if pid and (fs.readfile("/proc/" .. pid .. "/cmdline") or ""):gsub("%z", " "):find("home-panel/service loop", 1, true) then return tonumber(pid) end
+end
+
+local cmd = arg[1]
+if cmd == "start" then
+	fs.mkdirr(m.RUN)
+	pcall(m.apply)
+	if not running() then os.execute("lua " .. SELF .. " loop >/dev/null 2>&1 </dev/null & echo $! >" .. PID) end
+elseif cmd == "stop" then
+	local pid = running(); if pid then nixio.kill(pid, 15) end
+	fs.unlink(PID)
+	-- Removal: drop the firewall rules, keep the saved list for a reinstall.
+	os.execute("iptables -D FORWARD -j " .. m.CHAIN .. " >/dev/null 2>&1; iptables -F " .. m.CHAIN .. " >/dev/null 2>&1; iptables -X " .. m.CHAIN .. " >/dev/null 2>&1")
+elseif cmd == "loop" then
+	local n = 0
+	while true do
+		if n % 5 == 0 then pcall(m.sample) end
+		pcall(m.ensure)
+		n = n + 1
+		nixio.nanosleep(60, 0)
+	end
+else
+	io.stderr:write("Usage: service start|stop|loop\n"); os.exit(2)
+end

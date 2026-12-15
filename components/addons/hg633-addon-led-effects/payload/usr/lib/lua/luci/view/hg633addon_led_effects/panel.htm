@@ -1,0 +1,51 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"Applying...":"Uygulanıyor...","Breathe":"Nefes","Could not save the effect":"Efekt kaydedilemedi","Effect":"Efekt","Front panel LED patterns. While an effect runs, the LEDs do not show power, DSL, Internet, Wi-Fi, LAN or USB status. The saved effect starts again after a reboot.":"Ön panel LED desenleri. Efekt çalışırken LED'ler güç, DSL, İnternet, Wi-Fi, LAN veya USB durumunu göstermez. Kayıtlı efekt yeniden başlatmadan sonra yine başlar.","Heartbeat":"Kalp atışı","Invalid effect":"Geçersiz efekt","LED effects":"LED efektleri","Off (normal LED status)":"Kapalı (normal LED durumu)","Request failed.":"İstek başarısız.","Request refused (session expired?).":"İstek reddedildi (oturum süresi dolmuş olabilir).","Running":"Çalışıyor","Save & Apply":"Kaydet ve uygula","Saved.":"Kaydedildi.","Scanner":"Tarayıcı (KITT)","Status":"Durum","Turn off":"Kapat","Unknown action.":"Bilinmeyen işlem.","Wave":"Dalga"},patterns:[]}});</script>
+<%
+local st = require("luci.controller.hg633addon_led_effects").status()
+local modes = {{"normal","Off (normal LED status)"},{"heartbeat","Heartbeat"},{"breathe","Breathe"},{"siren","Siren"},{"wave","Wave"},{"scanner","Scanner"},{"sos","SOS"}}
+-%>
+<h2 name="content">LED effects</h2>
+<div class="cbi-map-descr">Front panel LED patterns. While an effect runs, the LEDs do not show power, DSL, Internet, Wi-Fi, LAN or USB status. The saved effect starts again after a reboot.</div>
+<fieldset class="cbi-section">
+ <div class="cbi-value">
+  <label class="cbi-value-title" for="ledfx-mode">Effect</label>
+  <div class="cbi-value-field"><select class="cbi-input-select" id="ledfx-mode">
+<% for _, m in ipairs(modes) do %>   <option value="<%=m[1]%>"<%=st.saved == m[1] and " selected" or ""%>><%=m[2]%></option>
+<% end %>  </select></div>
+ </div>
+ <div class="cbi-value">
+  <label class="cbi-value-title">Status</label>
+  <div class="cbi-value-field"><span id="ledfx-state" data-no-i18n></span></div>
+ </div>
+</fieldset>
+<div class="cbi-page-actions">
+ <button type="button" class="cbi-button cbi-button-reset" id="ledfx-stop">Turn off</button>
+ <button type="button" class="cbi-button cbi-button-apply" id="ledfx-apply">Save &amp; Apply</button>
+</div>
+<p id="ledfx-msg" role="status"></p>
+<script>
+(function(){
+ var base='<%=luci.dispatcher.build_url("admin","system","hg633addon_led_effects")%>',token='<%=luci.dispatcher.context.urltoken.stok%>';
+ var names={};[].forEach.call(document.querySelectorAll('#ledfx-mode option'),function(o){names[o.value]=o.textContent;});
+ var tr=function(s){return window.HG633I18n&&HG633I18n.t?HG633I18n.t(s):s;};
+ function show(d){
+  var el=document.getElementById('ledfx-state');
+  el.textContent=d.running?tr('Running')+': '+tr(names[d.running]||d.running):tr('Off (normal LED status)');
+ }
+ function msg(t){document.getElementById('ledfx-msg').textContent=t?tr(t):'';}
+ function post(act){
+  var b=new URLSearchParams();b.append('act',act);b.append('token',token);b.append('mode',document.getElementById('ledfx-mode').value);
+  msg('Applying...');
+  fetch(base+'/action',{method:'POST',credentials:'same-origin',body:b}).then(function(r){return r.json();}).then(function(d){
+   if(d.error){msg(d.error);return;}
+   if(act==='stop')document.getElementById('ledfx-mode').value='normal';
+   msg('Saved.');show(d);
+  }).catch(function(){msg('Request failed.');});
+ }
+ document.getElementById('ledfx-apply').addEventListener('click',function(){post('apply');});
+ document.getElementById('ledfx-stop').addEventListener('click',function(){post('stop');});
+ function refresh(){fetch(base+'/action?act=status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(show).catch(function(){});}
+ show(<%=require("luci.hg633json").encode(st)%>);setInterval(refresh,5000);
+})();
+</script>
+<%+footer%>

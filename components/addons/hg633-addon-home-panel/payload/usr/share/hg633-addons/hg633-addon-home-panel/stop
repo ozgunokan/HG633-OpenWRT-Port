@@ -1,0 +1,6 @@
+#!/bin/sh
+# HG633 add-on hg633-addon-home-panel: stop the service and remove its firewall rules.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+[ -f /usr/libexec/hg633-addon-home-panel/service ] && lua /usr/libexec/hg633-addon-home-panel/service stop >/dev/null 2>&1
+exit 0

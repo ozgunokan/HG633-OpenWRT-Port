@@ -31,3 +31,11 @@ separately signed `v3-ipv6-52-extra` channel. The device takes their name and
 dependencies from the signed catalog and derives the allowed paths from the
 slug (see `docs/PACKAGE-CHECKLIST.md`), so a new one needs no firmware or
 downloader change. Firmware before r32 does not read this channel.
+
+| Add-on | Based on | Main changes |
+| --- | --- | --- |
+| hg633-addon-led-effects | led-efektleri (community build) | One Lua loop with `nixio.nanosleep` that writes a GPIO only when its level changes (the original started a `lua` process for every sleep). Pauses the firmware LED watcher and restores it with `hg633-leds-start` on stop or removal. Settings in UCI `/etc/config/hg633-addon-led-effects`; actions are POST with the session token (the original changed LEDs with plain GET links). Requires only `hg633-core`. Page: System > LED effects. |
+| hg633-addon-home-panel | Ev Ağı paneli (community build) | Rewritten in English with a Turkish dictionary and the theme colours. Clients come from the ARP table and the firmware lease file (`/tmp/hg633-routing/lan.leases`; `/tmp/dhcp.leases` does not exist here). Internet blocking is by IPv4 address (the firmware has no `xt_mac`); the `HG633_HOMEPANEL` jump is kept first in FORWARD after firewall rebuilds. Traffic history samples the default-route device (or `br-dsl` when bridged) every 5 minutes in RAM, up to 7 days. Removed: writes under `/etc/hg633`, `/usr/sbin` and cron, the static-IP form, a USB log and a uci cursor opened at module load (it leaked memory). Page: Status > Home network. |
+
+Both pages carry their dictionary on line 2 of `panel.htm` (`tools/i18n/addons/led_tr.py`, `home_tr.py`).
+

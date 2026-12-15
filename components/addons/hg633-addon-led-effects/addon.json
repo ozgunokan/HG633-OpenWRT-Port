@@ -1,0 +1,1 @@
+{"name": "LED effects", "description": "Front panel LED patterns: heartbeat, breathe, siren, wave, scanner and SOS. The normal LED status returns when the effect is turned off.", "requires": ["hg633-core"]}

@@ -1,5 +1,10 @@
 # Değişiklikler
 
+## r37 — (geliştiriliyor)
+
+- **Genel bakış, DSL köprü modu:** Internet kartı köprü modunda protokolü "DSL bridge", aygıtı `DSL (VLAN n) → LAN4`, rozeti "Bridged"/"Starting bridge"/"Disabled" gösterir; IPv4 adresi ve DNS "On the router behind the modem" olur (önce "Unknown", "Waiting for lease" ve "DoH (…, reconnecting)" yazıyordu).
+- **Yeni eklentiler (`v3-ipv6-52-extra`):** `hg633-addon-led-effects` (ön panel LED efektleri) ve `hg633-addon-home-panel` (Ev ağı paneli: istemciler, internet engelleme, trafik geçmişi, Wi-Fi, portlar). Topluluk paketlerinin yeniden yazımı; ayrıntı `components/addons/README.md`. Firmware değişikliği gerektirmez (r32+).
+
 ## r36 — clean-52-candidate-20261213-r36
 
 - **OpenWrt yardımcısı API'si 2 (luci-app-hg633 1.1.0 için):** `status` artık `api: 2`, `features` ve `kernel` döndürür. Yeni uçlar: `snr` (SNR eğitim hedefinin durumu; `?target=N` ile hemen uygular), `events` (WAN/DSL olay kaydının son 200 satırı), `reboot`, `dslreset` (DSL hattını yeniden senkronlar) ve `update`. `update?action=install&port=N` ile modem, isteği yapan router'dan `channel.json`, `channel.sig` ve paketi indirir; kanal imzasını, daha yeni sürümü, çekirdeği, boyutu ve SHA256'yı kendisi doğrular, sonra firmware sayfasındaki **Install update** gibi kurar. Köprü modunda modemin interneti olmadığından güncellemeyi router getirir; modem router'dan gelen hiçbir hash'e güvenmez. Uç içindeki hatalar artık HTTP 200 + `{"error":...}` ile döner (uclient-fetch hata durumunda gövdeyi atıyordu). Ayrıntı: `docs/COMPANION-API.md`.

@@ -1,0 +1,8 @@
+#!/bin/sh
+# HG633 add-on hg633-addon-led-effects: start the saved effect (boot hook
+# from hg633-web-start, after the LED service). Normal mode changes nothing.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+grep -q "option mode 'normal'" /etc/config/hg633-addon-led-effects 2>/dev/null && exit 0
+[ -f /etc/config/hg633-addon-led-effects ] || exit 0
+exec lua /usr/libexec/hg633-addon-led-effects/ledfx apply

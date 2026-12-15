@@ -51,7 +51,7 @@
     "tests/reports/interfaces-dns-20261104.json": "257531904b165592ab5d00fbaf7354871dcadc0bd116caf73d60d93358f35f7e",
     "tests/dsl/overview-loading.js": "d0257e201a4d3485eb2a2baafa899aaaa232ce1501edef6c4a4ee7da53a3d198",
     "main/payload/usr/lib/lua/luci/controller/hg633.lua": "3e1e73d2e11ae7de255d5cc30dc02d92a3fbe4a77fb73faf5db5541e3af57027",
-    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "ed590506a20be92bb7f93c150e1c8d37f5c9721bb184f1fff50b88acb2738258",
+    "main/payload/usr/lib/lua/luci/view/hg633/overview.htm": "c7a4ac2cf30c34688db0fc4d94d2817ea19cf6f7c8388ee73dcd194b19ec0f6a",
     "tests/reports/overview-ipv6-20261104.json": "a27c7f3b51cd7a7b1bc45b9155c139c673a852e1e9f81b4500548398893973da",
     "main/payload/usr/sbin/hg633-lan3-start": "fdadb77f026a9a03fc3ac168d8305e126184a13d27f4e27389f3a612a726d70f",
     "main/payload/usr/sbin/hg633-routing-start": "00350cf4c65223da25d75b8206fab54d960e6419fe63248b9999141674ea27de",

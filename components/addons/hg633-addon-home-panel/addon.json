@@ -1,0 +1,1 @@
+{"name": "Home network panel", "description": "One page for the home network: WAN state and live speed, 24 hour / 7 day traffic, LAN clients with signal and details, Internet block per device, Wi-Fi radios, Ethernet ports, CPU, memory and temperature.", "requires": ["hg633-core"]}
