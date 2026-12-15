@@ -82,3 +82,7 @@ html[data-theme=dark] .dsl-section td,html[data-theme=dark] .dsl-section th{bord
 html[data-theme=dark] .dsl-page .dsl-notice{background:#193d36;border-color:#35685c;color:#a2e2d1}
 html[data-theme=dark] .dsl-page .dsl-notice.warn{background:#493c24;border-color:#79613c;color:#ffda9c}
 html[data-theme=dark] #firmware-update-notice,html[data-theme=dark] #package-update-notice{background:#193d36!important;border-color:#35685c!important;color:#a2e2d1!important}
+html[data-theme=dark] .modern .interface-edit{background:#087f79;border-color:#14968c;color:#fff!important}
+html[data-theme=dark] .modern .interface-edit:hover{background:#0a948d}
+html[data-theme=dark] .wan-field button.wan-dns-add{background:#087f79!important;border-color:#14968c!important}
+html[data-theme=dark] #bwsvg{filter:invert(.88) hue-rotate(180deg);border-color:var(--line)}

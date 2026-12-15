@@ -93,7 +93,7 @@
     "usr/lib/lua/luci/model/hg633changes.lua": "8d4d8352382509f345b780dc8209b502d82a60889af080a84ff8cd39f657fefc",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "d7e5450650fe6ce159aea7d9539c749b0ca9d185c5095b956a765b480be24c28",
     "usr/lib/lua/luci/view/hg633/dsl.htm": "5f9bc9fb0edb32cadcc85c3ab1e39d69e486b3671f29ef23354205c041f105f0",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "61abd670cbe2bd0c68f1da544b1777cc2d5c24d991fdf347878ba227da7b84d2",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "64f3b9ba150d04217e3a540f071c697cc4a4169b455113fec6a2db315322e2e6",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
     "www/luci-static/hg633-modern/changes.js": "8647ce9a698948fab7bec6a8a36462efdef42f252440c3f6b0cdfb9754baa12a"
   },

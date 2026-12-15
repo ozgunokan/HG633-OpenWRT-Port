@@ -4,6 +4,8 @@
 
 - **Koyu temada eklenti sayfaları okunmuyordu:** Ev ağı paneli, Reklam engelleyici ve Tailscale kartları sabit beyaz arka planla çiziliyordu; koyu temada açık renkli yazılar beyaz kartta kayboluyordu. Kartlar, tablolar, etiketler, grafik ızgarası ve durum rengi artık temanın renklerini kullanıyor (açık tema değişmedi). Eklenti paketleriyle gelir.
 - **Koyu temada güncelleme bandı:** "Firmware/Paket güncellemesi var" bandı koyu temada da açık yeşil kalıyordu; artık koyu temaya uygun (`dark.css`, firmware ile gelir).
+- **Koyu temada düğmeler ve grafikler:** Arayüzler sayfasındaki Düzenle / Yeniden başlat düğmeleri ve WAN DNS "+" düğmesi açık turkuaz zemin üzerinde beyaz yazıyla okunmuyordu; koyu temanın düğme rengini alıyor. Canlı grafikler (Yük, Trafik, Bağlantılar) koyu temada beyaz kutu olarak çıkıyordu; koyulaştırıldı.
+- **Gecikme Haritası:** "Probe Servisini Başlat" düğmesi açık yeşil üzerinde beyaz yazıyla okunmuyordu (iki temada da); koyu yeşil.
 
 ## r38 — clean-52-candidate-20261215-r38
 
