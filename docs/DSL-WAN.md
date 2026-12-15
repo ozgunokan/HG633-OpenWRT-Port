@@ -18,6 +18,17 @@ The qualified implementation preserves the CFE VLAN MAC match and adds that CPU 
 
 The runtime is installed in DATA at `/usr/share/hg633-dsl-runtime`; preparation copies the matching vendor libraries/tools into RAM. It uses the existing #49 compatibility module, exact loader/kernel/chip guards and bounded helper. The ordinary boot path does not need the USB field commands. DSL preparation runs in a background boot worker so Wi-Fi/web startup can continue while the line trains.
 
+### RAM folders of the DSL runtime (do not delete)
+
+`prepare.sh` copies the vendor tools into RAM each time the line starts. The folder names are historical: DSL support began as a USB field-test kit, and the names stayed when it became the firmware's DSL runtime. They are **not** test leftovers:
+
+| Folder | Contents | Used by |
+|---|---|---|
+| `/tmp/hg633-dsl-test/stock` | vendor `tricmd`, `triboot`, `xtmcmd`, their libraries, DSP image | DSL page and status collector, `hg633-dsl-query`, SNR change, DSL WAN start |
+| `/tmp/hg633-dsl-field` | `hi_cli`, `read-secret`, `dsl-netprobe`, CA bundle | DSL WAN start (`exec.sh` PATH), LED owner check |
+
+Deleting them does not drop a synced line (the driver is in the kernel), but DSL status, queries and SNR changes fail until the next reboot or until `sh /usr/share/hg633-dsl-runtime/prepare.sh /usr/share/hg633-dsl-runtime` runs again (with the modules loaded and the DSP ready it only copies the tools and reads the version; it does not reload the chip or retrain the line). Since r38 the status collector writes a `README` into both folders that says so. The names are kept on purpose: `prepare.sh` and `exec.sh` are outside the paths the online firmware update may replace, so a rename would only reach fresh installations.
+
 `main/required-local-files.json` pins the matching local vendor/runtime inputs; they are not published in Git. The complete private DATA seed includes the runtime. Application-only and existing firmware-update formats intentionally do **not** carry this new vendor runtime directory: an upgrade from a pre-DSL installation must install the reviewed runtime component first. The guarded WAN code refuses DSL when it is missing. Existing installations where this component is installed can receive the Lua/LuCI changes through the normal application package. Do not describe the source-only repository as a generic fresh-install image.
 
 The old v8 USB PPP test does not gain the CPU rule automatically. Use the normal LuCI DSL WAN path for this qualification; preserve old field records rather than overwriting their sources/manifests in place.

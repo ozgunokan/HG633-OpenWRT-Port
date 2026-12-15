@@ -48,6 +48,8 @@ local function close_ppp()
   error('PPP did not close before SNR change')
  end
 end
+-- Vendor tool in the DSL runtime made by prepare.sh (historical name, not a
+-- test folder; see hg633dsl.lua).
 local function tri(cmd) return run('/tmp/hg633-dsl-test/stock/bin/tricmd '..cmd) end
 local function uptime() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
 local function resync(value,cfg)

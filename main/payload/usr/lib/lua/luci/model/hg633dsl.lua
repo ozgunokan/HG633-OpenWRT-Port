@@ -5,12 +5,34 @@ local sys=require 'luci.sys'
 local json=require 'luci.model.hg633jsonlib'
 local encode=require('luci.hg633json').encode
 runtime='/tmp/hg633-dsl-status'
+-- DSL runtime in RAM, created by usr/share/hg633-dsl-runtime/prepare.sh when
+-- the line starts. Historical names (the USB field-test kit became the DSL
+-- runtime): these are NOT test folders and must never be deleted. The
+-- names stay because prepare.sh and exec.sh are outside what the online
+-- firmware update may replace, so renaming would split the fleet.
+stock_dir='/tmp/hg633-dsl-test/stock'   -- vendor tricmd/triboot/xtmcmd, libs, DSP image
+helper_dir='/tmp/hg633-dsl-field'       -- hi_cli, read-secret, dsl-netprobe, CA bundle
+local NOTE=[[This file is created by the firmware (usr/share/hg633-dsl-runtime/prepare.sh)
+every time the DSL line is started. It is NOT a test folder and must not be
+deleted: the DSL page, SNR changes, DSL queries and the DSL LED use these
+vendor tools from RAM. The name is historical (DSL support began as a USB
+field-test kit). The line itself keeps running without it, but DSL status and
+SNR stop working until the next reboot or until prepare.sh runs again.
+]]
+-- Put a README into both runtime folders so nobody mistakes them for leftovers.
+function label_runtime()
+ for _,d in ipairs({'/tmp/hg633-dsl-test',helper_dir}) do
+  if fs.stat(d,'type')=='dir' and not fs.access(d..'/README') then
+   if fs.writefile(d..'/README.new',NOTE) then fs.rename(d..'/README.new',d..'/README') end
+  end
+ end
+end
 local function read(p) return fs.readfile(p) or '' end
 local function trim(s) return (s:gsub('^%s+',''):gsub('%s+$','')) end
 local function up() return tonumber(read('/proc/uptime'):match('^[%d%.]+')) or 0 end
 function loaded()
  return fs.access('/sys/module/ipcdrv') and fs.access('/sys/module/tri_ctl') and fs.access('/dev/ipcdrv') and
-  (fs.access('/usr/libexec/hg633-dsl/tricmd') or fs.access('/tmp/hg633-dsl-test/stock/bin/tricmd')) or false
+  (fs.access('/usr/libexec/hg633-dsl/tricmd') or fs.access(stock_dir..'/bin/tricmd')) or false
 end
 -- These are read APIs, not the stock reset/clear/configuration commands.
 queries={
@@ -160,6 +182,7 @@ local function acquire()
 end
 function collect()
  if not loaded() or not acquire() then return false end
+ pcall(label_runtime)
  local ok,err=pcall(function()
   local start=up();local reports={};local failures=0;local published=false
   local function publish()

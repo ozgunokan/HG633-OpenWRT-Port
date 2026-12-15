@@ -12,6 +12,7 @@ case "$*" in
 esac
 test -d /sys/module/ipcdrv && test -d /sys/module/tri_ctl && test -c /dev/ipcdrv || { echo DSL_DRIVER_NOT_LOADED >&2;exit 69; }
 tool=/usr/libexec/hg633-dsl/tricmd
+# DSL runtime made by prepare.sh: historical name, not a test folder, never delete.
 if [ ! -x "$tool" ]; then tool=/tmp/hg633-dsl-test/stock/bin/tricmd;fi
 test -x "$tool" || { echo DSL_TOOL_NOT_INSTALLED >&2;exit 69; }
 "$tool" "$@" &

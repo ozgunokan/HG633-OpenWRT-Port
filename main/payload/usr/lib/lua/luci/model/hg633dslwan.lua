@@ -8,6 +8,8 @@ local json=require 'luci.model.hg633jsonlib'
 local lan=require 'luci.model.hg633lan'
 base='/usr/share/hg633-dsl-runtime'
 root='/tmp/hg633-dsl-wan'
+-- DSL runtime made by prepare.sh (historical name, not a test folder; never
+-- delete it). See stock_dir/helper_dir in hg633dsl.lua.
 local stock='/tmp/hg633-dsl-test/stock/bin/'
 local function read(p) return fs.readfile(p) or '' end
 local function trim(s) return (s:gsub('^%s+',''):gsub('%s+$','')) end
