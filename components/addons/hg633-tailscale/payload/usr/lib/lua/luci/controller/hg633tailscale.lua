@@ -179,6 +179,26 @@ function status()
 		end
 	end
 	while #errs > 4 do table.remove(errs, 1) end
+	-- The supervisor runs but tailscaled is not up: say why, instead of only
+	-- "Starting" (a full RAM disk or a broken program file leave no other trace).
+	if out.supervisor and not out.running then
+		if not fs.access("/usr/libexec/hg633-tailscale/tailscaled", "x") then
+			errs[#errs + 1] = "The tailscaled program is missing or not executable. Reinstall the add-on."
+		end
+		local d = io.popen("df -k /tmp 2>/dev/null")
+		local t = d and d:read("*a") or ""
+		if d then d:close() end
+		local avail = tonumber(t:match("\n%S+%s+%d+%s+%d+%s+(%d+)"))
+		if avail and avail < 2048 then
+			errs[#errs + 1] = "The RAM disk /tmp is almost full (" .. avail .. " KB free). Tailscale cannot start."
+		end
+		local tail = {}
+		for line in log:gmatch("[^\n]+") do
+			if not line:find("hg633-tailscale:", 1, true) then tail[#tail + 1] = line:gsub("%s+$", ""):sub(1, 240) end
+		end
+		for i = math.max(1, #tail - 3), #tail do errs[#errs + 1] = tail[i] end
+		if log == "" then errs[#errs + 1] = "tailscaled has not written any output yet." end
+	end
 	for _, h in ipairs(out.health or {}) do
 		-- accept-routes stays off on purpose: with userspace networking the
 		-- router cannot use other nodes' routes.
