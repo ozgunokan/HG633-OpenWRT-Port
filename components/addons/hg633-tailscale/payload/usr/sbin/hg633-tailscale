@@ -33,6 +33,8 @@ lan_cidr() {
   print net "/" bits; exit }'
 }
 
+lan_ip() { ifconfig br-lan 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -1; }
+
 prefs() {
  H=$(get hostname); case "$H" in ''|*[!a-z0-9-]*) H=hg633 ;; esac
  R=""; [ "$(get advertise_lan)" = "1" ] && R=$(lan_cidr)
@@ -48,7 +50,10 @@ run_once() {
  mkdir -p "$STATE" "$RUN/state"; chmod 700 "$STATE" "$RUN/state"
  P=$(get port); case "$P" in ''|*[!0-9]*) P=41641 ;; esac
  [ -r "$CA" ] && export SSL_CERT_FILE=$CA
- TS_NO_LOGS_NO_SUPPORT=true GOMEMLIMIT=32MiB GOGC=50 \
+ # Router services (LuCI, SSH) listen on the LAN address, not on loopback:
+ # connections to the router's own Tailscale address are sent there.
+ LAN=$(lan_ip)
+ TS_HG633_SELF_DIAL=$LAN TS_NO_LOGS_NO_SUPPORT=true GOMEMLIMIT=32MiB GOGC=50 \
   "$BIN" --tun=userspace-networking --state="$STATE/tailscaled.state" --statedir="$RUN/state" \
   --socket="$SOCK" --port="$P" >> "$LOG" 2>&1 </dev/null &
  TPID=$!
@@ -61,6 +66,8 @@ run_once() {
  fi
  while kill -0 "$TPID" 2>/dev/null; do
   sleep 10
+  # A new LAN address changes the self-dial target and the shared route.
+  [ "$(lan_ip)" = "$LAN" ] || { note "LAN address changed; restarting tailscaled"; kill "$TPID" 2>/dev/null; }
   # Keep the log small (RAM disk); tailscaled appends, so truncation is safe.
   s=$(wc -c < "$LOG" 2>/dev/null); [ "${s:-0}" -gt 131072 ] && tail -c 32768 "$LOG" > "$LOG.tmp" && cat "$LOG.tmp" > "$LOG" && rm -f "$LOG.tmp"
  done

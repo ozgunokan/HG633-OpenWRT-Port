@@ -1,0 +1,22 @@
+--- a/wgengine/netstack/netstack.go	2026-12-15 16:51:22.856290644 +0300
++++ b/wgengine/netstack/netstack.go	2026-12-15 16:51:22.857290623 +0300
+@@ -14,6 +14,7 @@
+ 	"math"
+ 	"net"
+ 	"net/netip"
++	"os"
+ 	"runtime"
+ 	"strconv"
+ 	"sync"
+@@ -1815,6 +1816,11 @@
+ 		return
+ 	case isTailscaleIP:
+ 		dialIP = ipv4Loopback
++		// HG633: the router services listen on the LAN address, not on
++		// loopback; hg633-tailscale passes that address here.
++		if a, err := netip.ParseAddr(os.Getenv("TS_HG633_SELF_DIAL")); err == nil && a.Is4() {
++			dialIP = a
++		}
+ 	}
+ 	dialAddr := netip.AddrPortFrom(dialIP, uint16(reqDetails.LocalPort))
+ 

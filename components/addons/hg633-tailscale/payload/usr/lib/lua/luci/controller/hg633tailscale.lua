@@ -169,17 +169,21 @@ function status()
 			end
 		end
 	end
+	-- Supervisor notes from the log, then tailscaled's current health
+	-- warnings (old health lines in the log may no longer apply).
 	local log = fs.readfile(RUN .. "log") or ""
 	local errs = {}
 	for line in log:gmatch("[^\n]+") do
-		local health = line:match("^%S+ %S+ health%(warnable=([%w%-]+)%): error:")
-		-- Stopped/starting are normal states, shown in the status card.
-		if line:find("hg633-tailscale:", 1, true) or line:find("[unexpected]", 1, true)
-			or (health and health ~= "wantrunning-false" and health ~= "warming-up") then
+		if line:find("hg633-tailscale:", 1, true) or line:find("[unexpected]", 1, true) then
 			errs[#errs + 1] = line:gsub("%s+$", ""):sub(1, 240)
 		end
 	end
-	while #errs > 6 do table.remove(errs, 1) end
+	while #errs > 4 do table.remove(errs, 1) end
+	for _, h in ipairs(out.health or {}) do
+		-- accept-routes stays off on purpose: with userspace networking the
+		-- router cannot use other nodes' routes.
+		if not h:find("--accept-routes is false", 1, true) then errs[#errs + 1] = h:sub(1, 240) end
+	end
 	out.errors = errs
 	return out
 end
