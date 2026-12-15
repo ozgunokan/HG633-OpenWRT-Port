@@ -13,13 +13,13 @@
     "main/payload/usr/lib/lua/luci/view/hg633/update.htm": "2460a0eba2088d09c96f078e1fda688e6379a4c6c54773f0574db3c5e45093d5",
     "main/payload/usr/sbin/hg633-settings": "a0d89aad5e9c9b88df1947759d09e980d505c984c905da369d63ebff6a32bf65",
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
-    "main/software-dependencies.json": "f38b0a97e8b8b0bdb9b956481c7bb99c584bceb3864ce3a6f059854a559ee7e8",
+    "main/software-dependencies.json": "96a1efe58064f9039460866ff1c0e3a650238e11797a8608750dd59fbe593850",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
-    "main/native/software-fetch.c": "e0cb20a9fbfc4bb1d85f9576df8d5dd137d611f50212c310a2625184aab7eb8b",
+    "main/native/software-fetch.c": "cc0f7786f75325d91c6bd740f104ab1a63b97e1350fc1a5cf9fcb682d361a2d7",
     "tools/build-clean-r19-release.py": "610ac9861b0cb7e78a27f99bbedfa28c8c7e8b0a73429615e79c7b3abe7be6c8",
     "tools/publish-clean-r19.py": "3e4421e6a6240d900e89628bfca7a62fbca7ac1776afc66ec4b5df4449cb56e7",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "8eb8f4a6c1d100ef37b3b1b8e52bfe89383bf3f06ff4949e0bf1a92604cda20a"
+    "components/ipv6-integration/manifest.json": "20b9292172a376a55ac195d7bd56b586b3797cecee4f5ef498dfe3368e9b3a40"
   },
   "documentation_snapshots": {
     "README.md": "77bfb8637f60ceadc9f4a659a68c70f21d572678eb0210e2678520ade4891feb",

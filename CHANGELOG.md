@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r37 — (geliştiriliyor)
+## r37 — clean-52-candidate-20261215-r37
 
 - **Genel bakış, DSL köprü modu:** Internet kartı köprü modunda protokolü "DSL bridge", aygıtı `DSL (VLAN n) → LAN4`, rozeti "Bridged"/"Starting bridge"/"Disabled" gösterir; IPv4 adresi ve DNS "On the router behind the modem" olur (önce "Unknown", "Waiting for lease" ve "DoH (…, reconnecting)" yazıyordu).
 - **Tailscale eklentisi (`hg633-tailscale`, `v3-ipv6-52-addons`):** Tailscale 1.106.6, cihaza göre kaynaktan derlendi (`components/addons/TAILSCALE-BUILD.md`; yeni Go yaması `go-accept4-arm.patch`: 2.6.30 ARM çekirdeğinde `accept4` yok). TUN sürücüsü olmadığı için kullanıcı alanı ağıyla çalışır: modeme Tailscale adresinden erişim, LAN'ı alt ağ yolu olarak paylaşma ve çıkış düğümü. Services > Tailscale: aç/kapat, cihaz adı, giriş bağlantısı veya kaydedilmeyen auth key, çıkış, tailnet cihaz listesi. Yerleşik eklenti olduğu için indirici (`software-fetch.c` names[]) yeniden derlendi; r37 öncesi cihazlar bu eklentiyi indiremez.
