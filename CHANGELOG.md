@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## Yayınlanmadı (sonraki sürüm)
+
+- **DSL hata sayaçları her gün sıfırlanıyordu:** DSL işlemcisi "ShowTime" sayaçlarını (CRC, FEC, ES) hat kopmadan senkronun her 24 saatinde sıfırlıyor (canlı VDSL2 hattında doğrulandı: senkron süresi 345 600 sn'yi geçince sayaçlar 0'a düştü, hat ShowTime'da kaldı). Sayfa bir gün 280, ertesi gün 11 hata gösteriyordu. Modem artık her okumada düşüşü ekleyip senkronun başından beri toplamı gösteriyor ("CRC hataları (senkrondan beri)"); sayfa açık değilken de her sıfırlamadan önceki 10 dakikada bir kez okunur (`hg633-time`). "Senkrondan beri sayım: Kısmi" ilk okuma senkronun ilk gününden sonra yapıldıysa veya bir sıfırlama kaçırıldıysa görünür. Yeni senkron ve yeniden başlatma sayımı sıfırlar. Test: `tests/dsl/display-fixtures.lua`.
+
 ## r39 — clean-52-candidate-20261216-r39
 
 - **Koyu temada eklenti sayfaları okunmuyordu:** Ev ağı paneli, Reklam engelleyici ve Tailscale kartları sabit beyaz arka planla çiziliyordu; koyu temada açık renkli yazılar beyaz kartta kayboluyordu. Kartlar, tablolar, etiketler, grafik ızgarası ve durum rengi artık temanın renklerini kullanıyor (açık tema değişmedi). Eklenti paketleriyle gelir.

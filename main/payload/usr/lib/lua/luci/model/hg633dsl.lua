@@ -61,6 +61,60 @@ local function fields(text)
  end
  return out,keys
 end
+-- The DSL processor clears its ShowTime counters (CRC, FEC, ES, ...) every
+-- 86400 s of sync (seen on a live VDSL2 line: STStart crossed 345600 and the
+-- counters fell to 0 with no resync). Add each drop back while STStart keeps
+-- growing so the page shows counts since the start of the sync. A lower
+-- STStart is a new sync and starts again from zero. "Partial" means a reset
+-- passed while the last reading was older than 15 minutes, or the first
+-- reading came after the first day of the sync. Pure: state in, state out.
+function fold_showtime(state,status,text)
+ local f=fields(status);local st=tonumber(f.STStart)
+ if (f.state or ''):lower()~='showtime' or not st or st<0 or type(text)~='string' then return text,nil end
+ local old=type(state)=='table' and state or {}
+ local same=tonumber(old.st) and st>=old.st and type(old.last)=='table' and type(old.off)=='table'
+ local new={st=st,last={},off={}}
+ if same then
+  new.complete=old.complete
+  local day=math.floor(st/86400)
+  if day>math.floor(old.st/86400) and day*86400-old.st>900 then new.complete=false end
+ else new.complete=st<86400 end
+ local out={}
+ for line in text:gmatch('[^\r\n]+') do
+  local pre,key,sep,val=line:match('^(%s*)([^:=]-)(%s*[:=]%s*)(%-?%d+)%s*$')
+  if key and key:match('Errors$') then
+   local raw=tonumber(val);if raw<0 then raw=raw+4294967296 end
+   local off=same and tonumber(old.off[key]) or 0
+   local last=same and tonumber(old.last[key])
+   if last and raw<last then off=off+last end
+   new.last[key]=raw;new.off[key]=off
+   line=pre..key..sep..string.format('%.0f',raw+off)
+  end
+  out[#out+1]=line
+ end
+ out[#out+1]='SinceSync: '..(new.complete and 'Complete' or 'Partial')
+ return table.concat(out,'\n')..'\n',new
+end
+local function save_fold(state)
+ local l={}
+ if state then
+  l[1]='st '..string.format('%.0f',state.st);l[2]='complete '..(state.complete and 1 or 0);l[3]='up '..string.format('%.0f',up())
+  for k,v in pairs(state.last) do l[#l+1]='last '..string.format('%.0f',v)..' '..k end
+  for k,v in pairs(state.off) do l[#l+1]='off '..string.format('%.0f',v)..' '..k end
+ end
+ fs.writefile(runtime..'/showtime.state.new',table.concat(l,'\n')..'\n')
+ fs.rename(runtime..'/showtime.state.new',runtime..'/showtime.state')
+end
+local function load_fold()
+ local t=fs.readfile(runtime..'/showtime.state');if not t then return nil end
+ local s={last={},off={}}
+ for line in t:gmatch('[^\n]+') do
+  local a,b,c=line:match('^(%S+) (%S+) ?(.*)$')
+  if a=='st' then s.st=tonumber(b) elseif a=='up' then s.up=tonumber(b) elseif a=='complete' then s.complete=b=='1'
+  elseif (a=='last' or a=='off') and c~='' then s[a][c]=tonumber(b) end
+ end
+ return s.st and s or nil
+end
 function usable_report(text)
  return type(text)=='string' and #trim(text)>0 and not text:find('Error!!',1,true) and
   not text:find('DSL_QUERY_',1,true) and not text:find('Usage:',1,true) and
@@ -125,14 +179,15 @@ function parse(reports)
  pair(g,'Transmit power','status','Downstream power','Upstream power',false,true,'vendor raw')
  row(g,'Data path','status','data path',false,true)
  row(g,'DSL power state','status','power state')
- g=group('2. Errors and stability','Counters are cumulative or last-ShowTime data. A total alone does not give an error rate. With no line, zero does not prove a healthy circuit.')
+ g=group('2. Errors and stability','The DSL processor clears the ShowTime counters every 24 hours of sync; the router adds them up, so CRC and FEC count from the start of the sync. Counters are cumulative or last-ShowTime data. A total alone does not give an error rate. With no line, zero does not prove a healthy circuit.')
  local errors=g
- pair(g,'CRC errors (ShowTime)','showtime','DSCrcErrors','USCrcErrors',true,false,'errors')
+ pair(g,'CRC errors (since sync)','showtime','DSCrcErrors','USCrcErrors',true,false,'errors')
+ row(g,'Since-sync count','showtime','SinceSync')
  pair(g,'Errored seconds (ES)','totals','DSTotalES','USTotalES',true,false,'seconds')
  pair(g,'Severely errored seconds (SES)','totals','DSTotalSES','USTotalSES',true,false,'seconds')
  -- Vendor UAS retention epoch is unqualified; retain only in the raw report.
  use('totals','DSTotalUAS');use('totals','USTotalUAS')
- pair(g,'FEC corrections (ShowTime)','showtime','DSFecErrors','USFecErrors',false,false,'corrections')
+ pair(g,'FEC corrections (since sync)','showtime','DSFecErrors','USFecErrors',false,false,'corrections')
  pair(g,'Correctable RS words','totals','DSRSCorrectable','USRSCorrectable',false,false,'words')
  pair(g,'Uncorrectable RS words','totals','DSRSUnCorrectable','USRSUnCorrectable',true,false,'words')
  pair(g,'HEC errors','totals','DSHECErrors','USHECErrors',false,false,'errors')
@@ -196,6 +251,10 @@ function collect()
    for _,q in ipairs(queries) do
     if up()-start>20 or failures>=2 then break end
     local text=sys.exec('/usr/sbin/hg633-dsl-query '..q[2]..' 2>&1'):sub(1,16384)
+    if q[1]=='showtime' and usable_report(text) then
+     local ok,t,st=pcall(fold_showtime,load_fold(),reports.status,text)
+     if ok then text=t;pcall(save_fold,st) end
+    end
     reports[q[1]]=text
     if q[1]=='profile' then publish() end
     if text:find('DSL_QUERY_TIMEOUT',1,true) or text:find('Wait receive response error',1,true) then failures=failures+1 else failures=0 end
