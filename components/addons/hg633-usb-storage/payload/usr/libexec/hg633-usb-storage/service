@@ -5,9 +5,11 @@
 -- the only CGI is share.cgi from this package, so nothing stored on the USB
 -- disk is ever executed.
 -- Swap (optional, off by default): a file on the main volume (m.SWAPFILE)
--- turned on with swapon. swap: apply the setting now; swapwait: the same,
--- waiting up to 3 minutes for the disk (boot); stop also turns swap off,
--- which the panel's safe removal needs before unmounting.
+-- turned on with swapon. swap: apply the setting now; swapwait: wait for
+-- the disk, then apply. The firmware's USB watcher does not notify add-ons,
+-- so while swap is on and the disk is missing (boot, safe removal, unplugged)
+-- one small shell loop polls for it and stops when the setting is turned off.
+-- stop also turns swap off, which safe removal needs before unmounting.
 local fs=require'nixio.fs';local nx=require'nixio'
 local m=require'luci.model.hg633usbstorage'
 local RUN=m.RUN
@@ -21,16 +23,20 @@ local function swap_off()
  return not m.swap_usage()
 end
 
-local function swap_apply(wait)
+-- At most one waiter (pid file). It holds no lock, so the panel can change
+-- the setting meanwhile; busybox sh costs far less RAM than a Lua process.
+local function swap_wait()
  fs.mkdir(RUN,700)
- -- Boot: wait for the disk without holding the lock, so the panel can still
- -- change the setting meanwhile (checked again every second).
- if wait then
-  for _=1,180 do
-   if m.settings().swap~='1' or m.volume(m.MAIN) then break end
-   nx.nanosleep(1,0)
-  end
- end
+ local pid=tonumber((fs.readfile(RUN..'/swapwait.pid') or ''):match('^(%d+)'))
+ if pid and (fs.readfile('/proc/'..pid..'/cmdline') or ''):find('swapwait',1,true) then return end
+ local loop='echo $$ >'..RUN..'/swapwait.pid; '
+  ..'while grep -q "^[[:space:]]*option swap .1." '..m.CFG..' && ! grep -q " '..m.MAIN..' " /proc/mounts; do sleep 5; done; '
+  ..'rm -f '..RUN..'/swapwait.pid; exec lua /usr/libexec/hg633-usb-storage/service swap'
+ os.execute("sh -c 'trap \"\" HUP; exec sh -c "..q(loop):gsub("'","'\\''").." swapwait' >/dev/null 2>&1 </dev/null &")
+end
+
+local function swap_apply()
+ fs.mkdir(RUN,700)
  -- Another apply (for example creating the file) is running: wait for it.
  local locked=false
  for _=1,120 do
@@ -50,7 +56,7 @@ local function swap_apply(wait)
   if cur and cur*1024>=size-65536 and cur*1024<=size then swapnote('ACTIVE');return end
   if cur and not swap_off() then swapnote('BUSY');return end
   local v=m.volume(m.MAIN)
-  if not v then swapnote('NO_DISK');return end
+  if not v then swapnote('NO_DISK');swap_wait();return end
   if v.readonly then swapnote('READONLY');return end
   if v.type~='vfat' and v.type~='ext2' and v.type~='ext3' then swapnote('UNSUPPORTED');return end
   local st=fs.stat(m.SWAPFILE)
@@ -73,9 +79,6 @@ local function swap_apply(wait)
  end)
  fs.rmdir(RUN..'/swap.lock')
  if not ok then swapnote('FAILED');io.stderr:write(tostring(err)..'\n') end
-end
-local function swap_background(how)
- os.execute("sh -c 'trap \"\" HUP; exec lua /usr/libexec/hg633-usb-storage/service "..how.."' >/dev/null 2>&1 </dev/null &")
 end
 
 local function stop()
@@ -118,9 +121,9 @@ local function start()
 end
 
 local a=arg[1]
-if a=='start' then start();if m.settings().swap=='1' then swap_background('swapwait') end
+if a=='start' then start();if m.settings().swap=='1' then swap_wait() end
 elseif a=='stop' then stop();fs.mkdir(RUN,700);note('OFF');if not swap_off() then swapnote('BUSY');os.exit(1) end;if m.settings().swap=='1' then swapnote('NO_DISK') end
-elseif a=='swap' then swap_apply(false)
-elseif a=='swapwait' then swap_apply(true)
+elseif a=='swap' then swap_apply()
+elseif a=='swapwait' then swap_wait()
 elseif a=='restart' then stop();start()
 else io.stderr:write('Usage: service start|stop|restart|swap|swapwait\n');os.exit(2) end
