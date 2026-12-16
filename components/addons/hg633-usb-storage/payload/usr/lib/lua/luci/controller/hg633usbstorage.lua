@@ -37,6 +37,17 @@ local function share_status(m)
 		root_password = m.root_has_password() }
 end
 
+local function swap_status(m)
+	local fs = require "nixio.fs"
+	local s = m.settings()
+	local size, used = m.swap_usage()
+	local state = (fs.readfile(m.RUN .. "/swap.state") or ""):match("^(%S+)") or "OFF"
+	if size then state = "ACTIVE" elseif state == "ACTIVE" then state = "NO_DISK" end
+	if s.swap ~= "1" and state ~= "BUSY" then state = "OFF" end
+	return { enabled = s.swap == "1", size_mb = tonumber(s.swap_mb), active = size ~= nil, state = state,
+		size_kb = size, used_kb = used, busy = state == "CREATING" and fs.access(m.RUN .. "/swap.lock") or false }
+end
+
 local function status(m)
 	local fs = require "nixio.fs"
 	local vols = {}
@@ -46,7 +57,7 @@ local function status(m)
 	end
 	local watcher = {}
 	for line in (fs.readfile("/tmp/hg633-usb/state") or ""):gmatch("[^\n]+") do watcher[#watcher + 1] = line end
-	return { volumes = vols, watcher = watcher, share = share_status(m) }
+	return { volumes = vols, watcher = watcher, share = share_status(m), swap = swap_status(m) }
 end
 
 local function target(m, vol, rel)
@@ -80,6 +91,20 @@ function action()
 		local msg = "Saved."
 		if s.enabled == "1" and s.password == "1" and not m.root_has_password() then msg = "Saved, but the share does not start while root has no password." end
 		return json({ ok = true, msg = msg, data = status(m) })
+	end
+
+	if cmd == "swap" then
+		local s = m.settings()
+		s.swap = http.formvalue("swap") == "1" and "1" or "0"
+		local mb = http.formvalue("swap_mb") or ""
+		if not m.SWAP_SIZES[mb] then return fail("Invalid swap size.") end
+		s.swap_mb = mb
+		local ok, err = pcall(m.save, s)
+		if not ok then return fail(tostring(err)) end
+		-- Creating the file can take a minute on a slow disk: run in the background.
+		require("luci.sys").call("sh -c 'trap \"\" HUP; exec lua /usr/libexec/hg633-usb-storage/service swap' >/dev/null 2>&1 </dev/null &")
+		require("nixio").nanosleep(1, 0)
+		return json({ ok = true, msg = "Saved.", data = status(m) })
 	end
 
 	local full, clean, v = target(m, http.formvalue("vol"), http.formvalue("path"))
