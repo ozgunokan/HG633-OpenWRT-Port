@@ -18,7 +18,7 @@
     "main/native/software-fetch.c": "cc0f7786f75325d91c6bd740f104ab1a63b97e1350fc1a5cf9fcb682d361a2d7",
     "tools/build-clean-r16-release.py": "924f90a0f6575cf3f1ed05a25bfb92cc23ef53d22af73572f24439a27ad938ad",
     "tools/publish-clean-r16.py": "f4ee7ba43b895dd2246b6d64c7c4d0df18f9e306e71d6bec3217aa46cdab8962",
-    "components/ipv6-integration/manifest.json": "92f832987e64b58bf1f7f2deca5bfcb21841a82a0dda0be4f4c3a27545c3ca63"
+    "components/ipv6-integration/manifest.json": "cd08e23f46cef00656434b233869bc2e7606208b82ffa7a9ae45c5387adccc77"
   },
   "documentation_snapshots": {
     "README.md": "e1b3c56405833cb714161d5fe19643f16ccd73e40b6a9620c36c926e737a98c8",
