@@ -2,6 +2,7 @@
 
 ## Yayınlanmadı (sonraki sürüm)
 
+- **USB depolama eklentisi: takas alanı (swap):** İsteğe bağlı (varsayılan kapalı) "USB diski takas alanı olarak kullan": ilk USB diskte 64/128/256 MB'lık `.hg633-swap` dosyası açılır, RAM dolunca az kullanılan bellek oraya taşınır; 100 MB RAM'de bellek yetmediği için açılırken öldürülen Tailscale gibi eklentiler için. Açılışta disk bağlanınca (en fazla 3 dk beklenir) kendiliğinden açılır, Güvenli çıkar'dan önce kapanır; dosya, dosya yöneticisinde ve paylaşımda görünmez. FAT32, ext2, ext3. Bu çekirdekte zram/zswap yok; USB portu 2.0. Eklenti paketiyle gelir (firmware gerekmez).
 - **DSL hata sayaçları her gün sıfırlanıyordu:** DSL işlemcisi "ShowTime" sayaçlarını (CRC, FEC, ES) hat kopmadan senkronun her 24 saatinde sıfırlıyor (canlı VDSL2 hattında doğrulandı: senkron süresi 345 600 sn'yi geçince sayaçlar 0'a düştü, hat ShowTime'da kaldı). Sayfa bir gün 280, ertesi gün 11 hata gösteriyordu. Modem artık her okumada düşüşü ekleyip senkronun başından beri toplamı gösteriyor ("CRC hataları (senkrondan beri)"); sayfa açık değilken de her sıfırlamadan önceki 10 dakikada bir kez okunur (`hg633-time`). "Senkrondan beri sayım: Kısmi" ilk okuma senkronun ilk gününden sonra yapıldıysa veya bir sıfırlama kaçırıldıysa görünür. Yeni senkron ve yeniden başlatma sayımı sıfırlar. Test: `tests/dsl/display-fixtures.lua`.
 
 ## r39 — clean-52-candidate-20261216-r39

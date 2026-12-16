@@ -4,11 +4,79 @@
 -- The server is the firmware's uhttpd with its own document root in /tmp;
 -- the only CGI is share.cgi from this package, so nothing stored on the USB
 -- disk is ever executed.
+-- Swap (optional, off by default): a file on the main volume (m.SWAPFILE)
+-- turned on with swapon. swap: apply the setting now; swapwait: the same,
+-- waiting up to 3 minutes for the disk (boot); stop also turns swap off,
+-- which the panel's safe removal needs before unmounting.
 local fs=require'nixio.fs';local nx=require'nixio'
 local m=require'luci.model.hg633usbstorage'
 local RUN=m.RUN
 local function q(s) return "'"..tostring(s):gsub("'","'\\''").."'" end
 local function note(msg) fs.writefile(RUN..'/share.state',msg..'\n') end
+local function swapnote(msg) fs.writefile(RUN..'/swap.state',msg..'\n') end
+local function run(cmd) return os.execute(cmd..' >/dev/null 2>&1 </dev/null')==0 end
+
+local function swap_off()
+ if m.swap_usage() and not run('swapoff '..q(m.SWAPFILE)) then return false end
+ return not m.swap_usage()
+end
+
+local function swap_apply(wait)
+ fs.mkdir(RUN,700)
+ -- Boot: wait for the disk without holding the lock, so the panel can still
+ -- change the setting meanwhile (checked again every second).
+ if wait then
+  for _=1,180 do
+   if m.settings().swap~='1' or m.volume(m.MAIN) then break end
+   nx.nanosleep(1,0)
+  end
+ end
+ -- Another apply (for example creating the file) is running: wait for it.
+ local locked=false
+ for _=1,120 do
+  if fs.mkdir(RUN..'/swap.lock',700) then locked=true;break end
+  nx.nanosleep(1,0)
+ end
+ if not locked then return end
+ local ok,err=pcall(function()
+  local s=m.settings()
+  if s.swap~='1' then
+   if not swap_off() then swapnote('BUSY');return end
+   if m.volume(m.MAIN) then fs.unlink(m.SWAPFILE) end
+   swapnote('OFF');return
+  end
+  local size=tonumber(s.swap_mb)*1048576
+  local cur=m.swap_usage()
+  if cur and cur*1024>=size-65536 and cur*1024<=size then swapnote('ACTIVE');return end
+  if cur and not swap_off() then swapnote('BUSY');return end
+  local v=m.volume(m.MAIN)
+  if not v then swapnote('NO_DISK');return end
+  if v.readonly then swapnote('READONLY');return end
+  if v.type~='vfat' and v.type~='ext2' and v.type~='ext3' then swapnote('UNSUPPORTED');return end
+  local st=fs.stat(m.SWAPFILE)
+  local fresh=false
+  if not st or st.size~=size then
+   fs.unlink(m.SWAPFILE)
+   if m.free_bytes(m.MAIN)<size+16*1048576 then swapnote('NO_SPACE');return end
+   swapnote('CREATING')
+   -- A swap file must have no holes: write it out in full.
+   local made=run('dd if=/dev/zero of='..q(m.SWAPFILE)..' bs=1048576 count='..s.swap_mb)
+   st=fs.stat(m.SWAPFILE)
+   if not made or not st or st.size~=size then fs.unlink(m.SWAPFILE);swapnote('FAILED');return end
+   fs.chmod(m.SWAPFILE,600);fresh=true
+  end
+  if fresh and not run('mkswap '..q(m.SWAPFILE)) then fs.unlink(m.SWAPFILE);swapnote('FAILED');return end
+  if run('swapon '..q(m.SWAPFILE)) and m.swap_usage() then swapnote('ACTIVE');return end
+  -- An old or interrupted file: write a new header once.
+  if not fresh and run('mkswap '..q(m.SWAPFILE)) and run('swapon '..q(m.SWAPFILE)) and m.swap_usage() then swapnote('ACTIVE');return end
+  swapnote('FAILED')
+ end)
+ fs.rmdir(RUN..'/swap.lock')
+ if not ok then swapnote('FAILED');io.stderr:write(tostring(err)..'\n') end
+end
+local function swap_background(how)
+ os.execute("sh -c 'trap \"\" HUP; exec lua /usr/libexec/hg633-usb-storage/service "..how.."' >/dev/null 2>&1 </dev/null &")
+end
 
 local function stop()
  local pid=m.share_pid()
@@ -50,7 +118,9 @@ local function start()
 end
 
 local a=arg[1]
-if a=='start' then start()
-elseif a=='stop' then stop();fs.mkdir(RUN,700);note('OFF')
+if a=='start' then start();if m.settings().swap=='1' then swap_background('swapwait') end
+elseif a=='stop' then stop();fs.mkdir(RUN,700);note('OFF');if not swap_off() then swapnote('BUSY');os.exit(1) end;if m.settings().swap=='1' then swapnote('NO_DISK') end
+elseif a=='swap' then swap_apply(false)
+elseif a=='swapwait' then swap_apply(true)
 elseif a=='restart' then stop();start()
-else io.stderr:write('Usage: service start|stop|restart\n');os.exit(2) end
+else io.stderr:write('Usage: service start|stop|restart|swap|swapwait\n');os.exit(2) end

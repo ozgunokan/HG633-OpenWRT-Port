@@ -12,6 +12,11 @@ RUN='/tmp/hg633-usb-storage'
 MAIN='/mnt/hg633-usb'
 PORT=8000
 TMP_PREFIX='.hg633-upload-'
+-- Optional swap file on the main volume (service script). Hidden from the
+-- file manager and the share; name_ok refuses it.
+SWAPNAME='.hg633-swap'
+SWAPFILE=MAIN..'/'..SWAPNAME
+SWAP_SIZES={['64']=true,['128']=true,['256']=true}
 
 local function read(p) return fs.readfile(p) or '' end
 -- File type without following symbolic links. nixio.fs.lstat on this
@@ -23,7 +28,7 @@ function kind(p)
 end
 
 -- Settings: own small UCI-format file, parsed without libuci.
-local DEFAULTS={enabled='0',upload='0',password='1',folder='share'}
+local DEFAULTS={enabled='0',upload='0',password='1',folder='share',swap='0',swap_mb='128'}
 function settings()
  local s={};for k,v in pairs(DEFAULTS) do s[k]=v end
  for k,v in read(CFG):gmatch("option%s+([%w_]+)%s+'([^'\n]*)'") do if DEFAULTS[k] then s[k]=v end end
@@ -31,12 +36,14 @@ function settings()
  if s.upload~='1' then s.upload='0' end
  if s.password~='0' then s.password='1' end
  if not folder_ok(s.folder) then s.folder=DEFAULTS.folder end
+ if s.swap~='1' then s.swap='0' end
+ if not SWAP_SIZES[s.swap_mb] then s.swap_mb=DEFAULTS.swap_mb end
  return s
 end
 function folder_ok(f) return type(f)=='string' and (f=='' or (#f<=64 and f:match('^[%w][%w _.%-]*$')~=nil and not f:find('..',1,true))) end
 function save(s)
  local out={"config share 'share'\n"}
- for _,k in ipairs({'enabled','upload','password','folder'}) do out[#out+1]="\toption "..k.." '"..s[k].."'\n" end
+ for _,k in ipairs({'enabled','upload','password','folder','swap','swap_mb'}) do out[#out+1]="\toption "..k.." '"..s[k].."'\n" end
  assert(fs.writefile(CFG..'.new',table.concat(out)),'Could not write settings')
  assert(fs.rename(CFG..'.new',CFG),'Could not write settings')
 end
@@ -45,7 +52,7 @@ end
 -- dot entries. FAT refuses a few more characters; the kernel reports those.
 function name_ok(n)
  return type(n)=='string' and n~='' and n~='.' and n~='..' and #n<=255
-  and not n:find('[%z\1-\31\127/\\]') and n:sub(1,#TMP_PREFIX)~=TMP_PREFIX
+  and not n:find('[%z\1-\31\127/\\]') and n:sub(1,#TMP_PREFIX)~=TMP_PREFIX and n:lower()~=SWAPNAME
 end
 
 local function disk_info(dev)
@@ -92,7 +99,7 @@ end
 function list(full,limit)
  local rows,more={},false;limit=limit or 2000
  for name in fs.dir(full) or function() end do
-  if name~='.' and name~='..' and name:sub(1,#TMP_PREFIX)~=TMP_PREFIX then
+  if name~='.' and name~='..' and name:sub(1,#TMP_PREFIX)~=TMP_PREFIX and name:lower()~=SWAPNAME then
    if #rows>=limit then more=true;break end
    local k=kind(full..'/'..name);local st=(k=='dir' or k=='reg') and fs.lstat(full..'/'..name)
    if st then rows[#rows+1]={name=name,dir=k=='dir',size=st.size or 0,mtime=st.mtime or 0} end
@@ -131,6 +138,14 @@ function clean_upload_name(n)
  if #n>200 then local ext=n:match('(%.[^.]+)$') or '';n=n:sub(1,200-#ext)..ext end
  if not name_ok(n) then return nil end
  return n
+end
+
+-- Swap file in use: size and used KB from /proc/swaps, or nil.
+function swap_usage()
+ for line in read('/proc/swaps'):gmatch('[^\n]+') do
+  local f,size,used=line:match('^(%S+)%s+%S+%s+(%d+)%s+(%d+)')
+  if f==SWAPFILE then return tonumber(size),tonumber(used) end
+ end
 end
 
 function free_bytes(path)
