@@ -32,11 +32,34 @@ local function auto_update_due()
  local f=io.open(dir.."/auto-day","w");if f then f:write(today);f:close() end
  os.execute("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.model.hg633opkg]].auto_update()\"' >"..dir.."/auto.log 2>&1 </dev/null &")
 end
+-- The DSL processor clears its ShowTime counters every 24 hours of sync;
+-- hg633dsl adds them up at each reading (/tmp/hg633-dsl-status/showtime.state:
+-- STStart and uptime of the last reading). Read once in the last 10 minutes
+-- before each reset so the sum stays complete with no page open. With no
+-- reading yet: once 10 minutes after boot, then hourly, if the DSL driver is loaded.
+local dsl_next=600
+local function dsl_counters_due()
+ local fs=require "nixio.fs";local dir="/tmp/hg633-dsl-status"
+ local now=tonumber((fs.readfile("/proc/uptime") or ""):match("^%d+"));if not now then return end
+ local t=fs.readfile(dir.."/showtime.state") or ""
+ local st,last=tonumber(t:match("^st (%d+)")),tonumber(t:match("\nup (%d+)"))
+ local due
+ if st and last and now>=last then
+  due=(st+now-last)%86400>=86400-600 and now-last>300
+  if due then fs.writefile(dir.."/showtime.state",(t:gsub("\nup %d+","\nup "..now))) end
+ elseif now>=dsl_next then
+  dsl_next=now+3600;due=fs.access("/sys/module/tri_ctl") and fs.access("/dev/ipcdrv")
+ end
+ if due and not fs.access(dir.."/lock") then
+  os.execute("/usr/sbin/hg633-dsl-status --collect >/dev/null 2>&1 </dev/null &")
+ end
+end
 if arg[1]=="--watch" then
  while true do
   local ok,err=pcall(m.refresh);if not ok then io.stderr:write(tostring(err).."\n") end
   pcall(firmware_check_due)
   pcall(auto_update_due)
+  pcall(dsl_counters_due)
   require("nixio").nanosleep(5,0)
  end
 elseif arg[1]=="--refresh" then m.refresh(arg[2]=="force")

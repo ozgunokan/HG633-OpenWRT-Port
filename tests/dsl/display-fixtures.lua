@@ -40,4 +40,17 @@ check(overview(report('ShowTime','Vdsl2',67,80,-1,35)).sync_duration=='Unavailab
 check(overview(report('ShowTime','Vdsl2',67,80,'unknown',35)).sync_duration=='Unavailable')
 check(row(m.parse({status=report('ShowTime','Vdsl2',1023,-512,0,35)}),'SNR margin').down=='Unavailable')
 check(row(m.parse({status=report('ShowTime','Vdsl2',1023,-10,0,35)}),'SNR margin').down=='-1.0')
+-- ShowTime counters cleared every 86400 s of sync are added back.
+local function sht(crc,fec) return 'DSCrcErrors: '..crc..'\nUSCrcErrors: 2\nDSFecErrors: '..fec..'\nUSFecErrors: 0\nDSESErrors: 3\n' end
+local function fold(state,st,crc,fec) return m.fold_showtime(state,report('ShowTime','Vdsl2',67,80,st,st+70),sht(crc,fec)) end
+local t,s=fold(nil,345300,155,1305)
+check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='155');check(row(m.parse({showtime=t}),'Since-sync count').value=='Partial')
+t,s=fold(s,345633,0,0);local r=m.parse({showtime=t})
+check(row(r,'CRC errors (since sync)').down=='155');check(row(r,'FEC corrections (since sync)').down=='1305');check(row(r,'CRC errors (since sync)').up=='2')
+t,s=fold(s,345937,4,10);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='159')
+t,s=fold(s,120,1,1);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='1');check(row(m.parse({showtime=t}),'Since-sync count').value=='Complete')
+t,s=fold(s,86300,50,60);t,s=fold(s,86500,3,4);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='53');check(row(m.parse({showtime=t}),'Since-sync count').value=='Complete')
+t,s=fold(s,90000,9,9);t,s=fold(s,173000,2,2);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='61');check(row(m.parse({showtime=t}),'Since-sync count').value=='Partial')
+check(m.fold_showtime(s,report('Training','Vdsl2',67,80,10,80),sht(1,1))==sht(1,1));check(select(2,m.fold_showtime(s,report('Training','Vdsl2',67,80,10,80),sht(1,1)))==nil)
+t,s=fold(nil,100,-1,0);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='4294967295')
 print('DSL_DISPLAY_FIXTURES_OK '..count)
