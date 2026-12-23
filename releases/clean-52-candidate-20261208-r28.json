@@ -25,7 +25,7 @@
     "main/payload/usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "ffec9f948300622d2948ea15c83473f26bf23e8a315d1ad7f3f79b636ebe238f",
     "main/payload/usr/sbin/hg633-leds": "bb9b8e86e583d10a6de9558c6cd9f4b787b6cf477f50e8dbf3048080633fae1f",
     "main/payload/usr/sbin/hg633-time": "5d92535b3217bce7558db7842cfb13aa5790faeed94cbf91cec00dbf8f202af3",
-    "main/payload/usr/sbin/hg633-usb": "731b22759790ea20ef3b77abc77dec083b39d81d53da1cdc315ea32d4e1f6cd5",
+    "main/payload/usr/sbin/hg633-usb": "377e5f9426e3fc7ce78421b6b140da5bb7f00e14dfbcf15c4a994463d2580be7",
     "main/payload/usr/share/hg633-routing/lan-dhcp.conf": "b085302d98768dfd615e89c76e486c7d21655cf810420919d4d8fe4600f1b8ba",
     "main/payload/www/luci-static/hg633-modern/i18n-tr.js": "0309144089e9d09af029f26b9fdfec113507040774152dd231dc3e0acc4c666d",
     "main/action-layout-dependencies.json": "71e3b492aef1af262cb89810ed84c48b5ffd6745919cbffd693baea737fb30cd",
@@ -38,7 +38,7 @@
     "main/pending-settings-dependencies.json": "6c0ef2d466a922d83ccf56d1865460c6388f1c2e5cf3e7a9e188d4d022e83db1",
     "main/software-dependencies.json": "96a1efe58064f9039460866ff1c0e3a650238e11797a8608750dd59fbe593850",
     "main/themes-dependencies.json": "e8f5962e6afccceb2479c6156449b47c54555801bc59c1b55340d868bb4c57a1",
-    "main/usb-automount-dependencies.json": "b7c009f9d9bb359a1d2a8d8479820316e3da5889adb14f5e8876fb8b071d9568",
+    "main/usb-automount-dependencies.json": "61e3b37f569b16c53aa986ea87d4a4e475704a74b3f5773e6d1e6cc68e105f3d",
     "main/wan6-dependencies.json": "1e083df3d1a45df84930282bfdee5f516312216302915ba482b3fe6139c76bea",
     "main/wifi-dfs-diagnostics-dependencies.json": "5470acb6f42a4cffc7a14f6daed60028714e3b93b939a1825c92def34195b8ca",
     "main/wifi-performance-dependencies.json": "529e55d1ca89b22062c700c1ba1854987ccf2f2fafb9e0e993e205b80bc463f1",
@@ -50,7 +50,7 @@
     "tools/publish-firmware-channel.py": "f2de6174d73347896f7ee96ca7a5623cc00955b5c6f36b0bc59f7f9364eb8fe8",
     "tools/build-software-fetch.py": "69ea63eff0fd91f75fe82ede04167f48694551eed71c1394da60476ac4c690bf",
     "main/native/xt_TCPMSS.c": "c130d8aeba93942667d76acbdd52ac1d267d601df3bce5bc9e8f3a4b1ec31cb4",
-    "tools/i18n/gen.py": "c82fc209804720c818f2836ae3fef7444bac54fed4299019f8e2b679c64ebc98",
+    "tools/i18n/gen.py": "5d2b81e444a9b4be96e90672edf7b199f8fedd7849d89e55441a8c291a2c7a84",
     "tools/i18n/tr_core1.py": "18eb488f0cfd5d182b657846800902fa7507a0063c1fbe29fc7bd5f912bf0619",
     "tools/i18n/tr_core2.py": "3b966f5c6fe56a641d0fb124555fc2e163c333a8cf2002891431ec4791eb0e7a",
     "tools/i18n/tr_core3.py": "370bd76a634d1becb6b2eaa74ea1b411a5a4d4dce8296f7a453fa89ce07c842f",
@@ -63,7 +63,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "cd08e23f46cef00656434b233869bc2e7606208b82ffa7a9ae45c5387adccc77"
+    "components/ipv6-integration/manifest.json": "7d81da7fa13d929dfaeed0835bbdd3ad491c36737501b297b94fd5698e6a4de2"
   },
   "documentation_snapshots": {
     "README.md": "29fe064a8d95322a0f5541e089c37ebdc1946f737f0549de28ff52c6ba53d07b",

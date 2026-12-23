@@ -24,7 +24,7 @@
     "tools/publish-firmware-channel.py": "f2de6174d73347896f7ee96ca7a5623cc00955b5c6f36b0bc59f7f9364eb8fe8",
     "tools/build-software-fetch.py": "69ea63eff0fd91f75fe82ede04167f48694551eed71c1394da60476ac4c690bf",
     "main/native/xt_TCPMSS.c": "c130d8aeba93942667d76acbdd52ac1d267d601df3bce5bc9e8f3a4b1ec31cb4",
-    "tools/i18n/gen.py": "c82fc209804720c818f2836ae3fef7444bac54fed4299019f8e2b679c64ebc98",
+    "tools/i18n/gen.py": "5d2b81e444a9b4be96e90672edf7b199f8fedd7849d89e55441a8c291a2c7a84",
     "tools/i18n/tr_core1.py": "18eb488f0cfd5d182b657846800902fa7507a0063c1fbe29fc7bd5f912bf0619",
     "tools/i18n/tr_core2.py": "3b966f5c6fe56a641d0fb124555fc2e163c333a8cf2002891431ec4791eb0e7a",
     "tools/i18n/tr_core3.py": "370bd76a634d1becb6b2eaa74ea1b411a5a4d4dce8296f7a453fa89ce07c842f",
@@ -37,7 +37,7 @@
     "tools/expand/prepare-expand-driver.py": "d029be02081b2389c53316c7aa98d78ca63edbf63261ce886f99e3a4affe7c6d",
     "tools/expand/build-expand-boot.py": "5f43c190aaefca496623028a03954ea41a14ab11a47b50257fe9094201d19885",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "cd08e23f46cef00656434b233869bc2e7606208b82ffa7a9ae45c5387adccc77"
+    "components/ipv6-integration/manifest.json": "7d81da7fa13d929dfaeed0835bbdd3ad491c36737501b297b94fd5698e6a4de2"
   },
   "documentation_snapshots": {
     "README.md": "23ea689e0a7458a7c9f82e7e975e4009cb7e81bb5743b968fceafd0d2312909b",

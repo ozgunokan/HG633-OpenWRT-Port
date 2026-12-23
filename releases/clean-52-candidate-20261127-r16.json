@@ -13,12 +13,12 @@
     "main/reset-button-dependencies.json": "dc2f86af5737b02bb3c6a57ec2f9ceae28dfd9479628c2fe07b5a740031883ff",
     "main/software-dependencies.json": "96a1efe58064f9039460866ff1c0e3a650238e11797a8608750dd59fbe593850",
     "main/temperature-dependencies.json": "5ea510dfe86ce214284bd39f9f8d4e258efbee7ffd56f66e50a99461ae50c389",
-    "main/usb-automount-dependencies.json": "b7c009f9d9bb359a1d2a8d8479820316e3da5889adb14f5e8876fb8b071d9568",
+    "main/usb-automount-dependencies.json": "61e3b37f569b16c53aa986ea87d4a4e475704a74b3f5773e6d1e6cc68e105f3d",
     "components/offload/lifecycle/native.c": "c16c6979b6f2314cc00a08afade0adc2b7b208a175ef168167f80184e244f46b",
     "main/native/software-fetch.c": "cc0f7786f75325d91c6bd740f104ab1a63b97e1350fc1a5cf9fcb682d361a2d7",
     "tools/build-clean-r16-release.py": "924f90a0f6575cf3f1ed05a25bfb92cc23ef53d22af73572f24439a27ad938ad",
     "tools/publish-clean-r16.py": "f4ee7ba43b895dd2246b6d64c7c4d0df18f9e306e71d6bec3217aa46cdab8962",
-    "components/ipv6-integration/manifest.json": "cd08e23f46cef00656434b233869bc2e7606208b82ffa7a9ae45c5387adccc77"
+    "components/ipv6-integration/manifest.json": "7d81da7fa13d929dfaeed0835bbdd3ad491c36737501b297b94fd5698e6a4de2"
   },
   "documentation_snapshots": {
     "README.md": "e1b3c56405833cb714161d5fe19643f16ccd73e40b6a9620c36c926e737a98c8",

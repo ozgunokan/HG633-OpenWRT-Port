@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r41 (hazırlanıyor, yayınlanmadı)
+## r41 — clean-52-candidate-20261223-r41
 
 - **Wake on LAN eklentisi (`hg633-addon-wol`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** ev ağındaki bir cihazı uyandırma paketiyle açar. Topluluk sürümünün yeniden yazımı: orijinal, paketi arayüze bağlanmamış soketten gönderiyordu; 255.255.255.255 varsayılan rotayı izlediği için paket WAN'a çıkıyor, varsayılan rota yokken (DSL köprü modu) "Network is unreachable" ile gönderilemiyordu. Soket artık `br-lan`'a bağlı. Kapalı cihaz ARP tablosundan düştüğü için listeye DHCP kiralamaları ve adla kaydedilen cihazlar eklendi. Services > Wake on LAN.
 - **Reklam engelleyici: süzülmeyecek cihazlar:** IPv4 adresi yazılan cihazlar engellemeden etkilenmez (topluluk katkısı). Katkıdaki sürüm adres başına iki kural yazıp bir kural beklediği için iptables zincirini her 10 saniyede bir silip yeniden kuruyordu; düzeltildi. Eklenti paketiyle gelir.
