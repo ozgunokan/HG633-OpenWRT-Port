@@ -61,6 +61,42 @@ local function disk_info(dev)
  return (attr('vendor')..' '..attr('model')):gsub('^ ',''):gsub(' $','')
 end
 
+-- File system of a volume that could not be mounted, from its first sectors.
+function identify(dev)
+ if type(dev)~='string' or not dev:match('^sd%a+%d*$') then return nil end
+ local st=fs.stat('/dev/'..dev);if not st or st.type~='blk' then return nil end
+ local f=io.open('/dev/'..dev,'rb');if not f then return nil end
+ local d=f:read(2048) or '';f:close();return signature(d)
+end
+function signature(d)
+ if #d<2048 then return nil end
+ local oem=d:sub(4,11)
+ if oem=='NTFS    ' then return 'NTFS' end
+ if oem=='EXFAT   ' then return 'exFAT' end
+ if oem=='-FVE-FS-' then return 'BitLocker' end
+ if d:byte(1081)==0x53 and d:byte(1082)==0xEF then
+  -- Incompatible feature bits ext3 does not know (extents, 64bit, flex_bg...).
+  local a,b=d:byte(1121,1122);return (a>=64 or b>0) and 'ext4' or 'ext2/ext3'
+ end
+ local hfs=d:sub(1025,1026);if hfs=='H+' or hfs=='HX' then return 'HFS+' end
+ if d:sub(83,87)=='FAT32' or d:sub(55,57)=='FAT' then return 'FAT' end
+end
+
+-- Watcher lines about volumes that are not mounted, as text for the panel.
+function problems(state,ident)
+ local out={};ident=ident or identify
+ for line in tostring(state or ''):gmatch('[^\n]+') do
+  local dev,what=line:match('^(sd%a+%d*) (%S+)')
+  if dev and (what=='NOT_MOUNTED_CHECK_LOG' or what=='RETRY_PENDING') then
+   local t=ident(dev)
+   if t=='FAT' or t=='ext2/ext3' then out[#out+1]=dev..': the '..t..' file system is damaged and could not be mounted. Check the disk on a computer.'
+   elseif t then out[#out+1]=dev..': '..t..' is not supported. Copy the files and format the disk as FAT32 on a computer.'
+   else out[#out+1]=dev..': no supported file system found.' end
+  elseif what~='MOUNTED' and line~='NO_USB_STORAGE' then out[#out+1]=line end
+ end
+ return out
+end
+
 -- Mounted USB volumes, main volume first.
 function volumes()
  local out={}

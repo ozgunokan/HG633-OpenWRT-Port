@@ -50,9 +50,10 @@ T={
 "Invalid swap size.":"Geçersiz takas alanı boyutu.",
 }
 P=[
-(r"(\S+) NOT_MOUNTED_CHECK_LOG","$1 bağlanamadı (desteklenmeyen dosya sistemi olabilir)"),
+(r"(sd\w+): the (.+) file system is damaged and could not be mounted\. Check the disk on a computer\.","$1: $2 dosya sistemi bozuk, bağlanamadı. Diski bilgisayarda denetleyin."),
+(r"(sd\w+): (.+) is not supported\. Copy the files and format the disk as FAT32 on a computer\.","$1: $2 desteklenmiyor. Dosyaları yedekleyip diski bilgisayarda FAT32 olarak biçimlendirin."),
+(r"(sd\w+): no supported file system found\.","$1: desteklenen bir dosya sistemi bulunamadı."),
 (r"(\S+) EJECTED_UNTIL_REINSERT","$1 çıkarıldı; kullanmak için çıkarıp yeniden takın"),
-(r"(\S+) RETRY_PENDING","$1 bağlanamadı, yeniden denenecek"),
 (r"(\S+) REMOVED_BUT_BUSY","$1 çıkarıldı ama kullanımda"),
 (r"(.+) · read-only","$1 · salt okunur"),
 ]

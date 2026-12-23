@@ -20,6 +20,8 @@ c.mounted={};out=p.scan(c,s);check(out:find('EJECTED_UNTIL_REINSERT',1,true) and
 c.volumes={};p.scan(c,s);c.volumes={dev()};p.scan(c,s);check(#c.mounted==1,'physical reinsert permits remount')
 c.volumes={};p.scan(c,s);check(#c.mounted==0,'removed owned mount detached normally')
 c.volumes={dev()};p.scan(c,s);c.can_unmount=false;c.volumes={};out=p.scan(c,s);check(out:find('REMOVED_BUT_BUSY',1,true) and #c.mounted==1,'busy mount never force-unmounted')
+local c,s=fixture();c.volumes={dev()};p.scan(c,s);c.can_unmount=false;c.detach=function(path)c.calls[#c.calls+1]='detach '..path;c.mounted={};return true end
+c.volumes={dev('sdb1','B')};out=p.scan(c,s);check(c.calls[#c.calls-2]=='detach /mnt/hg633-usb' and out=='sdb1 MOUNTED /mnt/hg633-usb\n','vanished busy disk detached, reinserted disk gets the main path')
 local c,s=fixture();c.volumes={dev()};c.mounted={{device='/dev/sda1',path='/mnt/manual'}};p.scan(c,s);check(#c.calls==0 and not s.owned.sda1,'existing manual mount preserved without ownership claim')
 c.mounted={};p.scan(c,s);check(#c.mounted==0,'manual mount eject not undone')
 local c,s=fixture();c.volumes={dev(),dev('sdb1','B')};p.scan(c,s);check(#c.mounted==2 and c.mounted[2].path=='/mnt/usb/sdb1','second device uses distinct mount path')

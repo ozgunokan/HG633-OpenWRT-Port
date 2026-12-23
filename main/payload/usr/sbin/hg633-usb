@@ -31,16 +31,24 @@ local function devices()
  for disk in pairs(first)do if not disks[disk]then first[disk]=nil end end
  return found
 end
+-- Retries run every 30 s: keep the log small, /tmp is RAM.
+local function log(s)
+ local p=root..'/mount.log';local st=fs.stat(p);if st and st.size>16384 then fs.unlink(p)end
+ if s then local f=io.open(p,'a');if f then f:write(s..'\n');f:close()end end
+end
 local ctx={devices=devices,now=now,mounts=function()return policy.mounts(read('/proc/mounts'))end}
 ctx.types=function()
  local text=read('/proc/filesystems');local list={}
  for _,t in ipairs({'vfat','ext3','ext2'})do if text:match('%s'..t..'%s')then list[#list+1]=t end end;return list
 end
 ctx.point=function(p)
- local ok=pcall(function()
+ local ok,err=pcall(function()
   directory('/mnt');if p:match('^/mnt/usb/')then directory('/mnt/usb')end;directory(p)
-  for n in fs.dir(p)do if n~='.'and n~='..'then error('Mount path is not empty')end end
- end);return ok
+ end)
+ -- Files left in the directory itself (written while no disk was mounted)
+ -- do not stop the mount; they are hidden until the disk is removed.
+ if not ok then log(p..': '..tostring(err))end
+ return ok
 end
 -- Nothing (no mdev/hotplug helper) creates /dev nodes for a newly plugged disk:
 -- make the node from the kernel's major:minor in sysfs.
@@ -54,12 +62,14 @@ ctx.block=function(n)
  return st and st.type=='blk' or false
 end
 ctx.mount=function(n,p,t)
+ log()
  local opts='rw,nodev,nosuid,noexec';if t=='vfat'then opts=opts..',shortname=mixed,uid=0,gid=0,umask=077' end
  local rc=sys.call('mount -t '..t..' -o '..opts..' '..q('/dev/'..n)..' '..q(p)..' >>'..root..'/mount.log 2>&1')
  for _,m in ipairs(ctx.mounts())do if m.device=='/dev/'..n and m.path==p then return rc==0 end end
  return false
 end
 ctx.unmount=function(p)return sys.call('umount '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
+ctx.detach=function(p)log(p..': disk removed while in use, detached');return sys.call('umount -l '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
 -- Boot log hygiene, run from network-start.sh before the vendor drivers load.
 -- Vendor modules print without a level and inherit the default message level
 -- 4 (warning): make that 6 (info). Kernel #52 also keeps a development receive

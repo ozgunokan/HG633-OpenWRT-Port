@@ -1,0 +1,66 @@
+<%+header%>
+<script>if(window.HG633I18n)HG633I18n.add({tr:{exact:{"At most 32 devices can be saved.":"En fazla 32 cihaz kaydedilebilir.","Could not save.":"Kaydedilemedi.","Could not send the packet.":"Paket gönderilemedi.","Devices":"Cihazlar","IP address":"IP adresi","Invalid MAC address.":"Geçersiz MAC adresi.","MAC address":"MAC adresi","Name":"Ad","Name (optional)":"Ad (isteğe bağlı)","No devices found.":"Cihaz bulunamadı.","Not seen":"Görülmedi","Remove":"Kaldır","Removed.":"Kaldırıldı.","Request refused (session expired?).":"İstek reddedildi (oturum süresi doldu mu?).","Save device":"Cihazı kaydet","Saved.":"Kaydedildi.","Seen recently":"Yeni görüldü","Seen recently: the router has talked to the device in the last minutes. Saved devices stay in this list while they are off.":"Yeni görüldü: yönlendirici son dakikalarda cihazla haberleşti. Kaydedilen cihazlar kapalıyken de bu listede kalır.","Sending...":"Gönderiliyor...","Sends a magic packet to a device on the home network. Wake on LAN must be enabled in the device's BIOS or operating system; it usually works only over an Ethernet cable.":"Ev ağındaki bir cihaza uyandırma paketi (magic packet) gönderir. Cihazın BIOS'unda veya işletim sisteminde Wake on LAN açık olmalıdır; genellikle yalnız Ethernet kablosuyla çalışır.","Status":"Durum","The router did not answer.":"Yönlendirici yanıt vermedi.","Unexpected answer from the router.":"Yönlendiriciden beklenmeyen yanıt.","Unknown action.":"Bilinmeyen işlem.","Wake":"Uyandır"},patterns:[["Magic packet sent to (.+)","Uyandırma paketi gönderildi: $1"]]}});</script>
+<style>
+.wol{--wol-line:#cdd7e0;--wol-mute:#64748b}
+.wol-sec{background:#fff;border:1px solid var(--wol-line);border-radius:4px;padding:16px;margin:0 0 16px}
+.wol-sec h3{margin:0 0 12px;font-size:16px}
+.wol-table{width:100%;border-collapse:collapse;font-size:13px}.wol-table th,.wol-table td{text-align:left;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.18)}
+.wol-table td:last-child{text-align:right;white-space:nowrap}.wol-table button{margin-left:6px}
+.wol-scroll{overflow-x:auto}.wol-mute{color:var(--wol-mute)}
+html[data-theme=dark] .wol{--wol-line:var(--line);--wol-mute:var(--muted)}
+html[data-theme=dark] .wol-sec{background:var(--card)}
+html[data-theme=dark] .wol-sec h3,html[data-theme=dark] .wol-table td,html[data-theme=dark] .wol-table th{color:var(--text)}
+</style>
+<div class="wol">
+<h2 name="content" data-no-i18n>Wake on LAN</h2>
+<div class="cbi-map-descr">Sends a magic packet to a device on the home network. Wake on LAN must be enabled in the device's BIOS or operating system; it usually works only over an Ethernet cable.</div>
+<fieldset class="cbi-section">
+ <div class="cbi-value"><label class="cbi-value-title" for="wol-mac">MAC address</label>
+  <div class="cbi-value-field"><input type="text" class="cbi-input-text" id="wol-mac" maxlength="17" placeholder="aa:bb:cc:dd:ee:ff" spellcheck="false" autocomplete="off" data-no-i18n></div></div>
+ <div class="cbi-value"><label class="cbi-value-title" for="wol-name">Name (optional)</label>
+  <div class="cbi-value-field"><input type="text" class="cbi-input-text" id="wol-name" maxlength="48" autocomplete="off" data-no-i18n></div></div>
+</fieldset>
+<div class="cbi-page-actions">
+ <button type="button" class="cbi-button cbi-button-reset" id="wol-save">Save device</button>
+ <button type="button" class="cbi-button cbi-button-apply" id="wol-wake">Wake</button>
+</div>
+<p id="wol-msg" role="status"></p>
+<div class="wol-sec"><h3>Devices</h3>
+ <div class="wol-scroll"><table class="wol-table"><thead><tr><th>Name</th><th>IP address</th><th>MAC address</th><th>Status</th><th></th></tr></thead><tbody id="wol-list"></tbody></table></div>
+ <div class="cbi-value-description">Seen recently: the router has talked to the device in the last minutes. Saved devices stay in this list while they are off.</div>
+</div>
+</div>
+<script>
+(function(){
+var url='<%=luci.dispatcher.build_url("admin","services","hg633addon_wol","action")%>',tok='<%=luci.dispatcher.context.urltoken.stok%>';
+var $=function(i){return document.getElementById(i)};
+var tr=function(s){return window.HG633I18n&&HG633I18n.t?HG633I18n.t(s):s};
+function msg(t){$('wol-msg').textContent=t?tr(t):''}
+function post(data,cb){
+ var b='token='+encodeURIComponent(tok);for(var k in data)b+='&'+k+'='+encodeURIComponent(data[k]);
+ var x=new XMLHttpRequest();x.open('POST',url,true);x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){r={error:'Unexpected answer from the router.'}}cb(r)};
+ x.onerror=function(){cb({error:'The router did not answer.'})};x.send(b)}
+function cell(row,text,raw){var c=row.insertCell(-1);c.textContent=raw?text:tr(text);if(raw)c.setAttribute('data-no-i18n','');return c}
+function button(c,label,fn){var b=document.createElement('button');b.type='button';b.className='cbi-button';b.textContent=tr(label);b.onclick=fn;c.appendChild(b)}
+function show(d){
+ if(d.error){msg(d.error);return}
+ var t=$('wol-list'),list=Array.isArray(d.devices)?d.devices:[];t.textContent='';
+ if(!list.length){var c=cell(t.insertRow(-1),'No devices found.');c.colSpan=5;c.style.textAlign='left';return}
+ list.forEach(function(v){
+  var r=t.insertRow(-1);cell(r,v.name||'-',true);cell(r,v.ip||'-',true);cell(r,v.mac,true);
+  cell(r,v.online?'Seen recently':'Not seen').className=v.online?'':'wol-mute';
+  var c=cell(r,'',true);
+  button(c,'Wake',function(){wake(v.mac)});
+  if(v.saved)button(c,'Remove',function(){post({act:'forget',mac:v.mac},function(d){if(!d.error)msg('Removed.');show(d)})});
+  else button(c,'Save device',function(){save(v.mac,v.name)});
+ })}
+function wake(mac){msg('Sending...');post({act:'wake',mac:mac},function(d){if(!d.error)msg('Magic packet sent to '+d.mac);show(d)})}
+function save(mac,name){post({act:'save',mac:mac,name:name},function(d){if(!d.error)msg('Saved.');show(d)})}
+$('wol-wake').onclick=function(){wake($('wol-mac').value)};
+$('wol-save').onclick=function(){save($('wol-mac').value,$('wol-name').value)};
+show(<%=(require("luci.hg633json").encode({devices=require("luci.model.hg633addon_wol").devices()}):gsub("<", "\\u003c"))%>);
+setInterval(function(){post({act:'status'},function(d){if(!d.error)show(d)})},15000);
+})();
+</script>
+<%+footer%>

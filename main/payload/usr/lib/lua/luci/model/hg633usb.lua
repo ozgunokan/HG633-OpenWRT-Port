@@ -18,7 +18,9 @@ function M.scan(c,s)
   if not present[name] or present[name].id~=old.id then
    local r=bypath[old.path]
    if r and r.device=='/dev/'..name then
-    if c.unmount(old.path) then bypath[old.path]=nil;bydev[r.device]=nil;s.owned[name]=nil
+    -- The disk is gone, so a busy mount (swap, open share file) is only
+    -- detached: otherwise the reinserted disk cannot use this path.
+    if c.unmount(old.path) or (c.detach and c.detach(old.path)) then bypath[old.path]=nil;bydev[r.device]=nil;s.owned[name]=nil
     else rows[#rows+1]=name..' REMOVED_BUT_BUSY' end
    else s.owned[name]=nil end
   end

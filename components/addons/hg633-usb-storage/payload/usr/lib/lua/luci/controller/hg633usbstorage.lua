@@ -55,8 +55,7 @@ local function status(m)
 		vols[#vols + 1] = { path = v.path, device = v.device, type = v.type, model = v.model, main = v.main, readonly = v.readonly,
 			size = v.size, free = v.free, used = v.used, size_h = m.human(v.size), free_h = m.human(v.free), used_h = m.human(v.used) }
 	end
-	local watcher = {}
-	for line in (fs.readfile("/tmp/hg633-usb/state") or ""):gmatch("[^\n]+") do watcher[#watcher + 1] = line end
+	local watcher = m.problems(fs.readfile("/tmp/hg633-usb/state"))
 	return { volumes = vols, watcher = watcher, share = share_status(m), swap = swap_status(m) }
 end
 

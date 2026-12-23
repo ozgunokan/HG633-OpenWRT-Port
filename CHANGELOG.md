@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## r41 (hazırlanıyor, yayınlanmadı)
+
+- **Wake on LAN eklentisi (`hg633-addon-wol`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** ev ağındaki bir cihazı uyandırma paketiyle açar. Topluluk sürümünün yeniden yazımı: orijinal, paketi arayüze bağlanmamış soketten gönderiyordu; 255.255.255.255 varsayılan rotayı izlediği için paket WAN'a çıkıyor, varsayılan rota yokken (DSL köprü modu) "Network is unreachable" ile gönderilemiyordu. Soket artık `br-lan`'a bağlı. Kapalı cihaz ARP tablosundan düştüğü için listeye DHCP kiralamaları ve adla kaydedilen cihazlar eklendi. Services > Wake on LAN.
+- **Reklam engelleyici: süzülmeyecek cihazlar:** IPv4 adresi yazılan cihazlar engellemeden etkilenmez (topluluk katkısı). Katkıdaki sürüm adres başına iki kural yazıp bir kural beklediği için iptables zincirini her 10 saniyede bir silip yeniden kuruyordu; düzeltildi. Eklenti paketiyle gelir.
+- **USB depolama, bağlanamayan disk:** sayfa artık nedenini yazar (NTFS, exFAT, ext4, BitLocker, HFS+ desteklenmiyor / dosya sistemi bozuk); önce yalnız "CHECK_LOG" yazıyor ve aynı anda "disk bağlı değil" diyordu. Eklenti paketiyle gelir.
+- **USB bağlama (firmware ile gelir):** `/mnt/hg633-usb` klasöründe disk yokken yazılmış dosya kaldıysa disk hiç bağlanmıyordu; artık üzerine bağlanır (dosyalar silinmez, disk çıkana kadar görünmez). Kullanımdayken (swap, açık dosya) çekilen diskin eski bağlantısı kalıyor, geri takılan disk ana yola bağlanamıyordu; artık eski bağlantı ayrılır. `/tmp/hg633-usb/mount.log` 16 KB ile sınırlandı (bağlanamayan disk takılıyken 30 saniyede bir büyüyordu).
+
 ## r40 — clean-52-candidate-20261216-r40
 
 - **USB depolama eklentisi: takas alanı (swap):** İsteğe bağlı (varsayılan kapalı) "USB diski takas alanı olarak kullan": ilk USB diskte 64/128/256 MB'lık `.hg633-swap` dosyası açılır, RAM dolunca az kullanılan bellek oraya taşınır; 100 MB RAM'de bellek yetmediği için açılırken öldürülen Tailscale gibi eklentiler için. Açılışta ve disk yeniden takıldığında kendiliğinden açılır (swap açıkken küçük bir kabuk döngüsü diski bekler), Güvenli çıkar'dan önce kapanır; dosya, dosya yöneticisinde ve paylaşımda görünmez. FAT32, ext2, ext3. Bu çekirdekte zram/zswap yok; USB portu 2.0. Eklenti paketiyle gelir (firmware gerekmez).

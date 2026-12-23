@@ -1,0 +1,1 @@
+{"name": "Wake on LAN", "description": "Wake devices on the home network with a magic packet. Lists known devices (also switched-off ones from DHCP) and remembers named devices.", "requires": ["hg633-core"]}

@@ -28,6 +28,7 @@ PORT = 5391
 CHAIN = "HG633_ADBLOCK"
 MAXDOMAINS = 300000
 MAXCUSTOM = 500
+MAXBYPASS = 64
 
 LISTS = {
 	{ id = "hagezi-light", name = "HaGeZi Light", size = "about 90 000 domains",
@@ -80,20 +81,42 @@ function parse_domains(text)
 	return out
 end
 
+-- One device address without leading zeros, or nil.
+function valid_ip(v)
+	local a, b, c, d = tostring(v or ""):match("^(%d%d?%d?)%.(%d%d?%d?)%.(%d%d?%d?)%.(%d%d?%d?)$")
+	if not a then return nil end
+	a, b, c, d = tonumber(a), tonumber(b), tonumber(c), tonumber(d)
+	if a < 1 or a > 223 or a == 127 or b > 255 or c > 255 or d > 255 then return nil end
+	return a .. "." .. b .. "." .. c .. "." .. d
+end
+
+-- Addresses of LAN devices that are not filtered, from user text.
+function parse_ips(text)
+	local out, seen = {}, {}
+	for w in tostring(text or ""):gmatch("[^%s,;]+") do
+		local ip = valid_ip(w)
+		assert(ip, "Invalid IP address: " .. w:sub(1, 64))
+		if not seen[ip] then seen[ip] = true; out[#out + 1] = ip end
+	end
+	assert(#out <= MAXBYPASS, "At most " .. MAXBYPASS .. " unfiltered devices.")
+	return out
+end
+
 function settings()
 	local all = require("luci.model.hg633lan").uci_all("/etc/config", ID) or {}
 	local m = all.main or {}
-	local function lst(v)
+	local function lst(v, valid)
 		local out = {}
-		if type(v) == "table" then for _, x in ipairs(v) do if valid_domain(x) then out[#out + 1] = x end end
-		elseif valid_domain(v) then out[1] = v end
+		if type(v) == "table" then for _, x in ipairs(v) do if valid(x) then out[#out + 1] = x end end
+		elseif valid(v) then out[1] = v end
 		return out
 	end
 	return {
 		enabled = m.enabled == "1" and "1" or "0",
 		list = listdef(m.list) and m.list or "hagezi-light",
-		allow = lst(m.allow),
-		block = lst(m.block),
+		allow = lst(m.allow, valid_domain),
+		block = lst(m.block, valid_domain),
+		bypass = lst(m.bypass, valid_ip),
 	}
 end
 
@@ -101,6 +124,7 @@ function save(s)
 	local lines = { "config main 'main'", "\toption enabled '" .. s.enabled .. "'", "\toption list '" .. s.list .. "'" }
 	for _, d in ipairs(s.allow) do lines[#lines + 1] = "\tlist allow '" .. d .. "'" end
 	for _, d in ipairs(s.block) do lines[#lines + 1] = "\tlist block '" .. d .. "'" end
+	for _, ip in ipairs(s.bypass) do lines[#lines + 1] = "\tlist bypass '" .. ip .. "'" end
 	atomic(CFG, table.concat(lines, "\n") .. "\n", 600)
 end
 
@@ -179,20 +203,24 @@ end
 -- LAN queries for the router go to the filter; when the router DNS redirect
 -- of hg633-doh is on (clients' own DNS servers sent to the router), all LAN
 -- DNS is filtered, because that redirect is bypassed by the first match.
-local function redirect_on(ip)
+-- Devices in bypass leave the chain first and use the router DNS as before.
+local function redirect_on(ip, bypass)
 	local force = fs.access("/tmp/hg633-doh/nat-owned") and true or false
-	local want = ip .. (force and " force" or "")
+	local want = ip .. (force and " force" or "") .. (#bypass > 0 and " bypass " .. table.concat(bypass, " ") or "")
 	-- The chain itself is checked too: a firewall rebuild may flush it.
-	local rules = 0
+	local rules, returns = 0, 0
 	for line in sh("iptables -t nat -S " .. CHAIN .. " 2>/dev/null"):gmatch("[^\n]+") do
 		if line:find("--to-destination " .. ip .. ":" .. PORT, 1, true) then rules = rules + 1 end
+		if line:find("-j RETURN", 1, true) then returns = returns + 1 end
 	end
-	if read(RUN .. "/redirect") ~= want or rules ~= (force and 2 or 1) then
+	if read(RUN .. "/redirect") ~= want or rules ~= (force and 2 or 1) or returns ~= #bypass then
 		-- iptables 1.4.6 here has no REDIRECT target; DNAT as hg633-doh does.
 		local to = " -j DNAT --to-destination " .. ip .. ":" .. PORT
 		ipt("-N " .. CHAIN)
 		ipt("-F " .. CHAIN)
-		local ok = ipt("-A " .. CHAIN .. " -p udp -d " .. ip .. " --dport 53" .. to)
+		local ok = true
+		for _, b in ipairs(bypass) do ok = ok and ipt("-A " .. CHAIN .. " -s " .. b .. " -p udp --dport 53 -j RETURN") end
+		ok = ok and ipt("-A " .. CHAIN .. " -p udp -d " .. ip .. " --dport 53" .. to)
 		if ok and force then ok = ipt("-A " .. CHAIN .. " -p udp --dport 53" .. to) end
 		if not ok then redirect_off(); return end
 		atomic(RUN .. "/redirect", want)
@@ -280,7 +308,7 @@ function apply()
 	local pid = daemon_pid()
 	if pid and read(RUN .. "/daemon.ip") ~= ip then redirect_off(); stop_daemon(); pid = nil end
 	if pid then nixio.kill(pid, 1) else start_daemon(ip) end
-	if health(ip) or health(ip) then redirect_on(ip) else redirect_off() end
+	if health(ip) or health(ip) then redirect_on(ip, s.bypass) else redirect_off() end
 end
 
 function stop()
@@ -304,7 +332,7 @@ function ensure()
 	end
 	if health(ip) then
 		fails = 0
-		redirect_on(ip)
+		redirect_on(ip, s.bypass)
 	else
 		fails = fails + 1
 		redirect_off()

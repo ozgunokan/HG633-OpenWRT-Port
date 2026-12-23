@@ -47,6 +47,9 @@ function action()
 			s.list = list
 			s.allow = m.parse_domains(http.formvalue("allow"))
 			s.block = m.parse_domains(http.formvalue("block"))
+			-- A page cached before an update has no such field: keep the list.
+			local bypass = http.formvalue("bypass")
+			if bypass then s.bypass = m.parse_ips(bypass) end
 			m.save(s)
 			os.execute("lua " .. SERVICE .. " " .. (s.enabled == "1" and "start" or "stop") .. " >/dev/null 2>&1")
 			if s.enabled == "1" and m.meta().list ~= s.list then
