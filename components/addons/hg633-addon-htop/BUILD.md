@@ -22,8 +22,9 @@ The router has no terminfo database, so common terminals (xterm, linux, vt100,
 screen, tmux, rxvt, ...) are compiled in. Delay accounting, sensors and
 capabilities are off: they need newer kernels or extra libraries.
 
-Runtime: add-on files may not be placed in `/usr/bin`, so `start` (install and
-boot) makes the link `/usr/bin/htop` and `stop` (removal) deletes it. Nothing
+Runtime: add-on files may not be placed in `/usr/bin`, so `start` (boot; after an
+installation, the first web page through `hg633addon_htop.lua`) makes the link
+`/usr/bin/htop` and `stop` (removal) deletes it. Nothing
 runs in the background. A factory reset removes the add-on without `stop`; the
 link may then stay behind without a target, which is harmless.
 Changed htop settings are stored in `/root/.config/htop/htoprc`.

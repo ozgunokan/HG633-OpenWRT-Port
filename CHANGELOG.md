@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## Eklentiler (r42 sonrası)
+
+- **htop:** Software sayfasından kurulunca `htop` komutu ancak yeniden başlatmadan sonra oluşuyordu; artık kurulumdan sonra açılan ilk sayfayla oluşur. Firmware gerekmez.
+
 ## r42 — clean-52-candidate-20261223-r42
 
 - **Şifreli DNS + NextDNS: tek entropi servisi:** DoH yalnız kendi başlattığı `hg633-haveged` kopyasını tanıyordu; NextDNS çalışırken DoH açılınca ya da Software sayfası kullanılınca ikinci kopya kalıyordu (~3 MB RAM). Artık çalışan kopya paylaşılır; sahibi durursa DoH, çözücüyü yeniden kurmadan kendi kopyasını başlatır.
