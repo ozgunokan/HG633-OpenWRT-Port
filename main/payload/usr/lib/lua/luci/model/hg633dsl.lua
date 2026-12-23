@@ -68,6 +68,8 @@ end
 -- STStart is a new sync and starts again from zero. "Partial" means a reset
 -- passed while the last reading was older than 15 minutes, or the first
 -- reading came after the first day of the sync. Pure: state in, state out.
+-- hist keeps the CRC sums about every 30 minutes for the last-24-hours row:
+-- {seconds of sync, downstream sum, upstream sum}, oldest first.
 function fold_showtime(state,status,text)
  local f=fields(status);local st=tonumber(f.STStart)
  if (f.state or ''):lower()~='showtime' or not st or st<0 or type(text)~='string' then return text,nil end
@@ -93,6 +95,24 @@ function fold_showtime(state,status,text)
   out[#out+1]=line
  end
  out[#out+1]='SinceSync: '..(new.complete and 'Complete' or 'Partial')
+ local function sum(key) return (new.last[key] or 0)+(new.off[key] or 0) end
+ local ds,us=sum('DSCrcErrors'),sum('USCrcErrors')
+ -- A sync that is counted from its start begins with a zero sample.
+ new.hist={};if not same and new.complete then new.hist[1]={0,0,0} end
+ if same then for _,h in ipairs(type(old.hist)=='table' and old.hist or {}) do
+  if h[1]<=st and h[1]>=st-90000 then new.hist[#new.hist+1]=h end
+ end end
+ local base
+ for _,h in ipairs(new.hist) do
+  if not base or math.abs(st-86400-h[1])<math.abs(st-86400-base[1]) then base=h end
+ end
+ if base and st-base[1]>=600 then
+  out[#out+1]=string.format('RecentSeconds: %.0f',st-base[1])
+  out[#out+1]=string.format('RecentDSCrc: %.0f',math.max(0,ds-base[2]))
+  out[#out+1]=string.format('RecentUSCrc: %.0f',math.max(0,us-base[3]))
+ end
+ local newest=new.hist[#new.hist]
+ if not newest or st-newest[1]>=1800 then new.hist[#new.hist+1]={st,ds,us} end
  return table.concat(out,'\n')..'\n',new
 end
 local function save_fold(state)
@@ -101,17 +121,21 @@ local function save_fold(state)
   l[1]='st '..string.format('%.0f',state.st);l[2]='complete '..(state.complete and 1 or 0);l[3]='up '..string.format('%.0f',up())
   for k,v in pairs(state.last) do l[#l+1]='last '..string.format('%.0f',v)..' '..k end
   for k,v in pairs(state.off) do l[#l+1]='off '..string.format('%.0f',v)..' '..k end
+  for _,h in ipairs(state.hist or {}) do l[#l+1]=string.format('hist %.0f %.0f %.0f',h[1],h[2],h[3]) end
  end
  fs.writefile(runtime..'/showtime.state.new',table.concat(l,'\n')..'\n')
  fs.rename(runtime..'/showtime.state.new',runtime..'/showtime.state')
 end
 local function load_fold()
  local t=fs.readfile(runtime..'/showtime.state');if not t then return nil end
- local s={last={},off={}}
+ local s={last={},off={},hist={}}
  for line in t:gmatch('[^\n]+') do
   local a,b,c=line:match('^(%S+) (%S+) ?(.*)$')
   if a=='st' then s.st=tonumber(b) elseif a=='up' then s.up=tonumber(b) elseif a=='complete' then s.complete=b=='1'
-  elseif (a=='last' or a=='off') and c~='' then s[a][c]=tonumber(b) end
+  elseif (a=='last' or a=='off') and c~='' then s[a][c]=tonumber(b)
+  elseif a=='hist' then
+   local d,u=c:match('^(%d+) (%d+)$');if tonumber(b) and d then s.hist[#s.hist+1]={tonumber(b),tonumber(d),tonumber(u)} end
+  end
  end
  return s.st and s or nil
 end
@@ -182,6 +206,14 @@ function parse(reports)
  g=group('2. Errors and stability','The DSL processor clears the ShowTime counters every 24 hours of sync; the router adds them up, so CRC and FEC count from the start of the sync. Counters are cumulative or last-ShowTime data. A total alone does not give an error rate. With no line, zero does not prove a healthy circuit.')
  local errors=g
  pair(g,'CRC errors (since sync)','showtime','DSCrcErrors','USCrcErrors',true,false,'errors')
+ local span=tonumber(get('showtime','RecentSeconds'))
+ for _,k in ipairs({'RecentSeconds','RecentDSCrc','RecentUSCrc'}) do use('showtime',k) end
+ if span and span>=600 then
+  local down,up=tonumber(get('showtime','RecentDSCrc')) or 0,tonumber(get('showtime','RecentUSCrc')) or 0
+  local period=span>=5400 and string.format('%.0f hours',span/3600) or string.format('%.0f minutes',span/60)
+  g.rows[#g.rows+1]={label='CRC errors (last '..period..')',down=string.format('%.0f',down),up=string.format('%.0f',up),important=true,unit='errors',source='showtime: Recent'}
+  g.rows[#g.rows+1]={label='CRC errors per hour (last '..period..')',down=string.format('%.1f',down*3600/span),up=string.format('%.1f',up*3600/span),important=false,unit='errors/hour',source='showtime: Recent'}
+ end
  row(g,'Since-sync count','showtime','SinceSync')
  pair(g,'Errored seconds (ES)','totals','DSTotalES','USTotalES',true,false,'seconds')
  pair(g,'Severely errored seconds (SES)','totals','DSTotalSES','USTotalSES',true,false,'seconds')

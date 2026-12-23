@@ -35,5 +35,9 @@ P=[
 (r"(\d+)h (\d+)m (\d+)s", "$1sa $2dk $3sn"),
 (r"(\d+) devices", "$1 cihaz"),
 (r"ISP (.+)", "İSS $1"),
+(r"CRC errors \(last (\d+) hours\)", "CRC hataları (son $1 saat)"),
+(r"CRC errors \(last (\d+) minutes\)", "CRC hataları (son $1 dakika)"),
+(r"CRC errors per hour \(last (\d+) hours\)", "Saatlik CRC ortalaması (son $1 saat)"),
+(r"CRC errors per hour \(last (\d+) minutes\)", "Saatlik CRC ortalaması (son $1 dakika)"),
 (r"Synchronized for (.+)", "Senkron süresi $1"),
 ]

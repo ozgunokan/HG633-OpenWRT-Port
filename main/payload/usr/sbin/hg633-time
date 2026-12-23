@@ -35,9 +35,10 @@ end
 -- The DSL processor clears its ShowTime counters every 24 hours of sync;
 -- hg633dsl adds them up at each reading (/tmp/hg633-dsl-status/showtime.state:
 -- STStart and uptime of the last reading). Read once in the last 10 minutes
--- before each reset so the sum stays complete with no page open. With no
--- reading yet: once 10 minutes after boot, then hourly, if the DSL driver is loaded.
-local dsl_next=600
+-- before each reset so the sum stays complete with no page open, and once an
+-- hour for the last-24-hours CRC count. With no reading yet: once 10 minutes
+-- after boot, then hourly, if the DSL driver is loaded.
+local dsl_next,dsl_tried=600,0
 local function dsl_counters_due()
  local fs=require "nixio.fs";local dir="/tmp/hg633-dsl-status"
  local now=tonumber((fs.readfile("/proc/uptime") or ""):match("^%d+"));if not now then return end
@@ -45,8 +46,9 @@ local function dsl_counters_due()
  local st,last=tonumber(t:match("^st (%d+)")),tonumber(t:match("\nup (%d+)"))
  local due
  if st and last and now>=last then
-  due=(st+now-last)%86400>=86400-600 and now-last>300
-  if due then fs.writefile(dir.."/showtime.state",(t:gsub("\nup %d+","\nup "..now))) end
+  -- A failed reading is tried again after 5 minutes; the file keeps its time.
+  due=now-dsl_tried>300 and (now-last>=3600 or (st+now-last)%86400>=86400-600 and now-last>300)
+  if due then dsl_tried=now end
  elseif now>=dsl_next then
   dsl_next=now+3600;due=fs.access("/sys/module/tri_ctl") and fs.access("/dev/ipcdrv")
  end

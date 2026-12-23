@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## r42 (hazırlanıyor, yayınlanmadı)
+
+- **DSL sayfası, son 24 saatin CRC sayısı:** senkrondan beri toplam (r40) uzun süren hatlarda büyüdüğü için hattın durumu anlaşılmıyordu. Artık son 24 saatin CRC sayısı ve saatlik ortalaması da gösterilir. Hat 24 saatten yenidir ya da kayıt yeni başladıysa satır gerçek süreyi yazar (ör. "son 3 saat"). Bunun için modem sayaçları saatte bir okur; kayıt RAM'dedir, yeniden başlatmada silinir.
+
 ## r41 — clean-52-candidate-20261223-r41
 
 - **Wake on LAN eklentisi (`hg633-addon-wol`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** ev ağındaki bir cihazı uyandırma paketiyle açar. Topluluk sürümünün yeniden yazımı: orijinal, paketi arayüze bağlanmamış soketten gönderiyordu; 255.255.255.255 varsayılan rotayı izlediği için paket WAN'a çıkıyor, varsayılan rota yokken (DSL köprü modu) "Network is unreachable" ile gönderilemiyordu. Soket artık `br-lan`'a bağlı. Kapalı cihaz ARP tablosundan düştüğü için listeye DHCP kiralamaları ve adla kaydedilen cihazlar eklendi. Services > Wake on LAN.

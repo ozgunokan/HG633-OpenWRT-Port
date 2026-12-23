@@ -53,4 +53,14 @@ t,s=fold(s,86300,50,60);t,s=fold(s,86500,3,4);check(row(m.parse({showtime=t}),'C
 t,s=fold(s,90000,9,9);t,s=fold(s,173000,2,2);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='61');check(row(m.parse({showtime=t}),'Since-sync count').value=='Partial')
 check(m.fold_showtime(s,report('Training','Vdsl2',67,80,10,80),sht(1,1))==sht(1,1));check(select(2,m.fold_showtime(s,report('Training','Vdsl2',67,80,10,80),sht(1,1)))==nil)
 t,s=fold(nil,100,-1,0);check(row(m.parse({showtime=t}),'CRC errors (since sync)').down=='4294967295')
+-- CRC count of the last 24 hours, across a counter reset, with hourly readings.
+local function at(id,want,up) local v=row(m.parse({showtime=t}),id);check(v and v.down==want and (not up or v.up==up)) end
+s=nil;for h=0,30 do local d=math.floor(h/24);t,s=fold(s,h*3600+60,(h-d*24)*10,0) end
+-- 10 per hour; the 230 errors read at hour 23 stay after the reset at hour 24.
+at('CRC errors (since sync)','290');at('CRC errors (last 24 hours)','230','0');at('CRC errors per hour (last 24 hours)','9.6')
+check(#s.hist<=27);local n=#s.hist;t,s=fold(s,30*3600+120,60,0);check(#s.hist==n-1)
+t,s=fold(s,700,7,0);at('CRC errors (last 12 minutes)','7')
+t,s=fold(s,300,1,0);check(not t:find('Recent'))
+t,s=fold(nil,200000,500,0);check(not t:find('Recent'));t,s=fold(s,207200,520,0);at('CRC errors (last 2 hours)','20');at('CRC errors per hour (last 2 hours)','10.0')
+s.hist=nil;t,s=fold(s,210000,530,0);check(not t:find('Recent') and #s.hist==1)
 print('DSL_DISPLAY_FIXTURES_OK '..count)
