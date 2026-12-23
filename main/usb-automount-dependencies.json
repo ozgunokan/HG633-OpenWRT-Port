@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/sbin/hg633-usb": "730843833b77a9e30d800d481113b12e2912a0c2cd10ff86172f0853b23a4d3a",
+    "usr/sbin/hg633-usb": "377e5f9426e3fc7ce78421b6b140da5bb7f00e14dfbcf15c4a994463d2580be7",
     "usr/lib/lua/luci/model/hg633usb.lua": "4ae5f4883b592059b39e929553d219830347117e316e40cf62fff5363335fff6",
     "usr/sbin/hg633-web-start": "78079cce1c555cfc40961d6a176f05f20355aaea5b25619a6f2f627c617df5ea",
     "etc/hg633/network-start.sh": "e6107de52db354219e61aea8be8126f7f6dcf23c1713bfcda83a95108756600b"

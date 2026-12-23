@@ -69,7 +69,26 @@ ctx.mount=function(n,p,t)
  return false
 end
 ctx.unmount=function(p)return sys.call('umount '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
-ctx.detach=function(p)log(p..': disk removed while in use, detached');return sys.call('umount -l '..q(p)..' >>'..root..'/mount.log 2>&1')==0 end
+-- The disk is gone but its mount is busy. Swap on it must go first: after a
+-- lazy detach it has no path left, so it could never be turned off and would
+-- stay the preferred swap area. With pages swapped out nothing is safe to do,
+-- so the mount then stays (REMOVED_BUT_BUSY).
+ctx.detach=function(p)
+ local swap=false
+ for line in read('/proc/swaps'):gmatch('[^\n]+')do
+  local f,used=line:match('^(%S+)%s+%S+%s+%d+%s+(%d+)')
+  if f and f:sub(1,#p+1)==p..'/'then
+   if used~='0'or sys.call('swapoff '..q(f)..' >>'..root..'/mount.log 2>&1')~=0 then return false end
+   swap=true
+  end
+ end
+ log(p..': disk removed while in use, detached')
+ if sys.call('umount '..q(p)..' 2>/dev/null')~=0 and sys.call('umount -l '..q(p)..' >>'..root..'/mount.log 2>&1')~=0 then return false end
+ -- The USB storage add-on turns its swap on again when the disk returns.
+ local addon='/usr/libexec/hg633-usb-storage/service'
+ if swap and fs.access(addon)then sys.call('lua '..addon..' swapwait >/dev/null 2>&1')end
+ return true
+end
 -- Boot log hygiene, run from network-start.sh before the vendor drivers load.
 -- Vendor modules print without a level and inherit the default message level
 -- 4 (warning): make that 6 (info). Kernel #52 also keeps a development receive
