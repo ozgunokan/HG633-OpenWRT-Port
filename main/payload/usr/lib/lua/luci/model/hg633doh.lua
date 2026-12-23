@@ -168,8 +168,19 @@ local function renew_dhcp()
   assert(owned("/tmp/hg633-routing/lan.started.pid",prefix),"Could not refresh DHCP DNS option")
  end
 end
+-- One entropy service feeds the kernel pool for everybody. Another service
+-- (the NextDNS add-on) may already run a copy: use it instead of a second one.
+local entropy_other
+local function entropy_alive()
+ if owned(runtime.."/entropy.pid",entropy.." ") then return true end
+ local function alive(p) return p and (fs.readfile("/proc/"..p.."/cmdline") or ""):gsub("%z"," "):find(entropy.." ",1,true)==1 end
+ if alive(entropy_other) then return true end
+ entropy_other=nil
+ for p in sys.exec("/bin/pidof hg633-haveged 2>/dev/null"):gmatch("%d+") do if alive(p) then entropy_other=p;return true end end
+ return false
+end
 local function entropy_start()
- if not owned(runtime.."/entropy.pid",entropy.." ") then
+ if not entropy_alive() then
   start(runtime.."/entropy.pid",entropy.." -F -C -w 1024 -o ta8bcb -v 1 -p "..runtime.."/entropy-service.pid",runtime.."/entropy.log")
   assert(owned(runtime.."/entropy.pid",entropy.." "),"TLS entropy service failed")
  end
@@ -324,8 +335,11 @@ function refresh()
  mkdir(runtime)
  if fs.access(runtime.."/change.lock") or fs.access(runtime.."/service.lock") then return end
  local c=read();local same=fs.readfile(runtime.."/signature")==signature(c)
+ -- The shared copy ends when its owner stops: replace it without touching the
+ -- running resolver.
+ if c.enabled=="1" then pcall(entropy_start) end
  if c.enabled=="0" and not local_dns_needed() and not owned(runtime.."/frontend.pid",frontprefix) then if not same then resolver(false);atomic(runtime..'/signature',signature(c)) end;state("DISABLED");return end
- local ready=owned(runtime.."/frontend.pid",frontprefix) and owned(runtime.."/engine1.pid",engine_prefix(1)) and owned(runtime.."/entropy.pid",entropy.." ")
+ local ready=owned(runtime.."/frontend.pid",frontprefix) and owned(runtime.."/engine1.pid",engine_prefix(1)) and entropy_alive()
  if endpoint(c,tonumber((fs.readfile(runtime..'/engine-family') or '4'))).ips[2] then ready=ready and owned(runtime.."/engine2.pid",engine_prefix(2)) end
  if not same or (c.enabled=="1" and not ready) or (c.enabled~="1" and local_dns_needed() and not owned(runtime.."/frontend.pid",frontprefix)) then
   local ok,err=pcall(apply,c)

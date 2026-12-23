@@ -6,7 +6,7 @@
     "usr/lib/lua/luci/controller/hg633interfaces.lua": "b28e20f86a3037780a2ec45cb8bb0a9628b8e6609981932aacf65262e1018b4f",
     "usr/lib/lua/luci/view/hg633/interfaces.htm": "797ea339195ea15410705d4a06085474b2074be9d4e4486a3eacb79a3cdd945a",
     "usr/lib/lua/luci/view/hg633/wan6-settings.htm": "92af2b51d541feb2d5f7216208d4dd26c5b30233b7e134448a0b9bddd5fab4d6",
-    "usr/lib/lua/luci/model/hg633doh.lua": "8181b979359c1b1c8045e9e0d5e517b761f77e37720440b19aedc84c2fce6ec8",
+    "usr/lib/lua/luci/model/hg633doh.lua": "d1f9c82568adcb7a3f0e324b8c10a8c4f7baf1382252eeea50675cdaf1bf0490",
     "usr/lib/lua/luci/model/hg633zapret.lua": "433ca168d8c90a7469b19ec5c5add64c0997e6bf0baf7c6dde9af27eb8b13ddd",
     "usr/lib/lua/luci/view/hg633/dns.htm": "39746168a7e5f1f218e2f552bbb7d4ccbfefa1182677f330a8744cdc6fd8fc05",
     "usr/lib/lua/luci/view/hg633/zapret.htm": "296993e08f2f8a4cfada57268017e64efc4cc1e3be20fa8c060d86cfa5822107",
