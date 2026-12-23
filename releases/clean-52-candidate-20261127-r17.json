@@ -9,7 +9,7 @@
     "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "cb9fb4f1f3e5f3ab2c4c56c10e5e03f8437996ba848c2f1cd0479a9cde587fae",
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "c57cd106cff84dd3508db4eb29216f4e54ac594eb02104925595a429b477a26e",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
-    "main/payload/usr/lib/lua/luci/model/hg633pristine.lua": "22c0c12d4fc8786154c5d519c038f9d1bdaef7e64137c4788560aab814fb6af1",
+    "main/payload/usr/lib/lua/luci/model/hg633pristine.lua": "de62a26e8abfa21535d1990ca366900b626dad441c0069a48fab7abcf761c84e",
     "main/payload/usr/lib/lua/luci/model/hg633reset.lua": "4b32d8f250245ea8312b938e9638c2a67ad1773c235d4f0f42ad6cf93855c25a",
     "main/payload/usr/lib/lua/luci/model/hg633settings.lua": "1c427c59ed45bf8a68e79f9f8fcec5cfbb99eeed7a56502995ba81db7344e36d",
     "main/payload/usr/lib/lua/luci/model/hg633updatefinish.lua": "d619cb509c4eea5acb53f0c299330e8afd07bcc4fb5e6b09fdf33c94912a20a2",
@@ -25,7 +25,7 @@
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
     "tools/publish-clean-r17.py": "ba4bd0c998d74e67be21ac78eb40e6b9cc94b5b84de5c3b37305faf02b1ffe9d",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "03d54e89f93633bab91b9a60e7b9866621c092ddff18b7ab631ce16a90eefe6f"
+    "components/ipv6-integration/manifest.json": "385eedac9182dc39dea1890d8ab1f8eef3ad5bf5742c860bb56c2685cb1b7185"
   },
   "documentation_snapshots": {
     "README.md": "2343d83332e3991649935532f5a751548d6d632285adb5a6b6ea5161caebf7f2",

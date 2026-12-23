@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r43 (hazırlanıyor)
+## r43 — clean-52-candidate-20261224-r43
 
 - **Fabrika ayarı:** Eklentilerin bıraktığı boş kısayollar (ör. `/usr/bin/htop`) ve boş eklenti klasörleri de silinir.
 
