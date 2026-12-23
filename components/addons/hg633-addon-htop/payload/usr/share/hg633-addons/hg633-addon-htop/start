@@ -1,10 +1,11 @@
 #!/bin/sh
 # HG633 add-on hg633-addon-htop: put htop on the PATH of the console
 # (install and boot). Another program with that name is left alone.
+# The router has no readlink command, so the link is read with ls.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 target=/usr/libexec/hg633-addon-htop/htop
-if [ -L /usr/bin/htop ] || [ ! -e /usr/bin/htop ]; then
- [ "$(readlink /usr/bin/htop 2>/dev/null)" = "$target" ] || { rm -f /usr/bin/htop; ln -s "$target" /usr/bin/htop; }
-fi
+case "$(ls -l /usr/bin/htop 2>/dev/null)" in
+ '') ln -s "$target" /usr/bin/htop;;
+esac
 exit 0
