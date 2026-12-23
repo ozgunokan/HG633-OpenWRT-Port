@@ -94,4 +94,4 @@ whole catalog. Build with `tools/build-addon-packages.py --extra`, publish with
 Add-ons in this channel: `hg633-addon-led-effects`, `hg633-addon-home-panel`,
 `hg633-addon-adblock` (DNS ad blocker; ships its own built `hg633-adblockd`
 and static curl through `addon.json` `binaries`), `hg633-addon-wol`
-(Wake on LAN).
+(Wake on LAN), `hg633-addon-htop` (htop for the console, no page).

@@ -1,0 +1,1 @@
+{"name": "htop", "description": "Interactive process viewer for the SSH or serial console: sign in as root and run htop. No page in the web interface.", "requires": ["hg633-core"], "binaries": {"usr/libexec/hg633-addon-htop/htop": "htop"}}

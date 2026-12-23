@@ -1,0 +1,6 @@
+#!/bin/sh
+# HG633 add-on hg633-addon-htop: remove the link made by start (removal).
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+[ "$(readlink /usr/bin/htop 2>/dev/null)" = /usr/libexec/hg633-addon-htop/htop ] && rm -f /usr/bin/htop
+exit 0
