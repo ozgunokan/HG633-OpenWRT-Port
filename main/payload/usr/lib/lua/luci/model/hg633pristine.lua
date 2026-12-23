@@ -132,6 +132,23 @@ local function drop_info(id)
  end
 end
 
+-- What a package's file list does not name: links an add-on's start script made
+-- to its own program, and directories opkg left empty. The add-on's stop script
+-- is not run here: at early boot a script that hangs would stop the start.
+local function leftovers()
+ for _,dir in ipairs({'/usr/bin','/usr/sbin'})do
+  local found={}
+  for name in fs.dir(P(dir))or function()end do
+   local to=fs.readlink(P(dir..'/'..name))
+   if to and to:match('^/usr/libexec/hg633%-[%w_%-]+/') and not to:find('..',1,true) and not fs.access(P(to))then found[#found+1]=name end
+  end
+  for _,name in ipairs(found)do fs.unlink(P(dir..'/'..name))end
+ end
+ local base,found='/usr/share/hg633-addons',{}
+ for name in fs.dir(P(base))or function()end do if name~='.' and name~='..' then found[#found+1]=name end end
+ for _,name in ipairs(found)do if not fs.readlink(P(base..'/'..name))then fs.rmdir(P(base..'/'..name))end end -- only empty ones
+end
+
 -- Called by the factory reset (early boot, before services) and after an
 -- update that was installed with "Reset to factory defaults".
 function M.restore()
@@ -147,6 +164,7 @@ function M.restore()
    drop_info(id);r.text=nil;report.removed[#report.removed+1]=id
   end
  end
+ leftovers()
  local valid=m and read(STORE..'/stamp')==m.id
  if valid then
   -- 2. Main packages changed by Software: back to the firmware record.

@@ -1,5 +1,9 @@
 # Değişiklikler
 
+## r43 (hazırlanıyor)
+
+- **Fabrika ayarı:** Eklentilerin bıraktığı boş kısayollar (ör. `/usr/bin/htop`) ve boş eklenti klasörleri de silinir.
+
 ## Eklentiler (r42 sonrası)
 
 - **htop:** Software sayfasından kurulunca `htop` komutu ancak yeniden başlatmadan sonra oluşuyordu; artık kurulumdan sonra açılan ilk sayfayla oluşur. Firmware gerekmez.
