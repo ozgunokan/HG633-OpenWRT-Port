@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r42 (hazırlanıyor, yayınlanmadı)
+## r42 — clean-52-candidate-20261223-r42
 
 - **Şifreli DNS + NextDNS: tek entropi servisi:** DoH yalnız kendi başlattığı `hg633-haveged` kopyasını tanıyordu; NextDNS çalışırken DoH açılınca ya da Software sayfası kullanılınca ikinci kopya kalıyordu (~3 MB RAM). Artık çalışan kopya paylaşılır; sahibi durursa DoH, çözücüyü yeniden kurmadan kendi kopyasını başlatır.
 - **htop eklentisi (`hg633-addon-htop`, `v3-ipv6-52-extra`, r32+; firmware gerekmez):** SSH veya seri konsolda `htop` yazarak işlemleri, CPU ve bellek kullanımını gösterir. htop 3.5.3, kaynaktan statik derleme (446 KB); arka planda çalışan bir şey yok, web sayfası yok.

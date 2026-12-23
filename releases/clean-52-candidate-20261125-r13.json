@@ -6,14 +6,14 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "8181b979359c1b1c8045e9e0d5e517b761f77e37720440b19aedc84c2fce6ec8",
+    "main/payload/usr/lib/lua/luci/model/hg633doh.lua": "d1f9c82568adcb7a3f0e324b8c10a8c4f7baf1382252eeea50675cdaf1bf0490",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
     "main/payload/usr/sbin/hg633-admin": "27b6ed3b551ae11974ca25df68432a2cda262ffa463eac8903e8eb85fce87517",
     "main/software-dependencies.json": "96a1efe58064f9039460866ff1c0e3a650238e11797a8608750dd59fbe593850",
-    "main/wan6-dependencies.json": "1e083df3d1a45df84930282bfdee5f516312216302915ba482b3fe6139c76bea",
+    "main/wan6-dependencies.json": "6a433933001885700c75873331fb251e5771f1d9b8d1e2607649a57b114e308b",
     "tools/build-clean-r13-release.py": "cd5e06c5286fc0fe5eed853c8122a9a6981d87d0b3c811145ef60092b6064e5e",
     "tools/publish-clean-r13.py": "3f529b23530d3d44df259f8bec12833bb70f08cd7a97a1fb9d3fe1882aaba032",
-    "components/ipv6-integration/manifest.json": "7d81da7fa13d929dfaeed0835bbdd3ad491c36737501b297b94fd5698e6a4de2",
+    "components/ipv6-integration/manifest.json": "03d54e89f93633bab91b9a60e7b9866621c092ddff18b7ab631ce16a90eefe6f",
     "tools/publish-r13-feed.py": "f5f367aa4dc663e45062b7b9dc35aa469c0995717aea0b126b2a521d903b89fe"
   },
   "documentation_snapshots": {
