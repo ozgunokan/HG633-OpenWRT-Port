@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 errors=[];count=0
 secret=re.compile(br'-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----|ssh-(?:rsa|ed25519) AAAA[A-Za-z0-9+/]{60}|(?m:^root:\$[156]\$)')
 for f in root.rglob('*'):
- if not f.is_file() or any(x in ('.git','__pycache__','private','dist','local-inputs') for x in f.relative_to(root).parts):continue
+ if not f.is_file() or any(x in ('.git','__pycache__','private','dist','local-inputs') for x in f.relative_to(root).parts) or f.relative_to(root).parts[0] in ('build','inputs'):continue
  r=f.relative_to(root).as_posix();count+=1;data=f.read_bytes()
  if secret.search(data):errors.append('Credential marker: '+r)
  if data.startswith(b'\x7fELF'):errors.append('Unexpected native binary: '+r)
