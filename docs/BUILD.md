@@ -1,5 +1,85 @@
 # Derleme
 
+Bu depoyu klonlayan herkes firmware'i yeniden üretebilir. Kişisel yedek, parola, RF kalibrasyonu veya imza anahtarı gerekmez.
+
+## 1. Firmware (arayüz, betikler, ayarlar)
+
+Linux, Python 3.10+ ve internet yeterlidir:
+
+```sh
+git clone https://github.com/ozgunokan/HG633-OpenWRT-Port
+cd HG633-OpenWRT-Port
+python3 tools/fetch-inputs.py inputs/base
+python3 tools/build.py --base inputs/base --output build/firmware
+```
+
+- `fetch-inputs.py`, `main/base-release.json` içinde yazan yayınlanmış sürümü (taban sürüm) GitHub'dan indirir ve SHA256 ile denetler.
+- `build.py` sayfaları, betikleri ve modelleri bu depodan alır. Yerel programları, çekirdek modüllerini ve üretici sürücülerini hash'leri sabitlenmiş taban sürümden alır.
+- `build/firmware` içinde: güncelleme paketleri (`HG633-clean-52-from52.bin`, `from49`), MAIN açılış dosyaları, ilk kurulum için DATA kökü, imzasız paket listesi ve `SHA256SUMS`.
+- `--label ADIM` modemde görünen sürüm adını belirler. Hiçbir şey cihaza yazılmaz veya yüklenmez.
+
+Denetim: değişmemiş kaynakla `--label r43 --date 20261224` verildiğinde çıktı, yayınlanmış r43 ile bayt bayt aynıdır.
+
+Güncelleme paketi, bu port zaten kuruluysa Firmware updates sayfasından yüklenir. Stok Huawei arayüzüne yüklenmez; ilk kurulum [ayrı adımlarla](MANUAL-INSTALL-52.md) yapılır. Kendi derlemeniz donanımda denenmemiş sayılır.
+
+## 2. Çekirdek ve modüller
+
+Yalnız `kernel/` altını değiştirdiyseniz gerekir. Ubuntu 22.04, yaklaşık 2 GB boş yer:
+
+```sh
+sudo apt install build-essential patch gcc-arm-linux-gnueabi u-boot-tools mtd-utils
+python3 tools/build-kernel.py --source KAYNAK --work build/kernel --base inputs/base
+python3 tools/build.py --base inputs/base --kernel build/kernel/out --output build/firmware
+```
+
+`KAYNAK` şu ikisinden biridir, ikisi de SHA256 ile denetlenir:
+
+- `HUAWEI HG633 Open source software package.tgz`: Huawei'nin yayımladığı GPL paketi,
+- `hg633-huawei-linux-2.6.30-source.tar.xz`: aynı paketten `tools/make-kernel-source.py` ile çıkarılan, derlenmiş dosya içermeyen çekirdek kaynağı.
+
+Betik `kernel/overlay` değişikliklerini uygular, zImage ve modülleri derler, uImage ile MAIN açılış dosyalarını paketler. Değişmemiş kaynakla ve GCC 11.4.0 ile sonuç:
+
+- uImage, MAIN boot ve MAIN tag yayınlanmış r43 ile bayt bayt aynı,
+- modüllerin kodu ve verisi aynı; dosyalar yalnız sembol/derleyici sürüm bilgisi kadar farklı (`hg633_8021q.ko` içinde ayrıca `WARN` satır numaraları).
+
+Çekirdek kimliği (`/proc/version` satırı) imzalı paket listesiyle birebir eşleşmelidir. Başka GCC sürümüyle kimlik değişir ve modem yayınlanmış paketleri kabul etmez.
+
+## 3. Yerel programlar
+
+Taban sürümdeki program yerine kendi derlemenizi koymak için dosyayı modemdeki yoluyla bir klasöre koyup `build.py --native KLASÖR` verin.
+
+| Program | Kaynak / betik |
+|---|---|
+| `hg633-software-fetch` | `main/native/software-fetch.c`, `tools/build-software-fetch.py` |
+| `hg633-sha256` | `main/native/sha256.c` |
+| `hg633-main-flash` | `firmware/flash-helper.c` |
+| `libxt_{conntrack,NFQUEUE,connbytes,mark}.so` | iptables 1.4.6, `tools/build-iptables-plugins.py` |
+| nfqws, ip2net, mdig | `components/zapret-backfire/build-static.sh` |
+| DoH motoru, haveged, DNS denetimi | `components/doh-stage` |
+| dropbear (boş parola yaması) | `components/ssh-empty-password` |
+| IPv6 kullanıcı alanı | `components/ipv6-userspace`, `tools/ipv6/userspace` |
+| `hg633-tc` | `kernel/reference-patches/tc-hg633-static-fq.patch` |
+| Eklentiler | `components/addons` |
+
+Bu bileşen betiklerinin bir bölümü yukarı akış kaynak arşivlerini ve statik derleyiciyi (musl, zig) kendiniz hazırlamanızı bekler. Hepsi temiz bir makinede baştan denenmedi; bu yüzden varsayılan derleme taban sürümdeki hash'li dosyaları kullanır.
+
+## 4. Kaynaktan derlenemeyenler
+
+- Üreticinin kapalı sürücüleri (`hi_*`, `rtl8192cd`, `tri_*`, DSL programları): kaynakları hiç yayımlanmadı. Taban sürümden değişmeden gelir.
+- Çekirdeğe bağlanan iki küçük Huawei nesnesinin de kaynağı yoktur. `kernel/closed-objects` yalnız tarifini içerir; `build-kernel.py` bunları taban sürümün uImage dosyasından çıkarır ve hash'ini denetler.
+- OpenWrt Backfire'dan gelen temel sistem (busybox, uhttpd, dnsmasq, opkg, Lua) DATA kökünden hazır alınır.
+- Paket listesi imzasız üretilir. Modem yalnız bu projenin anahtarıyla imzalı listeyi kabul eder; anahtar yayımlanmaz.
+
+## 5. Yeni sürümden sonra (bakımcı)
+
+Yerel dosyalar veya temel sistem değiştiyse `main/base-release.json` yeni sürümün dosyalarına, `kernel/closed-objects` tarifleri de yeni uImage'a (`tools/make-object-recipe.py`) güncellenir. Sonra 1. ve 2. bölümdeki derlemeler yayınla karşılaştırılır. Kaynak denetimi: `python3 tools/check-source.py`.
+
+---
+
+# Bakımcının tarihsel derleme zinciri
+
+Aşağıdaki adımlar yayınların bugüne kadar hazırlandığı yerel çalışma ağacını (`~/hg633`) anlatır. Klondan derlemek için gerekmez.
+
 ## Temiz #52 yayın adayı
 
 Mevcut üretim girdileri değiştirilmeden ayrı bir dizinde hazırlanır:
@@ -54,12 +134,12 @@ python3 main/application-package.py --source main/payload --kernel-id main/kerne
 
 Uygulama paketi kernel/bootstrap/ayar yedeği değildir. Her native modül ve yardımcı program yeniden üretildiğinde kaynak sürümü, araç zinciri ve hashleri birlikte kaydedilmelidir.
 
-## #49 çekirdek kaynakları
+## Çekirdek kaynakları (tarihsel #49 zinciri)
 
 Taban: `HUAWEI HG633 Open source software package/linux/2.6.30`.
 `kernel/overlay-manifest.json` değişen dosyaların hem taban hem son SHA256 değerini içerir. `python3 tools/apply-kernel-overlay.py /path/to/copied/vendor/linux/2.6.30` önce dry-run doğrulama yapar; aynı komuta `--apply` eklemek değişiklikleri **ayrı kopyaya** uygular. Ardından gereken eşleşen vendor/uyumluluk girdileri ve bootstrap manifesti üretim ortamından sağlanmalıdır.
 
-`.config` içindeki `CONFIG_INITRAMFS_SOURCE` paylaşımda boşaltılmıştır. Bu nedenle yalnız bu ağacı `make` ile derlemek, çalışan kalıcı depolama bootstrap'ını yeniden üretmez. Tarihsel sıralama: RPS47 tabanı → `firmware/build-bootstrap.py` ile maintenance #49 bootstrap → `main/build.py` ile DATA/uygulama paketleri. Bu betikler mevcut yerel `~/hg633/hg633-*` çalışma ağaçlarını bekler. Tam temiz makinede uçtan uca yeniden derleme henüz doğrulanmamıştır.
+`.config` içindeki `CONFIG_INITRAMFS_SOURCE` paylaşımda boşaltılmıştır. Bu nedenle yalnız bu ağacı `make` ile derlemek, çalışan kalıcı depolama bootstrap'ını yeniden üretmez. Tarihsel sıralama: RPS47 tabanı → `firmware/build-bootstrap.py` ile maintenance #49 bootstrap → `main/build.py` ile DATA/uygulama paketleri. Bu betikler mevcut yerel `~/hg633/hg633-*` çalışma ağaçlarını bekler. Bu eski zincirin yerini 2. bölümdeki `tools/build-kernel.py` aldı; `kernel/overlay` artık #52 kaynağıdır.
 
 `kernel/reference-patches` açıklama/referanstır; #49 overlay üzerine tüm eski yamalar tekrar uygulanmaz. Vendor ABI, `sk_buff` düzeni, exported semboller ve NAND sınırları korunmadan modül yüklenmez.
 

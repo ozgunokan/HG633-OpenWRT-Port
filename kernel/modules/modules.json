@@ -1,0 +1,221 @@
+{
+  "format": 1,
+  "comment": "Where every kernel module of the firmware comes from. kernel: Huawei tree after the overlay; kernel-lf: same, CRLF converted; repo: this repository. make: extra make arguments; the empty STAGING_INC_DIR of mss and factory swallows -Os exactly like in the tested binaries.",
+  "modules": {
+    "dsl-compat": {
+      "files": {
+        "Makefile": "repo:kernel/modules/dsl-compat/Makefile",
+        "compat.c": "repo:kernel/modules/dsl-compat/compat.c"
+      },
+      "outputs": {
+        "hg633_dsl_compat.ko": [
+          "lib/modules/hg633-ipv6-dsl-compat.ko"
+        ]
+      },
+      "vendor_symbols": true
+    },
+    "factory": {
+      "files": {
+        "Makefile": "repo:components/factory-wifi/Makefile",
+        "factory_ro.c": "repo:components/factory-wifi/factory_ro.c"
+      },
+      "outputs": {
+        "hg633_factory_ro.ko": [
+          "lib/modules/hg633_factory_ro.ko"
+        ]
+      },
+      "make": [
+        "STAGING_INC_DIR="
+      ]
+    },
+    "mangle": {
+      "files": {
+        "Makefile": "repo:kernel/modules/mangle/Makefile",
+        "mangle_table.c": "kernel:net/ipv4/netfilter/iptable_mangle.c"
+      },
+      "outputs": {
+        "iptable_mangle.ko": [
+          "lib/modules/iptable_mangle.ko"
+        ]
+      }
+    },
+    "mss": {
+      "files": {
+        "Makefile": "repo:kernel/modules/mss/Makefile",
+        "include/linux/netfilter/xt_TCPMSS.h": "kernel:include/linux/netfilter/xt_tcpmss_j.h",
+        "mss_target.c": "repo:main/native/xt_TCPMSS.c",
+        "ipv4-only.h": "repo:kernel/modules/mss/ipv4-only.h"
+      },
+      "outputs": {
+        "xt_TCPMSS.ko": [
+          "lib/modules/xt_TCPMSS.ko"
+        ]
+      },
+      "make": [
+        "STAGING_INC_DIR="
+      ]
+    },
+    "nand": {
+      "files": {
+        "hi_nand.c": "kernel-lf:drivers/mtd/hinand/hi_nand.c",
+        "hi_nand_bbt.c": "kernel-lf:drivers/mtd/hinand/hi_nand_bbt.c",
+        "hi_nand_check.c": "kernel-lf:drivers/mtd/hinand/hi_nand_check.c",
+        "hi_nand_drv.c": "kernel-lf:drivers/mtd/hinand/hi_nand_drv.c",
+        "hi_nand_drv.h": "kernel-lf:drivers/mtd/hinand/hi_nand_drv.h",
+        "hi_nand_mtd.c": "kernel-lf:drivers/mtd/hinand/hi_nand_mtd.c",
+        "hi_nand_util.c": "kernel-lf:drivers/mtd/hinand/hi_nand_util.c",
+        "Makefile": "repo:kernel/modules/nand/Makefile"
+      },
+      "outputs": {
+        "hg633_data_ubi.ko": []
+      },
+      "patches": [
+        "kernel/modules/nand/hg633-data-ubi.patch"
+      ],
+      "patched_sha256": {
+        "hg633_ro_config.h": "b540f4109a1786235d5d115db3c00c9a80a5440f3bfbd2d12d2e27c4c98045af",
+        "hg633_test_guard.h": "63a3899761ddf65d283d6bb8c6e95e472539a74d36b4fb3d527f3dfeef6fa36c",
+        "hi_nand.c": "fa04adb6092e8f72e75b65f3f3a46d6222690c080583e2cf0402fb55d8cad7f3",
+        "hi_nand_bbt.c": "e63c9110ae66c270ecffcf807bcc2c2092ee50eaf9e6c3edaf531611e5d6ad3e",
+        "hi_nand_check.c": "39ded6aa695e4414cdeecac20f36ec924ee8ce831b5204d9b8b349111ee4d4ed",
+        "hi_nand_drv.c": "c608106630caea969607544033ce4c756e887ab2b0b0e0d7de44c030061bb433",
+        "hi_nand_drv.h": "932d266180d4a9101e9b3e8bb8c5d10d89770bf35cfcf1944051ab59ab100c53",
+        "hi_nand_mtd.c": "d5add5bd2f078781dc2ce8b67893c6ae1f3de8e73cc4e2eee115107e2ea644cd",
+        "hi_nand_util.c": "19de343ed7d023513b849f0c74648c68e31f50e6303170f84d5f6f9655379a20"
+      }
+    },
+    "offload": {
+      "files": {
+        "Makefile": "repo:kernel/modules/offload/Makefile",
+        "native.c": "repo:components/offload/lifecycle/native.c"
+      },
+      "outputs": {
+        "hg633_offload_lifecycle.ko": [
+          "lib/modules/hg633_offload_lifecycle.ko"
+        ]
+      },
+      "vendor_symbols": true
+    },
+    "pppoe": {
+      "files": {
+        "Makefile": "repo:kernel/modules/pppoe/Makefile",
+        "pppoe.c": "kernel:drivers/net/pppoe.c",
+        "pppox.c": "kernel:drivers/net/pppox.c"
+      },
+      "outputs": {
+        "pppoe.ko": [
+          "lib/modules/hg633_pppoe.ko"
+        ],
+        "pppox.ko": [
+          "lib/modules/hg633_pppox.ko"
+        ]
+      }
+    },
+    "ubi": {
+      "files": {
+        "Makefile": "repo:kernel/modules/ubi/Makefile",
+        "build.c": "kernel:drivers/mtd/ubi/build.c",
+        "cdev.c": "kernel:drivers/mtd/ubi/cdev.c",
+        "debug.c": "kernel:drivers/mtd/ubi/debug.c",
+        "debug.h": "kernel:drivers/mtd/ubi/debug.h",
+        "eba.c": "kernel:drivers/mtd/ubi/eba.c",
+        "gluebi.c": "kernel:drivers/mtd/ubi/gluebi.c",
+        "io.c": "kernel:drivers/mtd/ubi/io.c",
+        "kapi.c": "kernel:drivers/mtd/ubi/kapi.c",
+        "misc.c": "kernel:drivers/mtd/ubi/misc.c",
+        "scan.c": "kernel:drivers/mtd/ubi/scan.c",
+        "scan.h": "kernel:drivers/mtd/ubi/scan.h",
+        "ubi-media.h": "kernel:drivers/mtd/ubi/ubi-media.h",
+        "ubi.h": "kernel:drivers/mtd/ubi/ubi.h",
+        "upd.c": "kernel:drivers/mtd/ubi/upd.c",
+        "vmt.c": "kernel:drivers/mtd/ubi/vmt.c",
+        "vtbl.c": "kernel:drivers/mtd/ubi/vtbl.c",
+        "wl.c": "kernel:drivers/mtd/ubi/wl.c"
+      },
+      "outputs": {
+        "ubi.ko": []
+      }
+    },
+    "vlan": {
+      "files": {
+        "Makefile": "repo:kernel/modules/vlan/Makefile",
+        "vlan.c": "repo:kernel/modules/vlan/vlan.c",
+        "vlan.h": "kernel:net/8021q/vlan.h",
+        "vlan_core.c": "kernel:net/8021q/vlan_core.c",
+        "vlan_dev.c": "kernel:net/8021q/vlan_dev.c",
+        "vlan_gvrp.c": "kernel:net/8021q/vlan_gvrp.c",
+        "vlan_helpers.c": "repo:kernel/modules/vlan/vlan_helpers.c",
+        "vlan_netlink.c": "kernel:net/8021q/vlan_netlink.c",
+        "vlanproc.c": "kernel:net/8021q/vlanproc.c",
+        "vlanproc.h": "kernel:net/8021q/vlanproc.h"
+      },
+      "outputs": {
+        "8021q.ko": [
+          "lib/modules/hg633_8021q.ko"
+        ]
+      }
+    },
+    "zapret": {
+      "files": {
+        "Makefile": "repo:kernel/modules/zapret/Makefile",
+        "hg633_zapret_mark.c": "repo:kernel/modules/zapret/hg633_zapret_mark.c",
+        "nfnetlink.c": "kernel:net/netfilter/nfnetlink.c",
+        "nfnetlink_queue.c": "kernel:net/netfilter/nfnetlink_queue.c",
+        "xt_NFQUEUE.c": "kernel:net/netfilter/xt_NFQUEUE.c",
+        "xt_connbytes.c": "kernel:net/netfilter/xt_connbytes.c",
+        "xt_mark.c": "kernel:net/netfilter/xt_mark.c",
+        "xt_multiport.c": "kernel:net/netfilter/xt_multiport.c"
+      },
+      "outputs": {
+        "nfnetlink.ko": [
+          "lib/modules/hg633-zapret/nfnetlink.ko"
+        ],
+        "nfnetlink_queue.ko": [
+          "lib/modules/hg633-zapret/nfnetlink_queue.ko"
+        ],
+        "xt_NFQUEUE.ko": [
+          "lib/modules/hg633-zapret/xt_NFQUEUE.ko"
+        ],
+        "xt_connbytes.ko": [
+          "lib/modules/hg633-zapret/xt_connbytes.ko"
+        ],
+        "xt_mark.ko": [
+          "lib/modules/hg633-zapret/xt_mark.ko"
+        ],
+        "xt_multiport.ko": [
+          "lib/modules/hg633-zapret/xt_multiport.ko"
+        ],
+        "hg633_zapret_mark.ko": [
+          "lib/modules/hg633-zapret/hg633_zapret_mark.ko"
+        ]
+      }
+    },
+    "zapret6": {
+      "files": {
+        "Makefile": "repo:kernel/modules/zapret6/Makefile",
+        "hg633_zapret_mark6.c": "repo:components/ipv6-integration/zapret-mark6.c"
+      },
+      "outputs": {
+        "hg633_zapret_mark6.ko": [
+          "lib/modules/hg633-ipv6-zapret-mark6.ko"
+        ]
+      }
+    }
+  },
+  "in_tree": {
+    "lib/modules/act_mirred.ko": "net/sched/act_mirred.ko",
+    "lib/modules/cls_u32.ko": "net/sched/cls_u32.ko",
+    "lib/modules/hg633-ipv6-ip6t_REJECT.ko": "net/ipv6/netfilter/ip6t_REJECT.ko",
+    "lib/modules/hg633-ipv6-ip6table_mangle.ko": "net/ipv6/netfilter/ip6table_mangle.ko",
+    "lib/modules/hg633-ipv6-nf_conntrack_ipv6.ko": "net/ipv6/netfilter/nf_conntrack_ipv6.ko",
+    "lib/modules/hg633-ipv6-xt_conntrack.ko": "net/netfilter/xt_conntrack.ko",
+    "lib/modules/hg633_xt_conntrack.ko": "net/netfilter/xt_conntrack.ko",
+    "lib/modules/hg633-ipv6-xt_hl.ko": "net/netfilter/xt_hl.ko",
+    "lib/modules/ifb.ko": "drivers/net/ifb.ko",
+    "lib/modules/sch_fq_codel.ko": "net/sched/sch_fq_codel.ko",
+    "lib/modules/sch_htb.ko": "net/sched/sch_htb.ko",
+    "lib/modules/sch_ingress.ko": "net/sched/sch_ingress.ko",
+    "lib/modules/sch_sfq.ko": "net/sched/sch_sfq.ko",
+    "lib/modules/scsi_wait_scan.ko": "drivers/scsi/scsi_wait_scan.ko"
+  }
+}

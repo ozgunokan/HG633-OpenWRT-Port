@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## Kaynaktan derleme (r43 sonrası, firmware değişmedi)
+
+- **Depo klonlanıp derlenebiliyor:** `tools/fetch-inputs.py` ve `tools/build.py` ile. Değişmemiş kaynakla çıktı yayınlanmış r43 ile bayt bayt aynı.
+- **Çekirdek:** `kernel/overlay` #49'dan çalışan #52'ye güncellendi; depoda eksik olan `lib/Kconfig.rescue-vendor` ve modül kaynakları eklendi. `tools/build-kernel.py` Huawei'nin GPL paketinden uImage, MAIN açılış dosyaları ve modülleri üretir.
+- **Eksik kaynaklar:** `hg633-sha256` ve iptables eklentileri. Kapalı sürücülerin sınırları `docs/BUILD.md` içinde.
+- `main/required-local-files.json`: beş eski hash yayınlanan dosyalara göre düzeltildi.
+
 ## r43 — clean-52-candidate-20261224-r43
 
 - **Fabrika ayarı:** Eklentilerin bıraktığı boş kısayollar (ör. `/usr/bin/htop`) ve boş eklenti klasörleri de silinir.

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Download the public base release that a build starts from.
+
+    python3 tools/fetch-inputs.py inputs/base
+
+Everything comes from this project's GitHub releases and package repository and
+is checked against main/base-release.json. Files already present are kept if
+their SHA256 is right.
+"""
+from pathlib import Path
+import hashlib, json, sys, urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fetch(out):
+    base = json.loads((ROOT / 'main/base-release.json').read_text()); out.mkdir(parents=True, exist_ok=True)
+    for name, row in base['files'].items():
+        path = out / name
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256']:
+            print('present   ', name); continue
+        print('download  ', name, row['bytes'], 'bytes', flush=True)
+        with urllib.request.urlopen(row['url'], timeout=120) as r:
+            data = r.read(row['bytes'] + 1)
+        if hashlib.sha256(data).hexdigest() != row['sha256']:
+            sys.exit('SHA256 mismatch: ' + row['url'])
+        temporary = path.with_name(path.name + '.part'); temporary.write_bytes(data); temporary.replace(path)
+    print('Base release', base['release'], 'is ready in', out)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
+        sys.exit(__doc__)
+    fetch(Path(sys.argv[1]))

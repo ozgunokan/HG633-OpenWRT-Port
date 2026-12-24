@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "release": "clean-52-candidate-20261224-r43",
+  "comment": "Public files a build from a clone starts from (tools/fetch-inputs.py). kept_files: unchanged files taken from the base root in addition to required-local-files.json; component_files: installed copies of files under components/; root_only: too large for a firmware package, stay in the DATA root.",
+  "files": {
+    "HG633-clean-52.uImage": {
+      "bytes": 3690012,
+      "sha256": "8c4fe386d346783a6b9fb33ba83e43975b729e7679ef009999d5b1890d41aa69",
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261224-r43/HG633-clean-52.uImage"
+    },
+    "HG633-clean-DATA-root.tar.gz": {
+      "bytes": 9887134,
+      "sha256": "f671674c19f54a05140161cd1689ffdd2282fc5de50c59ef221d70cf26a8e4f8",
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261224-r43/HG633-clean-DATA-root.tar.gz"
+    },
+    "HG633-clean-MAIN-boot.bin": {
+      "bytes": 4194304,
+      "sha256": "425fd2ff727ea3c1cd075cef9004270b0786a23c88bdd758afa8b6cd5c477ca8",
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261224-r43/HG633-clean-MAIN-boot.bin"
+    },
+    "HG633-clean-MAIN-tag.bin": {
+      "bytes": 131072,
+      "sha256": "7f4230fe24e103176c5ebcb68c53ecfca022d2fc8f8c6813bf10014042a2a08f",
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261224-r43/HG633-clean-MAIN-tag.bin"
+    },
+    "catalog.json": {
+      "bytes": 40061,
+      "sha256": "cb2cbbb57b287f79ca576b2f330dd8db352b2a9491b7dafacce064e0c9ee2e99",
+      "url": "https://raw.githubusercontent.com/ozgunokan/HG633-Packages/e51efad7807e5c29a841df1e0c1517da78f04366/v3-ipv6-52/catalog.json"
+    }
+  },
+  "kept_files": {
+    "lib/modules/hg633-ipv6-dsl-compat.ko": "bd1abbd29dfa80773261e5ca9b0c50419700d4fe30e7d9aa6454870795d15c29",
+    "lib/modules/hg633-ipv6-ip6t_REJECT.ko": "5e2c01aec7349d3228b8610af2d605d1b4ebe65a74645f62995b9dfbe8ce68d4",
+    "lib/modules/hg633-ipv6-ip6table_mangle.ko": "36f17726fa6d581d158404cb695d090d271568ef74ac54a2670b18c2727b73be",
+    "lib/modules/hg633-ipv6-nf_conntrack_ipv6.ko": "d29faa67fdcf3128cf990bf0a77138bf449bce48f8e79d02bf0b91df7d052862",
+    "lib/modules/hg633-ipv6-xt_conntrack.ko": "657a12fc1b9913eedb93200f9b50d85f797c92d0337904b3ae2e48c87f124bbe",
+    "lib/modules/hg633-ipv6-xt_hl.ko": "ad0fa1aaef57b1635c0ca148aa5373fd8eae90ad8cbc3c1ba196f20ab70d8ebf",
+    "lib/modules/hg633-ipv6-zapret-mark6.ko": "d78a59abbd111f6566153c2acb590fa224f409aa6ea6cf3ebf95d73fb40c42ac",
+    "lib/modules/scsi_wait_scan.ko": "3595be5728b157ad8f87ea293159a77c401f39cee8c3a83b0de6e9294026f538",
+    "usr/lib/lua/luci/model/hg633ipv6runtime.lua": "2b9ce65b28bd683f797b60d68ad303161fd13fcacf5c07e25f0bb055f2b5ff3d",
+    "usr/lib/lua/luci/view/admin_status/bandwidth.htm": "354f179b6c3f5b1d90530dda40983c8f73ff17acf794f2e83c232914e918c1f2",
+    "usr/lib/lua/luci/view/admin_status/connections.htm": "933a9c9c5a0ff53fa2aa554e18888266346d52450ce8ef6dbd4e12037d70b76d",
+    "usr/lib/lua/luci/view/admin_status/load.htm": "30445181a2ac726dc0a23d463a402a4a1dfa65cb892b223379dc3f777e9b6212",
+    "usr/sbin/hg633-ipv6-ip": "47d3ec88fcde9c135071c0f986dcd49eb0381c0edbacc0863f7c477b6bc48dc6",
+    "usr/sbin/hg633-ipv6-ip6tables-multi": "188ff941d9c9dbebd58a6a6f15e584efccaa1117c3d2048462be2472392b801e",
+    "usr/sbin/hg633-ipv6-odhcp6c": "8aa2f29333ed3755b32e997dd1f197507255ab16c1633e59a5aa21a4663c8e4f",
+    "usr/sbin/hg633-ipv6-radvd": "21638b4f1493b44b2572551902d8cdefef47a5a541ec7367adddad6448c035c4",
+    "usr/sbin/hg633-ipv6-radvdump": "f6b0be5abb94917e503d57b3fa955eb4ec303f85c200d32d11ba248210d1fb2e",
+    "usr/share/hg633-routing/zapret-ipv6-ready": "fe860d0448532520e926c0dbe81e2f6d00ec0b7a7f3008d96dddec7309e4a440"
+  },
+  "component_files": {},
+  "root_only": [
+    "usr/share/hg633-dsl-runtime/payload/tri_image.bin"
+  ]
+}

@@ -1,0 +1,541 @@
+# Inferred declarations only; original vendor dependencies are unavailable.
+config SUPPORT_ATP
+	bool
+	default n
+
+config ATP_LEDSERVICE_PATH
+	string
+	default "tt/hg633"
+
+config ATP_NDIS_QMI
+	bool
+	default n
+
+config HW_COMMON_8021AG
+	bool
+	default y
+
+config ATP_CONSOLE
+	bool
+	default n
+
+config ATP_CT_CLEAN
+	bool
+	default n
+
+config CRASH_DUMPFILE
+	bool
+	default n
+
+config ATP_MULTI_NVRAM
+	bool
+	default n
+
+config SIPALG_RECOREDDSTIP
+	bool
+	default y
+
+config IFCID_CFG
+	bool
+	default n
+
+config BRIDGE_PORT_RELAY
+	bool
+	default n
+
+config BRIDGE_DEV_RELAY
+	bool
+	default n
+
+config WAN_LAN_BIND
+	bool
+	default n
+
+config DHCPS_OPTION125
+	bool
+	default y
+
+config BRIDGE_SET_ANY_MAC
+	bool
+	default n
+
+config ATP_BR_VLAN_MODE
+	bool
+	default n
+
+config MULTICAST_VLAN
+	bool
+	default n
+
+config BRIDGE_LAN_ACCESS_CPE
+	bool
+	default n
+
+config IGMP
+	bool
+	default y
+
+config IGMP_SNOOPING
+	bool
+	default n
+
+config BR_IGMP_STATISTIC
+	bool
+	default n
+
+config IGMP_ENG_DT
+	bool
+	default n
+
+config IGMP_SSM
+	bool
+	default n
+
+config IGMP_MAX_MSF
+	int
+	default 10
+
+config IGMP_MAX_GROUP_NUMBER
+	int
+	default 32
+
+config TAG_NOVLAN_IPTV_PACKETS
+	bool
+	default n
+
+config IGMP_DROP_LEAVE_LAN2LAN
+	bool
+	default n
+
+config MLD
+	bool
+	default y
+
+config MLD_SNOOPING
+	bool
+	default n
+
+config QOS
+	bool
+	default n
+
+config QOS_IPV6
+	bool
+	default n
+
+config IP_PREC_TOS_REMARK
+	bool
+	default y
+
+config DOWN_RATE_CONTROL
+	bool
+	default n
+
+config DT_QOS
+	bool
+	default n
+
+config CT_QOS
+	bool
+	default n
+
+config DATA_SPEED_LIMIT
+	bool
+	default n
+
+config RTSP_QOS
+	bool
+	default n
+
+config FIREWALL
+	bool
+	default n
+
+config FIREWALL_LOG
+	bool
+	default y
+
+config ATP_NETFILTER_DROP_FINRST
+	bool
+	default n
+
+config DT_PPP_DYN_DIAL
+	bool
+	default n
+
+config PPP_ONDEMAND_V4_V6_SEPARATE
+	bool
+	default n
+
+config WLAN
+	bool
+	default n
+
+config IP_NF_TARGET_PORT_TRIGGERING
+	depends on NF_NAT && IP_NF_IPTABLES
+	bool
+	default y
+
+config IP_NF_TFTP_INCREASE_MAST_CONTRACK_TIMEOUT
+	bool
+	default n
+
+config PASS_UP_DAD_PACKETS
+	bool
+	# IPv6 candidate: vendor CMS DAD reporting hook off;
+	# ordinary Linux DAD (addrconf/ndisc) is unaffected.
+	default n
+
+config ATP_PRSITE
+	bool
+	default n
+
+config L2TP_FAST_FORWARD
+	bool
+	default n
+
+config DPI_PARSE
+	bool
+	default n
+
+config PPTP_FAST_FORWARD
+	bool
+	default n
+
+config PPTP_TUNNEL
+	bool
+	default n
+
+config HISI_HALF_BRIDGE
+	bool
+	default y
+
+config ATP_HYBRID
+	bool
+	default n
+
+config ATP_ROUTE_BALANCE
+	bool
+	default n
+
+config VLAN0
+	bool
+	default n
+
+config ATP_GRE_FON
+	bool
+	default n
+
+config ATP_DROP_ARP
+	bool
+	default n
+
+config RESERVE_CT_SESSION
+	bool
+	default n
+
+config ARP_REPLY_TO_ANY_ADDR
+	bool
+	default y
+
+config TCP_GATHER_ACK
+	bool
+	default y
+
+config NF_CONNTRACK_RTCP
+	depends on NF_NAT && NF_CONNTRACK_RTSP
+	bool
+	default y
+
+config NF_CONNTRACK_DNS_RFC4787
+	bool
+	default n
+
+config NF_CONNTRACK_PRI
+	bool
+	default n
+
+config NF_CONNTRACK_RTSP_TTNET
+	bool
+	default n
+
+config ATP_SKB_LIMIT
+	bool
+	default n
+
+config BR_VLAN_PASS_TROUGH
+	bool
+	default n
+
+config BRIDGE_EBT_QINQ
+	bool
+	default y
+
+config BRIDGE_EBT_IP_IPRANGE
+	bool
+	default y
+
+config HTML_PARTITION
+	bool
+	default y
+
+config SUPPORT_SPIFLASH_PROTECT
+	bool
+	default y
+
+config SPIFLASH_PROTECT_RATIO
+	int
+	default 8
+
+config SUPPORT_MAX_INACTIVE_MEMORY
+	int
+	default 0
+
+config SUPPORT_SPECIAL_FLASHLAYOUT
+	int
+	default 0
+
+config BUILD_R3PKG
+	bool
+	default n
+
+config SUPPORT_LASTWORD
+	bool
+	default n
+
+config SUPPORT_PANIC
+	bool
+	default n
+
+config HIMEM_DUMPFILE
+	bool
+	default n
+
+config BROADCOM_CHIP
+	bool
+	default n
+
+config MTK_CHIP
+	bool
+	default n
+
+config REALTEK_CHIP
+	bool
+	default n
+
+config HISI_CHIP
+	bool
+	default y
+
+config QUALCOMM_CHIP
+	bool
+	default n
+
+config CHIP_PRODUCT_NAME
+	string
+	default "hisi"
+
+config ATP_CHIP_NAME
+	string
+	default "sd5610"
+
+config HISI_CHIP_NAME
+	string
+	default "sd5610"
+
+config ETH_PHY_AR8035
+	bool
+	default n
+
+config ETH_PHY_KSZ8041
+	bool
+	default y
+
+config ETH_PHY_B50612
+	bool
+	default n
+
+config BUILD_SD5610H
+	bool
+	default y
+
+config BUILD_SD5610T
+	bool
+	default n
+
+config BULID_HISI_DEDBUG_SDK
+	bool
+	default n
+
+config HISI_HW_IPSEC
+	bool
+	default n
+
+config HISI_HW_OAM
+	bool
+	default n
+
+config HISI_VOICE_SLIC
+	bool
+	default n
+
+config HSAN_LAN1_IFNAME
+	string
+	default "eth0.2"
+
+config HSAN_LAN1_PHYPORT
+	int
+	default 8
+
+config HSAN_LAN1_PHYID
+	int
+	default 1
+
+config HSAN_LAN1_MACINDEX
+	int
+	default 0
+
+config HSAN_LAN2_IFNAME
+	string
+	default "eth0.3"
+
+config HSAN_LAN2_PHYPORT
+	int
+	default 9
+
+config HSAN_LAN2_PHYID
+	int
+	default 2
+
+config HSAN_LAN2_MACINDEX
+	int
+	default 1
+
+config HSAN_LAN3_IFNAME
+	string
+	default "eth0.4"
+
+config HSAN_LAN3_PHYPORT
+	int
+	default 10
+
+config HSAN_LAN3_PHYID
+	int
+	default 3
+
+config HSAN_LAN3_MACINDEX
+	int
+	default 2
+
+config HSAN_LAN4_IFNAME
+	string
+	default "eth0.5"
+
+config HSAN_LAN4_PHYPORT
+	int
+	default 11
+
+config HSAN_LAN4_PHYID
+	int
+	default 4
+
+config HSAN_LAN4_MACINDEX
+	int
+	default 3
+
+config HSAN_WANETH_IFNAME
+	string
+	default ""
+
+config HSAN_WANETH_PHYPORT
+	int
+	default 12
+
+config HSAN_WANETH_PHYID
+	int
+	default 7
+
+config HSAN_WANETH_MACINDEX
+	int
+	default 4
+
+config HSAN_EXTLAN_IFNAME
+	string
+	default ""
+
+config HSAN_EXTLAN_PHYPORT
+	int
+	default 13
+
+config CHIP_NAME
+	string
+	default "sd5610"
+
+config BUILD_HISI_LAN2WAN
+	bool
+	default n
+
+config BUILD_HISI_SLIC_CHIP_ZL88601
+	bool
+	default n
+
+config BUILD_HISI_DECT
+	bool
+	default n
+
+config BUILD_CUSTOM_FMC_PRODUCT
+	bool
+	default n
+
+config BUILD_COMPONENT
+	bool
+	default y
+
+config BUILD_COMPONENT_WLAN
+	bool
+	default y
+
+config BUILD_COMPONENT_WLAN_CHIP
+	string
+	default "rtl8192cd"
+
+config BUILD_COMPONENT_RALINK_WLAN_CHIP
+	bool
+	default n
+
+config BUILD_COMPONENT_REALTEK_WLAN_CHIP
+	bool
+	default y
+
+config BUILD_COMPONENT_BROADCOM_WLAN_CHIP
+	bool
+	default n
+
+config BUILD_COMPONENT_QUALCOMM_WLAN_CHIP
+	bool
+	default n
+
+config BUILD_PA
+	bool
+	default n
+
+config BUILD_2G_EXT_LNA
+	bool
+	default n
+
+config BUILD_LEAKAGE
+	bool
+	default n
+
+config BUILD_2T3R
+	bool
+	default y
+
+config BUILD_RTL_NEW_CE_PATCH
+	bool
+	default y
+
+config BUILD_11B_SHORT_PREAMBLE
+	bool
+	default n
+

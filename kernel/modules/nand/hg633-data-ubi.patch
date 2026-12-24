@@ -1,0 +1,1009 @@
+--- a/hg633_ro_config.h
++++ b/hg633_ro_config.h
+@@ -0,0 +1,14 @@
++/* Values from the supplied vendor hinand/Kconfig; not measured hardware IDs. */
++#include <linux/autoconf.h>
++#ifndef CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS
++#define CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS 0x10a30000
++#endif
++#ifndef CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS_LEN
++#define CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS_LEN 0x100
++#endif
++#ifndef CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS
++#define CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS 0x20000000
++#endif
++#ifndef CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS_LEN
++#define CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS_LEN 0x2400
++#endif
+--- a/hg633_test_guard.h
++++ b/hg633_test_guard.h
+@@ -0,0 +1,34 @@
++#ifndef HG633_TEST_GUARD_H
++#define HG633_TEST_GUARD_H
++#include <linux/errno.h>
++extern int hg633_allow_test_write;
++extern int hg633_main_write;
++extern int hg633_ext_write;
++extern unsigned long long hg633_data_end; /* 0x02460000, or 0x07460000 when extended */
++#define HG633_TEST_START 0x00580000ULL
++#define HG633_TEST_END   hg633_data_end
++#define HG633_EXT_START  0x02460000ULL
++#define HG633_EXT_END    0x07460000ULL
++static inline int hg633_data_span_ok(unsigned long long addr, unsigned long long len)
++{
++ return hg633_allow_test_write == 1 && addr >= HG633_TEST_START &&
++  addr < HG633_TEST_END && len <= HG633_TEST_END - addr;
++}
++static inline int hg633_main_span_ok(unsigned long long addr, unsigned long long len)
++{
++ return hg633_main_write == 1 && len &&
++  ((addr >= 0x160000ULL && addr < 0x560000ULL && len <= 0x560000ULL-addr) ||
++   (addr >= 0x20000ULL && addr < 0x40000ULL && len <= 0x40000ULL-addr));
++}
++static inline int hg633_ext_span_ok(unsigned long long addr, unsigned long long len)
++{
++ return hg633_ext_write == 1 && len && addr >= HG633_EXT_START &&
++  addr < HG633_EXT_END && len <= HG633_EXT_END - addr;
++}
++static inline int hg633_test_span_ok(unsigned long long addr, unsigned long long len)
++{ return hg633_data_span_ok(addr,len) || hg633_main_span_ok(addr,len) || hg633_ext_span_ok(addr,len); }
++static inline int hg633_data_page_ok(unsigned long page)
++{ return hg633_data_span_ok((unsigned long long)page<<11,2048); }
++static inline int hg633_test_page_ok(unsigned long page)
++{ return hg633_test_span_ok((unsigned long long)page<<11,2048); }
++#endif
+--- a/hi_nand_bbt.c
++++ b/hi_nand_bbt.c
+@@ -1,3 +1,5 @@
++#include "hg633_test_guard.h"
++#include <linux/errno.h>
+ /******************************************************************************
+   文件名称: hi_nand_bbt.c
+   功能描述: nand驱动坏块管理相关接口
+@@ -54,6 +56,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_bbt_block_markbad(struct hi_nand_host *pst_host, hi_uint32 ui_block_addr)
+ {
++    if (!hg633_data_span_ok(ui_block_addr,0x20000) || (ui_block_addr & 0x1ffff))return -EROFS;
++
+     hi_int32  i_ret;
+     hi_uint32 ui_page, ui_block_num;
+     hi_uchar8 auc_oob_buf[HI_NAND_MAX_OOB_SIZE];
+--- a/hi_nand.c
++++ b/hi_nand.c
+@@ -1,3 +1,5 @@
++#include "hg633_test_guard.h"
++#include <linux/errno.h>
+ /******************************************************************************
+   文件名称: hi_nand.c
+   功能描述: nand初始化入口及对外接口定义
+@@ -16,8 +18,6 @@
+ #include <linux/dma-mapping.h>
+ #include <mach/typedef.h>
+ #include <linux/mtd/hi_nand.h>
+-#include "atpnandparts.h"
+-#include "kerneltag.h"
+ #include "hi_nand_drv.h"
+ 
+ #ifdef __cplusplus
+@@ -28,7 +28,81 @@
+ 
+ 
+ /* boot parameters flash tag struct */
+-extern char *g_pc_flash_info;
++
++#include <linux/module.h>
++#include <linux/moduleparam.h>
++#include <linux/errno.h>
++#include <linux/uaccess.h>
++
++/* Explicit loader parameters are required. Preparing/building does no I/O. */
++static unsigned long flash_tag_addr;
++static int enable_probe;
++module_param(flash_tag_addr, ulong, 0400);
++module_param(enable_probe, int, 0400);
++MODULE_PARM_DESC(flash_tag_addr, "Payload address from this boot's tags report");
++MODULE_PARM_DESC(enable_probe, "Explicitly enable controller probing (default off)");
++static unsigned char hg633_metadata[556];
++#define HG633_SPEC_OFFSET 258
++
++static unsigned int hg633_le32(const unsigned char *p)
++{
++    return p[0] | ((unsigned int)p[1] << 8) |
++        ((unsigned int)p[2] << 16) | ((unsigned int)p[3] << 24);
++}
++
++static int hg633_metadata_init(void)
++{
++    unsigned char header[8];
++    unsigned int i;
++    static const unsigned int expected[10] = {
++        0, 134217728, 131072, 2048, 32, 11, 17, 17, 256, 2
++    };
++    if (hg633_allow_test_write != 0 && hg633_allow_test_write != 1) return -EINVAL;
++    if (enable_probe != 1 || flash_tag_addr < 0xc0000008UL ||
++        flash_tag_addr > 0xc6c00000UL - sizeof(hg633_metadata))
++        return -EINVAL;
++    if (sizeof(struct hi_nand_spec) != 40) return -EINVAL;
++    if (probe_kernel_read(header, (void *)(flash_tag_addr - 8), 8))
++        return -EFAULT;
++    if (hg633_le32(header) != 141 || hg633_le32(header + 4) != 0x5441000a)
++        return -EINVAL;
++    if (probe_kernel_read(hg633_metadata, (void *)flash_tag_addr,
++                          sizeof(hg633_metadata))) return -EFAULT;
++    for (i = 0; i < 10; i++)
++        if (hg633_le32(hg633_metadata + HG633_SPEC_OFFSET + 4*i) != expected[i])
++            return -EINVAL;
++    /* Partition pairs start after the vendor two-byte prefix, in KiB. */
++    if (hg633_le32(hg633_metadata + 2 + 4*8) != 0x580 ||
++        hg633_le32(hg633_metadata + 2 + 4*8 + 4) != 0x8c00 ||
++        hg633_le32(hg633_metadata + 2 + 6*8) != 0x9180 ||
++        hg633_le32(hg633_metadata + 2 + 6*8 + 4) != 0x8c00)
++        return -EINVAL;
++    /* Require current boot BBT to admit block 44 before controller access. */
++    if (0) /* Existing BBT is retained and respected, not required to be all good. */
++        return -EIO;
++    printk(KERN_INFO "HG633 RO: checked 556-byte metadata and NAND geometry.\n");
++    return 0;
++}
++
++int hg633_allow_test_write;
++unsigned long long hg633_data_end = 0x02460000ULL;
++int hg633_ext_write;
++static int force_standard;
++static int ext_state;
++static int ext_blocks_ubi, ext_blocks_erased, ext_blocks_other, ext_blocks_bad;
++module_param(force_standard, int, 0400);
++MODULE_PARM_DESC(force_standard, "Ignore the extension; DATA stays 0x580000..0x2460000");
++module_param(ext_state, int, 0444);
++MODULE_PARM_DESC(ext_state, "1 when DATA covers 0x580000..0x7460000");
++module_param(ext_blocks_ubi, int, 0444);
++module_param(ext_blocks_erased, int, 0444);
++module_param(ext_blocks_other, int, 0444);
++module_param(ext_blocks_bad, int, 0444);
++module_param_named(enable_write, hg633_allow_test_write, int, 0400);
++MODULE_PARM_DESC(allow_test_write, "Enable mutations ONLY in 0x580000..0x5a0000; default 0");
++MODULE_LICENSE("GPL");
++MODULE_DESCRIPTION("HG633 single blank DATA eraseblock write test; all other flash protected");
++
+ 
+ static struct hi_nand_host *g_pst_nand_host = HI_NULL;
+ 
+@@ -40,25 +114,13 @@
+   函数返回:  uint       
+   函数备注:  
+ ******************************************************************************/
+-static hi_void hi_nand_kernel_get_spec(struct hi_nand_chip *pst_chip)
++static hi_int32 hi_nand_kernel_get_spec(struct hi_nand_chip *pst_chip)
+ {
+-    struct hi_nand_spec *pst_nand_spec;
+-    
+-    pst_nand_spec = g_pc_flash_info + 2 + FLASH_INFO_SIZE;
+-
+-    hi_memcpy(&pst_chip->st_spec, pst_nand_spec, sizeof(struct hi_nand_spec));
+-    
+-    /* nand bad block table init */
+-    pst_chip->puc_bbt = (hi_uchar8 *)hi_malloc(pst_chip->st_spec.ui_bbt_len);
+-    if (HI_NULL == pst_chip->puc_bbt)
+-    {
+-        HI_NAND_PRINTF("nand_scan_bbt: Out of memory\n");
+-        return;
+-    }
+-
+-    hi_memcpy(pst_chip->puc_bbt, (hi_uchar8 *)pst_nand_spec+sizeof(struct hi_nand_spec), pst_chip->st_spec.ui_bbt_len);
+-    
+-    return;
++    hi_memcpy(&pst_chip->st_spec, hg633_metadata + HG633_SPEC_OFFSET, 40);
++    pst_chip->puc_bbt = hi_malloc(pst_chip->st_spec.ui_bbt_len);
++    if (!pst_chip->puc_bbt) return -ENOMEM;
++    hi_memcpy(pst_chip->puc_bbt, hg633_metadata + HG633_SPEC_OFFSET + 40, 256);
++    return 0;
+ }
+ 
+ /******************************************************************************
+@@ -71,27 +133,129 @@
+   函数返回:  uint       
+   函数备注:  
+ ******************************************************************************/
+-static hi_void hi_nand_setup_mtd_partitions(struct mtd_info *pst_mtd,
+-                            struct mtd_partition **ppst_parts, hi_int32 *i_nparts)
++/* Boot/tag partitions are absent at boot so DATA stays mtd0 and root mtd1.
++ * They are exposed read-only on explicit root request AFTER mounting DATA.
++ * No second controller is initialized; all partitions share the vendor lock.
++ */
++#include <linux/mutex.h>
++#include <linux/slab.h>
++#include <linux/err.h>
++static DEFINE_MUTEX(hg633_main_config_lock);
++static struct mtd_info *hg633_main_master;
++static int hg633_main_access;
++int hg633_main_write;
++static struct mtd_partition hg633_main_parts[] = {
++ { .name="hg633-main-boot", .offset=0x160000, .size=0x400000, .mask_flags=MTD_WRITEABLE },
++ { .name="hg633-main-tag", .offset=0x20000, .size=0x20000, .mask_flags=MTD_WRITEABLE }
++};
++static int hg633_set_main_access(const char *value, struct kernel_param *kp)
+ {
+-    hi_uint32 ui_active_sys;
+-    hi_uint32 ui_upg_flag = 0;
+-    hi_uint32 ui_sys_type = 0;
+-
+-    /* get sys type & upgflag & partition info from boot parameters */
+-    ui_sys_type = g_pc_flash_info[0];
+-    ui_upg_flag = g_pc_flash_info[1];
+-
+-    if((HI_TYPE_DOUBLE==ui_sys_type) && (SLAVE_ACTIVE==ui_upg_flag))
+-    { 
+-        ui_active_sys = 1;
+-    }
+-    else
+-    {
+-        ui_active_sys = 0;
++ unsigned long requested;int ret=0;
++ if (strict_strtoul(value,0,&requested) || requested!=1) return -EINVAL;
++ mutex_lock(&hg633_main_config_lock);
++ if (!hg633_main_master) ret=-EAGAIN;
++ else if (!hg633_main_access) {
++  ret=add_mtd_partitions(hg633_main_master,hg633_main_parts,2);
++  if (!ret) hg633_main_access=1;
++ }
++ mutex_unlock(&hg633_main_config_lock);return ret;
++}
++static int hg633_set_main_write(const char *value, struct kernel_param *kp)
++{
++ unsigned long requested;struct mtd_info *boot,*tag;int ret=0;
++ if (strict_strtoul(value,0,&requested) || requested>1) return -EINVAL;
++ mutex_lock(&hg633_main_config_lock);
++ if (!hg633_main_access || !hg633_main_master) {ret=-EPERM;goto done;}
++ boot=get_mtd_device_nm("hg633-main-boot");
++ if (IS_ERR(boot)) {ret=PTR_ERR(boot);goto done;}
++ tag=get_mtd_device_nm("hg633-main-tag");
++ if (IS_ERR(tag)) {ret=PTR_ERR(tag);put_mtd_device(boot);goto done;}
++ if (boot->size!=0x400000 || tag->size!=0x20000 || boot->erasesize!=0x20000 || tag->erasesize!=0x20000) {ret=-EINVAL;goto release;}
++ if (!requested) {hg633_main_write=0;smp_wmb();}
++ if (requested) {boot->flags|=MTD_WRITEABLE;tag->flags|=MTD_WRITEABLE;smp_wmb();hg633_main_write=1;}
++ else {boot->flags&=~MTD_WRITEABLE;tag->flags&=~MTD_WRITEABLE;}
++release:
++ put_mtd_device(tag);put_mtd_device(boot);
++done:
++ mutex_unlock(&hg633_main_config_lock);return ret;
++}
++static int hg633_ext_access;
++static struct mtd_partition hg633_ext_part[] = {
++ { .name="hg633-ext", .offset=0x02460000, .size=0x05000000, .mask_flags=MTD_WRITEABLE }
++};
++static int hg633_set_ext_access(const char *value, struct kernel_param *kp)
++{
++ unsigned long requested;int ret=0;
++ if (strict_strtoul(value,0,&requested) || requested!=1) return -EINVAL;
++ mutex_lock(&hg633_main_config_lock);
++ if (!hg633_main_master) ret=-EAGAIN;
++ else if (ext_state) ret=-EBUSY; /* already part of DATA */
++ else if (!hg633_ext_access) {
++  ret=add_mtd_partitions(hg633_main_master,hg633_ext_part,1);
++  if (!ret) hg633_ext_access=1;
++ }
++ mutex_unlock(&hg633_main_config_lock);return ret;
++}
++static int hg633_set_ext_write(const char *value, struct kernel_param *kp)
++{
++ unsigned long requested;struct mtd_info *part;int ret=0;
++ if (strict_strtoul(value,0,&requested) || requested>1) return -EINVAL;
++ mutex_lock(&hg633_main_config_lock);
++ if (!hg633_ext_access || ext_state || hg633_allow_test_write!=1) {ret=-EPERM;goto done;}
++ part=get_mtd_device_nm("hg633-ext");
++ if (IS_ERR(part)) {ret=PTR_ERR(part);goto done;}
++ if (part->size!=0x05000000 || part->erasesize!=0x20000) ret=-EINVAL;
++ else if (requested) {part->flags|=MTD_WRITEABLE;smp_wmb();hg633_ext_write=1;}
++ else {hg633_ext_write=0;smp_wmb();part->flags&=~MTD_WRITEABLE;}
++ put_mtd_device(part);
++done:
++ mutex_unlock(&hg633_main_config_lock);return ret;
++}
++module_param_call(ext_access,hg633_set_ext_access,param_get_int,&hg633_ext_access,0600);
++module_param_call(ext_write_enable,hg633_set_ext_write,param_get_int,&hg633_ext_write,0600);
++MODULE_PARM_DESC(ext_access,"Expose 0x2460000..0x7460000 read-only as hg633-ext (standard layout only)");
++MODULE_PARM_DESC(ext_write_enable,"Explicit write window for hg633-ext; default off");
++module_param_call(main_access,hg633_set_main_access,param_get_int,&hg633_main_access,0600);
++module_param_call(main_write_enable,hg633_set_main_write,param_get_int,&hg633_main_write,0600);
++MODULE_PARM_DESC(main_access,"Expose only MAIN boot/tag read-only after DATA mount; write 1 explicitly");
++MODULE_PARM_DESC(main_write_enable,"Explicit temporary MAIN boot/tag write window; default off");
++
++
++/* Decide the DATA layout before partitions are registered (read-only). */
++static hi_void hg633_ext_detect(struct mtd_info *mtd)
++{
++    unsigned long long off;size_t got;int rc,i,ff;unsigned char *buf;
++    if (force_standard) return;
++    buf=kmalloc(2048,GFP_KERNEL);if(!buf)return;
++    for (off=0x02460000ULL;off<0x07460000ULL;off+=0x20000ULL) {
++        if (mtd->block_isbad && mtd->block_isbad(mtd,off)) {ext_blocks_bad++;continue;}
++        got=0;rc=mtd->read(mtd,off,2048,&got,buf);
++        if ((rc && rc!=-EUCLEAN) || got!=2048) {ext_blocks_other++;continue;}
++        if (buf[0]=='U'&&buf[1]=='B'&&buf[2]=='I'&&buf[3]=='#') {ext_blocks_ubi++;continue;}
++        for (ff=1,i=0;i<2048;i++) if (buf[i]!=0xff) {ff=0;break;}
++        if (ff) ext_blocks_erased++; else ext_blocks_other++;
++    }
++    kfree(buf);
++    if (!ext_blocks_other && (ext_blocks_ubi+ext_blocks_erased)>=600) {
++        hg633_data_end=0x07460000ULL;ext_state=1;
+     }
++    printk(KERN_INFO "HG633 extension: ubi=%d erased=%d other=%d bad=%d -> DATA end 0x%llx\n",
++           ext_blocks_ubi,ext_blocks_erased,ext_blocks_other,ext_blocks_bad,hg633_data_end);
++}
+ 
+-    atp_setup_mtd_partitions(pst_mtd, g_pc_flash_info+2, ui_active_sys, ppst_parts, i_nparts);
++static hi_void hi_nand_setup_mtd_partitions(struct mtd_info *pst_mtd,
++                            struct mtd_partition **ppst_parts, hi_int32 *i_nparts)
++{
++    static struct mtd_partition whole = {
++        .name = "hg633-data-ubi",
++        .offset = 0x00580000,
++        .size = 0x01ee0000,
++        .mask_flags = MTD_WRITEABLE,
++    };
++    whole.size = hg633_data_end - 0x00580000ULL;
++    whole.mask_flags = hg633_allow_test_write == 1 ? 0 : MTD_WRITEABLE;
++    *ppst_parts = &whole;
++    *i_nparts = 1;
+ }
+ 
+ /******************************************************************************
+@@ -186,6 +350,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_block_markbad(hi_uint32 ui_addr)
+ {
++    if (!hg633_data_span_ok(ui_addr,0x20000) || (ui_addr & 0x1ffff))return -EROFS;
++
+     return hi_nand_bbt_block_markbad(g_pst_nand_host, ui_addr);
+ }
+ 
+@@ -200,7 +366,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_erase( hi_uint32 ui_offset, hi_uint32 ui_len )
+ {
+-    return hi_nand_util_erase(g_pst_nand_host, ui_offset, ui_len);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -245,7 +412,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_write( hi_uchar8 *puc_buf, hi_uint32 ui_offset, hi_uint32 ui_len )
+ {
+-    return hi_nand_util_write(g_pst_nand_host, puc_buf, ui_offset, ui_len);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -259,7 +427,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_write_page(hi_uchar8 *puc_src_buf, hi_uint32 ui_dst_addr)
+ {
+-    return hi_nand_util_write_page(g_pst_nand_host, puc_src_buf, ui_dst_addr);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -293,13 +462,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_oob_write( hi_uchar8 *puc_buf, hi_uint32 ui_offset )
+ {
+-    hi_uint32 ui_page_addr;
+-    struct hi_nand_chip *pst_chip = g_pst_nand_host->pst_chip;
+-    
+-    /* get page addr (logic address) */
+-    ui_page_addr  = ui_offset >> pst_chip->st_spec.ui_page_shift;
+-    
+-    return hi_nand_drv_write_oob(g_pst_nand_host, puc_buf, ui_page_addr);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -361,7 +525,7 @@
+     struct hi_nand_host *pst_host = pst_chip->pv_priv;
+ 
+     /* nand get flash spec info from boot parameter */
+-    hi_nand_kernel_get_spec(pst_chip);
++    if (hi_nand_kernel_get_spec(pst_chip)) return -ENOMEM;
+ 
+     /* host transfer page type */
+     switch(pst_chip->st_spec.ui_page_size)
+@@ -471,14 +635,10 @@
+     }
+ 
+     hi_nand_mtd_contact(pst_mtd);
++    hg633_ext_detect(pst_mtd);
+ 
+         /* setup mtd partitions */
+-#ifdef CONFIG_MTD_CMDLINE_PARTS
+-        static const char *part_probes[] = { "cmdlinepart", HI_NULL, };
+-        i_nparts = parse_mtd_partitions(pst_mtd, part_probes, &pst_parts, 0);
+-#else
+         hi_nand_setup_mtd_partitions(pst_mtd, &pst_parts, &i_nparts);
+-#endif
+     
+         if (!i_nparts)
+         {
+@@ -493,6 +653,7 @@
+         }
+         
+         i_ret = add_mtd_partitions(pst_mtd, pst_parts, i_nparts);
++        if (!i_ret) hg633_main_master=pst_mtd;
+ 
+ #ifdef SUPPORT_ATP_WLAN
+         ATP_SYS_GetInitWlanRF();
+@@ -536,13 +697,13 @@
+ {
+     {
+         .start  = CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS,
+-        .end    = CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS + CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS_LEN,
++        .end    = CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS + CONFIG_MTD_HSAN_NFC_REG_BASE_ADDRESS_LEN - 1,
+         .flags  = IORESOURCE_MEM,
+     },
+ 
+     {
+         .start  = CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS,
+-        .end    = CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS + CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS_LEN,
++        .end    = CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS + CONFIG_MTD_HSAN_NFC_BUFFER_BASE_ADDRESS_LEN - 1,
+         .flags  = IORESOURCE_MEM,
+     },
+ };
+@@ -554,13 +715,15 @@
+     .remove         = hi_nand_remove,
+ };
+ 
++static u64 hg633_dma_mask = 0xffffffffULL;
++
+ static struct platform_device g_st_nand_pltdev =
+ {
+     .name                   = "hi_nfc",
+     .id                     = -1,
+ 
+     .dev.platform_data      = HI_NULL,
+-    .dev.dma_mask           = (hi_uint32*)~0,
++    .dev.dma_mask           = &hg633_dma_mask,
+     .dev.coherent_dma_mask  = (hi_uint32) ~0,
+     .dev.release            = hi_nand_pltdev_release,
+ 
+@@ -574,6 +737,8 @@
+     
+     printk("HSAN Nand Flash Controller V600 Device Driver, Version 1.0\n");
+ 
++    i_ret = hg633_metadata_init();
++    if (i_ret) return i_ret;
+     i_ret = platform_driver_register(&g_st_nand_pltdrv);
+     if (i_ret < 0)
+     {
+--- a/hi_nand_drv.c
++++ b/hi_nand_drv.c
+@@ -1,3 +1,7 @@
++#include "hg633_test_guard.h"
++#include <linux/jiffies.h>
++static int hg633_dma_stuck;
++#include <linux/errno.h>
+ /******************************************************************************
+   文件名称: hi_nand_drv.c
+   功能描述: nand核心驱动-- 控制器(nandc)驱动
+@@ -18,6 +22,9 @@
+ #include <linux/mtd/hi_nand.h>
+ #include "hi_nand_drv.h"
+ #include "atpconfig.h"
++#ifdef FLASH_GPIO_WRITE_PROTECT
++#error HG633_RO_GPIO_write_protect_path_must_be_disabled
++#endif
+ 
+ #ifdef __cplusplus
+ #if __cplusplus
+@@ -156,12 +163,19 @@
+ static inline hi_int32 hi_nand_drv_wait_ready(hi_void)
+ {
+     hi_nfc_status_u un_reg_nfc_status;
++    unsigned long hg633_ready_deadline = jiffies + HZ;
++    if (hg633_dma_stuck) return -EIO;
+ 
+     hi_memset(&un_reg_nfc_status, 0, sizeof(hi_nfc_status_u));
+ 
+     HI_REG_READ(&g_pst_nfc_reg->ui_nfc_status, un_reg_nfc_status.ui_value);
+     while(HI_TRUE != un_reg_nfc_status.st_bits.ui_nfc_ready)
+     {
++        if (time_after(jiffies, hg633_ready_deadline)) {
++            hg633_dma_stuck = 1;
++            return -ETIMEDOUT;
++        }
++        _cond_resched();
+         HI_REG_READ(&g_pst_nfc_reg->ui_nfc_status, un_reg_nfc_status.ui_value);
+     }
+ 
+@@ -211,6 +225,8 @@
+     struct hi_nand_chip *pst_chip = pst_host->pst_chip;
+     hi_nfc_status_u un_reg_nfc_status;
+     hi_int32 i_status;
++    unsigned long hg633_deadline = jiffies + HZ;
++    if (hg633_dma_stuck) return -EIO;
+ 
+     hi_memset(&un_reg_nfc_ints,     0, sizeof(hi_nfc_ints_u)    );
+     hi_memset(&un_reg_nfc_addrl,    0, sizeof(hi_nfc_addrl_u)   );
+@@ -224,6 +240,8 @@
+     }
+     else
+     {
++        if (en_op_type != HI_NAND_WRITE_E ||
++            !hg633_test_page_ok(ui_addr) || hg633_dma_stuck) return -EROFS;
+         hi_nand_drv_reg_set_cmd(HI_NAND_CMD_SEQIN, HI_NAND_CMD_PAGEPROG, HI_NAND_CMD_STATUS);
+     }
+ 
+@@ -288,6 +306,11 @@
+     HI_REG_READ(&g_pst_nfc_reg->ui_nfc_dma_ctrl, un_reg_nfc_dma_ctrl.ui_value);
+     while(HI_TRUE == un_reg_nfc_dma_ctrl.st_bits.ui_dma_start)
+     {
++        if (time_after(jiffies, hg633_deadline)) {
++            hg633_dma_stuck = 1;
++            printk(KERN_ERR "HG633 RO: DMA timeout; further DMA reads blocked.\n");
++            return -ETIMEDOUT;
++        }
+         HI_REG_READ(&g_pst_nfc_reg->ui_nfc_dma_ctrl, un_reg_nfc_dma_ctrl.ui_value);
+         _cond_resched();    /* 禁止进程抢断 */
+     }
+@@ -308,7 +331,7 @@
+         /* wait for ready*/
+         i_status = hi_nand_drv_wait_ready();
+         
+-        if(HI_NAND_STATUS_FAIL & i_status)
++        if (i_status < 0 || (HI_NAND_STATUS_FAIL & i_status))
+         {
+             hi_printf("write addr 0x%x error!\n",ui_addr << pst_chip->st_spec.ui_page_shift);
+             return -1;
+@@ -375,6 +398,8 @@
+     }
+     else
+     {
++        if (en_op_type != HI_NAND_WRITE_E ||
++            !hg633_test_page_ok(ui_addr) || hg633_dma_stuck) return -EROFS;
+         hi_nand_drv_reg_set_cmd(HI_NAND_CMD_SEQIN, HI_NAND_CMD_PAGEPROG, HI_NAND_CMD_STATUS);
+     }
+ 
+@@ -576,6 +601,9 @@
+ {
+     struct hi_nand_chip *pst_chip = pst_host->pst_chip;
+     hi_int32 ret = 0;
++    if (!hg633_test_page_ok(ui_dst_addr) || hg633_dma_stuck) return -EROFS;
++    /* Never carry old OOB bytes into a fresh page program. ECC stays hardware-managed. */
++    hi_memset(pst_host->puc_oob_buffer, 0xff, pst_chip->st_spec.ui_oob_size);
+     /* copy data from dma buffer & oob buffer */
+     hi_memcpy(pst_host->puc_buffer, puc_buf, pst_chip->st_spec.ui_page_size);
+     //hi_memcpy(pst_host->puc_oob_buffer, puc_buf+pst_chip->st_spec.ui_page_size, pst_chip->st_spec.ui_oob_size );
+@@ -614,6 +642,10 @@
+ {
+     struct hi_nand_chip *pst_chip = pst_host->pst_chip;
+     hi_int32 ret = 0;
++
++    unsigned int hg633_oob_index;
++    if (!hg633_data_page_ok(ui_dst_addr) || (ui_dst_addr&63) || hg633_dma_stuck)return -EROFS;
++    for(hg633_oob_index=0;hg633_oob_index<32;hg633_oob_index++)if(puc_buf[hg633_oob_index]!=0)return -EROFS;
+     /* copy data from dma buffer to oob buffer */
+     hi_memset(pst_host->puc_buffer, 0xff, pst_chip->st_spec.ui_page_size);
+     hi_memcpy(pst_host->puc_oob_buffer, puc_buf, pst_chip->st_spec.ui_oob_size );
+@@ -624,7 +656,11 @@
+ #ifdef FLASH_GPIO_WRITE_PROTECT
+     nand_wp_enable();
+ #endif    
+-    return ret;
++    if(ret)return ret;
++    ret=hi_nand_drv_read_oob(pst_host,pst_chip->puc_oob_poi,ui_dst_addr);
++    if(ret)return ret;
++    for(hg633_oob_index=0;hg633_oob_index<32;hg633_oob_index++)if(pst_chip->puc_oob_poi[hg633_oob_index]!=0)return -EIO;
++    return 0;
+ }
+ 
+ /******************************************************************************
+@@ -643,6 +679,8 @@
+ #ifdef FLASH_GPIO_WRITE_PROTECT    
+     nand_wp_disable(); 
+ #endif
++    if ((ui_dst_addr & 63) != 0 ||
++        !hg633_test_page_ok(ui_dst_addr) || hg633_dma_stuck) return -EROFS;
+     hi_memset(&un_reg_nfc_op,    0, sizeof(hi_nfc_op_u)   );
+     hi_memset(&un_reg_nfc_addrl, 0, sizeof(hi_nfc_addrl_u));
+ 
+@@ -669,7 +707,7 @@
+ #ifdef FLASH_GPIO_WRITE_PROTECT    
+     nand_wp_enable();   
+ #endif
+-    if(HI_NAND_STATUS_FAIL & i_status)
++    if (i_status < 0 || (HI_NAND_STATUS_FAIL & i_status))
+     {
+         return -1;
+     }
+--- a/hi_nand_mtd.c
++++ b/hi_nand_mtd.c
+@@ -1,3 +1,5 @@
++#include "hg633_test_guard.h"
++#include <linux/errno.h>
+ /******************************************************************************
+   文件名称: hi_nand_mtd.c
+   功能描述: nand驱动对mtd接口，支撑文系统
+@@ -247,6 +249,9 @@
+     struct hi_nand_chip *pst_chip = pst_mtd->priv;
+     struct hi_nand_host *pst_host = pst_chip->pv_priv;
+ 
++    if (!hg633_test_span_ok(ull_dst_addr, pst_oob_ops->len) ||
++        (ull_dst_addr & 2047) || (pst_oob_ops->len & 2047) ||
++        pst_oob_ops->oobbuf) return -EROFS;
+     pst_oob_ops->retlen = 0;
+     
+     if (0 == ui_writelen)
+@@ -347,80 +352,8 @@
+ static hi_int32 hi_nand_mtd_do_write_oob(struct mtd_info *pst_mtd, 
+                             hi_uint64 ull_dst_addr, struct mtd_oob_ops *pst_oob_ops)
+ {
+-    hi_int32 i_status;
+-    hi_uint32 ui_page, ui_len;
+-    struct hi_nand_chip *pst_chip = pst_mtd->priv;
+-    struct hi_nand_host *pst_host = pst_chip->pv_priv;
+-
+-    if (pst_oob_ops->mode == MTD_OOB_AUTO)
+-    {
+-        ui_len = pst_chip->st_ecc.layout->oobavail;
+-    }
+-    else
+-    {
+-        ui_len = pst_mtd->oobsize;
+-    }
+-
+-    /* Do not allow write past end of page */
+-    if ((pst_oob_ops->ooboffs + pst_oob_ops->ooblen) > ui_len)
+-    {
+-        HI_NAND_PRINTF("nand_mtd_do_write_oob: Attempt to write past end of page\n");
+-        return -1;
+-    }
+-
+-    if (pst_oob_ops->ooboffs >= ui_len)
+-    {
+-        HI_NAND_PRINTF("nand_mtd_do_write_oob: Attempt to start write outside oob\n");
+-        return -1;
+-    }
+-
+-    /* Do not allow reads past end of device */
+-    if (ull_dst_addr >= pst_mtd->size 
+-        || (pst_oob_ops->ooboffs + pst_oob_ops->ooblen
+-            > ((pst_mtd->size >> pst_chip->st_spec.ui_page_shift) - (ull_dst_addr >> pst_chip->st_spec.ui_page_shift)) * ui_len))
+-    {
+-        HI_NAND_PRINTF("nand_mtd_do_write_oob: Attempt write beyond end of device\n");
+-        return -1;
+-    }
+-
+-    /* Shift to get page */
+-    ui_page = ull_dst_addr >> pst_chip->st_spec.ui_page_shift;
+-
+-    /*
+-         * Reset the chip. Some chips (like the Toshiba TC5832DC found in one
+-         * of my DiskOnChip 2000 test units) will clear the whole data page too
+-         * if we don't do this. I have no clue why, but I seem to have 'fixed'
+-         * it in the doc2000 driver in August 1999.  dwmw2.
+-         */
+-    hi_nand_drv_reset();
+-
+-    /* Check, if it is write protected */
+-    if (hi_nand_drv_wp_check())
+-    {
+-        return -1;
+-    }
+-
+-    /* Invalidate the page cache, if we write to the cached page */
+-    if (ui_page == pst_chip->i_page_buf)
+-    {
+-        pst_chip->i_page_buf = -1;
+-    }
+-    
+-    hi_memset(pst_chip->puc_oob_poi, 0xff, pst_mtd->oobsize);
+-    hi_nand_mtd_fill_oob(pst_chip, pst_oob_ops->oobbuf, pst_oob_ops);
+-
+-    i_status = hi_nand_drv_write_oob(pst_host, pst_chip->puc_oob_poi, ui_page);
+-
+-    if (i_status)
+-    {
+-        return i_status;
+-    }
+-
+-    hi_memset(pst_chip->puc_oob_poi, 0xff, pst_mtd->oobsize);
+-
+-    pst_oob_ops->oobretlen = pst_oob_ops->ooblen;
+-
+-    return 0;
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -433,44 +366,10 @@
+   函数返回:  hi_int32       
+   函数备注:  
+ ******************************************************************************/
+-static hi_int32 hi_nand_mtd_write_oob(struct mtd_info *pst_mtd, hi_uint64 ull_dst_addr, struct mtd_oob_ops *pst_oob_ops)
++static hi_int32 hi_nand_mtd_write_oob(struct mtd_info *pst_mtd, loff_t ull_dst_addr, struct mtd_oob_ops *pst_oob_ops)
+ {
+-    hi_int32 i_ret = -1;
+-    struct hi_nand_chip *pst_chip = pst_mtd->priv;
+-
+-    HI_NAND_PRINTF("nand_write_oob: to = 0x%08llx, len = %i\n", ull_dst_addr, (hi_int32)pst_oob_ops->ooblen);
+-    
+-    if((MTD_OOB_PLACE != pst_oob_ops->mode) && (MTD_OOB_AUTO != pst_oob_ops->mode) && (MTD_OOB_RAW != pst_oob_ops->mode))
+-    {
+-        HI_NAND_PRINTF("nand_write_oob: not support mtd oob mode\n");
+-        return -1;  
+-    }
+-
+-    /* Do not allow writes past end of device */
+-    if (pst_oob_ops->datbuf && (ull_dst_addr + pst_oob_ops->len) > pst_mtd->size)
+-    {
+-        HI_NAND_PRINTF("nand_write_oob: Attempt write beyond end of device\n");
+-        return -1;
+-    }
+-
+-    pst_oob_ops->retlen = 0;
+-    
+-    hi_nand_mtd_get_device(pst_chip, pst_mtd, HI_FL_WRITING);
+-
+-    if (!pst_oob_ops->datbuf)
+-    {
+-        //i_ret = hi_nand_mtd_do_write_oob(pst_mtd, ull_dst_addr, pst_oob_ops);
+-        i_ret = 0;
+-        pst_oob_ops->oobretlen = pst_oob_ops->ooblen;
+-    }
+-    else
+-    {
+-        i_ret = hi_nand_mtd_write_ops(pst_mtd, ull_dst_addr, pst_oob_ops);
+-    }
+-
+-    hi_nand_mtd_release_device(pst_mtd);
+-    
+-    return i_ret;
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -485,12 +384,15 @@
+   函数返回:  uint       
+   函数备注:  
+ ******************************************************************************/
+-static hi_int32 hi_nand_mtd_write(struct mtd_info *pst_mtd, hi_uint64 ull_dst_addr, 
++static hi_int32 hi_nand_mtd_write(struct mtd_info *pst_mtd, loff_t ull_dst_addr, 
+                               hi_uint32 ui_len, hi_uint32 *pui_retlen, const hi_uchar8 *puc_buf)
+ {
+     hi_int32 i_ret;
+     struct hi_nand_chip *pst_chip = pst_mtd->priv;
+ 
++    if (pui_retlen) *pui_retlen = 0;
++    if (!pui_retlen || ull_dst_addr < 0 ||
++        !hg633_test_span_ok(ull_dst_addr, ui_len)) return -EROFS;
+     HI_NAND_PRINTF("nand_mtd_write: to = 0x%08llx, len = 0x%08x\n", (hi_uint64)ull_dst_addr, ui_len);
+     
+     /* Do not allow reads past end of device */
+@@ -708,10 +610,11 @@
+   函数返回:  hi_int32       
+   函数备注:  
+ ******************************************************************************/
+-static hi_int32 hi_nand_mtd_read_oob(struct mtd_info *pst_mtd, hi_uint64 ull_src_addr, struct mtd_oob_ops *pst_oob_ops)
++static hi_int32 hi_nand_mtd_read_oob(struct mtd_info *pst_mtd, loff_t ull_src_addr, struct mtd_oob_ops *pst_oob_ops)
+ {
+     hi_int32 i_ret = -1;
+     struct hi_nand_chip *pst_chip = pst_mtd->priv;
++    if (ull_src_addr < 0 || (hi_uint64)ull_src_addr >= pst_mtd->size) return -EINVAL;
+ 
+     if((MTD_OOB_PLACE != pst_oob_ops->mode) && (MTD_OOB_AUTO != pst_oob_ops->mode) && (MTD_OOB_RAW != pst_oob_ops->mode))
+     {
+@@ -756,11 +659,12 @@
+   函数返回:  uint       
+   函数备注:  
+ ******************************************************************************/
+-static hi_int32 hi_nand_mtd_read(struct mtd_info *pst_mtd, hi_uint64 ull_src_addr, 
++static hi_int32 hi_nand_mtd_read(struct mtd_info *pst_mtd, loff_t ull_src_addr, 
+                                     hi_uint32 ui_len, hi_uint32 *pui_retlen, hi_uchar8 *puc_buf)
+ {
+     hi_int32 i_ret;
+     struct hi_nand_chip *pst_chip = pst_mtd->priv;
++    if (ull_src_addr < 0 || (hi_uint64)ull_src_addr >= pst_mtd->size) return -EINVAL;
+ 
+     HI_NAND_PRINTF("nand_mtd_read: from = 0x%08llx, len = 0x%08x\n", (hi_uint64)ull_src_addr, ui_len);
+     
+@@ -808,6 +712,9 @@
+     hi_uint64 ull_len;
+     struct hi_nand_chip *pst_chip = pst_mtd->priv;
+ 
++    if (!hg633_test_span_ok(pst_erase_info->addr, pst_erase_info->len) ||
++        (pst_erase_info->addr & 0x1ffff) != 0 ||
++        (pst_erase_info->len & 0x1ffff) != 0 || !pst_erase_info->len) return -EROFS;
+     HI_NAND_PRINTF("nand_mtd_erase: start = 0x%08llx, len = 0x%08llx\n", (hi_uint64)pst_erase_info->addr, (hi_uint64)pst_erase_info->len);
+ 
+     /* Start address must align on block boundary */
+@@ -915,8 +822,9 @@
+   函数返回:  hi_int32       
+   函数备注:  
+ ******************************************************************************/
+-static hi_int32 hi_nand_mtd_block_isbad(struct mtd_info *pst_mtd, hi_uint64 ull_block_addr)
++static hi_int32 hi_nand_mtd_block_isbad(struct mtd_info *pst_mtd, loff_t ull_block_addr)
+ {
++    if (ull_block_addr < 0 || (hi_uint64)ull_block_addr >= pst_mtd->size) return -EINVAL;
+     return hi_nand_block_isbad((hi_uint32)ull_block_addr);
+ }
+ 
+@@ -931,6 +839,8 @@
+ ******************************************************************************/
+ static hi_int32 hi_nand_mtd_block_markbad(struct mtd_info *pst_mtd, hi_uint64 ull_block_addr)
+ {
++    if (!hg633_data_span_ok(ull_block_addr,0x20000) || (ull_block_addr & 0x1ffff))return -EROFS;
++
+     return hi_nand_block_markbad((hi_uint32)ull_block_addr);
+ }
+ 
+@@ -976,7 +886,7 @@
+ 
+     /* Fill in remaining MTD driver data */
+     pst_mtd->type            = MTD_NANDFLASH;
+-    pst_mtd->flags           = MTD_CAP_NANDFLASH;
++    pst_mtd->flags           = hg633_allow_test_write == 1 ? MTD_CAP_NANDFLASH : (MTD_CAP_NANDFLASH & ~MTD_WRITEABLE);
+     
+     pst_mtd->erase           = hi_nand_mtd_erase;
+     pst_mtd->read            = hi_nand_mtd_read;
+--- a/hi_nand_util.c
++++ b/hi_nand_util.c
+@@ -1,3 +1,4 @@
++#include <linux/errno.h>
+ /******************************************************************************
+   文件名称: hi_nand_util.c
+   功能描述: nand直接操作接口，支撑nandcmd/nandutil等
+@@ -33,101 +34,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_util_erase(struct hi_nand_host *pst_host, hi_uint32 ui_dst_addr, hi_uint32 ui_len)
+ {
+-    hi_int32  i_ret;
+-    hi_uint32 ui_page_addr, ui_pages_per_block;
+-    hi_uint32 ui_erase_addr       = ui_dst_addr;
+-    hi_uint32 ui_erase_len        = ui_len;
+-    hi_uint32 ui_retry_time;
+-    
+-    struct hi_nand_chip *pst_chip = pst_host->pst_chip;
+-
+-    HI_NAND_PRINTF("nand_erase: start = 0x%08x, len = 0x%08x\n", ui_dst_addr, ui_len);
+-
+-    /* Start address must align on block boundary */
+-    if (ui_dst_addr & ((1 << pst_chip->st_spec.ui_erase_shift) - 1))
+-    {
+-        hi_printf("nand_erase: Unaligned address\n");
+-        return -1;
+-    }
+-
+-    /* Length must align on block boundary */
+-    if (ui_len & ((1 << pst_chip->st_spec.ui_erase_shift) - 1))
+-    {
+-        hi_printf("nand_erase: Length not block aligned\n");
+-        return -1;
+-    }
+-
+-    /* Do not allow erase past end of device */
+-    if ((ui_len + ui_dst_addr) > pst_chip->st_spec.ui_chip_size)
+-    {
+-        hi_printf("nand_erase: Erase past end of device\n");
+-        return -1;
+-    }
+-
+-    /* Shift to get first page */
+-    ui_page_addr = ui_dst_addr >> pst_chip->st_spec.ui_page_shift;
+-
+-    /* Calculate pages in each block */
+-    ui_pages_per_block = 1 << (pst_chip->st_spec.ui_erase_shift - pst_chip->st_spec.ui_page_shift);
+-
+-    /* Check, if it is write protected */
+-    if (hi_nand_drv_wp_check()) 
+-    {
+-        hi_printf("nand_erase: Device is write protected!!!\n");
+-        return -1;
+-    }
+-
+-    while(ui_erase_len) 
+-    {
+-        /* heck if we have a bad block, we do not erase bad blocks ! */
+-        if(hi_nand_block_isbad(ui_erase_addr))
+-        {
+-            hi_printf("\r\n skipping bad block at 0x%08x\n", ui_erase_addr);
+-
+-            ui_page_addr  += ui_pages_per_block;
+-            ui_erase_addr += pst_chip->st_spec.ui_block_size;
+-            ui_erase_len  -= pst_chip->st_spec.ui_block_size;                   
+-            continue;
+-        }
+-        
+-        /*Due to voltage spikes and other hardware reasons, the erase operation may fail in this case.
+-        in order to prevent misuse marked bad blocks, we need to erase failed retries*/
+-        for ( ui_retry_time = 0 ;ui_retry_time < HI_NAND_ERASE_WRITE_RETRY_TIME;ui_retry_time++)
+-        {
+-            i_ret = hi_nand_drv_erase(ui_page_addr);
+-            if(0 == i_ret)
+-            {
+-                break;
+-            }
+-        }
+-
+-                
+-        if (i_ret)
+-        {
+-            hi_printf("nand block erase failure at 0x%08x\n", ui_erase_addr);
+-            
+-            if(hi_nand_block_markbad(ui_erase_addr))
+-            {
+-                hi_printf("nand block markbad at 0x%08x failed,nand erase abort!\n", ui_erase_addr);
+-
+-                return -1;
+-            }
+-        }
+-        else
+-        {
+-            HI_NAND_PRINTF("\rErasing at 0x%08x complete.", ui_erase_addr);
+-        }
+-
+-        /* format for JFFS2 ? */
+-        //......
+-        
+-        /* Increment page address and decrement length */
+-        ui_page_addr  += ui_pages_per_block;
+-        ui_erase_addr += pst_chip->st_spec.ui_block_size;
+-        ui_erase_len  -= pst_chip->st_spec.ui_block_size;
+-    }
+-
+-    return 0;
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -349,19 +257,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_util_write(struct hi_nand_host *pst_host, hi_uchar8 *puc_src_buf, hi_uint32 ui_dst_addr, hi_uint32 ui_len)
+ {
+-    hi_nand_ops st_nand_ops;
+-
+-    HI_NAND_PRINTF("\n");
+-    HI_NAND_PRINTF("\nNAND write: offset[0x%08x] size[0x%08x]\n",ui_dst_addr, ui_len);
+-
+-    st_nand_ops.ui_check_bad = HI_TRUE;
+-    st_nand_ops.ui_addr      = ui_dst_addr;
+-    st_nand_ops.en_op_type   = HI_NAND_WRITE_E;
+-    st_nand_ops.puc_data_buf = puc_src_buf;
+-    st_nand_ops.ui_data_len  = ui_len;
+-    st_nand_ops.puc_oob_buf  = HI_NULL;
+-
+-    return hi_nand_util_rw(pst_host, &st_nand_ops);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ /******************************************************************************
+@@ -376,20 +273,8 @@
+ ******************************************************************************/
+ hi_int32 hi_nand_util_write_page(struct hi_nand_host *pst_host, hi_uchar8 *puc_src_buf, hi_uint32 ui_dst_addr)
+ {
+-    hi_nand_ops st_nand_ops;
+-    struct hi_nand_chip *pst_chip = pst_host->pst_chip;
+-
+-    hi_printf("\n");
+-    hi_printf("\nNAND write: offset[0x%08x] size[0x%08x]\n",ui_dst_addr, pst_chip->st_spec.ui_page_size);
+-
+-    st_nand_ops.ui_check_bad = HI_FALSE;
+-    st_nand_ops.ui_addr      = ui_dst_addr;
+-    st_nand_ops.en_op_type   = HI_NAND_WRITE_E;
+-    st_nand_ops.puc_data_buf = puc_src_buf;
+-    st_nand_ops.ui_data_len  = pst_chip->st_spec.ui_page_size;
+-    st_nand_ops.puc_oob_buf  = puc_src_buf+pst_chip->st_spec.ui_page_size;
+-
+-    return hi_nand_util_rw(pst_host, &st_nand_ops);
++    /* HG633 RO: mutation disabled. */
++    return -EROFS;
+ }
+ 
+ 

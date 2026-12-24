@@ -1,5 +1,7 @@
 **/private/
 dist/
+/inputs/
+/build/
 local-inputs/
 __pycache__/
 *.pyc

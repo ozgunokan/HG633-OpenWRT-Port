@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "kernel": "2.6.30 #49 SMP PREEMPT",
+  "kernel": "2.6.30 #52 SMP PREEMPT",
   "base": "HUAWEI HG633 Open source software package/linux/2.6.30",
   "files": {
     ".config": {
-      "sha256": "73664496f6ce21bfc2c4033642748ed017a499e018d4987938dfaad62c6adb8e",
-      "bytes": 41358,
+      "sha256": "a6494f3e1148ea043b052e67a5ed9ff23e84b394065b9f6513d6880ba280fcff",
+      "bytes": 42751,
       "baseline_sha256": "ea7545c17fabc760ffa2c6ab39d37ae5e0acd0d6f14326500ea6dd27ee5f45ce"
     },
     "arch/arm/include/asm/uaccess.h": {
@@ -118,10 +118,20 @@
       "bytes": 3272,
       "baseline_sha256": null
     },
+    "kernel/timeconst.pl": {
+      "sha256": "fb6812c9e55c1c97ff6365c7001300e1029625f622421657f963d10a81d13467",
+      "bytes": 7393,
+      "baseline_sha256": "5da904253e873cf6429931232b0b3ce74c5ba64e2fc0aa445259cc2d0ec22bc9"
+    },
     "lib/Kconfig": {
       "sha256": "3159f4825620cce21148098f21c18dea13e3ac555a0ffdb94f16b155e3049cdf",
       "bytes": 4149,
       "baseline_sha256": "b16db156f4d0cce274ac630d1d03fbbd57bccf6450c1b5850a13cc7daf27de5a"
+    },
+    "lib/Kconfig.rescue-vendor": {
+      "sha256": "5f2b670a3f3c2eb761651b89f137cab9073e5c8c2d87485e22f4154be5443518",
+      "bytes": 5991,
+      "baseline_sha256": null
     },
     "net/bridge/br_fdb.c": {
       "sha256": "cdafc6084003df546330d60412719d8ccada83c0e54dd28cd75138aedf0629aa",
@@ -129,13 +139,13 @@
       "baseline_sha256": "b17465da8b794f893ffdd7ee9756a65f08c1a86c8d2b390e6b59c0831ed66896"
     },
     "net/bridge/br_forward.c": {
-      "sha256": "42fc8b0524e24f064b14f28c98357198585ec495cabd23a0c0f67c4c169a91a6",
-      "bytes": 29216,
+      "sha256": "cca56db900bee9d191e59db58b1daa7240fdca70f48386b9dcfa0de1427bec05",
+      "bytes": 29378,
       "baseline_sha256": "2d64852857c9770070c8a9416a4144252c0a52b575c25e168cbc8129c982e8c2"
     },
     "net/bridge/br_input.c": {
-      "sha256": "5c0e6b9bb59331febf7cd8c034501294dd0d178cc6446b84c6a55c8e6fa673c7",
-      "bytes": 38884,
+      "sha256": "3e6148a7f34fd5fe6c3aeecf84e0eb0293e3374211bd2e2379af38be73d2e6e5",
+      "bytes": 39153,
       "baseline_sha256": "aeaa0493f96541b0e81162cb31fdc77270f2c5ecefa1858aa71bea7e64611845"
     },
     "net/core/Makefile": {
@@ -167,6 +177,16 @@
       "sha256": "80088cd3876a9975bd00b5eb59415d4c6f2fe43ff20484cb3716847081f71649",
       "bytes": 28282,
       "baseline_sha256": "f16adf5f2183f3a93ccd4aff3d68c5e9affd9e8636afeddcace4c337aeee80a3"
+    },
+    "net/ipv6/addrconf.c": {
+      "sha256": "b6bace58513002d21bfdcc4af072cc2c8e49761c8dd9c4dd93138c676af1cda4",
+      "bytes": 136040,
+      "baseline_sha256": "d94547c89fd0bef64a983f28db373ab3cff9f44b308ba23bd1f93cceae38b143"
+    },
+    "net/ipv6/ndisc.c": {
+      "sha256": "dc642d6b78bf1451ecb7a3dbb4551061127aa41a05aedd5d1eb0b931f4ec8618",
+      "bytes": 52012,
+      "baseline_sha256": "96521e273abaa57ea85e09dce62d94cf0ff78b85caf8b071bcfe5017921a9fcb"
     },
     "net/netfilter/Kconfig": {
       "sha256": "b7e017f9d8b64dab568accf350a607934a7b8bd84237b1ab7a0c2c1ffff1e0e3",

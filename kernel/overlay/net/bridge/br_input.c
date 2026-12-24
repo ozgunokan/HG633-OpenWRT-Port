@@ -58,7 +58,9 @@ extern int pktc_tx_enabled;
 #include <linux/ipv6.h>
 #include <net/ipv6.h>
 extern int	ipv6_get_lladdr(struct net_device *dev,struct in6_addr *addr,unsigned char banned_flags);
+#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
 static inline int should_drop_ns_fromwan(struct sk_buff *skb);
+#endif
 #endif
 /* HG633 LAN profile: optional ATP interface header omitted. */
 /* END:   Added by h00169677, 2012/6/8 */
@@ -1042,7 +1044,7 @@ int br_handle_frame_finish(struct sk_buff *skb)
 
 	
 	/* BEGIN: Added by h00169677, 2012/6/8   PN:DTS2012052606695 */
-#ifdef CONFIG_IPV6
+#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
 	if (should_drop_ns_fromwan(skb))
 	{
 		goto drop;
@@ -1336,7 +1338,7 @@ drop:
 	return NULL;
 }
 /* BEGIN: Added by h00169677, 2012/6/8   PN:DTS2012052606695 */
-#ifdef CONFIG_IPV6
+#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
 #define VLAN_HEAD_LEN 4
 #define IPV6_HEAD_LEN 40
 #define NS_TYPE_OFFSET 40

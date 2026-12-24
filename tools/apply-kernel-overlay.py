@@ -1,4 +1,4 @@
-"""Validate an isolated vendor tree, then optionally apply the #49 overlay."""
+"""Validate an isolated vendor tree, then optionally apply the #52 overlay."""
 from pathlib import Path,PurePosixPath
 import argparse,hashlib,json
 p=argparse.ArgumentParser();p.add_argument('vendor_copy',type=Path);p.add_argument('--apply',action='store_true');a=p.parse_args()

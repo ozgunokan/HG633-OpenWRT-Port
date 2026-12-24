@@ -57,8 +57,8 @@
     },
     {
       "path": "main/payload/lib/modules/hg633_8021q.ko",
-      "bytes": 25576,
-      "sha256": "5aad2d678d6b3dc6ef505ca2be143e4b2f7607658eb07706e2a9277f92b5e40e",
+      "bytes": 25640,
+      "sha256": "9f6f601d45e673990fb262cca149cd57e6edc4843fa11c62d4aeacd6d2133036",
       "reason": "native binary; matching local build/input required"
     },
     {
@@ -69,14 +69,14 @@
     },
     {
       "path": "main/payload/lib/modules/hg633_offload_lifecycle.ko",
-      "bytes": 14472,
-      "sha256": "5b8abcd37f44e122a5167b5fe6f1f886940ab4cbb5f32b50f783d07b80b511fc",
+      "bytes": 19384,
+      "sha256": "952b36811c8e6fd1470686b3e9794b5ad470dd5e75c33f85d3fd3113d936f203",
       "reason": "native binary; matching local build/input required"
     },
     {
       "path": "main/payload/lib/modules/hg633_pppoe.ko",
       "bytes": 16308,
-      "sha256": "b46cd5388e71b5048831ff9796a70d2f6057f5f00d4a49d1552ecdc5cedd0187",
+      "sha256": "ec65028a887fd98f81792fec7a669110dac0372eb9493f08eeca680db9c36f6f",
       "reason": "native binary; matching local build/input required"
     },
     {
@@ -100,7 +100,7 @@
     {
       "path": "main/payload/lib/modules/iptable_mangle.ko",
       "bytes": 5256,
-      "sha256": "fb3eb5e5f9ec1149522c733a99a16809040a8a0915c8be9f811e694e2e99f3b4",
+      "sha256": "ae2482166b94707846855faa5dab4e8d1a228577c45257606877eb72e8ea98de",
       "reason": "native binary; matching local build/input required"
     },
     {
@@ -309,8 +309,8 @@
     },
     {
       "path": "main/payload/opt/zapret/nfq/nfqws",
-      "bytes": 273884,
-      "sha256": "424270218a846852504c513a880f969e11700e6348935c3f9c939ab251c538de",
+      "bytes": 284740,
+      "sha256": "80fee9edae65aec70460b3e74f21d98c45ced9f1c9322965c32c0d7d228d13e1",
       "reason": "native binary; matching local build/input required"
     },
     {

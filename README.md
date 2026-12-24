@@ -32,12 +32,14 @@ PPPoE, VLAN ve özel DNS boş; WAN/WAN6, Zapret, SQM ve DoH kapalıdır. SSH, LA
 
 ## Kaynak ve derleme
 
-Bu depo gözden geçirilmiş kaynakları, yamaları, hash manifestlerini ve araçları içerir. Kişisel NAND/root yedekleri, parolalar, RF ve SSH anahtarları Git'e eklenmez. Yerel native/vendor girdiler gereklidir; yalnız klonlayarak genel fabrika imajı üretildiği iddia edilmez.
+Firmware bu depodan derlenebilir:
 
 ```sh
-python3 tools/check-source.py
-python3 tools/ipv6/check-source-pins.py
+python3 tools/fetch-inputs.py inputs/base
+python3 tools/build.py --base inputs/base --output build/firmware
 ```
+
+Sayfalar, betikler ve ayarlar depodan; hazır programlar ve üreticinin kapalı sürücüleri hash'leri sabitlenmiş yayından gelir. Çekirdek `tools/build-kernel.py` ile kaynaktan derlenir (Huawei'nin GPL paketi ayrıca gerekir). Kapalı Wi-Fi/DSL sürücülerinin kaynağı yoktur. Kişisel NAND/root yedekleri, parolalar, RF ve SSH anahtarları Git'e eklenmez.
 
 [Derleme](docs/BUILD.md) · [Kaynaklar](docs/SOURCES.md) · [Paket deposu](https://github.com/ozgunokan/HG633-Packages)
 

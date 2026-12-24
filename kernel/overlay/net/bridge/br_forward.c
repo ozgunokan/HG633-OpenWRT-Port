@@ -675,7 +675,7 @@ static inline int should_drop_arp_pakcet(struct sk_buff *skb)
 #endif
 
 /* BEGIN: Added by h00169677, 2012/5/28   PN:DTS2012060900287 */
-#ifdef CONFIG_IPV6
+#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
 #define VLAN_HEAD_LEN 4
 #define IPV6_HEAD_LEN 40
 #define NS_TYPE_OFFSET 40
@@ -771,7 +771,7 @@ static void __br_forward(const struct net_bridge_port *to, struct sk_buff *skb)
 #endif
 
 	/* BEGIN: Added by h00169677, 2012/5/28   PN:DTS2012021404606 */
-#ifdef CONFIG_IPV6
+#if defined(CONFIG_IPV6) && defined(IS_LAN_DEV) && defined(IS_WAN_DEVICE) && defined(IS_BRIDGE_DEV)
 	if(should_drop_icmpv6ns_pakcet(skb))
 	{
 		kfree_skb(skb);
