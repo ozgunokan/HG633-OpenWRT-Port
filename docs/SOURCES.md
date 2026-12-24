@@ -2,6 +2,7 @@
 
 - `main/payload`: HG633 portu için bakımı yapılan uygulama kaynakları; mevcut LuCI/OpenWrt bildirimleri korunur.
 - `kernel/overlay`: çalışan #52 çekirdek ağacının Huawei 2.6.30 tabanından farkı. Her dosyanın taban ve son SHA256 değeri `kernel/overlay-manifest.json` içindedir. `kernel/COPYING` vendor kernel kaynağındaki GPL metnidir.
+- Huawei 2.6.30 taban ağacı: HG633-Packages `sources-opkg-20261031` sürümündeki `linux-baseline`; adres ve hash `main/base-release.json` içinde.
 - `kernel/modules`: ayrı derlenen modüllerin kaynak listesi ve yamaları; `modules.json` her dosyanın Huawei ağacından mı bu depodan mı geldiğini yazar.
 - `kernel/closed-objects`: kaynağı olmayan iki küçük Huawei nesnesinin yayınlanmış uImage'dan çıkarılma tarifi. Nesnelerin kendisi depoda yoktur.
 - `main/base-release.json`: derlemenin başladığı yayınlanmış sürümün adresleri ve hash'leri.

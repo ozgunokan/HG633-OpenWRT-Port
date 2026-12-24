@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the HG633 #52 kernel, its modules and the MAIN boot files from source.
 
-    python3 tools/build-kernel.py --source KERNEL-SOURCE \
-        --work /path/with/2GB --base BASE-RELEASE-DIR
+    python3 tools/build-kernel.py --base inputs/base --work build/kernel
 
-1. unpacks linux/2.6.30 from Huawei's GPL package or from the source-only
-   archive made of it (SHA256 pinned),
+1. unpacks linux/2.6.30 from the source archive that
+   tools/fetch-inputs.py --kernel downloads, or from Huawei's original GPL
+   package (--source); both are SHA256 pinned,
 2. applies kernel/overlay (every file is checked before and after),
 3. takes the credential-free initramfs of the base release (public asset),
 4. compiles zImage and the in-tree modules, then kernel/modules,
@@ -24,9 +24,10 @@ import hg633_boot as bootfmt
 
 HUAWEI_SHA256 = 'd53c2562d9e86c3789a41fd82c169417a49f002257fdfb15613bcc62bd7c1cbe'
 PREFIX = 'HUAWEI HG633 Open source software package/linux/2.6.30/'
-# Source-only archive made by tools/make-kernel-source.py from the same package.
-SOURCE_SHA256 = '1dad7f0f78110a1c32b2ea1026bdfa1032c2bef81567c49a3324eeae307ddc9e'
-SOURCE_PREFIX = 'hg633-huawei-linux-2.6.30/'
+# The same kernel tree in this project's published source archive. It already
+# holds part of the overlay and lacks firmware/, which this kernel does not use.
+PUBLISHED_SHA256 = '5f0a4e1b4b2a87d5c4ca973b7df4c32b37ec6f985c0c4185a2c52551b823e826'
+PUBLISHED_PREFIX = 'hg633-opkg-sources/linux-baseline/'
 CROSS = 'arm-linux-gnueabi-'
 IDENTITY = dict(KBUILD_BUILD_VERSION='52', KBUILD_BUILD_TIMESTAMP='Wed Nov 4 08:15:09 +03 2026',
                 KBUILD_BUILD_USER='dragon', KBUILD_BUILD_HOST='dragon-virtual-machine')
@@ -70,12 +71,14 @@ def members(package):
     digest = file_sha(package)
     if digest == HUAWEI_SHA256:
         prefix = PREFIX
-    elif digest == SOURCE_SHA256:
-        prefix = SOURCE_PREFIX
+    elif digest == PUBLISHED_SHA256:
+        prefix = PUBLISHED_PREFIX
     else:
         sys.exit('Unexpected kernel package: sha256 ' + digest)
     output = ('.o', '.ko', '.cmd', '.mod.c', '.order', '.symvers', '.a')
-    built = {'vmlinux', 'System.map', 'arch/arm/boot/Image', 'arch/arm/boot/zImage', 'arch/arm/boot/compressed/piggy.gz'}
+    built = {'vmlinux', 'System.map', 'arch/arm/boot/Image', 'arch/arm/boot/zImage', 'arch/arm/boot/compressed/piggy.gz', '.version',
+             'arch/arm/kernel/asm-offsets.s', 'arch/arm/kernel/vmlinux.lds', 'include/asm-arm/asm-offsets.h',
+             'include/linux/compile.h', 'kernel/bounds.s', 'kernel/fork.s', 'scripts/mod/elfconfig.h'}
     with tarfile.open(package, 'r|*') as t:
         for m in t:
             name = m.name[2:] if m.name.startswith('./') else m.name
@@ -85,7 +88,7 @@ def members(package):
             if m.issym() and (Path(m.linkname).is_absolute() or '..' in Path(m.linkname).parts):
                 continue  # driver, package: parts of Huawei's SDK that are not in the package
             data = t.extractfile(m).read() if m.isfile() else None
-            if data is not None and (rel.endswith(output) or Path(rel).name.startswith('.tmp_') or rel in built or data[:4] == b'\x7fELF' or data[:8] == b'!<arch>\n'):
+            if data is not None and (rel.endswith(output) or Path(rel).name.startswith('.tmp_') or '.before-' in rel or rel.endswith('.orig') or rel in built or data[:4] == b'\x7fELF' or data[:8] == b'!<arch>\n'):
                 continue
             yield m, rel, data
 
@@ -101,13 +104,14 @@ def extract(package, kernel):
             path.write_bytes(data); path.chmod(m.mode & 0o755 | 0o600); os.utime(path, (m.mtime, m.mtime))
 
 
-def overlay(kernel):
+def overlay(kernel, published):
     manifest = json.loads((ROOT / 'kernel/overlay-manifest.json').read_text())
     for name, row in manifest['files'].items():
         data = (ROOT / 'kernel/overlay' / name).read_bytes(); target = kernel / name
         assert sha(data) == row['sha256'], 'Overlay file differs from its manifest: ' + name
         actual = sha(target.read_bytes()) if target.is_file() else None
-        assert actual == row['baseline_sha256'], 'Unexpected vendor source: ' + name
+        # The published archive as a whole is pinned; some of these files are already changed there.
+        assert published or actual == row['baseline_sha256'], 'Unexpected vendor source: ' + name
         target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data)
 
 
@@ -179,7 +183,7 @@ def build(source, work, base, jobs):
     need_tools(); work = work.resolve(); assert not work.exists() or not any(work.iterdir()), 'Use an empty work directory'
     work.mkdir(parents=True, exist_ok=True); kernel = work / 'kernel'; kernel.mkdir(); log = work / 'build.log'
     print('1/5 Huawei kernel source'); extract(source, kernel)
-    print('2/5 HG633 overlay'); overlay(kernel); fix_identity(kernel)
+    print('2/5 HG633 overlay'); overlay(kernel, file_sha(source) == PUBLISHED_SHA256); fix_identity(kernel)
     print('3/5 initramfs and closed objects of the base release')
     uimage = (base / 'HG633-clean-52.uImage').read_bytes(); cpio = work / 'initramfs.cpio'
     cpio.write_bytes(bootfmt.initramfs(uimage)); closed_objects(kernel, uimage)
@@ -213,8 +217,8 @@ def build(source, work, base, jobs):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--source', type=Path, required=True, help="Huawei's open source package or the source-only archive")
+    p.add_argument('--source', type=Path, help="kernel source; default: the archive in --base")
     p.add_argument('--work', type=Path, required=True, help='new directory, about 1.5 GB')
     p.add_argument('--base', type=Path, required=True, help='directory filled by tools/fetch-inputs.py')
     p.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
-    a = p.parse_args(); build(a.source, a.work, a.base, a.jobs)
+    a = p.parse_args(); build(a.source or a.base / 'hg633-opkg-sources-20261031.tar.gz', a.work, a.base, a.jobs)

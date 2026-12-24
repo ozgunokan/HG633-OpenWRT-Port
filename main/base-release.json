@@ -52,5 +52,12 @@
   "component_files": {},
   "root_only": [
     "usr/share/hg633-dsl-runtime/payload/tri_image.bin"
-  ]
+  ],
+  "kernel_source": {
+    "hg633-opkg-sources-20261031.tar.gz": {
+      "bytes": 90763512,
+      "sha256": "5f0a4e1b4b2a87d5c4ca973b7df4c32b37ec6f985c0c4185a2c52551b823e826",
+      "url": "https://github.com/ozgunokan/HG633-Packages/releases/download/sources-opkg-20261031/hg633-opkg-sources-20261031.tar.gz"
+    }
+  }
 }

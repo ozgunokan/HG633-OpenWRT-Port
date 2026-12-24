@@ -2,6 +2,7 @@
 """Download the public base release that a build starts from.
 
     python3 tools/fetch-inputs.py inputs/base
+    python3 tools/fetch-inputs.py inputs/base --kernel   # also the kernel source (91 MB)
 
 Everything comes from this project's GitHub releases and package repository and
 is checked against main/base-release.json. Files already present are kept if
@@ -13,9 +14,9 @@ import hashlib, json, sys, urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fetch(out):
+def fetch(out, kernel):
     base = json.loads((ROOT / 'main/base-release.json').read_text()); out.mkdir(parents=True, exist_ok=True)
-    for name, row in base['files'].items():
+    for name, row in {**base['files'], **(base['kernel_source'] if kernel else {})}.items():
         path = out / name
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256']:
             print('present   ', name); continue
@@ -29,6 +30,7 @@ def fetch(out):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
+    args = [a for a in sys.argv[1:] if a != '--kernel']
+    if len(args) != 1 or args[0].startswith('-'):
         sys.exit(__doc__)
-    fetch(Path(sys.argv[1]))
+    fetch(Path(args[0]), '--kernel' in sys.argv)

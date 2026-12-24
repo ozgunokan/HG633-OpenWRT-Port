@@ -78,6 +78,11 @@
       "bytes": 56749,
       "baseline_sha256": "477377f5561b29f6253711e7dbdfe56509cdcd4cbb2452e7a1c202ecce89d85d"
     },
+    "firmware/Makefile": {
+      "sha256": "8bad45aafc2cdcd1418ac53b74c0273c36539cefce5053cd89901685c3019a93",
+      "bytes": 10406,
+      "baseline_sha256": "8bad45aafc2cdcd1418ac53b74c0273c36539cefce5053cd89901685c3019a93"
+    },
     "include/atpconfig.h": {
       "sha256": "65647cc0ba7de10e37ef66efbb71461ff25a2ebc128f4b0b1c2fe6b003b5855e",
       "bytes": 259,

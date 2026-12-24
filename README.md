@@ -39,7 +39,7 @@ python3 tools/fetch-inputs.py inputs/base
 python3 tools/build.py --base inputs/base --output build/firmware
 ```
 
-Sayfalar, betikler ve ayarlar depodan; hazır programlar ve üreticinin kapalı sürücüleri hash'leri sabitlenmiş yayından gelir. Çekirdek `tools/build-kernel.py` ile kaynaktan derlenir (Huawei'nin GPL paketi ayrıca gerekir). Kapalı Wi-Fi/DSL sürücülerinin kaynağı yoktur. Kişisel NAND/root yedekleri, parolalar, RF ve SSH anahtarları Git'e eklenmez.
+Sayfalar, betikler ve ayarlar depodan; hazır programlar ve üreticinin kapalı sürücüleri hash'leri sabitlenmiş yayından gelir. Çekirdek `tools/build-kernel.py` ile, yayınlanmış Huawei GPL kaynağından derlenir. Kapalı Wi-Fi/DSL sürücülerinin kaynağı yoktur. Kişisel NAND/root yedekleri, parolalar, RF ve SSH anahtarları Git'e eklenmez.
 
 [Derleme](docs/BUILD.md) · [Kaynaklar](docs/SOURCES.md) · [Paket deposu](https://github.com/ozgunokan/HG633-Packages)
 

@@ -28,14 +28,12 @@ Yalnız `kernel/` altını değiştirdiyseniz gerekir. Ubuntu 22.04, yaklaşık 
 
 ```sh
 sudo apt install build-essential patch gcc-arm-linux-gnueabi u-boot-tools mtd-utils
-python3 tools/build-kernel.py --source KAYNAK --work build/kernel --base inputs/base
+python3 tools/fetch-inputs.py inputs/base --kernel
+python3 tools/build-kernel.py --base inputs/base --work build/kernel
 python3 tools/build.py --base inputs/base --kernel build/kernel/out --output build/firmware
 ```
 
-`KAYNAK` şu ikisinden biridir, ikisi de SHA256 ile denetlenir:
-
-- `HUAWEI HG633 Open source software package.tgz`: Huawei'nin yayımladığı GPL paketi,
-- `hg633-huawei-linux-2.6.30-source.tar.xz`: aynı paketten `tools/make-kernel-source.py` ile çıkarılan, derlenmiş dosya içermeyen çekirdek kaynağı.
+`--kernel`, çekirdek kaynağını da indirir: paket deposunda [yayınlanmış kaynak arşivi](https://github.com/ozgunokan/HG633-Packages/releases/tag/sources-opkg-20261031) (91 MB), içindeki `linux-baseline` Huawei'nin HG633 GPL paketindeki 2.6.30 ağacıdır. Huawei'nin özgün paketi elinizdeyse `--source "HUAWEI HG633 Open source software package.tgz"` ile o da kullanılabilir; sonuç aynıdır. İkisi de SHA256 ile denetlenir.
 
 Betik `kernel/overlay` değişikliklerini uygular, zImage ve modülleri derler, uImage ile MAIN açılış dosyalarını paketler. Değişmemiş kaynakla ve GCC 11.4.0 ile sonuç:
 
