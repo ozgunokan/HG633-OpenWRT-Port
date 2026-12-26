@@ -119,7 +119,7 @@
 
 (function () {
  'use strict';
- var api = window.HG633Changes = {}, base, token, active = false, saveOnly = false, items = [], overlay, notice, list, toggle;
+ var api = window.HG633Changes = {}, base, token, active = false, saveOnly = false, warning = '', items = [], overlay, notice, list, toggle;
  var specs = {snr:['hg633_snr_apply','hg633_snr_status'],admin:['hg633_admin_apply','hg633_admin_status','hg633_admin_confirm'],wan:['hg633_wan_apply','hg633_wan_status','hg633_wan_confirm'],lan:['hg633_lan_apply','hg633_lan_status','hg633_lan_confirm'],wifi:['hg633_wifi_apply','hg633_wifi_status','hg633_wifi_confirm'],firewall:['hg633_firewall_apply','hg633_firewall_status','hg633_firewall_confirm'],doh:['hg633_doh_apply','hg633_doh_status','hg633_doh_confirm'],sqm:['hg633_sqm_apply'],zapret:['hg633_zapret_apply'],time:['hg633_time_apply'],system:['hg633_time_apply'],theme:['hg633_theme_apply'],offload:['hg633_offload_policy']};
  function encode(fields) { return Object.keys(fields).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(fields[k]);}).join('&'); }
  function fields(data) { if(typeof data !== 'string') return data; var out={};data.split('&').forEach(function(p){var i=p.indexOf('=');if(i>=0)out[decodeURIComponent(p.slice(0,i).replace(/\+/g,' '))]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '));});return out; }
@@ -146,7 +146,7 @@
   // DFS channel still in its radar check) is running; nothing can be discarded.
   var busy=active||!!s.applying;
   if(s.applying&&!active)text('Changes are still being applied. Wait until this finishes. A 5 GHz DFS channel first waits for its radar check (up to 10 minutes).');
-  else if(!items.length&&!active)text('No pending changes.');
+  else if(!items.length&&!active)text(warning||'No pending changes.');
   document.getElementById('hg633-changes-apply').disabled=busy||!items.length;
   document.getElementById('hg633-changes-discard').disabled=busy||!items.length;
  }
@@ -162,8 +162,8 @@
  };
  api.apply=function(done){
   if(active){if(done)done(false,'An apply is already running.');return;}
-  active=true;show();text('Applying saved changes...');render({items:items,count:items.length});
-  function finish(ok,error){error=String(error||'').replace(/\/[\w.\/-]+\.lua:\d+:\s*/g,'');request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?'All changes applied.':error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok)setTimeout(function(){var h=window.location.href,i=h.replace(/\/admin\/network\/network\/wan6?(?=[?#]|$)/,'/admin/network/network');if(i!==h)window.location.href=i;else window.location.reload();},1000);});}
+  active=true;warning='';show();text('Applying saved changes...');render({items:items,count:items.length});
+  function finish(ok,error){error=String(error||'').replace(/\/[\w.\/-]+\.lua:\d+:\s*/g,'');request('hg633_changes_action',{action:'finish'},function(){active=false;api.refresh();text(ok?(warning||'All changes applied.'):error+' Pending changes were kept; completed sections stay applied.');if(done)done(ok,error);if(ok&&!warning)setTimeout(function(){var h=window.location.href,i=h.replace(/\/admin\/network\/network\/wan6?(?=[?#]|$)/,'/admin/network/network');if(i!==h)window.location.href=i;else window.location.reload();},1000);});}
   function next(){request('hg633_changes_action',{action:'next'},function(d,c){
    if(c!==200||!d){finish(false,d&&d.error||'Connection lost. Reconnect and retry Save & Apply.');return;}
    if(d.complete){finish(true);return;}
@@ -178,7 +178,7 @@
      if(Date.now()>deadline){finish(false,'Apply timed out; inspect runtime status before retrying.');return;}
      if(sc!==200||!status||status.id!==id){text('Reconnecting to the router... Keep this window open.');setTimeout(poll,2000);return;}
      var state=status.transaction||status.state;
-     if(state==='COMMITTED'){ack();return;}
+     if(state==='COMMITTED'){if(d.kind==='wan'&&status.warning)warning=status.warning;ack();return;}
      if(['ROLLED_BACK','FAILED_ROLLED_BACK','RECOVERY_FAILED'].indexOf(state)>=0){finish(false,'Could not apply '+sectionLabel(d.kind)+': '+(status.error||state)+'.');return;}
      if(state==='AWAITING_CONFIRMATION'){
       text('Router reachable again; confirming the new '+sectionLabel(d.kind)+' settings...');request(spec[2],{id:id},function(r,rc){if(rc!==200){text('Waiting for the router...');}setTimeout(poll,1000);});

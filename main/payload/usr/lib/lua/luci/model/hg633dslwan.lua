@@ -32,11 +32,17 @@ local function own(s)
  return s and s.boot==boot() and s.root_index==idx('nas0') and s.parent_index==idx('dsl_wan') and s.lower_index==idx(s.lower) and s.lower_index~=''
 end
 function lower(c) return c.vlan~='' and 'dsl_wan.'..c.vlan or 'dsl_wan' end
+local function rooted(s) return s and s.boot==boot() and s.root_index==idx('nas0') and s.parent_index==idx('dsl_wan') and s.parent_index~='' end
+-- True when the running DSL device carries another VLAN than c asks for.
+function vlan_differs(c)
+ if c.uplink~='dsl' or c.enabled~='1' then return false end
+ local s=state();return s and (s.lower~=lower(c) or s.stage=='switching') or false
+end
 function ensure(c)
  assert((c.protocol=='pppoe'or c.protocol=='bridge')and c.dsl_mode=='vdsl','DSL currently supports VDSL/PTM PPPoE')
  assert(fs.access(base..'/prepare.sh') and fs.access(base..'/payload/bounded'),'DSL runtime is not installed')
  local s=state()
- if s then assert(s.boot==boot() and s.lower==lower(c) and own(s),'DSL topology changed; reboot before changing its VLAN')
+ if s then assert(rooted(s) and (own(s) or vlan_differs(c)),'DSL device changed; restart the modem')
  else assert(not fs.access('/sys/class/net/nas0'),'A field-test DSL root exists; stop the test and reboot first') end
 end
 local function install_delete()
@@ -59,6 +65,42 @@ local function cpu(s)
  local fid=tonumber(answer:match('alias%(fid%s*%)%s*=%s*(%x+)') or '',16)
  assert(fid and fid>=2 and fid<=383,'Invalid DSL CPU flow ID; reboot required')
  s.fid=fid;s.rule_pending=nil;save(s)
+end
+local function add_vlan(s,vid)
+ local dev='dsl_wan.'..vid
+ local mac=trim(read('/sys/class/net/dsl_wan/address'));assert(mac:match('^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$'),'Invalid DSL MAC')
+ cli('api/intf/add','fatherifname dsl_wan ifname '..dev..' mapmode 4 matchmode 0 vid '..vid..' dmac '..mac..' pri 0 allocwanid 1')
+ run('ifconfig '..dev..' down');run('ifconfig '..dev..' hw ether '..mac);run('ifconfig '..dev..' 0.0.0.0 up')
+ assert(trim(read('/sys/class/net/'..dev..'/address'))==mac,'DSL VLAN MAC mismatch')
+ tri('set-conn id '..s.connection_id..' vfg enable vid '..vid..' l2md ptm en enable')
+ assert(tri('get-conn '..s.connection_id):find('vid: '..vid..'\n',1,true),'PTM VLAN readback mismatch')
+end
+-- Move the running DSL device to the VLAN of c; the line stays synchronized.
+-- Only the VLAN child is replaced (as on the Ethernet WAN). The CPU flow rule
+-- matches the port and the MAC, which every child shares, so it stays valid.
+-- The caller has stopped the PPP client/bridge that used the old child.
+function switch_vlan(c)
+ local s=state();if not s or not vlan_differs(c) then return false end
+ assert(rooted(s) and s.connection_id,'DSL device changed; restart the modem')
+ assert(fs.mkdir(root..'/lock',700),'DSL lifecycle is busy')
+ local ok,err=pcall(function()
+  local want=lower(c);s.stage='switching';save(s)
+  for _,dev in ipairs({s.lower,want}) do
+   if dev~='dsl_wan' and fs.access('/sys/class/net/'..dev) then
+    run('ifconfig '..dev..' down');cli('api/intf/delete','ifname '..dev)
+    for i=1,50 do if not fs.access('/sys/class/net/'..dev) then break end;nx.nanosleep(0,100000000) end
+    assert(not fs.access('/sys/class/net/'..dev),'Old DSL VLAN was not removed')
+   end
+  end
+  if c.vlan~='' then add_vlan(s,c.vlan)
+  else
+   tri('set-conn id '..s.connection_id..' vfg disable l2md ptm en enable')
+   assert(tri('get-conn '..s.connection_id):find('vlanflag: disable',1,true),'PTM VLAN readback mismatch')
+  end
+  s.lower=want;s.lower_index=idx(want);assert(s.lower_index~='','DSL VLAN device missing')
+  s.stage='ready';save(s)
+ end)
+ fs.rmdir(root..'/lock');assert(ok,err);return true
 end
 -- alive: optional callback; when given, wait for ShowTime without a deadline
 -- until it returns false (a newer WAN change took over).
@@ -91,12 +133,7 @@ function prepare(c,alive)
    s.parent_index=idx('dsl_wan');assert(s.parent_index~='','DSL netdev missing');save(s)
    run('ifconfig dsl_wan 0.0.0.0 up')
    if c.vlan~='' then
-    local mac=trim(read('/sys/class/net/dsl_wan/address'));assert(mac:match('^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$'))
-    cli('api/intf/add','fatherifname dsl_wan ifname '..s.lower..' mapmode 4 matchmode 0 vid '..c.vlan..' dmac '..mac..' pri 0 allocwanid 1')
-    run('ifconfig '..s.lower..' down');run('ifconfig '..s.lower..' hw ether '..mac);run('ifconfig '..s.lower..' 0.0.0.0 up')
-    assert(trim(read('/sys/class/net/'..s.lower..'/address'))==mac,'DSL VLAN MAC mismatch')
-    tri('set-conn id '..s.connection_id..' vfg enable vid '..c.vlan..' l2md ptm en enable')
-    assert(tri('get-conn '..s.connection_id):find('vid: '..c.vlan..'\n',1,true),'PTM VLAN readback mismatch')
+    add_vlan(s,c.vlan)
    end
    s.lower_index=idx(s.lower);assert(s.lower_index~='');s.stage='ready';save(s)
   else

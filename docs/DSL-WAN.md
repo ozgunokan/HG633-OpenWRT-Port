@@ -12,7 +12,7 @@ Only VDSL/PTM PPPoE is enabled here. ADSL/ATM and PPPoA are not advertised as wo
 
 The PPP control plane reached Linux, but ordinary data did not reach the software PPP path. Matching the VLAN Linux MAC to its configured CFE DMAC alone did not restore traffic. Adding the scoped ingress-0 plus destination-MAC normal CPU delivery rule restored public DNS and verified HTTPS. The rule does not match management, Ethernet or Wi-Fi ingress. The owned flow identifier is retained for reconnects and removed when selecting Ethernet. The normal software firewall/NAT handles LAN clients.
 
-The qualified implementation preserves the CFE VLAN MAC match and adds that CPU rule. It keeps its owned XTM topology for same-VLAN PPP reconnects rather than recreating the still-unqualified DSL root in one boot. To change the DSL VLAN, disable WAN and apply, reboot, then set the new VLAN and enable WAN. A foreign field-test root or changed boot/interface identity is refused.
+The qualified implementation preserves the CFE VLAN MAC match and adds that CPU rule. It keeps its owned XTM topology for same-VLAN PPP reconnects rather than recreating the still-unqualified DSL root in one boot. Since r45 a new DSL VLAN replaces only the VLAN child while the line stays synchronized; if that fails, the settings are saved and the page asks for a restart (not yet tried on a real DSL line). On r44 and older, disable WAN and apply, reboot, then set the new VLAN and enable WAN. A foreign field-test root or changed boot/interface identity is refused.
 
 ## Runtime and builds
 

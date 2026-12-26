@@ -150,6 +150,7 @@ T.update({
 "On the router behind the modem":"Modemin arkasındaki yönlendiricide","LED effects":"LED efektleri","Home network":"Ev ağı","Ad blocker":"Reklam engelleyici","Bridged":"Köprü açık","Starting bridge":"Köprü başlatılıyor",
 "Could not discard changes.":"Değişiklikler atılamadı.","Cannot discard during apply":"Uygulama sürerken değişiklikler atılamaz",
 "Changes are still being applied. Wait until this finishes. A 5 GHz DFS channel first waits for its radar check (up to 10 minutes).":"Değişiklikler hâlâ uygulanıyor. Bitmesini bekleyin. 5 GHz DFS kanalı önce radar taramasını bekler (en fazla 10 dakika).",
+"Saved. Restart the modem to use the new DSL VLAN.": "Kaydedildi. Yeni DSL VLAN'ını kullanmak için modemi yeniden başlatın.",
 "A lower target raises the speed and the risk of CRC errors, a higher target does the opposite. The DSL processor keeps reporting about 8 dB for low targets, so the SNR margin row below also shows your target.":"Düşük hedef hızı ve CRC hatası riskini artırır, yüksek hedef tersini yapar. DSL işlemcisi düşük hedeflerde yaklaşık 8 dB bildirmeyi sürdürür; bu yüzden aşağıdaki SNR payı satırında seçtiğiniz hedef de gösterilir.",
 "(reported by the DSL processor)":"(DSL işlemcisinin bildirdiği)",
 "The DSL line did not synchronize within 120 seconds. The target is saved; the line keeps trying.":"DSL hattı 120 saniyede senkron olmadı. Hedef kaydedildi; hat denemeyi sürdürüyor.",

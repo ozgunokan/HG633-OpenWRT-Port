@@ -239,6 +239,7 @@ function program(c,opts)
  require("luci.model.hg633wanbridge").stop()
  run("ifconfig eth0.2 0.0.0.0 up")
  if c.uplink=="dsl" then lan1_attach() end
+ if c.uplink=="dsl" and c.enabled=="1" then require("luci.model.hg633dslwan").switch_vlan(c) end
  if c.uplink=="dsl" and c.enabled=="1" and not require("luci.model.hg633dslwan").ready(c) then
   -- DSL training can take minutes or the line may be unplugged. Keep these
   -- settings active now; a background watcher finishes once DSL is ShowTime.

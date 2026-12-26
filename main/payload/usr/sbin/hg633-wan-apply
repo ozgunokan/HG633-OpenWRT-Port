@@ -18,7 +18,7 @@ if mode=="--dsl-boot" then m.program(m.read());os.exit(0) end
 local id=fs.readfile(m.workdir.."/id");assert(id and fs.access(m.workdir.."/lock"),"Invalid WAN transaction")
 local old=m.read();local cfg=m.read(m.workdir)
 m.state("APPLYING");require("nixio").nanosleep(1,0)
-local ok,err=pcall(m.program,cfg);if not ok then print(tostring(err)) end
+local ok,err=pcall(m.program,cfg);if not ok then print(tostring(err));lan.atomic(m.workdir.."/error",tostring(err)) end
 local committed=false
 if ok then
  local deadline=tonumber(sys.exec("cut -d. -f1 /proc/uptime"))+120
@@ -33,6 +33,16 @@ if ok then
    break
   end
   require("nixio").nanosleep(1,0)
+ end
+end
+-- The running DSL line could not move to the new VLAN: go back to the old one,
+-- but keep the new settings; the next start builds the device with them.
+if not ok and require("luci.model.hg633dslwan").vlan_differs(cfg) then
+ pcall(m.program,old)
+ local saved=pcall(function() fs.mkdir(m.configdir,700);m.write(m.configdir.."/network.previous",old);m.write(m.configdir.."/network",cfg);assert(sys.call("sync")==0) end)
+ if saved then
+  committed=true;fs.unlink(m.workdir.."/error")
+  lan.atomic(m.workdir.."/warning","Saved. Restart the modem to use the new DSL VLAN.");m.state("COMMITTED")
  end
 end
 if not committed then
