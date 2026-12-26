@@ -25,14 +25,17 @@ function validatekeys(text)
  for line in text:gmatch("[^\r\n]+") do
   if line:match("%S") and not line:match("^%s*#") then
    local kind,b64,comment=line:match("^%s*(ssh%-[%w]+)%s+([%w+/=]+)%s*(.-)%s*$")
-   if kind~="ssh-rsa" then return nil,"This Dropbear version supports RSA keys here. Paste an ssh-rsa public key." end
+   -- Fields after the type name: RSA exponent and modulus, or the 32-byte Ed25519 key.
+   local fields=({["ssh-rsa"]=2,["ssh-ed25519"]=1})[kind or ""]
+   if not fields then return nil,"Unsupported key type. Paste an ssh-ed25519 or ssh-rsa public key." end
+   local head="\0\0\0"..string.char(#kind)..kind
    local ok,data=pcall(nx.bin.b64decode,b64 or "")
-   if not ok or not data or #data<32 or #data>8192 or data:sub(1,11)~="\0\0\0\7ssh-rsa" then return nil,"Invalid RSA public key encoding." end
-   local pos=12
-   for i=1,2 do
-    if pos+3>#data then return nil,"Truncated RSA public key." end
+   if not ok or not data or #data<32 or #data>8192 or data:sub(1,#head)~=head then return nil,"Invalid SSH public key encoding." end
+   local pos=#head+1
+   for i=1,fields do
+    if pos+3>#data then return nil,"Truncated SSH public key." end
     local a,b,c,d=data:byte(pos,pos+3);local len=((a*256+b)*256+c)*256+d;pos=pos+4
-    if len<1 or pos+len-1>#data then return nil,"Invalid RSA public key length." end
+    if len<1 or pos+len-1>#data or (kind=="ssh-ed25519" and len~=32) then return nil,"Invalid SSH public key length." end
     pos=pos+len
    end
    if pos~=#data+1 or seen[b64] or comment:find("[%z\1-\31\127]") then return nil,"Duplicate or malformed public key." end
@@ -51,7 +54,7 @@ function validate(c)
  end
  if c.port=="80" or c.port=="53" then return nil,"This port is reserved by another router service." end
  if c.enabled=="1" and c.root_login=="1" and c.password_auth=="0" then
-  local n=validatekeys(keytext());if not n or n<1 then return nil,"Add a supported RSA public key before disabling password authentication." end
+  local n=validatekeys(keytext());if not n or n<1 then return nil,"Add a supported public key before disabling password authentication." end
  end
  return true
 end

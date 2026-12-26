@@ -3,7 +3,7 @@
 ## r44 — clean-52-candidate-20261226-r44
 
 - **SSH, güncel istemcilerle ek ayar gerekmeden çalışır:** sunucu Dropbear 0.53.1'den 2026.95'e geçti. Eskisi yalnız SHA-1'li algoritmalar sunduğu için güncel OpenSSH "No matching algo kex / hostkey" ile bağlanamıyordu. Modemin SSH kimliği (parmak izi) değişmez. SHA-1 kaldırıldı; çok eski SSH programları güncellenmelidir.
-- **Administration sayfasından eklenen SSH anahtarları çalışmıyordu:** sayfa `/etc/dropbear/authorized_keys` dosyasına yazıyor, sunucu `/root/.ssh` altına bakıyordu. Düzeltildi.
+- **Administration sayfasından eklenen SSH anahtarları çalışmıyordu:** sayfa `/etc/dropbear/authorized_keys` dosyasına yazıyor, sunucu `/root/.ssh` altına bakıyordu. Düzeltildi. Sayfa artık yalnız RSA değil, Ed25519 anahtarlarını da kabul eder.
 - **DSL SNR hedefi artık geri alınmaz:** PPPoE modunda da hedef önce kaydedilir. İnternet testi ve eski hedefe (Auto) otomatik dönüş kaldırıldı; hat 120 saniyede senkron olmazsa yalnız uyarı gösterilir. DSL kapalıyken de kaydedilebilir.
 - **IPv6 (WAN6) açıkken "Restart" ve SNR değişikliği PPPoE'yi yeniden başlatmıyordu:** ayarlar aynı olduğu için erken çıkıyordu; SNR değişikliği bu yüzden başarısız sayılıp geri alınıyordu. Düzeltildi.
 - **DSL sayfası, SNR neden hep 8 dB:** DSL işlemcisi düşük hedeflerde SNR payını hep 8 dB civarında bildiriyor. Satır artık bildirilen değerin yanında seçilen hedefi de gösterir ("8.0 (DSL işlemcisinin bildirdiği), Seçilen hedef: 3"); sayfa son değişiklikten önceki/sonraki indirme senkron hızını gösterir.

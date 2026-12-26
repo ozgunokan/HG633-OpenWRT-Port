@@ -19,7 +19,7 @@ group14-sha256, `rsa-sha2-256`, and chacha20-poly1305 / AES-CTR with
 - `-D /etc/dropbear`: the Administration page stores public keys in
   `/etc/dropbear/authorized_keys`. The old server only read
   `/root/.ssh/authorized_keys`, so keys added on the page had no effect.
-  Dropbear refuses the file if it, `/etc/dropbear` or `/etc` is writable by
+  The page accepts Ed25519 and RSA keys. Dropbear refuses the file if it, `/etc/dropbear` or `/etc` is writable by
   group or others.
 
 Build: `python3 components/ssh-empty-password/build.py --cc <ARM-musl-gcc>
