@@ -6,7 +6,7 @@
 - **Administration sayfasından eklenen SSH anahtarları çalışmıyordu:** sayfa `/etc/dropbear/authorized_keys` dosyasına yazıyor, sunucu `/root/.ssh` altına bakıyordu. Düzeltildi.
 - **DSL SNR hedefi artık geri alınmaz:** PPPoE modunda da hedef önce kaydedilir. İnternet testi ve eski hedefe (Auto) otomatik dönüş kaldırıldı; hat 120 saniyede senkron olmazsa yalnız uyarı gösterilir. DSL kapalıyken de kaydedilebilir.
 - **IPv6 (WAN6) açıkken "Restart" ve SNR değişikliği PPPoE'yi yeniden başlatmıyordu:** ayarlar aynı olduğu için erken çıkıyordu; SNR değişikliği bu yüzden başarısız sayılıp geri alınıyordu. Düzeltildi.
-- **DSL sayfası, SNR neden hep 8 dB:** DSL işlemcisi düşürülen hedefi SNR payında göstermiyor. Sayfa bunu açıklar ve son değişiklikten önceki/sonraki indirme senkron hızını gösterir.
+- **DSL sayfası, SNR neden hep 8 dB:** DSL işlemcisi düşük hedeflerde SNR payını hep 8 dB civarında bildiriyor. Satır artık bildirilen değerin yanında seçilen hedefi de gösterir ("8.0 (DSL işlemcisinin bildirdiği), Seçilen hedef: 3"); sayfa son değişiklikten önceki/sonraki indirme senkron hızını gösterir.
 
 ## Kaynaktan derleme (r43 sonrası, firmware değişmedi)
 

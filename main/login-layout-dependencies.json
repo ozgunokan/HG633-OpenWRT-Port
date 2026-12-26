@@ -1,6 +1,6 @@
 {
   "files": {
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "bd0451a3cd4f53d0525da3ab59b7ed1f0079df7599e52cb1a257dad1bc7e83e9",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "9f2df9356db2aba3c149e5bf12c8346f32ec2292edc2c95b2d22a00aa0ba381f",
     "www/luci-static/hg633-modern/login.css": "fe33f3397c55ae773b341f72a5f0fd187e45939acc2fe32766c450bddb013907"
   }
 }

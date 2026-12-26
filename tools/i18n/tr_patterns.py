@@ -41,4 +41,5 @@ P=[
 (r"CRC errors per hour \(last (\d+) minutes\)", "Saatlik CRC ortalaması (son $1 dakika)"),
 (r"Synchronized for (.+)", "Senkron süresi $1"),
 (r"Last change: (\S+) to (\S+), download sync (\d+) to (\d+) kbps\.", "Son değişiklik: $t1 → $t2, indirme senkronu $3 → $4 kbps."),
+(r"Selected target: (\d+)", "Seçilen hedef: $1"),
 ]

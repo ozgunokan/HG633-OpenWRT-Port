@@ -92,8 +92,8 @@
     "usr/sbin/hg633-dsl-phy": "c847f52695097d8a70e485bb1081c2439bca880087e73f64ea58e7b4aba5314a",
     "usr/lib/lua/luci/model/hg633changes.lua": "8d4d8352382509f345b780dc8209b502d82a60889af080a84ff8cd39f657fefc",
     "usr/lib/lua/luci/controller/hg633dsl.lua": "c7eb16285dff36acf0ec6d6f7e60c260123a29ec408aa44caf63cac1636dfa69",
-    "usr/lib/lua/luci/view/hg633/dsl.htm": "5c85803c3f7bcda52ac9cfd67533ec540071851d2e931f838c77a686b101369d",
-    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "bd0451a3cd4f53d0525da3ab59b7ed1f0079df7599e52cb1a257dad1bc7e83e9",
+    "usr/lib/lua/luci/view/hg633/dsl.htm": "fd91e2112456b0eae7f265e69eb3196a0ed8cc889b435a924bcc3e7dff5abae3",
+    "usr/lib/lua/luci/view/themes/hg633-modern/header.htm": "9f2df9356db2aba3c149e5bf12c8346f32ec2292edc2c95b2d22a00aa0ba381f",
     "usr/sbin/hg633-snr-apply": "6b74bcdddbe8d8b06f454f97d62c07063d43187a65959a106bc3126ee71f5a06",
     "www/luci-static/hg633-modern/changes.js": "8647ce9a698948fab7bec6a8a36462efdef42f252440c3f6b0cdfb9754baa12a"
   },

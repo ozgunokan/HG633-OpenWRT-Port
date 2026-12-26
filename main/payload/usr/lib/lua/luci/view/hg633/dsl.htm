@@ -13,7 +13,7 @@
    <label for="snr-target">Target margin</label>
    <select id="snr-target" name="target" required aria-describedby="snr-help"><option value="0">Auto</option><% for i=1,45 do %><option value="<%=i%>"><%=i%></option><% end %></select>
    <p id="snr-help" class="snr-help">Select Auto or a value from 1 to 45. The target is saved at once and stays saved; changing it briefly interrupts DSL.</p>
-   <p class="snr-help">The DSL processor does not show a lowered target in the SNR margin below: it keeps reporting about 8 dB. Watch the sync rate instead: a lower target raises the speed and the risk of CRC errors, a higher target does the opposite.</p>
+   <p class="snr-help">A lower target raises the speed and the risk of CRC errors, a higher target does the opposite. The DSL processor keeps reporting about 8 dB for low targets, so the SNR margin row below also shows your target.</p>
    <p id="snr-last" class="snr-help" hidden></p>
    <p id="snr-warning" class="snr-help" hidden></p>
    <p id="snr-feedback" class="snr-help" role="status"></p>
@@ -47,15 +47,24 @@
  function make(tag,text,klass){var n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(klass)n.className=klass;return n;}
  function list(a){return Array.isArray(a)?a:[];}
  function putCell(row,value,important,span){var td=make('td');if(value==='Unavailable')td.className='na';if(important)td.appendChild(make('strong',value));else td.textContent=String(value);if(span)td.colSpan=span;row.appendChild(td);return td;}
+ var snrTarget=0,sample=null;
+ // The DSP reports a normalized margin (about 8 dB) for low targets: show the
+ // selected target next to the reported value.
+ function snrCell(tr,r){
+  var td=putCell(tr,r.down,r.important);
+  if(r.label!=='SNR margin'||!snrTarget||isNaN(parseFloat(r.down)))return;
+  td.appendChild(make('span','(reported by the DSL processor)','unit'));
+  td.appendChild(make('strong','Selected target: '+snrTarget));
+ }
  function tables(s){
-  var key=JSON.stringify([s.groups,s.reports]);if(key===signature)return;signature=key;
+  sample=s;var key=JSON.stringify([s.groups,s.reports,snrTarget]);if(key===signature)return;signature=key;
   var host=el('dsl-groups');host.textContent='';
   list(s.groups).forEach(function(g){
    var section=make('section',undefined,'dashboard-card dsl-section'),panel=section;
    if(g.order>3){panel=make('details');panel.appendChild(make('summary',g.title.replace(/^\d+\. /,'')));section.appendChild(panel);}else section.appendChild(make('h3',g.title.replace(/^\d+\. /,'')));
    panel.appendChild(make('p',g.description));
    var table=make('table'),thead=make('thead'),head=make('tr');['Parameter','Downstream / value','Upstream'].forEach(function(t){head.appendChild(make('th',t));});thead.appendChild(head);table.appendChild(thead);var body=make('tbody');
-   list(g.rows).forEach(function(r){var tr=make('tr'),label=putCell(tr,r.label,r.important);if(r.unit)label.appendChild(make('span',r.unit,'unit'));if(r.down!==undefined){putCell(tr,r.down,r.important);putCell(tr,r.up,r.important);}else putCell(tr,r.value,r.important,2);body.appendChild(tr);});table.appendChild(body);panel.appendChild(table);host.appendChild(section);
+   list(g.rows).forEach(function(r){var tr=make('tr'),label=putCell(tr,r.label,r.important);if(r.unit)label.appendChild(make('span',r.unit,'unit'));if(r.down!==undefined){snrCell(tr,r);putCell(tr,r.up,r.important);}else putCell(tr,r.value,r.important,2);body.appendChild(tr);});table.appendChild(body);panel.appendChild(table);host.appendChild(section);
   });
   var raw=el('dsl-raw');raw.textContent='';list(s.reports).forEach(function(r){var det=make('details');det.appendChild(make('summary',r.title+(r.supported?'':' - unavailable or unsupported')));det.appendChild(make('p','tricmd '+r.command));det.appendChild(make('pre',r.text));raw.appendChild(det);});
  }
@@ -81,7 +90,7 @@
  function refreshSnr(){
   if(snrBusy)return;
   var x=new XMLHttpRequest();x.open('GET',snrRoot+'/hg633_snr_status',true);x.timeout=12000;
-  x.onload=function(){if(x.status!==200)return;try{var s=JSON.parse(x.responseText);el('snr-saved').textContent=targetText(s.saved);el('snr-active').textContent=targetText(s.runtime);if(!snrEdited)el('snr-target').value=s.settings.target;snrLoaded=true;lastChange(s);}catch(e){el('snr-feedback').textContent='Could not read the training target.';}};
+  x.onload=function(){if(x.status!==200)return;try{var s=JSON.parse(x.responseText);el('snr-saved').textContent=targetText(s.saved);el('snr-active').textContent=targetText(s.runtime);snrTarget=/^\d+$/.test(s.runtime)?+s.runtime:0;if(sample)tables(sample);if(!snrEdited)el('snr-target').value=s.settings.target;snrLoaded=true;lastChange(s);}catch(e){el('snr-feedback').textContent='Could not read the training target.';}};
   x.send(null);
  }
  el('snr-target').onchange=function(){snrEdited=true;};
