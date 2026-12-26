@@ -32,4 +32,9 @@ inputs listed by hash, not source-Git blobs.
 hash; blank password only with `-B`; refusals for a wrong password, wrong
 permissions, `-s`, `-w` and a user without a valid shell; PTY; a 2 MB
 transfer. The user-namespace root tests used a build with `initgroups()`
-skipped. Not yet run on the device or on kernel 2.6.30.
+skipped.
+
+Same day on an HG633 (kernel 2.6.30), run from RAM on a second port: OpenSSH
+10.6 connected without options (`mlkem768x25519-sha256`, `rsa-sha2-256`);
+curve25519 and group14-sha256; blank-password login; PTY; a 300 KB transfer.
+Key and password login were not tried on the device.
