@@ -6,7 +6,7 @@
   "fresh_hardware_installation_tested": false,
   "kernel_rebuilt": false,
   "source_files": {
-    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "cb9fb4f1f3e5f3ab2c4c56c10e5e03f8437996ba848c2f1cd0479a9cde587fae",
+    "main/payload/usr/lib/lua/luci/controller/hg633fwreset.lua": "71879abc4cd0b316a1487db1307d1697ddb7783a230d90836d877ecf9d0a2ebd",
     "main/payload/usr/lib/lua/luci/model/hg633addons.lua": "c57cd106cff84dd3508db4eb29216f4e54ac594eb02104925595a429b477a26e",
     "main/payload/usr/lib/lua/luci/model/hg633opkg.lua": "048783b68a33ff91b7775b2a357dfe775fd07bbe023dd7ba05891e5cff1ee431",
     "main/payload/usr/lib/lua/luci/model/hg633pristine.lua": "de62a26e8abfa21535d1990ca366900b626dad441c0069a48fab7abcf761c84e",
@@ -25,7 +25,7 @@
     "tools/build-clean-r17-release.py": "2bdb02b5b60d2f5e9bb44d8ad45fe17ed9c8abc1b66d3fff6e6bc46077dfbe9f",
     "tools/publish-clean-r17.py": "ba4bd0c998d74e67be21ac78eb40e6b9cc94b5b84de5c3b37305faf02b1ffe9d",
     "tools/build-component-packages.py": "daa6b2ad3647de860231df2d42c969151ff18243ee5f4c1645c8b8b8bb731746",
-    "components/ipv6-integration/manifest.json": "fd4e4f1edfdafd7f707dddd4c27a698df04732643c85ef5fffbaa2f6c63b48b3"
+    "components/ipv6-integration/manifest.json": "42fff2e33d537e44b27146494a05bc0139a7e17ec1605a1239c266391739caa3"
   },
   "documentation_snapshots": {
     "README.md": "2343d83332e3991649935532f5a751548d6d632285adb5a6b6ea5161caebf7f2",

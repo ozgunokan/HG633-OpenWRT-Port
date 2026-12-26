@@ -34,7 +34,7 @@ function apply()
 end
 function status()
  local now=tonumber(require("luci.sys").exec("cut -d. -f1 /proc/uptime")) or 0
- json({state=m.state(),warning=fs.readfile(m.workdir.."/warning"),error=fs.readfile(m.workdir.."/error"),id=fs.readfile(m.workdir.."/id"),settings=m.public(require('luci.model.hg633changes').config('wan',m.read())),capabilities=require("luci.model.hg633wanlink").capabilities(),wan_state=fs.readfile("/tmp/hg633-routing/wan.state"),lease=fs.readfile("/tmp/hg633-routing/wan.lease"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession})
+ json({state=m.state(),id=fs.readfile(m.workdir.."/id"),warning=fs.readfile(m.workdir.."/warning"),error=fs.readfile(m.workdir.."/error"),settings=m.public(require('luci.model.hg633changes').config('wan',m.read())),capabilities=require("luci.model.hg633wanlink").capabilities(),wan_state=fs.readfile("/tmp/hg633-routing/wan.state"),lease=fs.readfile("/tmp/hg633-routing/wan.lease"),remaining=math.max(0,(tonumber((fs.readfile(m.workdir.."/deadline"))) or 0)-now),can_confirm=fs.readfile(m.workdir.."/owner")==ctx().authsession})
 end
 function confirm()
  if not post() then json({error="Authenticated POST required."},403);return end

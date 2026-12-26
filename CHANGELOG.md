@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r45 (hazırlanıyor, yayınlanmadı)
+## r45 — clean-52-candidate-20261227-r45
 
 - **DSL'de VLAN değiştirilemiyordu:** hat bir kez başka VLAN'la (veya boş) kurulduysa yeni VLAN `FAILED_ROLLED_BACK` ile geri alınıyordu ve yeniden başlatmak da çözmüyordu. VLAN artık hat senkronu düşmeden, yeniden başlatmadan değişiyor; bu olmazsa ayar kaydedilir ve sayfa modemi yeniden başlatmayı söyler. WAN hatalarında nedeni de yazıyor.
 - **OpenWrt router'dan güncelleme "SENDING" adımında takılabiliyordu:** modem açıldıktan sonra şifreli DNS veya güncelleme kontrolü çalışmadıysa imza denetimi rastgelelik bekleyip hiç bitmiyordu. Modem artık önce entropi servisini başlatır.
