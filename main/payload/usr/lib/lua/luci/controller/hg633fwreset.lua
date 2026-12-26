@@ -227,6 +227,9 @@ local function companion_download(base,path)
   local st=fs.stat(dst);assert(st and st.size>0 and st.size<=max,'Invalid '..name..' from the companion router')
  end
  get('channel.json',dir..'/channel.json',65536,30);get('channel.sig',dir..'/channel.sig',4096,30)
+ -- The verifier reads /dev/random and waits forever on an idle modem without
+ -- hg633-haveged (encrypted DNS off, no update check since the start).
+ pcall(function() require('luci.model.hg633doh').tls_entropy() end)
  assert(sys.call('/usr/sbin/hg633-software-fetch verify-catalog '..q(dir..'/channel.json')..' '..q(dir..'/channel.sig')..' >/dev/null 2>&1')==0,'Firmware channel signature verification failed')
  local c=finish.validate_channel(require('luci.model.hg633jsonlib').decode(fs.readfile(dir..'/channel.json') or ''))
  local function n(r) r=r or '';return tonumber(r:match('%-r(%d+)%-') or r:match('%-r(%d+)$')) or 0 end
