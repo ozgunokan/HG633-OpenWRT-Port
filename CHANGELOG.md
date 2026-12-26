@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## r44 (hazırlanıyor, yayınlanmadı)
+## r44 — clean-52-candidate-20261226-r44
 
 - **SSH, güncel istemcilerle ek ayar gerekmeden çalışır:** sunucu Dropbear 0.53.1'den 2026.95'e geçti. Eskisi yalnız SHA-1'li algoritmalar sunduğu için güncel OpenSSH "No matching algo kex / hostkey" ile bağlanamıyordu. Modemin SSH kimliği (parmak izi) değişmez. SHA-1 kaldırıldı; çok eski SSH programları güncellenmelidir.
 - **Administration sayfasından eklenen SSH anahtarları çalışmıyordu:** sayfa `/etc/dropbear/authorized_keys` dosyasına yazıyor, sunucu `/root/.ssh` altına bakıyordu. Düzeltildi.
