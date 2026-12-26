@@ -52,58 +52,72 @@ end
 -- test folder; see hg633dsl.lua).
 local function tri(cmd) return run('/tmp/hg633-dsl-test/stock/bin/tricmd '..cmd) end
 local function uptime() return tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+')) or 0 end
-local function resync(value,cfg)
- close_ppp();tri('dsl-line disable');phy(value);tri('dsl-line enable')
- local deadline=uptime()+120
- repeat
-  if tri('get-dsl-status'):find('state: ShowTime',1,true) then
-   require('luci.model.hg633wan').program(cfg)
-   if cfg.protocol=='bridge' then return end
-   for i=1,20 do
-    if (fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('CONNECTED',1,true) then
-     if sys.call('ping -I pppoe-wan -c 2 -W 2 1.1.1.1 >/dev/null 2>&1')==0 then return end
-    end
-    nx.nanosleep(1,0)
-   end
-   error('SNR change: PPP/Internet verification failed')
-  end
-  nx.nanosleep(2,0)
- until tonumber((fs.readfile('/proc/uptime') or ''):match('^[%d.]+'))>=deadline
- error('SNR change: DSL sync timeout')
+local function rates()
+ local ok,text=pcall(tri,'get-dsl-status')
+ if not ok or not text:find('state: ShowTime',1,true) then return {} end
+ return {down=tonumber(text:match('Downstream current rate:%s*(%d+)')),up=tonumber(text:match('Upstream current rate:%s*(%d+)'))}
 end
+-- Retrain with the new target. The line and the WAN are always brought back,
+-- whatever fails in between; the first problem is returned as a warning.
+local function resync(value,cfg)
+ local first
+ local function step(fn,...)
+  local ok,why=pcall(fn,...)
+  if not ok and not first then first=(tostring(why):gsub('^[^:]*%.lua:%d+: ','')) end
+  return ok
+ end
+ step(close_ppp)
+ if step(tri,'dsl-line disable') then step(phy,value) end
+ if not step(tri,'dsl-line enable') then nx.nanosleep(2,0);step(tri,'dsl-line enable') end
+ local deadline,synced=uptime()+120,false
+ repeat
+  local ok,text=pcall(tri,'get-dsl-status')
+  synced=ok and text:find('state: ShowTime',1,true)~=nil
+  if not synced then nx.nanosleep(2,0) end
+ until synced or uptime()>=deadline
+ if not synced and not first then first='The DSL line did not synchronize within 120 seconds. The target is saved; the line keeps trying.' end
+ -- pppd keeps redialling by itself, so the WAN is started even without sync.
+ step(require('luci.model.hg633wan').program,cfg,{restart=true})
+ return first,synced
+end
+-- The target is saved first and always stays: no Internet test and no
+-- automatic return to the previous target, in every WAN mode.
 function set(value)
  assert(validate(value),'Select Auto (0) or an integer from 1 to 45')
  local cfg=require('luci.model.hg633wan').read()
- local bridge=cfg.protocol=='bridge'
- assert(cfg.uplink=='dsl' and cfg.dsl_mode=='vdsl' and (cfg.protocol=='pppoe' or bridge) and cfg.enabled=='1','Active VDSL PPPoE or DSL bridge profile required')
+ local active=cfg.uplink=='dsl' and cfg.dsl_mode=='vdsl' and (cfg.protocol=='pppoe' or cfg.protocol=='bridge') and cfg.enabled=='1'
  assert(not fs.access('/tmp/hg633-dsl-field/monitor.pid'),'Stop the field test before changing SNR')
  assert(fs.access(helper),'SNR helper is missing')
  assert(fs.mkdir(lock,'700'),'SNR operation already running')
- local original
- nx.nanosleep(3,0) -- the read-only query wrapper now excludes new diagnostics
  local ok,result=pcall(function()
-  original=phy();assert(validate(original),'Unqualified active SNR setting')
   assert(fs.mkdir(dir,'700') or fs.access(dir),'Cannot create SNR settings directory')
-  -- DSL bridge: the PPP session belongs to the downstream router. The target
-  -- is saved first and the line retrains with it; there is no verification
-  -- and no automatic return to the previous target.
-  if bridge then
-   lan.atomic(dir..'/target',value..'\n')
-   local synced,why=true,nil
-   if original~=value then synced,why=pcall(resync,value,cfg) end
-   local read,current=pcall(phy)
-   return {saved=value,runtime=read and current or 'changing',internet='bridge',warning=not synced and tostring(why) or nil}
+  local r={from=saved()}
+  lan.atomic(dir..'/target',value..'\n');r.saved=value
+  if not fs.access('/sys/module/tri_ctl') then
+   r.runtime='inactive';r.warning='Saved. The DSL line is not running; the target is used when it starts.'
+   return r
   end
-  if original~=value then resync(value,cfg) end
-  assert((fs.readfile('/tmp/hg633-routing/wan.state') or ''):find('CONNECTED',1,true) and sys.call('ping -I pppoe-wan -c 2 -W 2 1.1.1.1 >/dev/null 2>&1')==0,'Internet verification failed before save')
-  local current=phy();assert(current==value,'SNR changed before save')
-  lan.atomic(dir..'/target',value..'\n')
-  return {saved=value,runtime=current,internet='verified'}
+  nx.nanosleep(3,0) -- the read-only query wrapper now excludes new diagnostics
+  local read,current=pcall(phy)
+  if not active then
+   -- No DSL WAN to interrupt: the next training uses the new value.
+   local done,why=pcall(phy,value)
+   r.runtime=done and value or 'Unavailable';r.warning=not done and tostring(why) or nil
+   return r
+  end
+  if not read or current~=value then
+   local before=rates()
+   local warning,synced=resync(value,cfg)
+   r.warning=warning
+   if synced then
+    local after=rates()
+    r.down_before,r.up_before,r.down_after,r.up_after=before.down,before.up,after.down,after.up
+   end
+   read,current=pcall(phy)
+  end
+  r.runtime=read and current or 'Unavailable'
+  return r
  end)
- if not ok and not bridge and original and validate(original) then
-  local restored,why=pcall(resync,original,cfg)
-  if not restored then result=tostring(result)..'; ROLLBACK FAILED: '..tostring(why) end
- end
  fs.rmdir(lock);assert(ok,result);return result
 end
 
@@ -120,7 +134,7 @@ function webstatus()
  local ok,s=pcall(status)
  if not ok then s={saved=saved(),runtime=fs.access(lock) and 'changing' or 'Unavailable'} end
  local q=webread()
- s.id=q and q.id or '';s.state=q and q.state or 'IDLE';s.error=q and q.error or nil
+ s.id=q and q.id or '';s.state=q and q.state or 'IDLE';s.error=q and q.error or nil;s.warning=q and q.warning or nil;s.last=q and q.state=='COMMITTED' and q.last or nil
  s.settings=require('luci.model.hg633changes').config('snr',{target=s.saved})
  return s
 end
@@ -144,8 +158,12 @@ function runtask(id)
  local q=assert(webread());assert(q.id==id and q.state=='QUEUED','SNR operation changed')
  q.state='APPLYING';webwrite(q)
  local ok,result=pcall(set,q.target)
- q.state=ok and 'COMMITTED' or (tostring(result):find('ROLLBACK FAILED',1,true) and 'RECOVERY_FAILED' or 'FAILED_ROLLED_BACK')
+ q.state=ok and 'COMMITTED' or 'FAILED_ROLLED_BACK' -- the dialog's name for "failed"
  q.error=not ok and tostring(result) or nil
+ if ok then
+  q.warning=result.warning
+  q.last={from=result.from,to=q.target,down_before=result.down_before,up_before=result.up_before,down_after=result.down_after,up_after=result.up_after}
+ end
  webwrite(q);fs.rmdir(web..'/lock')
  return ok
 end

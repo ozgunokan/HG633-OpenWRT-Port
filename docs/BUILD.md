@@ -54,7 +54,7 @@ Taban sürümdeki program yerine kendi derlemenizi koymak için dosyayı modemde
 | `libxt_{conntrack,NFQUEUE,connbytes,mark}.so` | iptables 1.4.6, `tools/build-iptables-plugins.py` |
 | nfqws, ip2net, mdig | `components/zapret-backfire/build-static.sh` |
 | DoH motoru, haveged, DNS denetimi | `components/doh-stage` |
-| dropbear (boş parola yaması) | `components/ssh-empty-password` |
+| dropbear 2026.95 | `components/ssh-empty-password` |
 | IPv6 kullanıcı alanı | `components/ipv6-userspace`, `tools/ipv6/userspace` |
 | `hg633-tc` | `kernel/reference-patches/tc-hg633-static-fq.patch` |
 | Eklentiler | `components/addons` |

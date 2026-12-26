@@ -12,7 +12,10 @@
   <form id="snr-form">
    <label for="snr-target">Target margin</label>
    <select id="snr-target" name="target" required aria-describedby="snr-help"><option value="0">Auto</option><% for i=1,45 do %><option value="<%=i%>"><%=i%></option><% end %></select>
-   <p id="snr-help" class="snr-help">Select Auto or a value from 1 to 45. Changing the target briefly interrupts DSL. The reported SNR below can differ from the selected target.</p>
+   <p id="snr-help" class="snr-help">Select Auto or a value from 1 to 45. The target is saved at once and stays saved; changing it briefly interrupts DSL.</p>
+   <p class="snr-help">The DSL processor does not show a lowered target in the SNR margin below: it keeps reporting about 8 dB. Watch the sync rate instead: a lower target raises the speed and the risk of CRC errors, a higher target does the opposite.</p>
+   <p id="snr-last" class="snr-help" hidden></p>
+   <p id="snr-warning" class="snr-help" hidden></p>
    <p id="snr-feedback" class="snr-help" role="status"></p>
    <div class="snr-actions"><button id="snr-save" data-pending-apply type="submit">Save &amp; Apply</button></div>
   </form>
@@ -69,10 +72,16 @@
  function refresh(){if(busy)return;busy=true;el('dsl-refresh').disabled=true;var x=new XMLHttpRequest();x.open('GET',statusURL,true);x.timeout=15000;x.onreadystatechange=function(){if(x.readyState!==4)return;busy=false;el('dsl-refresh').disabled=false;if(x.status===200){try{render(JSON.parse(x.responseText));}catch(e){el('dsl-notice').textContent='Could not read DSL status. Last sample retained.';}}else el('dsl-notice').textContent='DSL status request failed. Check the management connection or sign in again.';};x.send(null);}
  var snrRoot=<%=require('luci.hg633json').encode(d.build_url('admin'))%>,snrToken=<%=require('luci.hg633json').encode(d.context.urltoken.stok)%>,snrLoaded=false,snrEdited=false,snrBusy=false;
  function targetText(v){return v==='0'?'Auto':v==='changing'?'Applying...':v||'Unavailable';}
+ function lastChange(s){
+  function put(id,t){var box=el(id);if(box.textContent!==t){box.textContent=t;box.hidden=!t;}}
+  var l=s.last,t='';
+  if(l&&l.down_before&&l.down_after)t='Last change: '+targetText(l.from)+' to '+targetText(l.to)+', download sync '+l.down_before+' to '+l.down_after+' kbps.';
+  put('snr-last',t);put('snr-warning',s.warning||'');
+ }
  function refreshSnr(){
   if(snrBusy)return;
   var x=new XMLHttpRequest();x.open('GET',snrRoot+'/hg633_snr_status',true);x.timeout=12000;
-  x.onload=function(){if(x.status!==200)return;try{var s=JSON.parse(x.responseText);el('snr-saved').textContent=targetText(s.saved);el('snr-active').textContent=targetText(s.runtime);if(!snrEdited)el('snr-target').value=s.settings.target;snrLoaded=true;}catch(e){el('snr-feedback').textContent='Could not read the training target.';}};
+  x.onload=function(){if(x.status!==200)return;try{var s=JSON.parse(x.responseText);el('snr-saved').textContent=targetText(s.saved);el('snr-active').textContent=targetText(s.runtime);if(!snrEdited)el('snr-target').value=s.settings.target;snrLoaded=true;lastChange(s);}catch(e){el('snr-feedback').textContent='Could not read the training target.';}};
   x.send(null);
  }
  el('snr-target').onchange=function(){snrEdited=true;};

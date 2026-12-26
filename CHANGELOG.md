@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## r44 (hazırlanıyor, yayınlanmadı)
+
+- **SSH, güncel istemcilerle ek ayar gerekmeden çalışır:** sunucu Dropbear 0.53.1'den 2026.95'e geçti. Eskisi yalnız SHA-1'li algoritmalar sunduğu için güncel OpenSSH "No matching algo kex / hostkey" ile bağlanamıyordu. Modemin SSH kimliği (parmak izi) değişmez. SHA-1 kaldırıldı; çok eski SSH programları güncellenmelidir.
+- **Administration sayfasından eklenen SSH anahtarları çalışmıyordu:** sayfa `/etc/dropbear/authorized_keys` dosyasına yazıyor, sunucu `/root/.ssh` altına bakıyordu. Düzeltildi.
+- **DSL SNR hedefi artık geri alınmaz:** PPPoE modunda da hedef önce kaydedilir. İnternet testi ve eski hedefe (Auto) otomatik dönüş kaldırıldı; hat 120 saniyede senkron olmazsa yalnız uyarı gösterilir. DSL kapalıyken de kaydedilebilir.
+- **IPv6 (WAN6) açıkken "Restart" ve SNR değişikliği PPPoE'yi yeniden başlatmıyordu:** ayarlar aynı olduğu için erken çıkıyordu; SNR değişikliği bu yüzden başarısız sayılıp geri alınıyordu. Düzeltildi.
+- **DSL sayfası, SNR neden hep 8 dB:** DSL işlemcisi düşürülen hedefi SNR payında göstermiyor. Sayfa bunu açıklar ve son değişiklikten önceki/sonraki indirme senkron hızını gösterir.
+
 ## Kaynaktan derleme (r43 sonrası, firmware değişmedi)
 
 - **Depo klonlanıp derlenebiliyor:** `tools/fetch-inputs.py` ve `tools/build.py` ile. Değişmemiş kaynakla çıktı yayınlanmış r43 ile bayt bayt aynı.

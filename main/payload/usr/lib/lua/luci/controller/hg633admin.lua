@@ -111,8 +111,8 @@ local function spawn(code,log)
  assert(require("luci.sys").call("sh -c 'trap \"\" HUP; exec lua -e \"require[[luci.dispatcher]];"..code.."\"' >"..log.." 2>&1 </dev/null &")==0,"Could not start the operation")
 end
 -- GET: training target status; ?target=N (0 = Auto, 1-45) applies it at once
--- (the line retrains; in DSL bridge mode the target is kept even if the line
--- does not come back in time, as on the DSL page).
+-- (the line retrains; the target is kept even if the line does not come back
+-- in time, as on the DSL page).
 function api_snr() api(function()
  local s=require "luci.model.hg633snr"
  local t=http.formvalue("target")
@@ -124,6 +124,8 @@ function api_snr() api(function()
  r.state=type(q)=="table" and q.state or "IDLE"
  -- Not "error": that would mark the status call itself as failed.
  r.job_error=type(q)=="table" and type(q.error)=="string" and (q.error:gsub("^[^:]*%.lua:%d+: ","")) or nil
+ r.job_warning=type(q)=="table" and type(q.warning)=="string" and q.warning or nil
+ r.last=type(q)=="table" and type(q.last)=="table" and q.last or nil
  return r
 end) end
 -- The WAN/DSL event log kept on flash (newest last, at most 200 lines).

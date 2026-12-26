@@ -13,6 +13,10 @@ hg633-snr set 10
 hg633-snr set auto
 ```
 
+**Since r44 the target is saved first and always kept, in PPPoE and bridge mode;
+see "Direct save (r44)" below.** The paragraph that follows describes r43 and
+earlier.
+
 `set` requires the saved active VDSL/PTM PPPoE profile. It closes only the owned
 PPP client, disables the DSL line, preserves Trellis/LOS configuration while
 changing the training field, checks exact PHY readback, retrains, restarts the
@@ -137,3 +141,13 @@ This observation was supplied by the owner, not independently captured by this a
 In DSL bridge mode the PPP session belongs to the downstream router, so the modem cannot verify Internet access through it. A bridge-mode change saves the new target first, resynchronizes the line with it and rebuilds the owned bridge after ShowTime. There is no traffic check, no confirmation dialog and no automatic return to the previous target; a missing ShowTime within 120 seconds is reported as a warning in the result while the saved target stays. The PPPoE profile keeps its own Internet verification and rollback.
 
 An earlier r34 build waited for bridge traffic and asked Keep these settings / Revert now with a 120-second countdown; the owner asked to save directly instead (2026-12-12).
+
+## Direct save (r44)
+
+The owner asked for no rollback at all. A user's target kept returning to Auto: in PPPoE mode r43 required ShowTime within 120 seconds, then CONNECTED plus a ping of 1.1.1.1 in about 20 tries, and otherwise restored the old target. With WAN6 enabled this failed every time, because `hg633wan.program()` took its "only IPv6 changed" shortcut and never restarted the closed PPP client.
+
+`set` now writes the target first. If the DSL WAN is active and the value differs, it closes PPP, disables the line, sets the PHY field, enables the line, waits up to 120 seconds and always restarts the WAN (`program(cfg,{restart=true})`, which skips the shortcut). A failing step becomes `warning` in the result; nothing is undone. Without an active DSL WAN the target is only saved (and written to the PHY if the driver is loaded). `last` holds the previous target and the sync rates before and after.
+
+## Why the margin stays at 8 dB
+
+Live VDSL2 line (17a, bridge mode), read on 2026-12-26: with Auto 64169 kbps (attainable 71832), with target 3 76795 kbps (attainable 90304), CRC errors about 20 per hour before and 100 in the first 90 minutes after. Both showed a downstream SNR margin of 8.0 dB. Target 6 earlier: 64993 to 72544 kbps, also 8.0 dB; target 20: about 20 dB. So the target works, and the DSP reports a normalized margin for low targets. The page explains this and shows the sync rate change; it does not replace the reported number.

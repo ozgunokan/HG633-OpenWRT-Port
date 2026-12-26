@@ -855,8 +855,8 @@
     },
     {
       "path": "main/payload/usr/sbin/hg633-dropbear",
-      "bytes": 263656,
-      "sha256": "82d227a311f61190a0aae973024a7a4116741dc38a4748e01965778018de2ff0",
+      "bytes": 321352,
+      "sha256": "1b9ab1e919a7303fd0a8b70dcbc1b5fe4a99ede2bb2f808d0d2357632b35806a",
       "reason": "Reviewed ARM musl native helper; build components/ssh-empty-password/build.py or main/native/clients6-probe.c; no credentials or client data embedded"
     },
     {

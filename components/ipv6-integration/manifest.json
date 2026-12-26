@@ -22,7 +22,7 @@
     "tools/ipv6/build-external-modules.py": "cc6957606fc6435a3ca4a526af2ee313cebcd6b0d743b891ac00a5c4ed62ce10",
     "tools/ipv6/complete-private-kernel.py": "a7ee50c783cefdf370984a3cd7920bcecbb198c7ec6121946407489b2e26989f",
     "tools/ipv6/package-integrated-kernel.py": "d82f7bfdea137acb00662958bee569d4dab4d3f7d51728adb3e8edba47ee64ff",
-    "tools/ipv6/prepare-integration-overlay.py": "25a67e0a76e47540a5b90455def98f2d79c41aabef50f7aade9751e65ceda1e4",
+    "tools/ipv6/prepare-integration-overlay.py": "c06c8da963a22df5d01a3ba09c5dd5b391a806e39664b1c9f662287e97e31aa6",
     "tools/ipv6/stage-private-candidate.py": "f33a98d79ca9688e0401b5e877150dd6718125f27cedf2c78a0ba8697d048b93",
     "components/ipv6-integration/zapret-mark6.c": "a004463e127c85ca9e1448db86341a721a62f0cd326b529cb98a4fd1cd7ab62f",
     "components/ipv6-integration/network-runtime-review.json": "17be43e0010809018e9067e92f58d2c8b7bb56d8a4e78aa1c8e311aea8c10e68",

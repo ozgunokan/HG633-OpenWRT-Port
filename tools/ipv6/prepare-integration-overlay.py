@@ -67,7 +67,8 @@ end
  if c.ipv6=="1" and not ipv6_supported() then c.ipv6="0" end
  assert(validate(c))
  -- WAN6-only shortcut: only while WAN and IPv6 really run (a failed start leaves active/network behind).
- if fs.access(active.."/network") and fs.access("/tmp/hg633-ipv6/config.json") and not (fs.readfile("/tmp/hg633-routing/wan.state") or "STOPPED"):match("^STOPPED") then
+ -- An explicit restart (Interfaces, SNR change) always starts the WAN again.
+ if not (opts and (opts.retrain or opts.restart)) and fs.access(active.."/network") and fs.access("/tmp/hg633-ipv6/config.json") and not (fs.readfile("/tmp/hg633-routing/wan.state") or "STOPPED"):match("^STOPPED") then
   local before=read(active);local same=before.enabled=="1" and c.enabled=="1" and before.ipv6=="1" and c.ipv6=="1"
   local six={ipv6_address=true,ipv6_pd=true,ipv6_dns_auto=true,ipv6_dns=true}
   for _,key in ipairs(fields) do if not six[key] and c[key]~=before[key] then same=false end end

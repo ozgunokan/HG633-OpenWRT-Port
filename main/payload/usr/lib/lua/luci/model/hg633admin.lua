@@ -100,6 +100,8 @@ function program(c,restart)
   if fs.readfile(path)=="" then assert(fs.rename(path,"/tmp/hg633-ssh/"..name..".empty")) end
  end
  local args={binary.." -F -E -r "..key,"-P /tmp/hg633-ssh/server.pid","-K "..c.keepalive,"-I "..c.idle}
+ -- savekeys() writes here; Dropbear itself would look in /root/.ssh.
+ if binary=='/usr/sbin/hg633-dropbear' then args[#args+1]='-D /etc/dropbear' end
  if binary=='/usr/sbin/hg633-dropbear' and root_password_empty() and c.password_auth=='1' and c.root_login=='1' then args[#args+1]='-B' end
  if c.password_auth=="0" then args[#args+1]="-s" end
  if c.root_login=="0" then args[#args+1]="-w" end

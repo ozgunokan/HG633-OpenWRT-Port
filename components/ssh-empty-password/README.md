@@ -1,29 +1,35 @@
-# Empty-root SSH and PTY compatibility
+# SSH server
 
-The clean #52 seed originally disabled SSH, and its original Dropbear 0.53.1
-rejected an empty password before public-key authentication. The current seed
-enables SSH on LAN/recovery and uses the reviewed 0.53.1 build under the separate
-`/usr/sbin/hg633-dropbear` name. The original binary remains available.
+`/usr/sbin/hg633-dropbear` is Dropbear 2026.95 (since r44; 0.53.1 with a local
+patch before), built static for ARM musl. The original Backfire
+`/usr/sbin/dropbear` stays on the device but is not started.
 
-`blank-password.patch` adds explicit `-B` support. Empty-password `none`
-authentication requires that switch, valid account/shell, password authentication
-enabled, and root-login permission. It does not bypass `-s`, `-g` or `-w`.
-The management model adds `-B` only while the actual root password is empty;
-locked, missing and shadow-backed accounts are distinguished. No shared password
-or private key is distributed. A header notice links to Administration until a
-root password is set.
+Why the update: 0.53.1 only offered `diffie-hellman-group1/14-sha1`, `ssh-rsa`
+(SHA-1) and `hmac-sha1`. Current OpenSSH refuses all of them, so a normal
+`ssh root@192.168.50.1` failed with "No matching algo kex", then "No matching
+algo hostkey". 2026.95 offers curve25519 / ECDH / ML-KEM / sntrup761 /
+group14-sha256, `rsa-sha2-256`, and chacha20-poly1305 / AES-CTR with
+`hmac-sha2-256`. SHA-1 algorithms are gone: very old clients must be updated.
 
-Build with `python3 components/ssh-empty-password/build.py --cc <ARM-musl-gcc>
---output <new-directory>`. The pinned upstream source and license are retained.
-The existing ARM musl 1.1.24 toolchain and autoconf/autoheader are local inputs.
-Old configure misdetects musl netdb/openpty declarations: a real ARM executable
-must exercise the complete netdb pair and PTY allocation before those definitions
-are enabled. Mixing fake getaddrinfo with libc freeaddrinfo caused a startup
-crash in an earlier, rejected candidate. Missing openpty caused a rejected PuTTY
-terminal request; both failures were corrected before the final artifact.
+- The existing host key `/etc/hg633/host_rsa` is kept, so the fingerprint does
+  not change.
+- `-B` (blank-password login) is an upstream option now; the local patch was
+  removed. The management model adds it only while the root password is empty.
+  It does not bypass `-s`, `-g` or `-w`.
+- `-D /etc/dropbear`: the Administration page stores public keys in
+  `/etc/dropbear/authorized_keys`. The old server only read
+  `/root/.ssh/authorized_keys`, so keys added on the page had no effect.
+  Dropbear refuses the file if it, `/etc/dropbear` or `/etc` is writable by
+  group or others.
 
-2026-11-06 evidence: ARM SSH fixtures accepted blank auth only with `-B` and
-rejected it without `-B` or with `-s`; seven ARM Lua account fixtures passed.
-On the newly installed board, root `none` authentication and forced PTY shell
-worked, with stdin resolving to `/dev/pts/0`. The warning rendered in authenticated
-LuCI. Native binaries are local inputs listed by hash, not source-Git blobs.
+Build: `python3 components/ssh-empty-password/build.py --cc <ARM-musl-gcc>
+--output <new-directory>` (ARM musl 1.1.24 toolchain; `--source` takes an
+already downloaded archive, which is hash-checked). Native binaries are local
+inputs listed by hash, not source-Git blobs.
+
+2026-12-26 evidence, qemu-arm on the build VM: a 0.53.1 host key loads; OpenSSH
+8.9 logs in without any option; Ed25519 and RSA keys; password against an MD5
+hash; blank password only with `-B`; refusals for a wrong password, wrong
+permissions, `-s`, `-w` and a user without a valid shell; PTY; a 2 MB
+transfer. The user-namespace root tests used a build with `initgroups()`
+skipped. Not yet run on the device or on kernel 2.6.30.
