@@ -18,7 +18,7 @@ python3 tools/build.py --base inputs/base --output build/firmware
 - `build/firmware` içinde: güncelleme paketleri (`HG633-clean-52-from52.bin`, `from49`), MAIN açılış dosyaları, ilk kurulum için DATA kökü, imzasız paket listesi ve `SHA256SUMS`.
 - `--label ADIM` modemde görünen sürüm adını belirler. Hiçbir şey cihaza yazılmaz veya yüklenmez.
 
-Denetim: değişmemiş kaynakla `--label r44 --date 20261226` verildiğinde çıktı, yayınlanmış r44 ile bayt bayt aynıdır.
+Denetim: değişmemiş kaynakla `--label r45 --date 20261227` verildiğinde çıktı, yayınlanmış r45 ile bayt bayt aynıdır.
 
 Güncelleme paketi, bu port zaten kuruluysa Firmware updates sayfasından yüklenir. Stok Huawei arayüzüne yüklenmez; ilk kurulum [ayrı adımlarla](MANUAL-INSTALL-52.md) yapılır. Kendi derlemeniz donanımda denenmemiş sayılır.
 

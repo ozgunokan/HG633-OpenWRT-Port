@@ -1,32 +1,32 @@
 {
   "format": 1,
-  "release": "clean-52-candidate-20261226-r44",
+  "release": "clean-52-candidate-20261227-r45",
   "comment": "Public files a build from a clone starts from (tools/fetch-inputs.py). kept_files: unchanged files taken from the base root in addition to required-local-files.json; component_files: installed copies of files under components/; root_only: too large for a firmware package, stay in the DATA root.",
   "files": {
     "HG633-clean-52.uImage": {
       "bytes": 3690012,
       "sha256": "8c4fe386d346783a6b9fb33ba83e43975b729e7679ef009999d5b1890d41aa69",
-      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261226-r44/HG633-clean-52.uImage"
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261227-r45/HG633-clean-52.uImage"
     },
     "HG633-clean-DATA-root.tar.gz": {
-      "bytes": 9926211,
-      "sha256": "d9a56930724cb308c5450a5d403c779d96716acbcfc851638de37e767e26ef55",
-      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261226-r44/HG633-clean-DATA-root.tar.gz"
+      "bytes": 9927067,
+      "sha256": "99161e33ce167170a9e1cd451af0855334ffb70d08708607959ce9b43d3cdb1a",
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261227-r45/HG633-clean-DATA-root.tar.gz"
     },
     "HG633-clean-MAIN-boot.bin": {
       "bytes": 4194304,
       "sha256": "425fd2ff727ea3c1cd075cef9004270b0786a23c88bdd758afa8b6cd5c477ca8",
-      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261226-r44/HG633-clean-MAIN-boot.bin"
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261227-r45/HG633-clean-MAIN-boot.bin"
     },
     "HG633-clean-MAIN-tag.bin": {
       "bytes": 131072,
       "sha256": "7f4230fe24e103176c5ebcb68c53ecfca022d2fc8f8c6813bf10014042a2a08f",
-      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261226-r44/HG633-clean-MAIN-tag.bin"
+      "url": "https://github.com/ozgunokan/HG633-OpenWRT-Port/releases/download/clean-52-candidate-20261227-r45/HG633-clean-MAIN-tag.bin"
     },
     "catalog.json": {
       "bytes": 40061,
-      "sha256": "a0c7398fa39f328e4b8ae6f7a47be78a1bad9f4787a5f3b0f520b90531c89c8e",
-      "url": "https://raw.githubusercontent.com/ozgunokan/HG633-Packages/846619657d7b47c17445b53ef2d4388df488a8ef/v3-ipv6-52/catalog.json"
+      "sha256": "365cff1298961bf1fa59fc487add2cecf9588a56ce718fe97a3ec4cabbbbbaa2",
+      "url": "https://raw.githubusercontent.com/ozgunokan/HG633-Packages/c653c3069c4615edaa4d5febef41e61c1d36f7cd/v3-ipv6-52/catalog.json"
     }
   },
   "kept_files": {
